@@ -1,0 +1,24 @@
+<view wx:if="{{!isTextarea}}" class="ctrl-input-row">
+  <text wx:if="{{prefixText}}" class="ctrl-affix">{{prefixText}}</text>
+  <input
+    class="ctrl-input"
+    type="{{inputType}}"
+    value="{{localValue}}"
+    placeholder="{{item.placeholder || '请输入'}}"
+    disabled="{{field.disabled}}"
+    maxlength="{{item.props.maxlength || -1}}"
+    bind:input="onInput"
+    bind:blur="onBlur"
+  />
+  <text wx:if="{{suffixText}}" class="ctrl-affix">{{suffixText}}</text>
+</view>
+<textarea
+  wx:else
+  class="ctrl-input ctrl-textarea"
+  value="{{localValue}}"
+  placeholder="{{item.placeholder || '请输入'}}"
+  disabled="{{field.disabled}}"
+  maxlength="{{item.props.maxlength || -1}}"
+  bind:input="onInput"
+  bind:blur="onBlur"
+/>

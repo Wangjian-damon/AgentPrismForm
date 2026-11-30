@@ -1,0 +1,28 @@
+<view class="inline-task">
+  <!-- 触发按钮 -->
+  <view class="il-trigger {{hasCompleted() ? 'completed' : ''}}" bind:tap="open">
+    <text class="il-icon">🔗</text>
+    <text class="il-text">{{hasCompleted() ? '✅ 已复制' : (item.placeholder || '复制链接')}}</text>
+    <view class="il-badge"><text>inline</text></view>
+  </view>
+
+  <!-- 确认弹窗 -->
+  <view wx:if="{{showConfirm}}" class="il-overlay" catch:tap="cancel">
+    <view class="il-modal" catch:tap="noop">
+      <text class="il-modal-icon">🔗</text>
+      <text class="il-modal-title">复制链接</text>
+      <view class="il-modal-url">
+        <text>{{getLink()}}</text>
+      </view>
+      <text class="il-modal-hint">（Demo 模拟：实际将复制并跳转）</text>
+      <view class="il-modal-btns">
+        <view class="il-btn il-btn-cancel" bind:tap="cancel">
+          <text>取消</text>
+        </view>
+        <view class="il-btn il-btn-confirm" bind:tap="confirm">
+          <text>复制并完成</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

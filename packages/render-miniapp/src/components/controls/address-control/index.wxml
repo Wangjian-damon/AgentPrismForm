@@ -1,0 +1,37 @@
+<view class="ctrl-address" bind:tap="open">
+  <view class="{{field.disabled ? 'disabled' : ''}} {{displayText ? '' : 'placeholder'}}" style="font-size:13px; line-height:20px;">
+    {{displayText || item.placeholder || '请选择省市区'}}
+  </view>
+</view>
+
+<view wx:if="{{showPanel}}" class="mask" catch:tap="closePanel">
+  <view class="panel" catch:tap="noop">
+    <view class="panel-header">
+      <text class="header-cancel" bind:tap="closePanel">取消</text>
+      <text class="header-title">选择地址</text>
+      <text class="header-confirm {{hasFinish ? 'visible' : ''}}" bind:tap="{{hasFinish ? 'confirmSelection' : ''}}">确定</text>
+    </view>
+
+    <scroll-view scroll-x class="crumbs" enhanced show-scrollbar="{{false}}">
+      <view class="crumb-step" wx:for="{{textList}}" wx:key="adcode" wx:for-index="idx" wx:if="{{idx < mapLevel}}">
+        <!-- 对标 Vue: done=已走过(adcode && idx<currentIndex), cur=当前位置 -->
+        <view class="crumb-dot {{idx === currentIndex ? 'cur' : ''}} {{item.adcode && idx < currentIndex ? 'done' : ''}}" />
+        <text class="crumb-label {{idx === currentIndex ? 'cur' : ''}} {{item.adcode ? 'done' : ''}}" data-index="{{idx}}" bind:tap="{{item.adcode ? 'selectCrumb' : ''}}">{{item.adcode ? item.name : '请选择'}}</text>
+        <view wx:if="{{idx < mapLevel - 1}}" class="crumb-line {{item.adcode && idx < currentIndex ? 'done' : ''}}" />
+      </view>
+    </scroll-view>
+
+    <scroll-view scroll-y class="panel-body">
+      <view wx:if="{{requestLoading}}" class="addr-loading">
+        <view class="addr-spinner" /><text>加载中...</text>
+      </view>
+      <view wx:for="{{dataList}}" wx:key="adcode" class="panel-item {{textList[currentIndex].adcode === item.adcode ? 'sel' : ''}}" data-item="{{item}}" bind:tap="selectItem">
+        <text>{{item.name}}</text>
+        <text wx:if="{{textList[currentIndex].adcode === item.adcode}}" class="item-check">&#10003;</text>
+      </view>
+      <view wx:if="{{!requestLoading && dataList.length === 0}}" class="panel-empty">暂无数据</view>
+    </scroll-view>
+
+    <view class="panel-safe" />
+  </view>
+</view>

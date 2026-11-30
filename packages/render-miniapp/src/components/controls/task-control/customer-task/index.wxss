@@ -1,0 +1,26 @@
+.customer-task { width: 100%; }
+
+.ct-trigger {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #52c41a; border-radius: 16rpx;
+  background: #f6ffed;
+}
+
+.ct-icon { font-size: 36rpx; }
+.ct-text { flex: 1; font-size: 28rpx; color: #333; }
+
+.ct-badge {
+  font-size: 20rpx; color: #fff; background: #52c41a;
+  padding: 4rpx 12rpx; border-radius: 16rpx;
+}
+.ct-badge text { font-size: 20rpx; color: #fff; }
+
+.ct-progress {
+  margin-top: 12rpx; height: 8rpx; background: #e8e8e8;
+  border-radius: 4rpx; overflow: hidden;
+}
+.ct-progress-bar {
+  height: 100%; background: #52c41a; border-radius: 4rpx;
+  transition: width 0.3s ease;
+}

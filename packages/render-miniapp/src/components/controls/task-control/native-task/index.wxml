@@ -1,0 +1,76 @@
+<view class="native-task">
+  <!-- 触发按钮 -->
+  <view class="nt-trigger {{hasCompleted() ? 'completed' : ''}}" bind:tap="open">
+    <text class="nt-icon">{{getTaskIcon()}}</text>
+    <text class="nt-text">{{hasCompleted() ? '✅ 已完成' : (item.placeholder || '点击完成' + item.label)}}</text>
+    <text class="nt-arrow" style="color: {{getTaskColor()}}">▸</text>
+  </view>
+
+  <!-- Signature Modal -->
+  <view wx:if="{{sigVisible}}" class="nt-overlay" catch:tap="cancelSignature">
+    <view class="nt-modal-sig" catch:tap="noop">
+      <view class="nt-header">
+        <text class="nt-title">{{item.label || '手写签名'}}</text>
+        <view class="nt-close" bind:tap="cancelSignature"><text>✕</text></view>
+      </view>
+      <view class="nt-canvas-wrap">
+        <canvas
+          type="2d"
+          id="signature-canvas"
+          class="nt-canvas"
+          bind:touchstart="onCanvasTouchStart"
+          bind:touchmove="onCanvasTouchMove"
+          bind:touchend="onCanvasTouchEnd"
+          bind:ready="onCanvasReady"
+        />
+        <view wx:if="{{!hasDrawn}}" class="nt-canvas-placeholder">
+          <text>在此处签名</text>
+        </view>
+      </view>
+      <view class="nt-footer">
+        <view class="nt-btn nt-btn-clear" bind:tap="clearSignature">
+          <text>清除</text>
+        </view>
+        <view class="nt-btn" style="background: {{hasDrawn ? '#eb2f96' : '#f0f0f0'}}" bind:tap="confirmSignature">
+          <text style="color: {{hasDrawn ? '#fff' : '#ccc'}}">确认签名</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Map Modal (simulated) -->
+  <view wx:if="{{mapVisible}}" class="nt-overlay" catch:tap="confirmMap">
+    <view class="nt-modal-map" catch:tap="noop">
+      <view class="nt-header">
+        <text class="nt-title">{{item.label || '地图选点'}}</text>
+        <view class="nt-close" bind:tap="confirmMap"><text>✕</text></view>
+      </view>
+      <view class="nt-map-placeholder">
+        <text class="nt-map-icon">📍</text>
+        <text class="nt-map-text">地图选点（Demo 模拟）</text>
+        <text class="nt-map-sub">点击任意位置确认选点</text>
+      </view>
+      <view class="nt-footer">
+        <view class="nt-btn" style="background: #2f54eb" bind:tap="confirmMap">
+          <text style="color: #fff">在此位置选点</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Generic Native Modal -->
+  <view wx:if="{{nativeVisible}}" class="nt-overlay" catch:tap="cancelNative">
+    <view class="nt-modal-generic" catch:tap="noop">
+      <text class="nt-modal-icon">{{getTaskIcon()}}</text>
+      <text class="nt-modal-title">{{item.label || '原生页面任务'}}</text>
+      <text class="nt-modal-hint">（Demo 模拟：实际将拉起原生页面）</text>
+      <view class="nt-modal-tag">
+        <text>taskType: {{getTaskType()}}</text>
+      </view>
+      <view class="nt-modal-btns">
+        <view class="nt-btn-cancel" bind:tap="cancelNative"><text>取消</text></view>
+        <view class="nt-btn-confirm" bind:tap="confirmNative"><text>模拟完成</text></view>
+      </view>
+    </view>
+  </view>
+</view>

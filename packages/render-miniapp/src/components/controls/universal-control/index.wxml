@@ -1,0 +1,66 @@
+<view class="ctrl-uni">
+  <!-- switch 开关 -->
+  <view wx:if="{{controlType === 'switch'}}" class="ctrl-switch-row">
+    <text class="ctrl-switch-label">{{switchLabel}}</text>
+    <switch
+      checked="{{switchChecked}}"
+      disabled="{{field.disabled}}"
+      color="#0052D9"
+      bindchange="onSwitchChange"
+    />
+  </view>
+
+  <!-- radioGroup / checkboxGroup 平铺标签组 -->
+  <view wx:elif="{{controlType === 'radioGroup' || controlType === 'checkboxGroup'}}" class="ctrl-choice-wrap">
+    <view class="ctrl-choice-list">
+      <view
+        wx:for="{{optionsView}}"
+        wx:key="code"
+        class="ctrl-chip {{item.active ? 'is-active' : ''}} {{item.disabled || field.disabled ? 'is-disabled' : ''}}"
+        data-code="{{item.code}}"
+        data-disabled="{{item.disabled}}"
+        bindtap="onChoiceTap"
+      >
+        <text wx:if="{{controlType === 'checkboxGroup' && item.active}}">✓ </text>{{item.name}}
+      </view>
+    </view>
+    <view wx:if="{{guardError}}" class="ctrl-uni-err">{{guardError}}</view>
+  </view>
+
+  <!-- stepper 步进器 -->
+  <view wx:elif="{{controlType === 'stepper'}}" class="ctrl-stepper">
+    <view
+      class="ctrl-step-btn {{field.disabled || stepperVal <= stepperMin ? 'is-off' : ''}}"
+      bindtap="onStepMinus"
+    >−</view>
+    <view class="ctrl-step-val">{{stepperVal}}<text wx:if="{{stepperUnit}}" class="ctrl-step-unit">{{stepperUnit}}</text></view>
+    <view
+      class="ctrl-step-btn {{field.disabled || stepperVal >= stepperMax ? 'is-off' : ''}}"
+      bindtap="onStepPlus"
+    >+</view>
+  </view>
+
+  <!-- rate 星级评分 -->
+  <view wx:elif="{{controlType === 'rate'}}" class="ctrl-rate">
+    <view
+      wx:for="{{stars}}"
+      wx:key="value"
+      class="ctrl-star {{item.active ? 'is-active' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onRateTap"
+    >★</view>
+    <text wx:if="{{rateScore > 0}}" class="ctrl-rate-score">{{rateScore}} / {{rateMax}} 分</text>
+  </view>
+
+  <!-- fileUpload 通用文档附件上传 -->
+  <view wx:elif="{{controlType === 'fileUpload'}}" class="ctrl-file-wrap">
+    <view wx:for="{{files}}" wx:key="url" class="ctrl-file-row">
+      <text class="ctrl-file-name">📎 {{item.name}}</text>
+      <text wx:if="{{!field.disabled}}" class="ctrl-file-del" data-index="{{index}}" bindtap="onRemoveFile">移除</text>
+    </view>
+    <view wx:if="{{canAddFile}}" class="ctrl-file-add" bindtap="onAddFile">
+      {{busy ? '上传中...' : '+ 选择附件（≤' + maxSizeMB + 'MB，最多' + maxCount + '个）'}}
+    </view>
+    <view wx:if="{{guardError}}" class="ctrl-uni-err">{{guardError}}</view>
+  </view>
+</view>

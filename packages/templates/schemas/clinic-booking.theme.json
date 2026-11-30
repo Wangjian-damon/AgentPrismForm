@@ -1,0 +1,8 @@
+{
+  "skin": "fin-minimal",
+  "override": {
+    "brandColor": "#0284C7"
+  },
+  "formMode": "flat",
+  "showProgressBar": true
+}

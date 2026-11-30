@@ -1,0 +1,10 @@
+.ctrl-agreement { padding: 4px 0; }
+.agreement-row { display: flex; align-items: flex-start; gap: 8px; }
+.checkbox {
+  width: 20px; height: 20px; border: 2px solid #d9d9d9; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.checkbox.checked { background: #1890ff; border-color: #1890ff; }
+.check-mark { color: #fff; font-size: 14px; }
+.agreement-text { font-size: 13px; color: #666; line-height: 20px; }
+.link { color: #1890ff; }

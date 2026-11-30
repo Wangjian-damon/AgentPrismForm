@@ -1,0 +1,52 @@
+.ctrl-address { position: relative; display: flex; align-items: center; min-height: 20px; }
+.disabled { color: #999; }
+.placeholder { color: #bfbfbf; }
+
+.mask { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.5); }
+.panel {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: #fff; border-radius: 16px 16px 0 0;
+  max-height: 70vh; display: flex; flex-direction: column; overflow: hidden;
+}
+
+.panel-header { display: flex; align-items: center; justify-content: space-between; padding: 0 32rpx; height: 88rpx; flex-shrink: 0; }
+.header-cancel { font-size: 30rpx; color: rgba(0,0,0,0.65); }
+.header-title { font-size: 32rpx; font-weight: 500; }
+.header-confirm { font-size: 30rpx; color: #1677FF; visibility: hidden; }
+.header-confirm.visible { visibility: visible; }
+
+/* ─── crumbs 对标 Vue .addr-crumbs ─────────────────────── */
+.crumbs {
+  display: flex; align-items: center; padding: 12rpx 32rpx; min-height: 80rpx;
+  border-bottom: 1px solid #f1f1f1; overflow-x: auto; white-space: nowrap; flex-shrink: 0;
+}
+.crumb-step { display: inline-flex; align-items: center; flex-shrink: 0; }
+/* 对标 Vue .addr-dot: 默认实心蓝, cur+not(.done)=白底蓝边 */
+.crumb-dot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #1677FF; flex-shrink: 0; }
+.crumb-dot.cur, .crumb-dot:not(.done) { background: #fff; border: 2rpx solid #1677FF; width: 10rpx; height: 10rpx; }
+/* 对标 Vue .addr-label */
+.crumb-label { font-size: 26rpx; margin: 0 8rpx; color: rgba(0,0,0,0.35); flex-shrink: 0; max-width: 140rpx; overflow: hidden; text-overflow: ellipsis; }
+.crumb-label.done { color: rgba(0,0,0,0.85); font-weight: 500; }
+.crumb-label.cur { color: #1677FF; font-weight: 500; }
+/* 对标 Vue .addr-line */
+.crumb-line { width: 28rpx; height: 2rpx; background: #e8e8e8; flex-shrink: 0; }
+.crumb-line.done { background: #1677FF; }
+
+/* ─── body 对标 Vue .addr-body ──────────────────────────── */
+.panel-body { overflow-y: auto; flex: 1; position: relative; min-height: 120px; }
+.addr-loading {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: rgba(255,255,255,0.7); color: #1677FF; font-size: 26rpx;
+}
+.addr-spinner {
+  width: 32rpx; height: 32rpx; border: 4rpx solid #e8e8e8;
+  border-top-color: #1677FF; border-radius: 50%;
+  animation: addr-spin 0.6s linear infinite;
+}
+@keyframes addr-spin { to { transform: rotate(360deg); } }
+.panel-empty { padding: 60rpx 0; text-align: center; color: rgba(0,0,0,0.25); font-size: 28rpx; }
+.panel-item { display: flex; align-items: center; justify-content: space-between; padding: 28rpx 48rpx; font-size: 28rpx; line-height: 40rpx; color: rgba(0,0,0,0.85); }
+.panel-item.sel { color: #1677FF; font-weight: 500; }
+.item-check { font-size: 28rpx; color: #1677FF; }
+.panel-safe { height: constant(safe-area-inset-bottom); height: env(safe-area-inset-bottom); }

@@ -1,0 +1,10 @@
+.ctrl-date { display: flex; align-items: center; gap: 16rpx; flex-wrap: wrap; }
+.ctrl-date-value { font-size: 26rpx; color: #333; line-height: 40rpx; min-width: 200rpx; }
+.ctrl-date-value.placeholder { color: #bfbfbf; }
+.ctrl-date-value.disabled { color: #999; }
+.ctrl-date-sep { font-size: 24rpx; color: #999; }
+.ctrl-date-lt {
+  padding: 6rpx 18rpx; border-radius: 999rpx; font-size: 22rpx;
+  border: 1rpx solid #cbd5e1; background: #fff; color: #475569;
+}
+.ctrl-date-lt.is-active { border-color: #0052d9; background: #eef4ff; color: #0052d9; font-weight: 600; }

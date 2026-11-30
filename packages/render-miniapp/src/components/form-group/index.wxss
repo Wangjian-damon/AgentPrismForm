@@ -1,0 +1,34 @@
+.form-group {
+  margin: 0 16px 12px;
+}
+.group-header {
+  padding: 12px 0 8px;
+  display: flex;
+}
+.group-header--left {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.group-header--top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.group-title {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+}
+.group-desc {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+}
+.group-body {
+  background: var(--td-bg-color-container, #FFFFFF);
+  border-radius: var(--td-radius-large, 9px);
+  overflow: hidden;
+  padding: 0;
+}

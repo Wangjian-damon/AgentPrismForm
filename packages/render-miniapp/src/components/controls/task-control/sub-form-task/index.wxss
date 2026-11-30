@@ -1,0 +1,59 @@
+.sub-form-task { width: 100%; }
+
+.sf-trigger {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #722ed1; border-radius: 16rpx;
+  background: #f9f0ff;
+}
+.sf-trigger.completed {
+  border-color: #52c41a; background: #f6ffed;
+}
+
+.sf-icon { font-size: 36rpx; }
+.sf-text { flex: 1; font-size: 28rpx; color: #333; }
+.sf-arrow { color: #722ed1; font-size: 32rpx; font-weight: bold; }
+
+/* Overlay */
+.sf-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+  z-index: 1000;
+}
+
+.sf-modal {
+  width: 100%; max-height: 70vh;
+  background: #fff; border-radius: 32rpx 32rpx 0 0;
+  overflow: auto;
+}
+
+.sf-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 32rpx 40rpx; border-bottom: 2rpx solid #f0f0f0;
+}
+.sf-title { font-size: 32rpx; font-weight: 600; }
+.sf-close { padding: 8rpx; border: none; background: none; }
+.sf-close text { font-size: 36rpx; color: #999; }
+
+.sf-body { padding: 32rpx 40rpx; }
+
+.sf-field { margin-bottom: 28rpx; }
+.sf-field-label {
+  display: block; font-size: 26rpx; color: #666; margin-bottom: 12rpx;
+}
+.sf-field-input {
+  width: 100%; padding: 20rpx 24rpx;
+  border: 2rpx solid #d9d9d9; border-radius: 12rpx;
+  font-size: 28rpx; box-sizing: border-box;
+}
+
+.sf-footer {
+  display: flex; gap: 24rpx; padding: 32rpx 40rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+.sf-btn { flex: 1; padding: 24rpx; border-radius: 16rpx; text-align: center; }
+.sf-btn-cancel { border: 2rpx solid #d9d9d9; background: #fff; }
+.sf-btn-cancel text { font-size: 28rpx; color: #333; }
+.sf-btn-confirm { border: none; background: #722ed1; }
+.sf-btn-confirm text { font-size: 28rpx; color: #fff; }

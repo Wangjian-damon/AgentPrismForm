@@ -1,0 +1,22 @@
+<view class="form-render" data-label-align="{{labelAlign}}">
+  <view
+    wx:if="{{title}}"
+    class="form-render__header {{labelAlign === 'top' ? 'form-render__header--top' : 'form-render__header--left'}}"
+  >
+    <text class="form-render__title">{{title}}</text>
+    <text wx:if="{{description}}" class="form-render__desc">{{description}}</text>
+  </view>
+  <form-group
+    wx:for="{{groups}}"
+    wx:key="key"
+    group="{{item}}"
+    fields="{{fields}}"
+    formCore="{{formCore}}"
+    useTdShell="{{useTdShell}}"
+    labelAlign="{{labelAlign}}"
+    labelWidth="{{labelWidth}}"
+    bind:change="onFieldChange"
+    bind:linkageSearch="onLinkageSearch"
+  />
+  <slot name="footer" />
+</view>

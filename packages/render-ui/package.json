@@ -1,0 +1,23 @@
+{
+  "name": "@agentprismform/render-ui",
+  "version": "1.0.0",
+  "description": "Zero-dependency Modern Render UI kit for Vue 3 (3 skins, X-keypad, Retina signature, Review Mode, Mod-11/Luhn validators, 24 controls)",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "keywords": [
+    "vue3",
+    "mobile-form",
+    "modern-ui",
+    "zero-dependency",
+    "form-renderer"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@agentprismform/core": "^1.0.0",
+    "@agentprismform/render": "^1.0.0",
+    "vue": "^3.3.0"
+  }
+}

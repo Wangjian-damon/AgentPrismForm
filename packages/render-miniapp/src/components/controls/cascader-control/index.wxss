@@ -1,0 +1,36 @@
+.ctrl-cascader { position: relative; }
+.cascader-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 26rpx; color: #333; line-height: 40rpx;
+}
+.cascader-trigger.disabled { color: #999; }
+.cascader-trigger.placeholder { color: #bfbfbf; }
+.cascader-overlay {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 999;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+.cascader-panel {
+  width: 100%; max-height: 60vh;
+  display: flex; flex-direction: column; background: #F7F8FA;
+  border-radius: 40rpx 40rpx 0 0; overflow: hidden;
+}
+.panel-header {
+  display: flex; align-items: center; gap: 16rpx; padding: 28rpx 32rpx; background: #fff;
+}
+.panel-title { flex: 1; text-align: center; font-size: 30rpx; font-weight: 600; color: #333; }
+.panel-back, .panel-close {
+  width: 56rpx; height: 56rpx; font-size: 44rpx; color: #666; line-height: 56rpx; text-align: center;
+}
+.panel-path {
+  padding: 0 32rpx 16rpx; font-size: 24rpx; color: #1989fa; background: #fff;
+}
+.panel-body { max-height: 50vh; padding: 16rpx 24rpx 32rpx; box-sizing: border-box; }
+.option-card {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border-radius: 20rpx; padding: 28rpx 24rpx; margin-bottom: 16rpx;
+}
+.option-text { font-size: 28rpx; color: #333; }
+.option-arrow { color: #bbb; font-size: 36rpx; }
+.option-empty { text-align: center; color: #999; font-size: 26rpx; padding: 48rpx 0; }
+.safe-area-bottom { height: env(safe-area-inset-bottom); }

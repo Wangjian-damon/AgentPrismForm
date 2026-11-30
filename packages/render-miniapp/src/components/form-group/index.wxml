@@ -1,0 +1,36 @@
+<view class="form-group">
+  <view
+    wx:if="{{group.title}}"
+    class="group-header {{labelAlign === 'top' ? 'group-header--top' : 'group-header--left'}}"
+  >
+    <text class="group-title">{{group.title}}</text>
+    <text wx:if="{{group.description}}" class="group-desc">{{group.description}}</text>
+  </view>
+  <view class="group-body">
+    <block wx:if="{{!useTdShell}}">
+      <form-item
+        wx:for="{{visibleItems}}"
+        wx:key="key"
+        item="{{item}}"
+        field="{{fields[item.key]}}"
+        formCore="{{formCore}}"
+        labelAlign="{{labelAlign}}"
+        labelWidth="{{labelWidth}}"
+        bind:change="onItemChange"
+        bind:linkageSearch="onLinkageSearch"
+      />
+    </block>
+    <block wx:else>
+      <form-item-td
+        wx:for="{{visibleItems}}"
+        wx:key="key"
+        item="{{item}}"
+        field="{{fields[item.key]}}"
+        formCore="{{formCore}}"
+        labelAlign="{{labelAlign}}"
+        labelWidth="{{labelWidth}}"
+        bind:change="onItemChange"
+      />
+    </block>
+  </view>
+</view>

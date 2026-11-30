@@ -1,0 +1,27 @@
+{
+  "name": "@agentprismform/agent-plugin",
+  "version": "1.0.0",
+  "description": "AI Agent plugin for schema-driven forms: zero-dependency CLI, stdio MCP Server, Skill, SSE live-reload preview, and standalone offline HTML exporter",
+  "bin": {
+    "form-schema-agent": "bin/form-agent.cjs",
+    "form-schema-agent-mcp": "bin/form-agent-mcp.cjs",
+    "form-schema-install": "bin/install-host.cjs"
+  },
+  "files": [
+    "bin",
+    "preview",
+    "skills",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "ai-agent",
+    "skill",
+    "form-builder",
+    "form-schema"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

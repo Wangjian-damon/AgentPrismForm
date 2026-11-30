@@ -1,0 +1,104 @@
+.native-task { width: 100%; }
+
+.nt-trigger {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #fa8c16; border-radius: 16rpx;
+  background: #fff7e6;
+}
+.nt-trigger.completed {
+  border-color: #52c41a; background: #f6ffed;
+}
+
+.nt-icon { font-size: 36rpx; }
+.nt-text { flex: 1; font-size: 28rpx; color: #333; }
+.nt-arrow { font-size: 32rpx; font-weight: bold; }
+
+/* Overlay */
+.nt-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+
+/* Signature Modal */
+.nt-modal-sig {
+  width: 720rpx; background: #fff; border-radius: 24rpx; overflow: hidden;
+}
+
+.nt-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24rpx 32rpx; border-bottom: 2rpx solid #f0f0f0;
+}
+.nt-title { font-size: 30rpx; font-weight: 600; }
+.nt-close { padding: 8rpx; }
+.nt-close text { font-size: 36rpx; color: #999; }
+
+.nt-canvas-wrap {
+  position: relative; height: 400rpx;
+}
+.nt-canvas {
+  width: 100%; height: 100%; background: #fafafa;
+}
+.nt-canvas-placeholder {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.nt-canvas-placeholder text {
+  color: #ccc; font-size: 40rpx; letter-spacing: 4rpx;
+}
+
+/* Map Modal */
+.nt-modal-map {
+  width: 680rpx; background: #fff; border-radius: 24rpx; overflow: hidden;
+}
+
+.nt-map-placeholder {
+  height: 400rpx; background: #e6f7ff;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16rpx;
+}
+.nt-map-icon { font-size: 96rpx; }
+.nt-map-text { font-size: 28rpx; color: #333; }
+.nt-map-sub { font-size: 24rpx; color: #999; }
+
+/* Footer */
+.nt-footer {
+  display: flex; gap: 24rpx; padding: 24rpx 32rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+.nt-btn { flex: 1; padding: 20rpx; border-radius: 12rpx; text-align: center; }
+.nt-btn-clear { border: 2rpx solid #d9d9d9; background: #fff; }
+.nt-btn-clear text { font-size: 28rpx; color: #333; }
+.nt-footer .nt-btn text { font-size: 28rpx; }
+
+/* Generic Native Modal */
+.nt-modal-generic {
+  width: 560rpx; background: #fff; border-radius: 24rpx;
+  padding: 48rpx; text-align: center;
+}
+
+.nt-modal-icon { font-size: 80rpx; display: block; margin-bottom: 24rpx; }
+.nt-modal-title { font-size: 32rpx; font-weight: 600; display: block; margin-bottom: 16rpx; }
+.nt-modal-hint { font-size: 22rpx; color: #faad14; display: block; margin-bottom: 8rpx; }
+
+.nt-modal-tag {
+  display: inline-block; font-size: 24rpx; color: #999;
+  background: #f5f5f5; padding: 8rpx 20rpx; border-radius: 8rpx;
+  margin-bottom: 40rpx;
+}
+.nt-modal-tag text { font-size: 24rpx; color: #999; }
+
+.nt-modal-btns { display: flex; gap: 24rpx; }
+.nt-btn-cancel {
+  flex: 1; padding: 20rpx; border: 2rpx solid #d9d9d9;
+  border-radius: 12rpx; background: #fff; text-align: center;
+}
+.nt-btn-cancel text { font-size: 28rpx; color: #333; }
+.nt-btn-confirm {
+  flex: 1; padding: 20rpx; border: none; border-radius: 12rpx;
+  background: #fa8c16; text-align: center;
+}
+.nt-btn-confirm text { font-size: 28rpx; color: #fff; }

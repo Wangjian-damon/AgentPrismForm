@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "表单填写",
+  "usingComponents": {
+    "form-render": "/components/form-render-lib/form-render/index"
+  }
+}

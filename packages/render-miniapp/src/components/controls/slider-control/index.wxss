@@ -1,0 +1,5 @@
+.ctrl-slider { display: flex; align-items: center; gap: 20rpx; width: 100%; }
+.ctrl-slider-input { flex: 1; min-width: 0; }
+.ctrl-slider-value {
+  flex-shrink: 0; min-width: 56rpx; text-align: right; font-size: 26rpx; color: #333;
+}

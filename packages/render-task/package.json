@@ -1,0 +1,18 @@
+{
+  "name": "@agentprismform/render-task",
+  "version": "1.0.0",
+  "description": "Platform-agnostic external task routing contract (signature, map picker, verification, custom tasks)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@agentprismform/core": "^1.0.0"
+  }
+}

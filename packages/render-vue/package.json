@@ -1,0 +1,18 @@
+{
+  "name": "@agentprismform/render-vue",
+  "version": "1.0.0",
+  "description": "Vue 3 adapter for FormSchema dynamic form engine",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@agentprismform/core": "^1.0.0",
+    "@agentprismform/render": "^1.0.0",
+    "@agentprismform/render-task": "^1.0.0",
+    "@agentprismform/render-ui": "^1.0.0",
+    "vue": "^3.3.0"
+  }
+}

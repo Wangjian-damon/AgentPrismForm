@@ -1,0 +1,11 @@
+{
+  "component": true,
+  "usingComponents": {
+    "api-task": "./api-task/index",
+    "sub-form-task": "./sub-form-task/index",
+    "h5-jump-task": "./h5-jump-task/index",
+    "native-task": "./native-task/index",
+    "customer-task": "./customer-task/index",
+    "inline-task": "./inline-task/index"
+  }
+}

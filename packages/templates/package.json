@@ -1,0 +1,18 @@
+{
+  "name": "@agentprismform/templates",
+  "version": "1.0.0",
+  "description": "Decoupled cross-industry starter form template packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking)",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "schemas"
+  ],
+  "keywords": [
+    "form-templates",
+    "json-schema",
+    "industry-packs"
+  ],
+  "license": "MIT"
+}

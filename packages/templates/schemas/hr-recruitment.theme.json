@@ -1,0 +1,8 @@
+{
+  "skin": "bank-card",
+  "override": {
+    "brandColor": "#1E293B"
+  },
+  "formMode": "collapsible",
+  "showProgressBar": true
+}

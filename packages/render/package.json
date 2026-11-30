@@ -1,0 +1,19 @@
+{
+  "name": "@agentprismform/render",
+  "version": "1.0.0",
+  "description": "Headless multi-platform form render state, group visibility, layout & theme token bridge",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@agentprismform/core": "^1.0.0",
+    "@agentprismform/render-task": "^1.0.0"
+  }
+}

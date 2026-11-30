@@ -1,0 +1,31 @@
+.form-render {
+  background: var(--td-bg-color-page, #F3F3F3);
+  padding: 8px 0 12px;
+  box-sizing: border-box;
+}
+.form-render__header {
+  padding: 16px 16px 4px;
+  display: flex;
+}
+.form-render__header--left {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.form-render__header--top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.form-render__title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--td-text-color-primary, rgba(0, 0, 0, 0.9));
+}
+.form-render__desc {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+}

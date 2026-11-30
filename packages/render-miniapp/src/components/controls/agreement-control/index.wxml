@@ -1,0 +1,8 @@
+<view class="ctrl-agreement" catch:tap="onToggle">
+  <view class="agreement-row">
+    <view class="checkbox {{checked ? 'checked' : ''}} {{field.disabled ? 'disabled' : ''}}">
+      <text wx:if="{{checked}}" class="check-mark">✓</text>
+    </view>
+    <text class="agreement-text">{{labelText}}</text>
+  </view>
+</view>

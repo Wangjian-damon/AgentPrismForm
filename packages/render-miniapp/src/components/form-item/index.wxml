@@ -1,0 +1,109 @@
+<view
+  class="form-item {{layoutClass}} {{effectiveErrMsg || field.errMsg ? 'form-item-error' : ''}}"
+  style="--fs-label-width: {{labelWidthCss}};"
+  data-label-align="{{isTopLayout ? 'top' : 'left'}}"
+>
+  <label wx:if="{{!item.hideLabel && item.type !== 'agreement'}}" class="form-label {{item.required ? 'required' : ''}}">
+    {{item.label}}
+  </label>
+
+  <view class="form-control {{item.hideLabel || item.type === 'agreement' ? 'form-control-full' : ''}}">
+    <!-- 输入型 -->
+    <input-control
+      wx:if="{{isInput}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 选择型 -->
+    <select-control
+      wx:elif="{{isSelect}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 级联选择 -->
+    <cascader-control
+      wx:elif="{{isCascader}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 搜索型 -->
+    <search-control
+      wx:elif="{{item.type === 'search'}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 地址型 -->
+    <address-control
+      wx:elif="{{isAddress}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+      bind:linkageSearch="onLinkageSearch"
+    />
+    <!-- 协议 -->
+    <agreement-control
+      wx:elif="{{item.type === 'agreement'}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 日期 -->
+    <date-control
+      wx:elif="{{isDate}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 验证码 -->
+    <verify-code-control
+      wx:elif="{{isVerifyCode}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      formCore="{{formCore}}"
+      bind:change="onControlChange"
+    />
+    <!-- 图片上传 -->
+    <image-upload-control
+      wx:elif="{{isImageUpload}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 滑块 -->
+    <slider-control
+      wx:elif="{{isSlider}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- 通用高频控件：switch / radioGroup / checkboxGroup / stepper / rate / fileUpload -->
+    <universal-control
+      wx:elif="{{isUniversal}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      bind:change="onControlChange"
+    />
+    <!-- Task 任务 -->
+    <task-control
+      wx:elif="{{isTask}}"
+      item="{{item.raw}}"
+      field="{{field}}"
+      formCore="{{formCore}}"
+      bind:change="onControlChange"
+    />
+
+    <view wx:if="{{effectiveErrMsg || field.errMsg}}" class="form-error">{{effectiveErrMsg || field.errMsg}}</view>
+    <view wx:elif="{{item.raw.help || item.help}}" class="form-help">{{item.raw.help || item.help}}</view>
+  </view>
+
+  <!-- 右侧图标 -->
+  <view wx:if="{{item.rightIcon && !item.hideLabel}}" class="form-icon">
+    <text wx:if="{{item.rightIcon === 'arrow'}}">›</text>
+    <text wx:elif="{{item.rightIcon === 'location'}}">📍</text>
+    <text wx:elif="{{item.rightIcon === 'search'}}">🔍</text>
+  </view>
+</view>

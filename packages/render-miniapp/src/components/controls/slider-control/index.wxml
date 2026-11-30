@@ -1,0 +1,14 @@
+<view class="ctrl-slider">
+  <slider
+    class="ctrl-slider-input"
+    min="{{min}}"
+    max="{{max}}"
+    step="{{step}}"
+    value="{{localValue}}"
+    disabled="{{field.disabled}}"
+    activeColor="#1989fa"
+    bindchanging="onChanging"
+    bindchange="onChange"
+  />
+  <text class="ctrl-slider-value">{{localValue}}</text>
+</view>

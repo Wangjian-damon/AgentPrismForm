@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "form-item": "../form-item/index",
+    "form-item-td": "../../../../form-render-ui/src/miniapp/form-item/index"
+  }
+}

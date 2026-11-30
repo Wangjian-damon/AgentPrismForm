@@ -1,0 +1,11 @@
+<view class="page">
+  <form-render
+    id="prismForm"
+    schema="{{schema}}"
+    modernSkin="{{themeConfig.skin || 'fin-minimal'}}"
+    bind:submit="onFormSubmit"
+  />
+  <button type="primary" loading="{{submitting}}" bindtap="onTapSubmit">
+    {{themeConfig.submitText || '提交表单'}}
+  </button>
+</view>

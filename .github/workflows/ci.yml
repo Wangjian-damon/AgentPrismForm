@@ -1,0 +1,41 @@
+name: CI Smoke Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify Agent Plugin CLI, Data Contract, Data Hub & Offline HTML
+        run: |
+          set -euo pipefail
+          CLI="packages/agent-plugin/bin/form-agent.cjs"
+          MCP="packages/agent-plugin/bin/form-agent-mcp.cjs"
+          TMP="$(mktemp -d)"
+
+          node "$CLI" describe
+          node "$CLI" snippets > /dev/null
+          node "$CLI" schema-validate --schema packages/templates/schemas/event-registration.schema.json
+          node "$CLI" schema-contract --schema packages/templates/schemas/event-registration.schema.json --key-style snake_case --out "$TMP/contract.json" > /dev/null
+          node "$CLI" preview-html --schema packages/templates/schemas/event-registration.schema.json --theme packages/templates/schemas/event-registration.theme.json --out "$TMP/preview.html"
+          test -s "$TMP/preview.html"
+
+          echo '{"full_name":"Demo User","mobile":"13800138000","sms_code":"666888","attendee_count":2,"ticket_tier":"vip","need_invoice":false}' > "$TMP/sample.json"
+          node "$CLI" hub-ingest --schema packages/templates/schemas/event-registration.schema.json --data "$TMP/sample.json" --data-dir "$TMP/hub" --submission-id ci_smoke_1
+          node "$CLI" hub-query --form-key apf_event_registration --schema packages/templates/schemas/event-registration.schema.json --data-dir "$TMP/hub" > /dev/null
+          node "$CLI" hub-export-csv --form-key apf_event_registration --schema packages/templates/schemas/event-registration.schema.json --out "$TMP/out.csv" --data-dir "$TMP/hub"
+          test -s "$TMP/out.csv"
+          node "$CLI" release-export --schema packages/templates/schemas/event-registration.schema.json --theme packages/templates/schemas/event-registration.theme.json --out-dir "$TMP/release" > /dev/null
+          test -s "$TMP/release/form.schema.json" && test -s "$TMP/release/form.bundle.json" && test -s "$TMP/release/final.html" && test -s "$TMP/release/manifest.json"
+
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_release_export"
+          node -e "const fs = require('node:fs'); const t = require('./packages/templates'); const c = require('./packages/core'); const rt = require('./packages/render-task'); if (t.listIndustryTemplates().length < 5 || !c.FormCore || !rt || !fs.existsSync('./packages/render/dist/index.js') || !fs.existsSync('./packages/render/dist/index.d.ts')) process.exit(1);"
+          node --check examples/self-host-node-docker/server.mjs

@@ -1,0 +1,88 @@
+/* ===== 触发器 ===== */
+.ctrl-select { position: relative; }
+.trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; color: #333; line-height: 20px;
+}
+.disabled { color: #999; }
+.placeholder { color: #bfbfbf; }
+
+/* ===== 遮罩 ===== */
+.overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 999;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* ===== 底部弹窗面板 ===== */
+.panel {
+  width: 100%; max-height: 60vh;
+  display: flex; flex-direction: column;
+  background: #F7F8FA;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+
+/* ===== 头部 ===== */
+.panel-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 20px 10px;
+  flex-shrink: 0;
+}
+.panel-title {
+  font-size: 16px; font-weight: 500; color: #1A1A1A;
+}
+.panel-close {
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #999; border-radius: 50%;
+}
+.panel-close:active { background: rgba(0, 0, 0, 0.05); }
+
+/* ===== 选项列表 ===== */
+.panel-body {
+  flex: 1; overflow-y: auto;
+  box-sizing: border-box;
+  padding: 0 16px 8px;
+}
+
+/* ===== 选项卡片 ===== */
+.option-card {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+  padding: 12px; min-height: 44px;
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  margin-bottom: 8px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.option-card:last-child { margin-bottom: 0; }
+.option-card:active { background: #F5F5F5; }
+.option-card.selected {
+  border-color: #1677FF;
+  background: #E6F4FF;
+}
+
+.option-text {
+  font-size: 15px; font-weight: 400; color: #1A1A1A;
+  flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ===== 选择按钮 ===== */
+.option-btn {
+  flex-shrink: 0; margin-left: 12px;
+  padding: 6px 12px; border-radius: 8px;
+  font-size: 13px; color: #666666;
+  background: #F2F3F5;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.option-btn.btn-selected {
+  background: #1677FF;
+  color: #FFFFFF;
+}
+
+/* ===== iOS 安全区 ===== */
+.safe-area {
+  height: env(safe-area-inset-bottom, 0px);
+  flex-shrink: 0;
+}

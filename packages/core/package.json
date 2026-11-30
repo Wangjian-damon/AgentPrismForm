@@ -1,0 +1,23 @@
+{
+  "name": "@agentprismform/core",
+  "version": "1.0.0",
+  "description": "Framework-agnostic schema-driven dynamic form engine (state, validation, BFS relations, AI questionnaire)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "keywords": [
+    "form",
+    "json-schema",
+    "dynamic-form",
+    "headless",
+    "form-engine",
+    "ai-form"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

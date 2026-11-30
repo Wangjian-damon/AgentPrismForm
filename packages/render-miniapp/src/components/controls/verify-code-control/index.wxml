@@ -1,0 +1,19 @@
+<view class="ctrl-verify-wrap">
+  <view class="ctrl-verify">
+    <input
+      class="ctrl-verify-input"
+      type="number"
+      value="{{localValue}}"
+      placeholder="{{item.placeholder || '请输入验证码'}}"
+      disabled="{{field.disabled}}"
+      maxlength="{{item.props.maxlength || 6}}"
+      bindinput="onInput"
+      bindblur="onBlur"
+    />
+    <view
+      class="ctrl-verify-btn {{field.disabled || remain > 0 || sending ? 'disabled' : ''}}"
+      catchtap="onSend"
+    >{{btnLabel}}</view>
+  </view>
+  <view wx:if="{{hostError}}" class="ctrl-verify-error">{{hostError}}</view>
+</view>

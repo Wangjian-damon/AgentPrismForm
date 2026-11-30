@@ -1,0 +1,38 @@
+<view class="ctrl-select">
+  <!-- 触发器 -->
+  <view class="trigger {{field.disabled ? 'disabled' : ''}} {{displayText ? '' : 'placeholder'}}" bind:tap="togglePanel">
+    <text>{{displayText || item.placeholder || '请选择'}}</text>
+  </view>
+
+  <!-- 遮罩 + 底部弹窗 -->
+  <view wx:if="{{showPanel}}" class="overlay" bind:tap="closePanel">
+    <view class="panel" catch:tap="noop">
+      <!-- 头部 -->
+      <view class="panel-header">
+        <text class="panel-title">{{item.props.dialogTitle || '请选择'}}</text>
+        <view class="panel-close" bind:tap="closePanel">
+          <text>×</text>
+        </view>
+      </view>
+
+      <!-- 卡片式选项列表 -->
+      <scroll-view scroll-y class="panel-body">
+        <view
+          wx:for="{{options}}"
+          wx:key="code"
+          class="option-card {{item._selected ? 'selected' : ''}}"
+          data-index="{{index}}"
+          bind:tap="selectOption"
+        >
+          <text class="option-text">{{item.name}}</text>
+          <view class="option-btn {{item._selected ? 'btn-selected' : ''}}">
+            <text>{{item._selected ? '已选' : '选择'}}</text>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- iOS 安全区 -->
+      <view class="safe-area" />
+    </view>
+  </view>
+</view>

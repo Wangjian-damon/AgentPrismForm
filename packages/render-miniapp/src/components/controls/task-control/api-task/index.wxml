@@ -1,0 +1,14 @@
+<view class="api-task" bind:tap="open">
+  <view class="api-trigger {{hasCompleted() ? 'completed' : ''}} {{errorMsg ? 'error' : ''}}">
+    <text class="api-icon">{{loading ? '⏳' : (errorMsg ? '⚠️' : '🔌')}}</text>
+    <text class="api-text">
+      <text wx:if="{{loading}}">请求中...</text>
+      <text wx:elif="{{errorMsg}}">{{errorMsg}}</text>
+      <text wx:elif="{{hasCompleted()}}">✅ 已完成</text>
+      <text wx:else>{{item.placeholder || '点击获取' + item.label}}</text>
+    </text>
+    <!-- Loading spinner -->
+    <view wx:if="{{loading}}" class="api-spinner"></view>
+    <text wx:else class="api-arrow">▸</text>
+  </view>
+</view>

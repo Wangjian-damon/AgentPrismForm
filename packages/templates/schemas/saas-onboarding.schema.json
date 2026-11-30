@@ -1,0 +1,130 @@
+{
+  "version": "1.0.0",
+  "title": "SaaS 商家入驻开通申请",
+  "description": "标准 B2B 商家主体认证、结算账户与资质附件收集。",
+  "storageKey": "apf_saas_onboarding",
+  "apis": [],
+  "groups": [
+    {
+      "key": "entity_basic",
+      "title": "主体与负责人信息",
+      "items": [
+        {
+          "key": "company_name",
+          "type": "input",
+          "label": "企业全称",
+          "required": true,
+          "placeholder": "请输入营业执照上的企业全称",
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入企业全称"
+            }
+          ]
+        },
+        {
+          "key": "legal_person_id",
+          "type": "idcard",
+          "label": "负责人身份证号",
+          "required": true,
+          "placeholder": "输入18位身份证（内置Mod-11校验）",
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入身份证号"
+            }
+          ]
+        },
+        {
+          "key": "cert_validity",
+          "type": "dateRange",
+          "label": "证件有效期",
+          "required": true,
+          "props": {
+            "allowLongTerm": true,
+            "minDate": "2000-01-01",
+            "maxDate": "2050-12-31"
+          }
+        },
+        {
+          "key": "biz_scale",
+          "type": "radioGroup",
+          "label": "团队规模",
+          "initOptions": [
+            {
+              "code": "s",
+              "name": "1-50人"
+            },
+            {
+              "code": "m",
+              "name": "51-200人"
+            },
+            {
+              "code": "l",
+              "name": "200人以上"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "settlement_docs",
+      "title": "结算账户与资质附件",
+      "items": [
+        {
+          "key": "settlement_card",
+          "type": "bankCard",
+          "label": "对公/结算卡号",
+          "required": true,
+          "placeholder": "输入卡号（内置Luhn算法校验）",
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入结算卡号"
+            }
+          ]
+        },
+        {
+          "key": "expected_gmv",
+          "type": "number",
+          "label": "预计月交易额",
+          "props": {
+            "prefix": "¥",
+            "unit": "万元",
+            "min": 0,
+            "allowNegative": false
+          }
+        },
+        {
+          "key": "license_files",
+          "type": "fileUpload",
+          "label": "营业执照与资质文件",
+          "props": {
+            "maxCount": 3,
+            "maxSizeMB": 10,
+            "accept": [
+              ".pdf",
+              ".png",
+              ".jpg"
+            ]
+          }
+        },
+        {
+          "key": "service_agreement",
+          "type": "agreement",
+          "label": "商家入驻协议",
+          "required": true,
+          "props": {
+            "text": "我已阅读并同意《平台服务协议》与《隐私政策》"
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "请先阅读并同意协议"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

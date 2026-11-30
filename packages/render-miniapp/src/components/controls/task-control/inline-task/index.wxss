@@ -1,0 +1,56 @@
+.inline-task { width: 100%; }
+
+.il-trigger {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid #595959; border-radius: 16rpx;
+  background: #fafafa;
+}
+.il-trigger.completed {
+  border-color: #52c41a; background: #f6ffed;
+}
+
+.il-icon { font-size: 36rpx; }
+.il-text { flex: 1; font-size: 28rpx; color: #333; }
+
+.il-badge {
+  font-size: 20rpx; color: #fff; background: #595959;
+  padding: 4rpx 12rpx; border-radius: 16rpx;
+}
+.il-badge text { font-size: 20rpx; color: #fff; }
+
+/* Overlay */
+.il-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+
+.il-modal {
+  width: 560rpx; background: #fff; border-radius: 24rpx;
+  padding: 48rpx; text-align: center;
+}
+
+.il-modal-icon { font-size: 80rpx; display: block; margin-bottom: 24rpx; }
+.il-modal-title { font-size: 32rpx; font-weight: 600; display: block; margin-bottom: 16rpx; }
+
+.il-modal-url {
+  font-size: 24rpx; color: #999; word-break: break-all;
+  margin-bottom: 16rpx; background: #f5f5f5; padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+}
+.il-modal-url text { font-size: 24rpx; color: #999; }
+
+.il-modal-hint {
+  font-size: 22rpx; color: #faad14; display: block; margin-bottom: 40rpx;
+}
+
+.il-modal-btns {
+  display: flex; gap: 24rpx;
+}
+.il-btn { flex: 1; padding: 20rpx; border-radius: 16rpx; text-align: center; }
+.il-btn-cancel { border: 2rpx solid #d9d9d9; background: #fff; }
+.il-btn-cancel text { font-size: 28rpx; color: #333; }
+.il-btn-confirm { border: none; background: #595959; }
+.il-btn-confirm text { font-size: 28rpx; color: #fff; }

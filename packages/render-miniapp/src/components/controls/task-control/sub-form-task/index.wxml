@@ -1,0 +1,45 @@
+<view class="sub-form-task">
+  <!-- 触发按钮 -->
+  <view class="sf-trigger {{hasCompleted() ? 'completed' : ''}}" bind:tap="open">
+    <text class="sf-icon">📋</text>
+    <text class="sf-text">{{hasCompleted() ? '✅ 已完成' : (item.placeholder || '点击填写子表单')}}</text>
+    <text class="sf-arrow">▸</text>
+  </view>
+
+  <!-- Modal 弹窗 -->
+  <view wx:if="{{visible}}" class="sf-overlay" catch:tap="cancel">
+    <view class="sf-modal" catch:tap="noop">
+      <!-- Header -->
+      <view class="sf-header">
+        <text class="sf-title">{{item.label || '子表单'}}</text>
+        <view class="sf-close" bind:tap="cancel">
+          <text>✕</text>
+        </view>
+      </view>
+
+      <!-- Body -->
+      <view class="sf-body">
+        <view wx:for="{{getFieldConfig()}}" wx:key="key" class="sf-field">
+          <text class="sf-field-label">{{item.label}}</text>
+          <input
+            class="sf-field-input"
+            value="{{mockFields[item.key] || ''}}"
+            placeholder="{{item.placeholder}}"
+            data-key="{{item.key}}"
+            bind:input="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <!-- Footer -->
+      <view class="sf-footer">
+        <view class="sf-btn sf-btn-cancel" bind:tap="cancel">
+          <text>取消</text>
+        </view>
+        <view class="sf-btn sf-btn-confirm" bind:tap="confirm">
+          <text>确认</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+.ctrl-verify-wrap { width: 100%; }
+.ctrl-verify { display: flex; align-items: center; gap: 16rpx; width: 100%; }
+.ctrl-verify-input {
+  flex: 1; min-width: 0; font-size: 26rpx; color: #333; line-height: 40rpx;
+}
+.ctrl-verify-btn { flex-shrink: 0; color: #1989fa; font-size: 26rpx; line-height: 40rpx; }
+.ctrl-verify-btn.disabled { color: #bfbfbf; }
+.ctrl-verify-error { font-size: 22rpx; color: #e74c3c; margin-top: 8rpx; }

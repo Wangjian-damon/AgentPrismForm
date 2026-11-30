@@ -1,0 +1,29 @@
+<view class="h5jump-task">
+  <!-- 触发按钮 -->
+  <view class="h5-trigger {{hasCompleted() ? 'completed' : ''}}" bind:tap="open">
+    <text class="h5-icon">🌐</text>
+    <text class="h5-text">{{hasCompleted() ? '✅ 已完成' : (item.placeholder || '点击跳转 H5 页面')}}</text>
+    <view class="h5-badge"><text>H5</text></view>
+    <text class="h5-arrow">▸</text>
+  </view>
+
+  <!-- 确认弹窗 -->
+  <view wx:if="{{showConfirm}}" class="h5-overlay" catch:tap="cancel">
+    <view class="h5-modal" catch:tap="noop">
+      <text class="h5-modal-icon">🌐</text>
+      <text class="h5-modal-title">即将跳转到外部页面</text>
+      <view class="h5-modal-url">
+        <text>{{getH5Url()}}</text>
+      </view>
+      <text class="h5-modal-hint">（Demo 模拟：实际将打开外部链接）</text>
+      <view class="h5-modal-btns">
+        <view class="h5-btn h5-btn-cancel" bind:tap="cancel">
+          <text>取消</text>
+        </view>
+        <view class="h5-btn h5-btn-confirm" bind:tap="confirm">
+          <text>确认跳转</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "title": "产品体验调研与问题反馈",
+  "description": "您的真实反馈将帮助我们持续优化产品体验。",
+  "storageKey": "apf_nps_feedback",
+  "apis": [],
+  "groups": [
+    {
+      "key": "rating_group",
+      "title": "综合评价",
+      "items": [
+        {
+          "key": "overall_score",
+          "type": "rate",
+          "label": "整体满意度评分",
+          "required": true,
+          "props": {
+            "max": 5
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "请先打分"
+            }
+          ]
+        },
+        {
+          "key": "feedback_type",
+          "type": "radioGroup",
+          "label": "反馈类型",
+          "required": true,
+          "initOptions": [
+            {
+              "code": "bug",
+              "name": "功能异常"
+            },
+            {
+              "code": "ux",
+              "name": "体验建议"
+            },
+            {
+              "code": "feature",
+              "name": "新需求"
+            }
+          ]
+        },
+        {
+          "key": "highlights",
+          "type": "checkboxGroup",
+          "label": "您最认可的方面",
+          "initOptions": [
+            {
+              "code": "speed",
+              "name": "响应速度快"
+            },
+            {
+              "code": "ui",
+              "name": "界面美观"
+            },
+            {
+              "code": "mobile",
+              "name": "移动端顺手"
+            },
+            {
+              "code": "ai",
+              "name": "AI 辅助高效"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "detail_group",
+      "title": "详细说明与截图",
+      "items": [
+        {
+          "key": "detail_desc",
+          "type": "textarea",
+          "label": "详细描述",
+          "required": true,
+          "placeholder": "请描述您遇到的问题或优化建议",
+          "props": {
+            "maxlength": 500
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "请填写反馈详情"
+            }
+          ]
+        },
+        {
+          "key": "screenshots",
+          "type": "imageUpload",
+          "label": "问题截图（可选）",
+          "props": {
+            "maxCount": 3,
+            "maxSizeMB": 5,
+            "accept": [
+              ".png",
+              ".jpg",
+              ".jpeg"
+            ]
+          }
+        },
+        {
+          "key": "contact_phone",
+          "type": "phone",
+          "label": "回访手机号（可选）",
+          "placeholder": "方便工程师与您跟进处理进展"
+        }
+      ]
+    }
+  ]
+}

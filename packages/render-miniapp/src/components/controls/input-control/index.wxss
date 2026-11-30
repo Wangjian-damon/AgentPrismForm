@@ -1,0 +1,9 @@
+.ctrl-input-row { display: flex; align-items: center; gap: 10rpx; width: 100%; }
+.ctrl-affix { flex-shrink: 0; font-size: 26rpx; color: #64748b; }
+.ctrl-input {
+  flex: 1; min-width: 0; width: 100%; padding: 0; font-size: 13px; border: none; outline: none;
+  background: transparent; color: #333; line-height: 20px;
+  word-break: break-all; white-space: normal; overflow-wrap: break-word;
+}
+.ctrl-input[disabled] { color: #999; }
+.ctrl-textarea { min-height: 60px; padding: 4px 0; }

@@ -1,0 +1,17 @@
+{
+  "component": true,
+  "usingComponents": {
+    "input-control": "../controls/input-control/index",
+    "select-control": "../controls/select-control/index",
+    "cascader-control": "../controls/cascader-control/index",
+    "search-control": "../controls/search-control/index",
+    "address-control": "../controls/address-control/index",
+    "agreement-control": "../controls/agreement-control/index",
+    "date-control": "../controls/date-control/index",
+    "verify-code-control": "../controls/verify-code-control/index",
+    "image-upload-control": "../controls/image-upload-control/index",
+    "slider-control": "../controls/slider-control/index",
+    "universal-control": "../controls/universal-control/index",
+    "task-control": "../controls/task-control/index"
+  }
+}

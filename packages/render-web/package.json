@@ -1,0 +1,23 @@
+{
+  "name": "@agentprismform/render-web",
+  "version": "1.0.0",
+  "description": "Zero-dependency React 18 Web & WebView renderer for FormSchema (Modern skins, Review Mode, telemetry, 24 controls, Mod-11/Luhn validators)",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "files": [
+    "src"
+  ],
+  "keywords": [
+    "react",
+    "webview",
+    "form-renderer",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@agentprismform/core": "^1.0.0",
+    "@agentprismform/render": "^1.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "version": "1.0.0",
+  "title": "线上门诊预约登记表",
+  "description": "提前完成实名预检登记，减少现场排队等候时间。",
+  "storageKey": "apf_clinic_booking",
+  "apis": [],
+  "groups": [
+    {
+      "key": "patient_info",
+      "title": "就诊人实名信息",
+      "items": [
+        {
+          "key": "patient_name",
+          "type": "input",
+          "label": "就诊人姓名",
+          "required": true,
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入就诊人姓名"
+            }
+          ]
+        },
+        {
+          "key": "patient_idcard",
+          "type": "idcard",
+          "label": "身份证号",
+          "required": true,
+          "placeholder": "用于医院实名建档（Mod-11校验）",
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入身份证号"
+            }
+          ]
+        },
+        {
+          "key": "patient_mobile",
+          "type": "phone",
+          "label": "通知手机号",
+          "required": true,
+          "rules": [
+            {
+              "type": "required",
+              "message": "请输入手机号"
+            },
+            {
+              "type": "regex",
+              "regex": "^1[3-9]\\d{9}$",
+              "message": "请输入11位有效手机号"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "visit_plan",
+      "title": "预约科室与时间",
+      "items": [
+        {
+          "key": "department",
+          "type": "radioGroup",
+          "label": "预约科室",
+          "required": true,
+          "initOptions": [
+            {
+              "code": "internal",
+              "name": "普通内科"
+            },
+            {
+              "code": "dental",
+              "name": "口腔科"
+            },
+            {
+              "code": "derma",
+              "name": "皮肤科"
+            },
+            {
+              "code": "checkup",
+              "name": "健康体检"
+            }
+          ]
+        },
+        {
+          "key": "visit_date",
+          "type": "date",
+          "label": "期望就诊日期",
+          "required": true,
+          "props": {
+            "minDate": "2026-01-01",
+            "maxDate": "2027-12-31"
+          }
+        },
+        {
+          "key": "use_insurance",
+          "type": "switch",
+          "label": "使用医保结算",
+          "props": {
+            "activeText": "医保结算",
+            "inactiveText": "自费结算"
+          }
+        },
+        {
+          "key": "symptom_note",
+          "type": "textarea",
+          "label": "症状简述（可选）",
+          "placeholder": "请简述主要不适或既往过敏史",
+          "props": {
+            "maxlength": 300
+          }
+        },
+        {
+          "key": "clinic_consent",
+          "type": "agreement",
+          "label": "预约须知",
+          "required": true,
+          "props": {
+            "text": "我已阅读并同意《线上预约挂号须知》"
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "请确认预约须知"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<view class="ctrl-upload-wrap">
+  <view class="ctrl-upload">
+    <view wx:for="{{urls}}" wx:key="*this" class="ctrl-upload-thumb">
+      <image src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="onPreview" />
+      <view
+        wx:if="{{!field.disabled}}"
+        class="ctrl-upload-remove"
+        data-index="{{index}}"
+        catchtap="onRemove"
+      >×</view>
+    </view>
+    <view wx:if="{{canAdd}}" class="ctrl-upload-add" bindtap="onAdd">
+      <text>+</text>
+      <text class="ctrl-upload-hint">{{busy ? '…' : item.placeholder || '上传'}}</text>
+    </view>
+  </view>
+  <view wx:if="{{hostError}}" class="ctrl-upload-error">{{hostError}}</view>
+</view>

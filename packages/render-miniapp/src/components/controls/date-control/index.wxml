@@ -1,0 +1,32 @@
+<view class="ctrl-date">
+  <block wx:if="{{isRange}}">
+    <picker mode="date" fields="{{pickerFields}}" start="{{minDate}}" end="{{maxDate}}" value="{{rangeStart}}" disabled="{{field.disabled}}" bindchange="onStartChange">
+      <view class="ctrl-date-value {{!rangeStart ? 'placeholder' : ''}} {{field.disabled ? 'disabled' : ''}}">
+        {{rangeStart || '开始日期'}}
+      </view>
+    </picker>
+    <text class="ctrl-date-sep">至</text>
+    <picker mode="date" fields="{{pickerFields}}" start="{{minDate}}" end="{{maxDate}}" value="{{rangeEnd === 'long_term' ? '' : rangeEnd}}" disabled="{{field.disabled}}" bindchange="onEndChange">
+      <view class="ctrl-date-value {{!rangeEnd ? 'placeholder' : ''}} {{field.disabled ? 'disabled' : ''}}">
+        {{rangeEnd === 'long_term' ? '长期' : (rangeEnd || '结束日期')}}
+      </view>
+    </picker>
+    <view
+      wx:if="{{allowLongTerm}}"
+      class="ctrl-date-lt {{rangeEnd === 'long_term' ? 'is-active' : ''}}"
+      bindtap="onToggleLongTerm"
+    >长期</view>
+  </block>
+  <block wx:else>
+    <picker mode="date" fields="{{pickerFields}}" start="{{minDate}}" end="{{maxDate}}" value="{{singleValue === 'long_term' ? '' : singleValue}}" disabled="{{field.disabled}}" bindchange="onSingleChange">
+      <view class="ctrl-date-value {{!singleValue ? 'placeholder' : ''}} {{field.disabled ? 'disabled' : ''}}">
+        {{singleValue === 'long_term' ? '长期' : (singleValue || item.placeholder || '请选择日期')}}
+      </view>
+    </picker>
+    <view
+      wx:if="{{allowLongTerm}}"
+      class="ctrl-date-lt {{singleValue === 'long_term' ? 'is-active' : ''}}"
+      bindtap="onToggleLongTerm"
+    >长期</view>
+  </block>
+</view>

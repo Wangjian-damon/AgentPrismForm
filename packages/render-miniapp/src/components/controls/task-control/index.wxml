@@ -1,0 +1,44 @@
+<view class="task-control">
+  <!-- SubForm 子表单 -->
+  <sub-form-task
+    wx:if="{{taskCategory === 'subForm'}}"
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+  <!-- H5 跳转 -->
+  <h5-jump-task
+    wx:elif="{{taskCategory === 'h5'}}"
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+  <!-- Native 原生 -->
+  <native-task
+    wx:elif="{{taskCategory === 'native'}}"
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+  <!-- API 接口 -->
+  <api-task
+    wx:elif="{{taskCategory === 'api'}}"
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+  <!-- Customer SDK -->
+  <customer-task
+    wx:elif="{{taskCategory === 'customer'}}"
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+  <!-- Inline 内联（默认兜底） -->
+  <inline-task
+    wx:else
+    item="{{item}}"
+    field="{{field}}"
+    bind:complete="onComplete"
+  />
+</view>
