@@ -2,6 +2,18 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.0.0 (2026-11-30)
+
+### 新增（双轨对话与多模态拍照智填引擎 + 实时 Agent 收数闭环）
+- **全新第 10 个包 — `@agentprismform/intent-fill`（模型无关实时智填运行时）**：
+  - **共享确定性内核**：围绕真实 `FormCore` 无侵入扩展 Revision-Ticket 并发防覆写锁、同句两趟 BFS 条件显隐解锁、确定性 `FillPlanner`（自动识别短表/分岔表/长表、裁剪字段统计与快捷芯片）、版本化 `DictionaryMatcher`（原话暂存、多候选消歧与过期令牌拦截）以及 **主权红线护栏**（协议勾选、手写签名、附件上传与验证码严禁由模型自动代填）。
+  - **1ms 确定性快通道**：单值选项、开关、中文/阿拉伯数字及纯手机号/邮箱约 1ms 零模型瞬时直出，复杂多子句自然交给本地/端侧小模型。
+  - **本地/端侧小模型与多模态拍照识别适配器**：内置 `createOllamaIntentAdapter`、`createOpenAICompatibleIntentAdapter`、`createHttpIntentAdapter` 以及 1 函数端侧原生桥接 `createOnDeviceBridgeAdapter`（`invoke` + `invokeVision`，面向 iOS MLX Swift / Android MNN / WebGPU），支持 `buildSliceJsonSchema` 受约束解码与 `extractFromImage` 名片/聊天截图一键识图成卡。
+  - **100% 零 Node 依赖的 `@agentprismform/intent-fill/browser` 子入口**：同时提供 Node（`.`）与浏览器/手机 WebView/React Native（`./browser`）的 ESM/CJS 双格式与 `.d.ts` 类型声明，并通过零 `node:*` 静态门禁。
+- **`@agentprismform/agent-plugin` 升级至 25 个 MCP 工具（新增 5 个实时 Agent 收数工具）**：
+  - 新增 `form_intake_start`、`form_intake_turn`（支持 0ms Agent 结构化 `patch`/`mentions`、口语原话 `text` 与名片/截图 `imagePath`/`imageBase64` 三路输入）、`form_intake_confirm`、`form_intake_status`（默认 PII 脱敏与 `handoffRecommended` 接棒信号）与 `form_intake_finalize`（fail-closed 终局封箱输出 `SubmissionEnvelope`）。
+  - 与 C 端实时成卡签收界面共享同一持久化会话，打通 **Agent 对话收齐 → 人类核对签名** 的无缝接棒体验。
+
 ## v1.4.0 (2026-11-30)
 
 ### 新增（Agent-First 闭环交付）

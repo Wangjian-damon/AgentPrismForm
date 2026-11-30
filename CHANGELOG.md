@@ -2,6 +2,18 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.0.0 (2026-11-30)
+
+### Added (Dual-Track Conversational & Multimodal Intent-Fill + Agent Real-Time Intake)
+- **New 10th Package — `@agentprismform/intent-fill` (Model-Agnostic Intent-to-Form Runtime)**:
+  - **Shared Deterministic Core**: Wraps real `FormCore` without modifying its semantics, adding Revision-Ticket concurrency race protection, two-pass same-sentence BFS conditional reveal, deterministic `FillPlanner` (auto-detecting `micro` / `branching` / `multi-beat` + pruned field counts + quick chips), versioned `DictionaryMatcher` (verbatim mention capture, multi-candidate disambiguation & stale token rejection), and **sovereign red lines** (`agreement`, `signature`, `imageUpload`, `verifyCode` are strictly non-extractable).
+  - **1ms Deterministic Fast-Path**: Intercepts unambiguous short answers (single option labels, switches, Chinese/Arabic numerals, pure phone/email) in ~1ms with zero LLM calls while routing rich multi-clause sentences to the configured SLM/LLM adapter.
+  - **Local / On-Device & Multimodal Vision Adapters**: Built-in `createOllamaIntentAdapter`, `createOpenAICompatibleIntentAdapter`, `createHttpIntentAdapter`, and 1-function `createOnDeviceBridgeAdapter` (`invoke` + `invokeVision` for iOS MLX Swift / Android MNN / WebGPU WebLLM), plus `buildSliceJsonSchema` for constrained decoding and `extractFromImage` for direct business-card / chat-screenshot-to-card extraction.
+  - **100% Zero-Node `@agentprismform/intent-fill/browser` Export**: Ships dual ESM/CJS + `.d.ts` for both Node (`.`) and browser/mobile WebView/React Native (`./browser`) with a static zero-`node:*` import gate.
+- **25 MCP Tools in `@agentprismform/agent-plugin` (+5 Real-Time Agent Intake Tools)**:
+  - Added `form_intake_start`, `form_intake_turn` (supporting direct 0ms Agent `patch`/`mentions`, raw speech/text via Fast-Path or local SLM, AND `imagePath`/`imageBase64` multimodal vision extraction), `form_intake_confirm`, `form_intake_status` (PII-masked summary + `handoffRecommended`), and `form_intake_finalize` (fail-closed `FormCore` gate emitting a standard `SubmissionEnvelope`).
+  - Shared persisted session store enables seamless **Agent → Human Handoff** (Agent collects conversational fields in chat, human reviews the live Pass Card and completes sovereign agreement + handwritten signature).
+
 ## v1.4.0 (2026-11-30)
 
 ### Added (Agent-First Closed-Loop Delivery)

@@ -1,9 +1,9 @@
 # AgentPrismForm（与 Agent 共生的跨端表单引擎）
 
-[![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平: Vue 3 · React 18 · 微信小程序](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
+[![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 25](https://img.shields.io/badge/MCP_Tools-25-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平+端侧智填: Vue 3 · React 18 · 小程序 · SLM](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3%2B%E7%AB%AF%E4%BE%A7%E6%99%BA%E5%A1%AB-Vue%20%7C%20React%20%7C%20Miniapp%20%7C%20SLM-0ea5e9.svg)
 
 > **语言**：[English](./README.md) | **简体中文**  
-> **不另起低代码拖拉拽炉灶，与 AI Agent 原生共生：自然语言描述 → 串联澄清（含字段键规范与语言） → 确定性生成与无头自测 → 折射至全端渲染与数据中心。**  
+> **与 AI Agent 共生 · 零画布 · 实时对话/多模态拍照智填 · 一处定义，全端折射。**  
 > [在线折射展台（中/英切换）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入与自部署示例](./examples/README.zh-CN.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
 
 <p align="center"><img src="./docs/assets/showcase-prism-zh.png" alt="AgentPrismForm 纯渲染折射展台（中文）" width="880" /></p>
@@ -12,17 +12,20 @@
 |:---:|:---:|
 | <img src="./docs/assets/preview-live-sse-zh.png" alt="AgentPrismForm 调试预览态（中文）" width="360" /> | <img src="./docs/assets/preview-final-mode-zh.png" alt="AgentPrismForm 定稿成品态（中文）" width="360" /> |
 
-**AgentPrismForm** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI Agent 时代设计的**框架无关表单内核与三端渲染引擎**：宿主 Agent（Antigravity / DeepSeek-Harness / Claude Code / Cursor）负责理解需求、串联澄清（含后端字段键与语言偏好）并增量追改；本引擎通过零外部依赖的 **20 个 MCP 工具 + CLI + 无头 `FormCore` 自测门禁** 确定性产出 `FormSchema`，自动派生数据契约，一键折射至 **Vue 3 Modern H5 / React 18 WebView / 微信小程序原生 / 零调试栏定稿单文件 HTML**（内置 `zh-CN` / `en-US` 一键切换），支持 `form_scaffold_host` 直接把可运行页面落入业务工程，并通过本地 **Data Hub**（幂等 JSONL 收件箱、中文表头 CSV 导出与 HMAC-SHA256 签名 `WebhookSink`）完成数据流转。
+**AgentPrismForm v2.0** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI Agent 时代设计的**框架无关表单内核与双轨智填引擎**——在同一套确定性 `FormCore` 之上同时承接：
+1. **Agent-First 造表与交付闭环（20 工具）**：宿主 Agent 理解需求、串联澄清、原子增量编辑 `FormSchema` 与无头自测，一键折射至 **Vue 3 / React 18 / 微信小程序原生 / 零调试栏定稿单文件 HTML** 并通过 Data Hub 流转数据；
+2. **实时对话与多模态拍照智填闭环（`@agentprismform/intent-fill` + 5 个 `form_intake_*` MCP 工具）**：既支持 AI Agent 在实时对话中替用户收齐强约束数据，也支持终端用户一句话/语音/拍名片与聊天截图直出卡片，内置 **1ms 确定性快通道**、两趟 BFS 同句联动、**协议/签名主权红线**、版本号防并发覆写、无缝 **Agent → 人类签收接棒** 与 **100% 零 Node 依赖的 `./browser` 端侧导出**（直通手机 WebView / React Native / WebGPU 端侧小模型）。
 
 ## 为什么选择 AgentPrismForm？
 
-我们不重造沉重的网页低代码画布，也不让大模型每次修改都盲目重写脆弱的 JSX。**AgentPrismForm** 将对话式 Agent 澄清与确定性跨端表单内核合二为一：
+我们不重造沉重的网页低代码画布，也不让大模型每次修改都盲目重写脆弱的 JSX。**AgentPrismForm** 将对话式 Agent 澄清、实时智填收数与确定性跨端表单内核合二为一：
 
 ```mermaid
 flowchart LR
-  U["自然语言描述 / PRD 文档"] --> A["AI Agent（先澄清 Skill + 20 个 MCP 工具）"]
-  A -->|"schema-init / schema-patch / selftest"| B["单一真相 FormSchema + ThemeConfig（中/英双语）"]
+  U["语音 / 拍名片截图 / PRD 文档"] --> A["AI Agent（先澄清 Skill + 25 个 MCP 工具）"]
+  A -->|"schema-patch / selftest / intake-turn"| B["单一真相 FormSchema + ThemeConfig（中/英双语）"]
   B --> C["@agentprismform/core（FormCore + 安全表达式 + BFS 联动）"]
+  C --> D0["@agentprismform/intent-fill（1ms 快通道 + 本地/端侧 SLM 与多模态视觉）"]
   C --> D1["Vue 3 Modern H5（零第三方 UI 依赖）"]
   C --> D2["React 18 Web / WebView（零第三方 UI 依赖）"]
   C --> D3["微信小程序原生 WXML"]
@@ -33,7 +36,8 @@ flowchart LR
 
 | 能力维度 | AgentPrismForm | 传统 Web 表单库 | Prompt 直出 JSX 的 AI 生成器 |
 |---|---|---|---|
-| **AI Agent MCP + 原子 Patch + Diff 守卫** | 原生内置（20 个零依赖工具） | 无 | 全文件覆盖重写，易改坏联动 |
+| **AI Agent MCP + 原子 Patch + Diff 守卫** | 原生内置（25 个零依赖工具） | 无 | 全文件覆盖重写，易改坏联动 |
+| **实时 Agent 收数与多模态拍照/语音智填** | 原生内置（`@agentprismform/intent-fill`，1ms 快通道、本地/端侧 SLM 与视觉、主权红线） | 无 | 缺乏确定性校验的聊天套壳 |
 | **无头运行时自测门禁（`selftest`）** | 真实 `FormCore` 断言验收 | 需手写单测 | 无 |
 | **真正三端齐平（Vue / React / 小程序）** | 原生 WXML + WebView + H5 | 仅限 Web | 仅限 Web |
 | **零重型 UI 库绑定** | 0 第三方 UI 依赖 | 常绑定 AntD / MUI | 常绑定 Tailwind / Shadcn |
@@ -49,12 +53,13 @@ flowchart LR
 
 | 包名 | 说明 |
 |---|---|
-| `@agentprismform/agent-plugin` | **【主入口】** 零依赖 AI Agent 插件（CLI + 20 工具 MCP Server + Skill + SSE 热刷新 + 自动探测宿主 `scaffold-host` + 独立 HTML 导出与可选 `submitUrl` 出口） |
+| `@agentprismform/agent-plugin` | **【主入口】** 零依赖 AI Agent 插件（CLI + 25 工具 MCP Server + Skill + SSE 热刷新 + 自动探测宿主 `scaffold-host` + 实时收数 `form_intake_*` + 独立 HTML 导出） |
 
-### Agent 自动选用的三端运行时（每端仅 1 个包，自动拉取底层依赖）
+### Agent 自动选用的三端与智填运行时（按目标仅装 1 个包）
 
 | 包名 | 说明 |
 |---|---|
+| `@agentprismform/intent-fill` | 模型无关实时对话与多模态拍照智填引擎：1ms 快通道、本地 Ollama / OpenAI-compat / 端侧 1 函数原生桥接、两趟 BFS 联动、协议签名主权红线、零 Node `./browser` 导出 |
 | `@agentprismform/render-vue` | Vue 3 单包开箱 `<PrismForm>` 渲染器与 `createFetchHostHandlers`（Agent 识别到 Vue 3 工程时自动选用） |
 | `@agentprismform/render-web` | React 18 单包开箱 `<PrismForm>` 渲染器，完整中英双语（Agent 识别到 React 工程时自动选用） |
 | `@agentprismform/render-miniapp` | 微信小程序单包原生 WXML/WXSS 渲染器（24 控件、增量 `setData` diff，Agent 识别到小程序工程时自动选用） |
@@ -97,20 +102,23 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
 
 ### 5 行代码开箱接入（每端只需安装 1 个包）
 
-全部 9 个包均已正式上架 npm（[@agentprismform/*](https://www.npmjs.com/org/agentprismform)），提供 **ESM/CJS 双格式 `dist/` + `.d.ts` 类型 + Sigstore 溯源签名**：
+全部 10 个包均已正式上架 npm（[@agentprismform/*](https://www.npmjs.com/org/agentprismform)），提供 **ESM/CJS 双格式 `dist/` + `.d.ts` 类型 + Sigstore 溯源签名**：
 
 ```bash
 # 1. 一条命令免全局安装 AI Agent 插件（自动持久化，不惧 npx 缓存清理）：
 npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
 #    （同时支持 --host deepseek-harness | claude | cursor | all）
 
-# 2. Vue 3 业务工程 — 只装 1 个包 + 1 行样式引入 + <PrismForm> 开箱组件：
+# 2. 对话与多模态拍照智填引擎（Node / 浏览器 / 手机 WebView / 端侧小模型）：
+npm install @agentprismform/intent-fill
+
+# 3. Vue 3 业务工程 — 只装 1 个包 + 1 行样式引入 + <PrismForm> 开箱组件：
 npm install @agentprismform/render-vue
 
-# 3. React 18 业务工程 — 只装 1 个包 + 0 样式引入 + <PrismForm>（完整中英双语）：
+# 4. React 18 业务工程 — 只装 1 个包 + 0 样式引入 + <PrismForm>（完整中英双语）：
 npm install @agentprismform/render-web
 
-# 4. 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
+# 5. 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
 npm install @agentprismform/core @agentprismform/render
 ```
 
@@ -133,7 +141,7 @@ export default () => <PrismForm bundle={bundle} locale="zh-CN" hostHandlers={han
 
 ## Open-Core 开放扩展能力（`SubmissionSinkAdapter`）
 
-所有核心运行时、三端渲染器、20 个 MCP 工具、中英双语 i18n、数据契约派生、`OutputMapping`、本地 JSONL Data Hub、中文脱敏 CSV 导出与签名 `WebhookSink` 均采用 **100% MIT 协议开源**。企业私有连接器（CRM / ERP / OA / SaaS）可直接基于零依赖的 `SubmissionSinkAdapter` 接口无侵入扩展。
+所有核心运行时、智填引擎、三端渲染器、25 个 MCP 工具、中英双语 i18n、数据契约派生、`OutputMapping`、本地 JSONL Data Hub、中文脱敏 CSV 导出与签名 `WebhookSink` 均采用 **100% MIT 协议开源**。企业私有连接器（CRM / ERP / OA / SaaS）可直接基于零依赖的 `SubmissionSinkAdapter` 接口无侵入扩展。
 
 ## 开源协议
 

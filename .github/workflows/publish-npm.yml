@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
-      - name: Publish all 9 @agentprismform/* packages in dependency order
+      - name: Publish all 10 @agentprismform/* packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
@@ -30,7 +30,7 @@ jobs:
             echo "Missing NPM_TOKEN secret. Add NPM_TOKEN in GitHub Repository Settings -> Secrets -> Actions, or run with dry_run=true."
             exit 1
           fi
-          ORDER=(core render-task render render-ui render-vue render-web render-miniapp templates agent-plugin)
+          ORDER=(core intent-fill render-task render render-ui render-vue render-web render-miniapp templates agent-plugin)
           for pkg in "${ORDER[@]}"; do
             echo "=== Publishing packages/$pkg ==="
             if [ "$DRY_RUN" = "true" ]; then
