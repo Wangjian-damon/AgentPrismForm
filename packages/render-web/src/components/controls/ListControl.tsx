@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { getSubItems } from '../../helpers'
+import { useWebMessages } from '../../i18n'
 import InputControl from './InputControl'
 import SelectControl from './SelectControl'
 import DateControl from './DateControl'
@@ -21,11 +22,12 @@ interface ControlProps {
  * 支持添加/删除行，每行渲染 subItems 定义的字段。
  */
 export default function ListControl({ item, field, onChange }: ControlProps) {
+  const msg = useWebMessages()
   const subItems = getSubItems(item)
   const listMeta = item.listMeta || {}
   const minItems = listMeta.minItems || 1
   const maxItems = listMeta.maxItems || 99
-  const addText = listMeta.addButtonText || '+ 添加'
+  const addText = listMeta.addButtonText || msg.listAddDefault
   const removable = listMeta.removable !== false
   const disabled = !!(field && field.disabled) || !!item.disabled
 
@@ -59,7 +61,7 @@ export default function ListControl({ item, field, onChange }: ControlProps) {
     <div>
       {subItems.length === 0 ? (
         <div style={{ fontSize: 12, color: 'var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))' }}>
-          子表单未定义字段
+          {msg.listNoSubItems}
         </div>
       ) : (
         rows.map((row: any, ri: number) => (
@@ -106,7 +108,7 @@ export default function ListControl({ item, field, onChange }: ControlProps) {
                       cursor: 'pointer',
                     }}
                   >
-                    删除
+                    {msg.delete}
                   </button>
                 )}
                 <span

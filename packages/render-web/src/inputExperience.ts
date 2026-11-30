@@ -3,6 +3,8 @@
  * 与 form-render-ui/src/contracts/{input-experience,telemetry}.ts 保持完全一致的行为语义。
  */
 
+import { getWebMessages, type WebLocale } from './i18nMessages'
+
 export type WebKeyboardKind = 'idcard' | 'digit' | 'number' | 'text'
 
 export type WebTelemetryEventType =
@@ -172,20 +174,22 @@ export function maskWebSensitiveValue(
 export function formatWebReviewValue(
   item: WebInputLikeItem & { initOptions?: Array<{ code: unknown; name: string }> },
   field?: { value?: unknown; showValue?: string },
+  locale?: WebLocale,
 ): string {
+  const msg = getWebMessages(locale)
   if (field?.showValue) return String(field.showValue)
   const v = field?.value
   if (v === undefined || v === null || v === '') return ''
   if (item.type === 'agreement') {
-    return v === true || v === '1' || v === 1 ? '已阅读并同意' : '未勾选'
+    return v === true || v === '1' || v === 1 ? msg.agreementChecked : msg.agreementUnchecked
   }
   if (item.type === 'switch') {
     const on = v === true || v === '1' || v === 1 || v === item.props?.trueValue
-    return on ? String(item.props?.activeText || '已开启') : String(item.props?.inactiveText || '已关闭')
+    return on ? String(item.props?.activeText || msg.switchOn) : String(item.props?.inactiveText || msg.switchOff)
   }
   if (item.type === 'rate') {
     const max = typeof item.props?.max === 'number' ? item.props.max : 5
-    return `${v} / ${max} 分`
+    return msg.rateScore(v, max)
   }
   if (item.type === 'stepper') {
     const unit = item.props?.unit ? String(item.props.unit) : ''
@@ -194,25 +198,25 @@ export function formatWebReviewValue(
   if (item.type === 'dateRange') {
     if (Array.isArray(v)) {
       const s = v[0] || ''
-      const e = v[1] === 'long_term' ? '长期' : v[1] || ''
-      return s || e ? `${s || '未选'} 至 ${e || '未选'}` : ''
+      const e = v[1] === 'long_term' ? msg.dateLongTerm : v[1] || ''
+      return s || e ? `${s || msg.dateUnselected} ${msg.dateTo} ${e || msg.dateUnselected}` : ''
     }
     if (typeof v === 'object') {
       const obj = v as Record<string, any>
       const s = obj.start || ''
-      const e = obj.end === 'long_term' ? '长期' : obj.end || ''
-      return s || e ? `${s || '未选'} 至 ${e || '未选'}` : ''
+      const e = obj.end === 'long_term' ? msg.dateLongTerm : obj.end || ''
+      return s || e ? `${s || msg.dateUnselected} ${msg.dateTo} ${e || msg.dateUnselected}` : ''
     }
   }
   if (Array.isArray(v)) {
     if (!v.length) return ''
-    if (item.type === 'list') return `共 ${v.length} 条记录`
-    if (item.type === 'imageUpload') return `已上传 ${v.length} 张`
-    if (item.type === 'fileUpload') return `已上传 ${v.length} 个附件`
+    if (item.type === 'list') return msg.listCount(v.length)
+    if (item.type === 'imageUpload') return msg.imageUploadedCount(v.length)
+    if (item.type === 'fileUpload') return msg.fileUploadedCount(v.length)
     if (item.type === 'checkboxGroup' && Array.isArray(item.initOptions)) {
       return v
         .map((code) => item.initOptions?.find((o) => String(o.code) === String(code))?.name || String(code))
-        .join('、')
+        .join(locale === 'en-US' ? ', ' : '、')
     }
     return v
       .map((x: any) => (x && typeof x === 'object' ? x.name || x.label || x.code : x))
@@ -241,38 +245,46 @@ const IDCARD_WEIGHTS = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2]
 const IDCARD_CHECK_CODES = ['1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2']
 
 /** GB 11643-1999 18位身份证真实日历日期 + Mod-11 校验位校验 */
-export function validateWebCnIdcardChecksum(raw: string): WebAlgorithmCheckResult {
+export function validateWebCnIdcardChecksum(
+  raw: string,
+  locale?: WebLocale,
+): WebAlgorithmCheckResult {
+  const msg = getWebMessages(locale)
   const id = String(raw ?? '').trim().replace(/\s+/g, '').toUpperCase()
   if (!id) return { valid: true }
   if (!/^[1-9]\d{16}[\dX]$/.test(id)) {
-    return { valid: false, reason: '请输入18位有效身份证号' }
+    return { valid: false, reason: msg.valIdcardFormat }
   }
   const y = Number(id.slice(6, 10))
   const m = Number(id.slice(10, 12))
   const d = Number(id.slice(12, 14))
   if (y < 1900 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) {
-    return { valid: false, reason: '身份证出生日期不合法' }
+    return { valid: false, reason: msg.valIdcardBirthInvalid }
   }
   const dt = new Date(y, m - 1, d)
   if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
-    return { valid: false, reason: '身份证出生日期不存在' }
+    return { valid: false, reason: msg.valIdcardBirthNonexistent }
   }
   let sum = 0
   for (let i = 0; i < 17; i++) {
     sum += Number(id[i]) * IDCARD_WEIGHTS[i]
   }
   if (id[17] !== IDCARD_CHECK_CODES[sum % 11]) {
-    return { valid: false, reason: '身份证校验位不正确，请核对末位数字或X' }
+    return { valid: false, reason: msg.valIdcardChecksum }
   }
   return { valid: true }
 }
 
 /** 银行卡号 Luhn（Mod-10）校验 */
-export function validateWebBankCardLuhn(raw: string): WebAlgorithmCheckResult {
+export function validateWebBankCardLuhn(
+  raw: string,
+  locale?: WebLocale,
+): WebAlgorithmCheckResult {
+  const msg = getWebMessages(locale)
   const digits = String(raw ?? '').trim().replace(/\s+/g, '')
   if (!digits) return { valid: true }
   if (!/^\d{15,19}$/.test(digits)) {
-    return { valid: false, reason: '请输入15至19位有效银行卡号' }
+    return { valid: false, reason: msg.valBankCardLength }
   }
   let sum = 0
   let shouldDouble = false
@@ -286,7 +298,7 @@ export function validateWebBankCardLuhn(raw: string): WebAlgorithmCheckResult {
     shouldDouble = !shouldDouble
   }
   if (sum % 10 !== 0) {
-    return { valid: false, reason: '银行卡号校验未通过，请核对卡号是否输错' }
+    return { valid: false, reason: msg.valBankCardLuhn }
   }
   return { valid: true }
 }
@@ -294,41 +306,44 @@ export function validateWebBankCardLuhn(raw: string): WebAlgorithmCheckResult {
 /** 中国大陆手机号 / 可选国际区号校验 */
 export function validateWebCnMobile(
   raw: string,
-  opts?: { allowInternational?: boolean },
+  opts?: { allowInternational?: boolean; locale?: WebLocale },
 ): WebAlgorithmCheckResult {
+  const msg = getWebMessages(opts?.locale)
   const s = String(raw ?? '').trim().replace(/[\s-]/g, '')
   if (!s) return { valid: true }
   if (opts?.allowInternational && /^\+\d{7,15}$/.test(s)) {
     return { valid: true }
   }
   if (!/^1[3-9]\d{9}$/.test(s)) {
-    return { valid: false, reason: '请输入11位有效中国大陆手机号' }
+    return { valid: false, reason: msg.valMobileInvalid }
   }
   return { valid: true }
 }
 
 export function validateWebNumericRange(
   raw: unknown,
-  opts?: { min?: number; max?: number; allowNegative?: boolean },
+  opts?: { min?: number; max?: number; allowNegative?: boolean; locale?: WebLocale },
 ): WebAlgorithmCheckResult {
+  const msg = getWebMessages(opts?.locale)
   const s = String(raw ?? '').trim()
   if (!s) return { valid: true }
   const n = Number(s)
-  if (!Number.isFinite(n)) return { valid: false, reason: '请输入有效数值' }
-  if (opts?.allowNegative === false && n < 0) return { valid: false, reason: '数值不能为负数' }
+  if (!Number.isFinite(n)) return { valid: false, reason: msg.valNumberInvalid }
+  if (opts?.allowNegative === false && n < 0) return { valid: false, reason: msg.valNumberNegative }
   if (typeof opts?.min === 'number' && n < opts.min) {
-    return { valid: false, reason: `数值不能小于 ${opts.min}` }
+    return { valid: false, reason: msg.valNumberMin(opts.min) }
   }
   if (typeof opts?.max === 'number' && n > opts.max) {
-    return { valid: false, reason: `数值不能大于 ${opts.max}` }
+    return { valid: false, reason: msg.valNumberMax(opts.max) }
   }
   return { valid: true }
 }
 
 export function validateWebDateRangeValue(
   raw: unknown,
-  opts?: { minDate?: string; maxDate?: string; allowLongTerm?: boolean },
+  opts?: { minDate?: string; maxDate?: string; allowLongTerm?: boolean; locale?: WebLocale },
 ): WebAlgorithmCheckResult {
+  const msg = getWebMessages(opts?.locale)
   if (!raw) return { valid: true }
   let start = ''
   let end = ''
@@ -342,28 +357,29 @@ export function validateWebDateRangeValue(
   }
   if (!start && !end) return { valid: true }
   if (start && opts?.minDate && start < opts.minDate) {
-    return { valid: false, reason: `开始日期不能早于 ${opts.minDate}` }
+    return { valid: false, reason: msg.valDateBeforeMin(opts.minDate) }
   }
   const isLongTerm = end === 'long_term' || end === '长期'
   if (isLongTerm && opts?.allowLongTerm === false) {
-    return { valid: false, reason: '该日期区间不支持长期有效' }
+    return { valid: false, reason: msg.valDateNoLongTerm }
   }
   if (end && !isLongTerm && opts?.maxDate && end > opts.maxDate) {
-    return { valid: false, reason: `结束日期不能晚于 ${opts.maxDate}` }
+    return { valid: false, reason: msg.valDateAfterMax(opts.maxDate) }
   }
   if (start && end && !isLongTerm && start > end) {
-    return { valid: false, reason: '结束日期不能早于开始日期' }
+    return { valid: false, reason: msg.valDateEndBeforeStart }
   }
   return { valid: true }
 }
 
 export function validateWebUploadFile(
   file: { name?: string; size?: number; type?: string },
-  opts?: { maxSizeMB?: number; accept?: string[] },
+  opts?: { maxSizeMB?: number; accept?: string[]; locale?: WebLocale },
 ): WebAlgorithmCheckResult {
+  const msg = getWebMessages(opts?.locale)
   const maxMB = typeof opts?.maxSizeMB === 'number' && opts.maxSizeMB > 0 ? opts.maxSizeMB : 10
   if (typeof file.size === 'number' && file.size > maxMB * 1024 * 1024) {
-    return { valid: false, reason: `单个文件不能超过 ${maxMB}MB` }
+    return { valid: false, reason: msg.valFileSizeExceeded(maxMB) }
   }
   if (Array.isArray(opts?.accept) && opts.accept.length > 0 && file.name) {
     const lower = file.name.toLowerCase()
@@ -374,7 +390,7 @@ export function validateWebUploadFile(
       return lower.endsWith(`.${rule}`)
     })
     if (!matched) {
-      return { valid: false, reason: `仅支持以下格式：${allowed.join(' / ')}` }
+      return { valid: false, reason: msg.valFileTypeNotAllowed(allowed.join(' / ')) }
     }
   }
   return { valid: true }
@@ -383,24 +399,26 @@ export function validateWebUploadFile(
 export function runWebAlgorithmCheck(
   item: WebInputLikeItem | undefined | null,
   value: unknown,
+  locale?: WebLocale,
 ): WebAlgorithmCheckResult {
   if (!item || value === undefined || value === null || value === '') return { valid: true }
   const t = String(item.type || '')
   const p = (item.props || {}) as Record<string, any>
   if (t === 'idcard' || p.validateAlgorithm === 'cn-idcard') {
-    return validateWebCnIdcardChecksum(String(value))
+    return validateWebCnIdcardChecksum(String(value), locale)
   }
   if (t === 'bankCard' || p.validateAlgorithm === 'luhn') {
-    return validateWebBankCardLuhn(String(value))
+    return validateWebBankCardLuhn(String(value), locale)
   }
   if (t === 'phone' || p.validateAlgorithm === 'cn-mobile') {
-    return validateWebCnMobile(String(value), { allowInternational: Boolean(p.allowInternational) })
+    return validateWebCnMobile(String(value), { allowInternational: Boolean(p.allowInternational), locale })
   }
   if (t === 'number' || t === 'stepper') {
     return validateWebNumericRange(value, {
       min: typeof p.min === 'number' ? p.min : undefined,
       max: typeof p.max === 'number' ? p.max : undefined,
       allowNegative: p.allowNegative,
+      locale,
     })
   }
   if (t === 'dateRange') {
@@ -408,6 +426,7 @@ export function runWebAlgorithmCheck(
       minDate: p.minDate,
       maxDate: p.maxDate,
       allowLongTerm: p.allowLongTerm,
+      locale,
     })
   }
   return { valid: true }

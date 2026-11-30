@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { useFormWebHostHandlers } from '../../hostHandlers'
 import { validateWebUploadFile } from '../../inputExperience'
+import { useWebLocale, useWebMessages } from '../../i18n'
 
 interface UniversalControlProps {
   item: any
@@ -23,6 +24,7 @@ function normalizeOptions(item: any): Array<{ code: string; name: string; disabl
 
 /** 开关控件（switch） */
 export function SwitchControl({ item, field, onChange }: UniversalControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const trueVal = item.props?.trueValue ?? true
   const falseVal = item.props?.falseValue ?? false
@@ -36,7 +38,7 @@ export function SwitchControl({ item, field, onChange }: UniversalControlProps) 
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
       <span style={{ fontSize: 13, color: 'var(--td-text-color-secondary, #64748B)' }}>
-        {checked ? item.props?.activeText || '已开启' : item.props?.inactiveText || '已关闭'}
+        {checked ? item.props?.activeText || msg.switchOn : item.props?.inactiveText || msg.switchOff}
       </span>
       <button
         type="button"
@@ -76,6 +78,7 @@ export function SwitchControl({ item, field, onChange }: UniversalControlProps) 
 
 /** 平铺单选/多选标签组（radioGroup / checkboxGroup） */
 export function ChoiceGroupControl({ item, field, onChange }: UniversalControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const isMulti = item.type === 'checkboxGroup'
   const options = normalizeOptions(item)
@@ -102,13 +105,13 @@ export function ChoiceGroupControl({ item, field, onChange }: UniversalControlPr
     let next: string[]
     if (exists) {
       if (minSelect && currentMulti.length <= minSelect) {
-        setGuardMsg(`至少选择 ${minSelect} 项`)
+        setGuardMsg(msg.minSelectError(minSelect))
         return
       }
       next = currentMulti.filter((c) => c !== code)
     } else {
       if (maxSelect && currentMulti.length >= maxSelect) {
-        setGuardMsg(`最多选择 ${maxSelect} 项`)
+        setGuardMsg(msg.maxSelectError(maxSelect))
         return
       }
       next = [...currentMulti, code]
@@ -164,6 +167,7 @@ export function ChoiceGroupControl({ item, field, onChange }: UniversalControlPr
 
 /** 步进器（stepper） */
 export function StepperControl({ item, field, onChange }: UniversalControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const min = typeof item.props?.min === 'number' ? item.props.min : 0
   const max = typeof item.props?.max === 'number' ? item.props.max : 9999
@@ -199,7 +203,7 @@ export function StepperControl({ item, field, onChange }: UniversalControlProps)
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <button
         type="button"
-        aria-label="减少"
+        aria-label={msg.decreaseAria}
         disabled={disabled || current <= min}
         onClick={() => update(current - step)}
         style={btnStyle(disabled || current <= min)}
@@ -220,7 +224,7 @@ export function StepperControl({ item, field, onChange }: UniversalControlProps)
       </span>
       <button
         type="button"
-        aria-label="增加"
+        aria-label={msg.increaseAria}
         disabled={disabled || current >= max}
         onClick={() => update(current + step)}
         style={btnStyle(disabled || current >= max)}
@@ -233,6 +237,7 @@ export function StepperControl({ item, field, onChange }: UniversalControlProps)
 
 /** 评分控件（rate） */
 export function RateControl({ item, field, onChange }: UniversalControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const max = typeof item.props?.max === 'number' && item.props.max > 0 ? item.props.max : 5
   const score = Number(field?.value) || 0
@@ -246,7 +251,7 @@ export function RateControl({ item, field, onChange }: UniversalControlProps) {
           <button
             key={star}
             type="button"
-            aria-label={`${star}星`}
+            aria-label={msg.starAria(star)}
             aria-pressed={active}
             disabled={disabled}
             onClick={() => !disabled && onChange?.(star, 'change')}
@@ -267,7 +272,7 @@ export function RateControl({ item, field, onChange }: UniversalControlProps) {
       })}
       {score > 0 ? (
         <span style={{ fontSize: 13, color: '#64748B', marginLeft: 4 }}>
-          {score} / {max} 分
+          {msg.rateScore(score, max)}
         </span>
       ) : null}
     </div>
@@ -280,14 +285,14 @@ interface UploadedFileRecord {
   size?: number
 }
 
-function normalizeFileRecords(v: unknown): UploadedFileRecord[] {
+function normalizeFileRecords(v: unknown, fallbackName: string): UploadedFileRecord[] {
   if (!Array.isArray(v)) return []
   return v
     .map((entry: any) => {
       if (typeof entry === 'string') return { name: entry.split('/').pop() || entry, url: entry }
       if (entry && typeof entry === 'object') {
         return {
-          name: String(entry.name || entry.url || '附件'),
+          name: String(entry.name || entry.url || fallbackName),
           url: String(entry.url || ''),
           size: typeof entry.size === 'number' ? entry.size : undefined,
         }
@@ -299,6 +304,8 @@ function normalizeFileRecords(v: unknown): UploadedFileRecord[] {
 
 /** 通用文件上传（fileUpload：PDF/Word/Excel/ZIP 等附件） */
 export function FileUploadControl({ item, field, onChange }: UniversalControlProps) {
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const host = useFormWebHostHandlers()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const maxCount = Number(item.props?.maxCount) || 3
@@ -311,7 +318,7 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
   const [busy, setBusy] = useState(false)
   const [guardError, setGuardError] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const records = normalizeFileRecords(field?.value)
+  const records = normalizeFileRecords(field?.value, msg.uploadFileFallbackName)
   const canAdd = records.length < maxCount && !disabled && !busy
 
   async function handleFiles(files: File[]) {
@@ -322,10 +329,10 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
     for (const file of slice) {
       const check = validateWebUploadFile(
         { name: file.name, size: file.size, type: file.type },
-        { maxSizeMB, accept: acceptList },
+        { maxSizeMB, accept: acceptList, locale },
       )
       if (!check.valid) {
-        setGuardError(check.reason || '文件不符合要求')
+        setGuardError(check.reason || msg.uploadFileInvalid)
         return
       }
     }
@@ -338,7 +345,7 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
             { name: file.name, size: file.size, raw: file },
             { item },
           )
-          if (!res?.url) throw new Error('上传未返回 url')
+          if (!res?.url) throw new Error(msg.uploadMissingUrl)
           added.push({ name: file.name, url: res.url, size: file.size })
         } else {
           added.push({ name: file.name, url: URL.createObjectURL(file), size: file.size })
@@ -346,7 +353,7 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
       }
       onChange?.([...records, ...added], 'pickChange')
     } catch (e: any) {
-      setGuardError(e?.message || '附件上传失败')
+      setGuardError(e?.message || msg.uploadFileFailed)
     } finally {
       setBusy(false)
     }
@@ -391,7 +398,7 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
                 flexShrink: 0,
               }}
             >
-              移除
+              {msg.remove}
             </button>
           ) : null}
         </div>
@@ -413,7 +420,11 @@ export function FileUploadControl({ item, field, onChange }: UniversalControlPro
             textAlign: 'center',
           }}
         >
-          {busy ? '上传中...' : `+ 选择附件（≤${maxSizeMB}MB，最多 ${maxCount} 个）`}
+          {busy
+            ? (locale === 'en-US' ? 'Uploading…' : '上传中...')
+            : (locale === 'en-US'
+                ? `+ Upload file (≤${maxSizeMB}MB, max ${maxCount})`
+                : `+ 选择附件（≤${maxSizeMB}MB，最多 ${maxCount} 个）`)}
         </button>
       ) : null}
       <input

@@ -5,6 +5,7 @@ import {
   sanitizeWebInput,
   stripWebDisplayFormatting,
 } from '../../inputExperience'
+import { useWebMessages } from '../../i18n'
 
 interface ControlProps {
   item: any
@@ -20,6 +21,7 @@ interface ControlProps {
  * 统一走 type="text"|"tel"|"date" + inputMode + 实时防呆清洗；展示态分段不污染原值。
  */
 export default function InputControl({ item, field, onChange, onFocus, onBlur }: ControlProps) {
+  const msg = useWebMessages()
   const [val, setVal] = useState('')
   const [focused, setFocused] = useState(false)
 
@@ -51,7 +53,7 @@ export default function InputControl({ item, field, onChange, onFocus, onBlur }:
   const disabled = !!(field && field.disabled) || !!item.disabled
   const readonly = !!item.readonly
   const clearable = !isTextarea && item.props?.clearable !== false && !disabled && !readonly
-  const placeholder = item.placeholder || `请输入${item.label || ''}`
+  const placeholder = item.placeholder || msg.inputPlaceholder(item.label)
   const prefixText = item.props?.prefix ? String(item.props.prefix) : ''
   const suffixText = item.props?.suffix
     ? String(item.props.suffix)
@@ -166,7 +168,7 @@ export default function InputControl({ item, field, onChange, onFocus, onBlur }:
       {clearable && val.length > 0 && (
         <button
           type="button"
-          aria-label="清除"
+          aria-label={msg.clear}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             setVal('')

@@ -81,24 +81,32 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
   --out-dir ./my-app/src/forms/event-registration
 ```
 
-### Installing the Prebuilt Renderer Packages in Your Own Project
+### 5-Line Drop-In Integration (1 Package per Platform)
 
-All 9 packages are live on npm ([@agentprismform/*](https://www.npmjs.com/org/agentprismform)) with **precompiled ESM/CJS `dist/` + TypeScript `.d.ts` + standalone CSS + Sigstore provenance**:
+All 9 packages are live on npm ([@agentprismform/*](https://www.npmjs.com/org/agentprismform)) with **dual ESM/CJS `dist/` + TypeScript `.d.ts` + Sigstore provenance**:
 
 ```bash
-# Inside your Vue 3 app:
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-task @agentprismform/render-vue @agentprismform/render-ui
+# 1. Install AI Agent Plugin in ONE command (no global install needed):
+npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
+#    (also supports --host deepseek-harness | claude | cursor | all)
 
-# Inside your React 18 app:
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-web
+# 2. Vue 3 app — 1 package, 1 CSS import, 5 lines (<PrismForm>):
+npm install @agentprismform/render-vue
 
-# Inside any Headless / BYO-UI app (AntD, Element Plus, Shadcn, Tailwind):
+# 3. React 18 app — 1 package, 0 CSS imports, 5 lines (<PrismForm> with full EN/ZH i18n):
+npm install @agentprismform/render-web
+
+# 4. Headless / BYO-UI app (AntD, Element Plus, Shadcn, Tailwind):
 npm install @agentprismform/core @agentprismform/render
+```
 
-# AI Agent Plugin (CLI + 20-tool MCP Server + Skill):
-npm install -g @agentprismform/agent-plugin
-form-schema-install --host antigravity --scope user --write-mcp
-# Offline / monorepo local-clone fallback: npm install --install-links ../AgentPrismForm/packages/core ...
+```tsx
+// React 18 (or identical <PrismForm> in Vue 3 with @agentprismform/render-vue)
+import { PrismForm, createFetchHostHandlers } from '@agentprismform/render-web'
+import bundle from './form.bundle.json'
+
+const handlers = createFetchHostHandlers({ smsUrl: '/api/sms', uploadUrl: '/api/upload' })
+export default () => <PrismForm bundle={bundle} locale="en-US" hostHandlers={handlers} onSubmit={(data) => console.log(data)} />
 ```
 
 ## Integration Tiers — Bring Your Own UI (`examples/`)

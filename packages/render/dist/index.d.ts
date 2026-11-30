@@ -14,3 +14,5 @@ export { themeToCssVars } from './theme';
 export { defaultFormTheme, tdesignMobileTheme, bankRedTheme, govDarkTheme } from './theme';
 export type { LabelPosition, LayoutDensity } from './layout';
 export { resolveLabelPosition, LAYOUT_DENSITY, withLayoutDensity, inferLayoutDensity, } from './layout';
+export { createFetchHostHandlers } from './fetchHostHandlers';
+export type { FetchHostHandlersOptions, UniversalHostHandlers } from './fetchHostHandlers';

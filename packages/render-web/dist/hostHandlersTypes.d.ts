@@ -38,4 +38,31 @@ export interface FormWebHostHandlers {
         code: string | number;
         name: string;
     }>;
+    /** 远程联想搜索；未注入时继续使用 formCore.fetchApi */
+    searchSuggest?: (query: string, ctx: {
+        item: any;
+    }) => Promise<Array<{
+        code: string | number;
+        name: string;
+    }>> | Array<{
+        code: string | number;
+        name: string;
+    }>;
+    /** 地区/级联懒加载；未注入时继续使用 formCore._linkageFetcher */
+    loadAddressChildren?: (parent: {
+        value?: string | number;
+        label?: string;
+    } | null, ctx: {
+        item: any;
+        url: string;
+        level: number;
+        path: Array<{
+            value: string | number;
+            label: string;
+        }>;
+    }) => Promise<Array<{
+        label: string;
+        value: string;
+        children?: any;
+    }>>;
 }

@@ -5,9 +5,20 @@
 Shows how to render a finalized `FormSchema` in a React 18 Web or App WebView application using `@agentprismform/render-web` with custom business handlers and `customControls`.
 
 ```bash
-# Install from npm
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-web
-
-# Or offline/local monorepo fallback
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-web
+# 1 single package (pulls core, render & render-task automatically; 0 CSS imports needed)
+npm install @agentprismform/render-web
 ```
+
+### 5-Line Quickstart (`<PrismForm>` + `createFetchHostHandlers`)
+
+```tsx
+import { PrismForm, createFetchHostHandlers } from '@agentprismform/render-web'
+import bundle from './form.bundle.json'
+
+const handlers = createFetchHostHandlers({ smsUrl: '/api/sms/send', uploadUrl: '/api/files/upload' })
+export default function App() {
+  return <PrismForm bundle={bundle} locale="en-US" hostHandlers={handlers} onSubmit={(data) => console.log(data)} />
+}
+```
+
+See [`App.tsx`](./App.tsx) for full low-level `<FormRender>` control.

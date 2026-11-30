@@ -1,5 +1,8 @@
+export { default as PrismForm } from './components/PrismForm.vue'
 export { default as FormRender } from './components/FormRender.vue'
 export { default as FormGroup } from './components/FormGroup.vue'
 export { default as FormItem } from './components/FormItem.vue'
 export { useFormRender } from './composables/useFormRender'
 export { setTaskHandlers } from './taskHandlers'
+export { createFetchHostHandlers } from '@agentprismform/render'
+export type { FetchHostHandlersOptions, UniversalHostHandlers } from '@agentprismform/render'

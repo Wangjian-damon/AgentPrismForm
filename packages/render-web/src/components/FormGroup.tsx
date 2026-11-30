@@ -4,6 +4,7 @@ import FormItem from './FormItem'
 import { isWebFieldFilled, type WebModernSkin } from '../modernSkin'
 import type { WebTelemetryHandler } from '../inputExperience'
 import type { WebCustomControlsMap, WebRenderControlFn } from '../customControls'
+import { useWebMessages } from '../i18n'
 
 interface FormGroupProps {
   group: any
@@ -38,6 +39,7 @@ export default function FormGroup({
   customControls,
   renderControl,
 }: FormGroupProps) {
+  const msg = useWebMessages()
   const items = group.items || []
   const isModern = skin !== 'tdesign'
   const [collapsed, setCollapsed] = useState(false)
@@ -78,7 +80,7 @@ export default function FormGroup({
             lineHeight: '16px',
           }}
         >
-          <span>信息采用银行级加密传输，仅用于本次业务审核</span>
+          <span>{msg.trustBarText}</span>
         </div>
       )}
 
@@ -102,7 +104,7 @@ export default function FormGroup({
           }}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span>{group.title || '表单分组'}</span>
+            <span>{group.title || msg.defaultGroupTitle}</span>
             {errorCount > 0 && isModern ? (
               <span
                 style={{
@@ -114,7 +116,7 @@ export default function FormGroup({
                   color: '#DC2626',
                 }}
               >
-                {errorCount} 项待完善
+                {msg.groupErrorBadge(errorCount)}
               </span>
             ) : null}
           </span>
@@ -168,7 +170,7 @@ export default function FormGroup({
         >
           {items.length === 0 ? (
             <div style={{ padding: '20px 16px', textAlign: 'center', color: 'var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))', fontSize: 12 }}>
-              该分组暂无字段
+              {msg.emptyGroupText}
             </div>
           ) : (
             items.map((item: any, i: number) => {

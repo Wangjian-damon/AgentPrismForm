@@ -4,9 +4,9 @@
 
 Zero-dependency AI Agent plugin (CLI + 20-tool stdio MCP Server + Skill) for authoring, validating, self-testing, scaffolding host pages (`scaffold-host`), and live-previewing `FormSchema` forms across Vue 3, React 18, WeChat Miniapp, and standalone offline HTML (with full `en-US` / `zh-CN` UI switching).
 
-## Quick Install (Antigravity / DeepSeek-Harness / Claude Code / Cursor)
+## Quick Install (One Command via `npx` — Zero Global Install Needed)
 
 ```bash
-node bin/install-host.cjs --host antigravity --scope user --write-mcp
+npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
 # or --host deepseek-harness | claude | cursor | all
 ```

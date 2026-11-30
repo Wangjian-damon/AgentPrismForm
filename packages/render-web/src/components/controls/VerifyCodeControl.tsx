@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useFormWebHostHandlers } from '../../hostHandlers'
 import { validateWebCnMobile } from '../../inputExperience'
+import { useWebLocale, useWebMessages } from '../../i18n'
 
 interface ControlProps {
   item: any
@@ -10,6 +11,8 @@ interface ControlProps {
 }
 
 export default function VerifyCodeControl({ item, field, onChange, formCore }: ControlProps) {
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const host = useFormWebHostHandlers()
   const disabled = !!(field && field.disabled) || !!item.disabled
   const [val, setVal] = useState(field?.value == null ? '' : String(field.value))
@@ -17,7 +20,7 @@ export default function VerifyCodeControl({ item, field, onChange, formCore }: C
   const [sending, setSending] = useState(false)
   const [hostError, setHostError] = useState('')
   const countTime = Number(item.props?.countTime) || 60
-  const verifyText = item.props?.verifyText || item.props?.reVerifyText || '获取验证码'
+  const verifyText = item.props?.verifyText || item.props?.reVerifyText || msg.verifyCodeButton
 
   useEffect(() => {
     setVal(field?.value == null || field?.value === '' ? '' : String(field.value))
@@ -53,14 +56,15 @@ export default function VerifyCodeControl({ item, field, onChange, formCore }: C
     const bound = resolveBoundMobile()
     if (bound.hasBoundField) {
       if (!bound.value) {
-        setHostError('请先填写手机号再获取验证码')
+        setHostError(msg.verifyMobileRequired)
         return
       }
       const check = validateWebCnMobile(bound.value, {
         allowInternational: Boolean(item.props?.allowInternational),
+        locale,
       })
       if (!check.valid) {
-        setHostError(check.reason || '请先输入有效手机号')
+        setHostError(check.reason || msg.verifyMobileInvalid)
         return
       }
     }
@@ -75,7 +79,7 @@ export default function VerifyCodeControl({ item, field, onChange, formCore }: C
       // 未注入宿主：只倒计时，不伪造成功发码
       setRemain(countTime)
     } catch (e: any) {
-      setHostError(e?.message || '发送失败')
+      setHostError(e?.message || msg.verifySendFailed)
     } finally {
       setSending(false)
     }
@@ -90,7 +94,7 @@ export default function VerifyCodeControl({ item, field, onChange, formCore }: C
           type="text"
           inputMode="numeric"
           value={val}
-          placeholder={item.placeholder || '请输入验证码'}
+          placeholder={item.placeholder || msg.verifyCodePlaceholder}
           disabled={disabled}
           maxLength={Number(item.props?.maxlength) || 6}
           onChange={(e) => setVal(e.currentTarget.value)}
@@ -136,7 +140,7 @@ export default function VerifyCodeControl({ item, field, onChange, formCore }: C
             padding: 0,
           }}
         >
-          {remain > 0 ? `${remain}s` : sending ? '发送中' : verifyText}
+          {remain > 0 ? `${remain}s` : sending ? msg.verifyCodeSending : verifyText}
         </button>
       </div>
       {hostError ? (

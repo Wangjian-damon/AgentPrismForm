@@ -1,13 +1,15 @@
 {
   "name": "@agentprismform/core",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Framework-agnostic schema-driven dynamic form engine (state, validation, BFS relations, AI questionnaire)",
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
     }
   },
   "files": [

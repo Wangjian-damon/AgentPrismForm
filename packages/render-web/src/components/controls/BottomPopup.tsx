@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useFormThemeCssVars } from '../../theme'
+import { useWebMessages } from '../../i18n'
 
 export function RightChevron({ disabled }: { disabled?: boolean }) {
   return (
@@ -49,16 +50,20 @@ interface BottomPopupProps {
 export default function BottomPopup({
   open,
   onClose,
-  title = '请选择',
+  title,
   onConfirm,
-  confirmText = '确定',
-  cancelText = '取消',
+  confirmText,
+  cancelText,
   confirmVisible = true,
   ariaLabel,
   dataTestId,
   children,
 }: BottomPopupProps) {
   const themeCssVars = useFormThemeCssVars()
+  const msg = useWebMessages()
+  const resolvedTitle = title ?? msg.selectPlaceholder
+  const resolvedConfirm = confirmText ?? msg.confirm
+  const resolvedCancel = cancelText ?? msg.cancel
 
   useEffect(() => {
     if (!open) return
@@ -88,7 +93,7 @@ export default function BottomPopup({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={ariaLabel || title}
+        aria-label={ariaLabel || resolvedTitle}
         data-testid={dataTestId}
         onClick={(e) => e.stopPropagation()}
         style={{
@@ -126,7 +131,7 @@ export default function BottomPopup({
               padding: '4px 0',
             }}
           >
-            {cancelText}
+            {resolvedCancel}
           </button>
           <span
             style={{
@@ -135,7 +140,7 @@ export default function BottomPopup({
               color: 'var(--td-text-color-primary, rgba(0, 0, 0, 0.9))',
             }}
           >
-            {title}
+            {resolvedTitle}
           </span>
           <button
             type="button"
@@ -151,7 +156,7 @@ export default function BottomPopup({
               visibility: confirmVisible && onConfirm ? 'visible' : 'hidden',
             }}
           >
-            {confirmText}
+            {resolvedConfirm}
           </button>
         </div>
 

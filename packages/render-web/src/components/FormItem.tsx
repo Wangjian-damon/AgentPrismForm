@@ -35,6 +35,7 @@ import {
   runWebAlgorithmCheck,
   type WebTelemetryHandler,
 } from '../inputExperience'
+import { useWebLocale, useWebMessages } from '../i18n'
 
 const COMPONENT_REGISTRY: Record<WebControlName, React.ComponentType<any>> = {
   InputControl,
@@ -130,13 +131,15 @@ export default function FormItem({
   const [revealSensitive, setRevealSensitive] = useState(false)
   const focusStartRef = useRef<number>(0)
   const prevErrRef = useRef<string>('')
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const hostHandlers = useFormWebHostHandlers()
   const taskMeta = resolveWebTaskMeta(item)
   const CustomControl = resolveWebCustomControl(customControls, item)
   const Control = taskMeta
     ? COMPONENT_REGISTRY.ExtensionControl
     : COMPONENT_REGISTRY[resolveWebControlName(item.type)]
-  const algoCheck = runWebAlgorithmCheck(item, field?.value)
+  const algoCheck = runWebAlgorithmCheck(item, field?.value, locale)
   const effectiveErrMsg = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || '' : '')
   const hasError = !!effectiveErrMsg
   const isDisabled = !!(field && field.disabled) || !!item.disabled
@@ -210,9 +213,9 @@ export default function FormItem({
 
   if (readOnly) {
     const sensitive = isWebSensitiveField(item)
-    const rawReview = formatWebReviewValue(item, field)
+    const rawReview = formatWebReviewValue(item, field, locale)
     const displayReview = !rawReview
-      ? '未填写'
+      ? msg.reviewEmpty
       : sensitive && !revealSensitive
         ? maskWebSensitiveValue(String(field?.value ?? rawReview), item)
         : rawReview
@@ -249,7 +252,7 @@ export default function FormItem({
                 cursor: 'pointer',
               }}
             >
-              {revealSensitive ? '隐藏脱敏' : '查看原文'}
+              {revealSensitive ? msg.reviewHide : msg.reviewReveal}
             </button>
           ) : null}
         </div>

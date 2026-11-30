@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { getOptions } from '../../helpers'
 import { useFormWebHostHandlers } from '../../hostHandlers'
+import { useWebLocale, useWebMessages } from '../../i18n'
 import BottomPopup, { RightChevron } from './BottomPopup'
 
 interface ControlProps {
@@ -13,6 +14,8 @@ interface ControlProps {
  * 单选/多选控件 — TDesign Cell + 底部 Picker 弹出层
  */
 export default function SelectControl({ item, field, onChange }: ControlProps) {
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const host = useFormWebHostHandlers()
   const [dynamicOptions, setDynamicOptions] = useState<Array<{ code: string; name: string }>>([])
   const staticOptions = getOptions(item)
@@ -71,14 +74,14 @@ export default function SelectControl({ item, field, onChange }: ControlProps) {
     setOpen(true)
   }
 
-  const placeholder = item.placeholder || `请选择${item.label || ''}`
+  const placeholder = item.placeholder || msg.selectPlaceholderWithLabel(item.label)
 
   const displayText = (() => {
     if (selected == null || selected === '' || (Array.isArray(selected) && selected.length === 0)) {
       return ''
     }
     if (Array.isArray(selected)) {
-      return selected.map((v) => options.find((o) => o.code === v)?.name || v).join('、')
+      return selected.map((v) => options.find((o) => o.code === v)?.name || v).join(locale === 'en-US' ? ', ' : '、')
     }
     const opt = options.find((o) => o.code === selected)
     return opt ? opt.name : String(selected)
@@ -145,10 +148,10 @@ export default function SelectControl({ item, field, onChange }: ControlProps) {
       <BottomPopup
         open={open}
         onClose={() => setOpen(false)}
-        title={item.props?.dialogTitle || item.label || '请选择'}
-        ariaLabel={item.props?.dialogTitle || `选择${item.label || ''}`}
-        confirmText={item.props?.confirmText || '确定'}
-        cancelText={item.props?.cancelText || '取消'}
+        title={item.props?.dialogTitle || item.label || msg.selectPlaceholder}
+        ariaLabel={item.props?.dialogTitle || msg.selectPlaceholderWithLabel(item.label)}
+        confirmText={item.props?.confirmText || msg.confirm}
+        cancelText={item.props?.cancelText || msg.cancel}
         onConfirm={handleConfirm}
         confirmVisible={options.length > 0}
         dataTestId="select-dropdown-portal"
@@ -163,7 +166,7 @@ export default function SelectControl({ item, field, onChange }: ControlProps) {
                 fontSize: 14,
               }}
             >
-              暂无选项
+              {msg.noOptions}
             </div>
           ) : (
             options.map((opt) => {

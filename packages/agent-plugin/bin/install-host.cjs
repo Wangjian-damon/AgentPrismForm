@@ -6,7 +6,7 @@ const path = require('node:path')
 const VALID_HOSTS = ['antigravity', 'deepseek-harness', 'claude', 'cursor', 'all']
 
 function parse(argv) {
-  const out = { host: 'antigravity', scope: 'user', package: path.resolve(__dirname, '..'), writeMcp: false, dryRun: false, home: os.homedir() }
+  const out = { host: 'antigravity', scope: 'user', package: path.resolve(__dirname, '..'), persistDir: '', writeMcp: false, dryRun: false, home: os.homedir() }
   for (let i = 0; i < argv.length; i += 1) {
     const k = argv[i]
     if (k === '--write-mcp') { out.writeMcp = true; continue }
@@ -14,12 +14,42 @@ function parse(argv) {
     const v = argv[++i]
     if (k === '--host') out.host = v
     else if (k === '--package') out.package = path.resolve(v)
+    else if (k === '--persist-dir') out.persistDir = path.resolve(v)
     else if (k === '--scope') out.scope = v
     else if (k === '--home') out.home = path.resolve(v)
-    else throw new Error('Usage: --host antigravity|deepseek-harness|claude|cursor|all [--scope user|project] [--write-mcp] [--dry-run]')
+    else throw new Error('Usage: --host antigravity|deepseek-harness|claude|cursor|all [--scope user|project] [--write-mcp] [--dry-run] [--persist-dir <dir>]')
   }
   if (!VALID_HOSTS.includes(out.host)) throw new Error('--host must be ' + VALID_HOSTS.join('|'))
   return out
+}
+
+function copyTree(src, dest) {
+  const stat = fs.statSync(src)
+  if (stat.isDirectory()) {
+    fs.mkdirSync(dest, { recursive: true })
+    for (const e of fs.readdirSync(src)) copyTree(path.join(src, e), path.join(dest, e))
+    return
+  }
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.copyFileSync(src, dest)
+  fs.chmodSync(dest, stat.mode)
+}
+
+function resolveInstallRoot(opts) {
+  const fromNpx = /[\\/]_npx[\\/]/i.test(opts.package)
+  const targetDir = opts.persistDir || (fromNpx ? path.join(opts.home, '.agentprismform/agent-plugin') : '')
+  if (!targetDir || path.resolve(targetDir) === path.resolve(opts.package)) {
+    return { pkg: opts.package, persisted: false }
+  }
+  if (!opts.dryRun) {
+    fs.rmSync(targetDir, { recursive: true, force: true })
+    fs.mkdirSync(targetDir, { recursive: true })
+    for (const entry of ['bin', 'preview', 'skills', 'package.json', 'README.md', 'README.zh-CN.md']) {
+      const src = path.join(opts.package, entry)
+      if (fs.existsSync(src)) copyTree(src, path.join(targetDir, entry))
+    }
+  }
+  return { pkg: targetDir, persisted: true }
 }
 
 function expand(h) { return h === 'all' ? ['antigravity', 'deepseek-harness', 'claude', 'cursor'] : [h] }
@@ -39,7 +69,7 @@ function mcpPath(h, s, home) {
 
 function main() {
   const opts = parse(process.argv.slice(2))
-  const pkg = opts.package
+  const { pkg, persisted } = resolveInstallRoot(opts)
   const mcp = path.join(pkg, 'bin/form-agent-mcp.cjs')
   const entry = { command: 'node', args: [mcp], env: { FORM_AGENT_HOME: pkg } }
   const links = []
@@ -85,6 +115,6 @@ function main() {
     }
     mcpConfigs.push({ host: h, path: mp, written: Boolean(opts.writeMcp && !opts.dryRun) })
   }
-  process.stdout.write(JSON.stringify({ ok: true, links, mcpConfigs, mcpSnippet: { mcpServers: { 'form-schema-agent': entry } } }, null, 2) + '\n')
+  process.stdout.write(JSON.stringify({ ok: true, installRoot: pkg, persisted, links, mcpConfigs, mcpSnippet: { mcpServers: { 'form-schema-agent': entry } } }, null, 2) + '\n')
 }
 main()

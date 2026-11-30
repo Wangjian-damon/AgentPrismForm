@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import BottomPopup, { RightChevron } from './BottomPopup'
 import { resolveWebDateGranularity } from '../../dateHelpers'
+import { useWebLocale, useWebMessages } from '../../i18n'
 
 interface ControlProps {
   item: any
@@ -68,6 +69,8 @@ function resolveYearOptions(minDate?: string, maxDate?: string): number[] {
  * 日期控件 — TDesign Cell + 底部 DateTimePicker 弹出层（YYYY / YYYY-MM / YYYY-MM-DD / dateRange / 长期有效）
  */
 export default function DateControl({ item, field, onChange }: ControlProps) {
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const disabled = !!field?.disabled || !!item.disabled || !!item.readonly
   const isRange = item.type === 'dateRange'
   const allowLongTerm = Boolean(item.props?.allowLongTerm)
@@ -75,7 +78,7 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
     () => resolveYearOptions(item.props?.minDate, item.props?.maxDate),
     [item.props?.minDate, item.props?.maxDate],
   )
-  const dateConfig = useMemo(() => resolveWebDateGranularity(item), [item])
+  const dateConfig = useMemo(() => resolveWebDateGranularity(item, locale), [item, locale])
   const [single, setSingle] = useState(field?.value == null ? '' : String(field.value))
   const [start, setStart] = useState(normalizeRange(field?.value)[0])
   const [end, setEnd] = useState(normalizeRange(field?.value)[1])
@@ -230,14 +233,14 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
       {isRange ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 110 }}>
-            {renderTrigger(start, '开始日期', `${item.label || '日期'}开始`, 'start')}
+            {renderTrigger(start, msg.dateStart, `${item.label || msg.dateLabelFallback} ${msg.dateStart}`, 'start')}
           </div>
-          <span style={{ fontSize: 13, color: 'var(--td-text-color-secondary, rgba(0,0,0,0.6))' }}>至</span>
+          <span style={{ fontSize: 13, color: 'var(--td-text-color-secondary, rgba(0,0,0,0.6))' }}>{msg.dateTo}</span>
           <div style={{ flex: 1, minWidth: 110 }}>
             {renderTrigger(
-              end === 'long_term' ? '长期' : end,
-              '结束日期',
-              `${item.label || '日期'}结束`,
+              end === 'long_term' ? msg.dateLongTerm : end,
+              msg.dateEnd,
+              `${item.label || msg.dateLabelFallback} ${msg.dateEnd}`,
               'end',
             )}
           </div>
@@ -267,7 +270,7 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
                 cursor: disabled ? 'not-allowed' : 'pointer',
               }}
             >
-              长期
+              {msg.dateLongTerm}
             </button>
           ) : null}
         </div>
@@ -275,9 +278,9 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             {renderTrigger(
-              single === 'long_term' ? '长期' : single,
+              single === 'long_term' ? msg.dateLongTerm : single,
               dateConfig.placeholder,
-              item.label || '日期',
+              item.label || msg.dateLabelFallback,
               'single',
             )}
           </div>
@@ -306,7 +309,7 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
                 cursor: disabled ? 'not-allowed' : 'pointer',
               }}
             >
-              长期
+              {msg.dateLongTerm}
             </button>
           ) : null}
         </div>
@@ -315,12 +318,12 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
       <BottomPopup
         open={activeTarget !== null}
         onClose={() => setActiveTarget(null)}
-        title={`选择${item.label || '日期'}`}
+        title={msg.dateSelectTitle(item.label)}
         onConfirm={handleConfirm}
         dataTestId="date-picker-portal"
       >
         <div style={{ display: 'flex', padding: '4px 8px' }}>
-          <div ref={yearColRef} style={colStyle} aria-label="年份">
+          <div ref={yearColRef} style={colStyle} aria-label={msg.dateYearAria}>
             {years.map((y) => {
               const active = y === draftYear
               return (
@@ -331,13 +334,13 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
                   onClick={() => setDraftYear(y)}
                   style={colItemStyle(active)}
                 >
-                  {y}年
+                  {msg.dateYearOption(y)}
                 </button>
               )
             })}
           </div>
           {dateConfig.granularity !== 'year' && (
-            <div ref={monthColRef} style={colStyle} aria-label="月份">
+            <div ref={monthColRef} style={colStyle} aria-label={msg.dateMonthAria}>
               {MONTHS.map((m) => {
                 const active = m === draftMonth
                 return (
@@ -348,14 +351,14 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
                     onClick={() => setDraftMonth(m)}
                     style={colItemStyle(active)}
                   >
-                    {String(m).padStart(2, '0')}月
+                    {msg.dateMonthOption(m)}
                   </button>
                 )
               })}
             </div>
           )}
           {dateConfig.granularity === 'day' && (
-            <div ref={dayColRef} style={colStyle} aria-label="日期">
+            <div ref={dayColRef} style={colStyle} aria-label={msg.dateDayAria}>
               {days.map((d) => {
                 const active = d === clampedDay
                 return (
@@ -366,7 +369,7 @@ export default function DateControl({ item, field, onChange }: ControlProps) {
                     onClick={() => setDraftDay(d)}
                     style={colItemStyle(active)}
                   >
-                    {String(d).padStart(2, '0')}日
+                    {msg.dateDayOption(d)}
                   </button>
                 )
               })}

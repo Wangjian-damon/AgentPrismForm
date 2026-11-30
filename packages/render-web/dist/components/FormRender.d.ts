@@ -5,6 +5,7 @@ import { type FormTheme } from '../theme';
 import { type WebFormMode, type WebModernSkin, type WebModernThemeOverride } from '../modernSkin';
 import type { WebTelemetryHandler } from '../inputExperience';
 import type { WebCustomControlsMap, WebRenderControlFn } from '../customControls';
+import { type WebLocale } from '../i18n';
 interface FormRenderProps {
     schema: {
         title?: string;
@@ -48,13 +49,15 @@ interface FormRenderProps {
     customControls?: WebCustomControlsMap;
     /** 可选 render-prop 钩子：返回非 undefined 节点时替换该字段控件，返回 undefined 时回退至 customControls/内置控件 */
     renderControl?: WebRenderControlFn;
+    /** 界面语言：默认 zh-CN，可选 en-US */
+    locale?: WebLocale;
 }
 /**
  * form-render-web 顶层渲染容器
  * 直接消费 FormSchema 中的 groups 数组，实时渲染可交互表单。
  * 主题 CSS 变量作用域收口在表单容器根节点，不污染宿主工作台。
  */
-export default function FormRender({ schema, fields, onFieldChange, selectedKey, onSelect, footer, formCore, hostHandlers, theme, title, labelPosition, labelAlign, skin, themeOverride, formMode, showProgressBar, readOnly, onTelemetry, customControls, renderControl, }: FormRenderProps): React.JSX.Element;
+export default function FormRender({ schema, fields, onFieldChange, selectedKey, onSelect, footer, formCore, hostHandlers, theme, title, labelPosition, labelAlign, skin, themeOverride, formMode, showProgressBar, readOnly, onTelemetry, customControls, renderControl, locale, }: FormRenderProps): React.JSX.Element;
 /**
  * useFormRender — 简易状态桥接
  * 返回 fields 对象和 onFieldChange，供使用者绑定到 FormRender。

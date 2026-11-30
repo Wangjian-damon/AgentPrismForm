@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useWebMessages } from '../../i18n'
 
 interface ControlProps {
   item: any
@@ -7,6 +8,7 @@ interface ControlProps {
 }
 
 export default function SliderControl({ item, field, onChange }: ControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled
   const min = Number(item.props?.min ?? 0)
   const max = Number(item.props?.max ?? 100)
@@ -30,7 +32,7 @@ export default function SliderControl({ item, field, onChange }: ControlProps) {
         step={step}
         value={val}
         disabled={disabled}
-        aria-label={item.label || '滑块'}
+        aria-label={item.label || msg.sliderFallbackAria}
         onChange={(e) => setVal(Number(e.currentTarget.value))}
         onMouseUp={(e) => onChange?.(Number((e.target as HTMLInputElement).value), 'pickChange')}
         onTouchEnd={(e) => onChange?.(Number((e.target as HTMLInputElement).value), 'pickChange')}

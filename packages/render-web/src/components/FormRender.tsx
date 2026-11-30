@@ -21,6 +21,12 @@ import {
 } from '../modernSkin'
 import type { WebTelemetryHandler } from '../inputExperience'
 import type { WebCustomControlsMap, WebRenderControlFn } from '../customControls'
+import {
+  FormWebLocaleContext,
+  getWebMessages,
+  normalizeWebLocale,
+  type WebLocale,
+} from '../i18n'
 
 interface FormRenderProps {
   schema: { title?: string; description?: string; groups: any[] }
@@ -61,6 +67,8 @@ interface FormRenderProps {
   customControls?: WebCustomControlsMap
   /** 可选 render-prop 钩子：返回非 undefined 节点时替换该字段控件，返回 undefined 时回退至 customControls/内置控件 */
   renderControl?: WebRenderControlFn
+  /** 界面语言：默认 zh-CN，可选 en-US */
+  locale?: WebLocale
 }
 
 /**
@@ -89,7 +97,10 @@ export default function FormRender({
   onTelemetry,
   customControls,
   renderControl,
+  locale = 'zh-CN',
 }: FormRenderProps) {
+  const effectiveLocale = normalizeWebLocale(locale)
+  const msg = getWebMessages(effectiveLocale)
   const [activeStep, setActiveStep] = useState(0)
   const changeStep = useCallback(
     (nextStep: number, totalSteps: number) => {
@@ -146,10 +157,12 @@ export default function FormRender({
     String(groups[0]?.title || '').trim() === resolvedTitle
 
   return (
+    <FormWebLocaleContext.Provider value={effectiveLocale}>
     <FormThemeCssVarsContext.Provider value={cssVars}>
       <FormWebHostHandlersContext.Provider value={hostHandlers}>
         <div
           className="fs-form-render-root"
+          data-locale={effectiveLocale}
           data-label-align={effectiveLabelPosition}
           data-modern-skin={skin !== 'tdesign' ? skin : undefined}
           style={{
@@ -218,8 +231,7 @@ export default function FormRender({
                 }}
               >
                 <span>
-                  填写进度 <strong>{progress.percent}%</strong>（必填 {progress.requiredFilled}/
-                  {progress.requiredTotal}）
+                  {msg.progressLabel(progress.percent, progress.requiredFilled, progress.requiredTotal)}
                 </span>
                 {progress.firstMissingRequiredKey ? (
                   <button
@@ -250,7 +262,7 @@ export default function FormRender({
                       cursor: 'pointer',
                     }}
                   >
-                    定位未填 ›
+                    {msg.jumpToNextRequired}
                   </button>
                 ) : null}
               </div>
@@ -301,7 +313,7 @@ export default function FormRender({
                     cursor: 'pointer',
                   }}
                 >
-                  {idx + 1}. {grp.title || `第${idx + 1}步`}
+                  {idx + 1}. {grp.title || msg.stepFallback(idx + 1)}
                 </button>
               ))}
             </div>
@@ -351,7 +363,7 @@ export default function FormRender({
                     opacity: safeStep <= 0 ? 0.45 : 1,
                   }}
                 >
-                  上一步
+                  {msg.prevStep}
                 </button>
                 <span style={{ fontSize: 12, color: '#64748B' }}>
                   {safeStep + 1} / {groups.length}
@@ -372,7 +384,7 @@ export default function FormRender({
                     opacity: safeStep >= groups.length - 1 ? 0.45 : 1,
                   }}
                 >
-                  下一步
+                  {msg.nextStep}
                 </button>
               </div>
             ) : null}
@@ -381,6 +393,7 @@ export default function FormRender({
         </div>
       </FormWebHostHandlersContext.Provider>
     </FormThemeCssVarsContext.Provider>
+    </FormWebLocaleContext.Provider>
   )
 }
 

@@ -2,6 +2,18 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v1.3.0 (2026-11-30)
+
+### Developer Experience (DX) Polish
+- **One-Package, 5-Line `<PrismForm>` Facade (Vue 3 & React 18)**:
+  - Install just **1 package** per platform (`npm install @agentprismform/render-vue` or `npm install @agentprismform/render-web`) — internal runtime dependencies are now pulled automatically.
+  - Built-in `<PrismForm>` automatically manages `FormCore` lifecycle, single-field blur validation, BFS conditional relations, progress bar, step navigation, auto-scroll on submit error, and `validate() / getValues() / setValue() / reset() / getCore()` imperative handles.
+  - Vue 3 now needs only **1 CSS import** (`import '@agentprismform/render-vue/style.css'`, which chains `render-ui/style.css` automatically).
+- **Full React 18 Bilingual Parity (`en-US` / `zh-CN`)**: Added `FormWebLocaleContext`, `useWebLocale`, `useWebMessages`, and localized all React 18 controls, pickers, progress bar, step navigation, review mode, and algorithmic validators (`Mod-11`, `Luhn`, mobile, numeric range, date range, upload guards).
+- **`createFetchHostHandlers` Factory**: Zero-dependency standard `fetch` adapter (exported from `render`, `render-vue`, and `render-web`) wiring `smsUrl`, `uploadUrl`, `searchUrl`, `addressUrl`, `selectOptionsUrl`, and dynamic auth headers in 3 lines.
+- **Dual ESM + CJS Across All Headless Packages**: `@agentprismform/core`, `@agentprismform/render-task`, and `@agentprismform/render` now ship both `dist/index.mjs` (ESM) and `dist/index.js` (CJS) with conditional `exports`.
+- **One-Command `npx @agentprismform/agent-plugin install`**: Supports direct `npx` installation without global install, automatically persisting the self-contained plugin into `~/.agentprismform/agent-plugin` when invoked from an ephemeral `_npx` cache.
+
 ## v1.2.0 (2026-11-30)
 
 ### Added & Fixed (Last-Mile Host Integration)

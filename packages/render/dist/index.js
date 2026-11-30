@@ -14,7 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.inferLayoutDensity = exports.withLayoutDensity = exports.LAYOUT_DENSITY = exports.resolveLabelPosition = exports.govDarkTheme = exports.bankRedTheme = exports.tdesignMobileTheme = exports.defaultFormTheme = exports.themeToCssVars = exports.questionsToInitData = exports.createFormRenderState = exports.resolveSchema = exports.resolveItemConfig = exports.filterVisibleItems = exports.shouldHideLabel = exports.getRightIcon = void 0;
+exports.createFetchHostHandlers = exports.inferLayoutDensity = exports.withLayoutDensity = exports.LAYOUT_DENSITY = exports.resolveLabelPosition = exports.govDarkTheme = exports.bankRedTheme = exports.tdesignMobileTheme = exports.defaultFormTheme = exports.themeToCssVars = exports.questionsToInitData = exports.createFormRenderState = exports.resolveSchema = exports.resolveItemConfig = exports.filterVisibleItems = exports.shouldHideLabel = exports.getRightIcon = void 0;
 var icons_1 = require("./icons");
 Object.defineProperty(exports, "getRightIcon", { enumerable: true, get: function () { return icons_1.getRightIcon; } });
 var helpers_1 = require("./helpers");
@@ -40,3 +40,5 @@ Object.defineProperty(exports, "resolveLabelPosition", { enumerable: true, get: 
 Object.defineProperty(exports, "LAYOUT_DENSITY", { enumerable: true, get: function () { return layout_1.LAYOUT_DENSITY; } });
 Object.defineProperty(exports, "withLayoutDensity", { enumerable: true, get: function () { return layout_1.withLayoutDensity; } });
 Object.defineProperty(exports, "inferLayoutDensity", { enumerable: true, get: function () { return layout_1.inferLayoutDensity; } });
+var fetchHostHandlers_1 = require("./fetchHostHandlers");
+Object.defineProperty(exports, "createFetchHostHandlers", { enumerable: true, get: function () { return fetchHostHandlers_1.createFetchHostHandlers; } });

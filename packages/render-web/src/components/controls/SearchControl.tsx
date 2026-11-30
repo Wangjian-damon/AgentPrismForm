@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useFormThemeCssVars } from '../../theme'
+import { useFormWebHostHandlers } from '../../hostHandlers'
+import { useWebMessages } from '../../i18n'
 import { buildWebSearchInjects, normalizeWebSearchOption } from '../../searchHelpers'
 
 export { buildWebSearchInjects, normalizeWebSearchOption }
@@ -22,6 +24,8 @@ interface ControlProps {
  */
 export default function SearchControl({ item, field, formCore, onChange }: ControlProps) {
   const themeCssVars = useFormThemeCssVars()
+  const host = useFormWebHostHandlers()
+  const msg = useWebMessages()
   const [inputValue, setInputValue] = useState('')
   const [results, setResults] = useState<any[]>([])
   const [open, setOpen] = useState(false)
@@ -47,14 +51,21 @@ export default function SearchControl({ item, field, formCore, onChange }: Contr
 
   const search = useCallback(async (keyword: string) => {
     const apiId = item.props?.searchApi
-    if (!apiId || !formCore?.fetchApi) return
+    const canFetchApi = Boolean(apiId && formCore?.fetchApi)
+    const canHostSearch = Boolean(host?.searchSuggest)
+    if (!canFetchApi && !canHostSearch) return
     setLoading(true)
     try {
-      const injects = buildWebSearchInjects(keyword, item.props, formCore.fields)
-      const response = await formCore.fetchApi(apiId, injects)
-      const rawData = Array.isArray(response)
-        ? response
-        : response?.data?.list || response?.data || response?.list || []
+      let rawData: any[] = []
+      if (canFetchApi) {
+        const injects = buildWebSearchInjects(keyword, item.props, formCore!.fields)
+        const response = await formCore!.fetchApi!(apiId, injects)
+        rawData = Array.isArray(response)
+          ? response
+          : response?.data?.list || response?.data || response?.list || []
+      } else if (host?.searchSuggest) {
+        rawData = (await host.searchSuggest(keyword, { item })) || []
+      }
       const normalized = Array.isArray(rawData)
         ? rawData
             .map((row) => normalizeWebSearchOption(row, item.props?.valueCustomKey))
@@ -207,7 +218,7 @@ export default function SearchControl({ item, field, formCore, onChange }: Contr
         <input
           type="text"
           value={inputValue}
-          placeholder={item.placeholder || `请输入关键词搜索${item.label || ''}`}
+          placeholder={item.placeholder || msg.searchPlaceholder(item.label)}
           disabled={disabled}
           maxLength={item.props?.maxlength > 0 ? item.props.maxlength : undefined}
           onChange={(event) => {
@@ -259,7 +270,7 @@ export default function SearchControl({ item, field, formCore, onChange }: Contr
               fontSize: 12,
             }}
           >
-            搜索中…
+            {msg.searching}
           </span>
         )}
       </div>

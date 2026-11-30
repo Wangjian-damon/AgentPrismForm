@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useFormWebHostHandlers } from '../../hostHandlers'
+import { useWebMessages, type WebUiMessages } from '../../i18n'
 import {
   formatWebTaskStatusText,
   isWebTaskCompleted,
@@ -14,11 +15,11 @@ interface ControlProps {
   formCore?: any
 }
 
-function resolveExtensionNote(type: string): string {
-  if (type === 'signature') return '宿主扩展壳 · 手写签名（非 TDesign 原子控件）'
-  if (type === 'task') return '宿主扩展壳 · 外跳任务（form-render-task）'
-  if (type === 'custom') return '宿主插槽 · 由业务注册表渲染'
-  return '宿主扩展壳 · 暂不支持直接编辑'
+function resolveExtensionNote(type: string, msg: WebUiMessages): string {
+  if (type === 'signature') return msg.extensionSignatureHint
+  if (type === 'task') return msg.extensionTaskHint
+  if (type === 'custom') return msg.extensionCustomHint
+  return msg.extensionDefaultHint
 }
 
 /**
@@ -27,6 +28,7 @@ function resolveExtensionNote(type: string): string {
  */
 export default function ExtensionControl({ item, field, onChange, formCore }: ControlProps) {
   const host = useFormWebHostHandlers()
+  const msg = useWebMessages()
   const [launchedNote, setLaunchedNote] = useState('')
   const disabled = !!(field && field.disabled) || !!item?.disabled
   const taskMeta = resolveWebTaskMeta(item)
@@ -58,7 +60,7 @@ export default function ExtensionControl({ item, field, onChange, formCore }: Co
           return
         }
       }
-      setLaunchedNote(`已触发外跳任务：${taskMeta.label}（${taskMeta.taskType}）`)
+      setLaunchedNote(msg.extensionLaunchedNote(taskMeta.label, taskMeta.taskType))
     }
 
     return (
@@ -113,7 +115,7 @@ export default function ExtensionControl({ item, field, onChange, formCore }: Co
     )
   }
 
-  const note = resolveExtensionNote(String(item?.type || ''))
+  const note = resolveExtensionNote(String(item?.type || ''), msg)
   return (
     <div
       data-testid={`extension-placeholder-${item?.type || 'unknown'}`}

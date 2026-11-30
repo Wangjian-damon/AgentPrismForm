@@ -1,3 +1,4 @@
+import { type WebLocale } from './i18nMessages';
 /**
  * React Web 日期粒度辅助模块（与 form-render-ui date-config 对齐）。
  */
@@ -14,4 +15,4 @@ export declare function resolveWebDateGranularity(item?: {
     extra?: {
         nodeProps?: Record<string, any>;
     };
-} | null): ResolvedWebDateGranularity;
+} | null, locale?: WebLocale): ResolvedWebDateGranularity;

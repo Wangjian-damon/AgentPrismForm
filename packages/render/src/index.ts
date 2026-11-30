@@ -19,3 +19,5 @@ export {
   withLayoutDensity,
   inferLayoutDensity,
 } from './layout'
+export { createFetchHostHandlers } from './fetchHostHandlers'
+export type { FetchHostHandlersOptions, UniversalHostHandlers } from './fetchHostHandlers'

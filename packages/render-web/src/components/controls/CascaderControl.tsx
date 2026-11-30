@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import { useWebMessages } from '../../i18n'
 import BottomPopup, { RightChevron } from './BottomPopup'
 
 interface Opt {
@@ -17,6 +18,7 @@ interface ControlProps {
  * 级联选择控件 — TDesign Cell + 底部 Cascader 弹出层
  */
 export default function CascaderControl({ item, field, onChange }: ControlProps) {
+  const msg = useWebMessages()
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly
   const [open, setOpen] = useState(false)
   const [path, setPath] = useState<Opt[]>([])
@@ -78,7 +80,7 @@ export default function CascaderControl({ item, field, onChange }: ControlProps)
                 : 'var(--fs-control-placeholder-color, var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4)))',
           }}
         >
-          {display || item.placeholder || '请选择'}
+          {display || item.placeholder || msg.selectPlaceholder}
         </span>
         <RightChevron disabled={disabled} />
       </button>
@@ -86,7 +88,7 @@ export default function CascaderControl({ item, field, onChange }: ControlProps)
       <BottomPopup
         open={open}
         onClose={() => setOpen(false)}
-        title={item.props?.dialogTitle || item.label || '请选择'}
+        title={item.props?.dialogTitle || item.label || msg.selectPlaceholder}
         confirmVisible={false}
         dataTestId="cascader-dropdown-portal"
       >
@@ -129,7 +131,7 @@ export default function CascaderControl({ item, field, onChange }: ControlProps)
               paddingBottom: 4,
             }}
           >
-            请选择
+            {msg.selectPlaceholder}
           </span>
         </div>
 
@@ -183,7 +185,7 @@ export default function CascaderControl({ item, field, onChange }: ControlProps)
                 padding: '28px 0',
               }}
             >
-              暂无选项
+              {msg.noOptions}
             </div>
           )}
         </div>

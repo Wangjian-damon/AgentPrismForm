@@ -36,10 +36,13 @@ __export(src_exports, {
   FormRender: () => FormRender,
   FormThemeCssVarsContext: () => FormThemeCssVarsContext,
   FormWebHostHandlersContext: () => FormWebHostHandlersContext,
+  FormWebLocaleContext: () => FormWebLocaleContext,
+  PrismForm: () => PrismForm_default,
   WEB_MODERN_SKIN_LIST: () => WEB_MODERN_SKIN_LIST,
   bankRedTheme: () => import_render2.bankRedTheme,
   buildWebSearchInjects: () => buildWebSearchInjects,
   computeWebFormProgress: () => computeWebFormProgress,
+  createFetchHostHandlers: () => import_render4.createFetchHostHandlers,
   createPreviewAddressFetcher: () => createPreviewAddressFetcher,
   createPreviewHostHandlers: () => createPreviewHostHandlers,
   defaultFormTheme: () => import_render2.defaultFormTheme,
@@ -51,12 +54,14 @@ __export(src_exports, {
   getPlaceholder: () => getPlaceholder,
   getRightIcon: () => getRightIcon,
   getSubItems: () => getSubItems,
+  getWebMessages: () => getWebMessages,
   govDarkTheme: () => import_render2.govDarkTheme,
   isWebAgreementChecked: () => isWebAgreementChecked,
   isWebFieldFilled: () => isWebFieldFilled,
   isWebSensitiveField: () => isWebSensitiveField,
   isWebTaskCompleted: () => isWebTaskCompleted,
   maskWebSensitiveValue: () => maskWebSensitiveValue,
+  normalizeWebLocale: () => normalizeWebLocale,
   normalizeWebSearchOption: () => normalizeWebSearchOption,
   resolveWebAgreementConfig: () => resolveWebAgreementConfig,
   resolveWebControlName: () => resolveWebControlName,
@@ -75,6 +80,8 @@ __export(src_exports, {
   useFormRender: () => useFormRender,
   useFormThemeCssVars: () => useFormThemeCssVars,
   useFormWebHostHandlers: () => useFormWebHostHandlers,
+  useWebLocale: () => useWebLocale,
+  useWebMessages: () => useWebMessages,
   validateWebBankCardLuhn: () => validateWebBankCardLuhn,
   validateWebCnIdcardChecksum: () => validateWebCnIdcardChecksum,
   validateWebCnMobile: () => validateWebCnMobile,
@@ -84,17 +91,247 @@ __export(src_exports, {
 });
 module.exports = __toCommonJS(src_exports);
 
+// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/PrismForm.tsx
+var import_react21 = require("react");
+var import_core = require("@agentprismform/core");
+
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormRender.tsx
-var import_react19 = require("react");
+var import_react20 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormGroup.tsx
-var import_react18 = require("react");
+var import_react19 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormItem.tsx
-var import_react17 = require("react");
+var import_react18 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/InputControl.tsx
-var import_react = require("react");
+var import_react2 = require("react");
+
+// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/i18nMessages.ts
+function normalizeWebLocale(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (s === "en" || s.startsWith("en-") || s.startsWith("en_")) return "en-US";
+  return "zh-CN";
+}
+var ZH_MESSAGES = {
+  progressLabel: (p, rf, rt) => `\u586B\u5199\u8FDB\u5EA6 ${p}%\uFF08\u5FC5\u586B ${rf}/${rt}\uFF09`,
+  jumpToNextRequired: "\u5B9A\u4F4D\u672A\u586B \u203A",
+  stepFallback: (n) => `\u7B2C${n}\u6B65`,
+  prevStep: "\u4E0A\u4E00\u6B65",
+  nextStep: "\u4E0B\u4E00\u6B65",
+  submitDefault: "\u63D0\u4EA4\u8868\u5355",
+  submitting: "\u63D0\u4EA4\u4E2D\u2026",
+  trustBarText: "\u4FE1\u606F\u91C7\u7528\u94F6\u884C\u7EA7\u52A0\u5BC6\u4F20\u8F93\uFF0C\u4EC5\u7528\u4E8E\u672C\u6B21\u4E1A\u52A1\u5BA1\u6838",
+  defaultGroupTitle: "\u8868\u5355\u5206\u7EC4",
+  groupErrorBadge: (c) => `${c} \u9879\u5F85\u5B8C\u5584`,
+  emptyGroupText: "\u8BE5\u5206\u7EC4\u6682\u65E0\u5B57\u6BB5",
+  reviewEmpty: "\u672A\u586B\u5199",
+  reviewReveal: "\u67E5\u770B\u539F\u6587",
+  reviewHide: "\u9690\u85CF\u8131\u654F",
+  agreementChecked: "\u5DF2\u9605\u8BFB\u5E76\u540C\u610F",
+  agreementUnchecked: "\u672A\u52FE\u9009",
+  switchOn: "\u5DF2\u5F00\u542F",
+  switchOff: "\u5DF2\u5173\u95ED",
+  rateScore: (v, max) => `${v} / ${max} \u5206`,
+  listCount: (n) => `\u5171 ${n} \u6761\u8BB0\u5F55`,
+  imageUploadedCount: (n) => `\u5DF2\u4E0A\u4F20 ${n} \u5F20`,
+  fileUploadedCount: (n) => `\u5DF2\u4E0A\u4F20 ${n} \u4E2A\u9644\u4EF6`,
+  selectPlaceholder: "\u8BF7\u9009\u62E9",
+  inputPlaceholder: (label) => `\u8BF7\u8F93\u5165${label || ""}`,
+  selectPlaceholderWithLabel: (label) => `\u8BF7\u9009\u62E9${label || ""}`,
+  searchPlaceholder: (label) => `\u8BF7\u8F93\u5165\u5173\u952E\u8BCD\u641C\u7D22${label || ""}`,
+  searching: "\u641C\u7D22\u4E2D\u2026",
+  confirm: "\u786E\u5B9A",
+  cancel: "\u53D6\u6D88",
+  clear: "\u6E05\u9664",
+  delete: "\u5220\u9664",
+  remove: "\u79FB\u9664",
+  retry: "\u91CD\u8BD5",
+  loading: "\u52A0\u8F7D\u4E2D...",
+  noOptions: "\u6682\u65E0\u9009\u9879",
+  noData: "\u6682\u65E0\u6570\u636E",
+  selectAddressPlaceholder: "\u8BF7\u9009\u62E9\u7701\u5E02\u533A",
+  selectAddressTitle: "\u9009\u62E9\u5730\u5740",
+  mapPicker: "\u5730\u56FE\u9009\u70B9",
+  addressLoadFailed: "\u5730\u5740\u52A0\u8F7D\u5931\u8D25\u3002",
+  dateStart: "\u5F00\u59CB\u65E5\u671F",
+  dateEnd: "\u7ED3\u675F\u65E5\u671F",
+  dateTo: "\u81F3",
+  dateLongTerm: "\u957F\u671F",
+  dateUnselected: "\u672A\u9009",
+  dateSelectTitle: (label) => `\u9009\u62E9${label || "\u65E5\u671F"}`,
+  dateLabelFallback: "\u65E5\u671F",
+  datePlaceholderYear: "\u8BF7\u9009\u62E9\u5E74\u4EFD",
+  datePlaceholderMonth: "\u8BF7\u9009\u62E9\u5E74\u6708",
+  datePlaceholderDay: "\u8BF7\u9009\u62E9\u65E5\u671F",
+  dateYearAria: "\u5E74\u4EFD",
+  dateMonthAria: "\u6708\u4EFD",
+  dateDayAria: "\u65E5\u671F",
+  dateYearOption: (y) => `${y}\u5E74`,
+  dateMonthOption: (m) => `${m}\u6708`,
+  dateDayOption: (d) => `${d}\u65E5`,
+  verifyCodeButton: "\u83B7\u53D6\u9A8C\u8BC1\u7801",
+  verifyCodeSending: "\u53D1\u9001\u4E2D",
+  verifyCodePlaceholder: "\u8BF7\u8F93\u5165\u9A8C\u8BC1\u7801",
+  verifyMobileRequired: "\u8BF7\u5148\u586B\u5199\u624B\u673A\u53F7\u518D\u83B7\u53D6\u9A8C\u8BC1\u7801",
+  verifyMobileInvalid: "\u8BF7\u5148\u8F93\u5165\u6709\u6548\u624B\u673A\u53F7",
+  verifySendFailed: "\u53D1\u9001\u5931\u8D25",
+  uploadText: "\u4E0A\u4F20",
+  uploadMissingUrl: "\u4E0A\u4F20\u672A\u8FD4\u56DE url",
+  uploadFailed: "\u4E0A\u4F20\u5931\u8D25",
+  uploadImageInvalid: "\u56FE\u7247\u4E0D\u7B26\u5408\u4E0A\u4F20\u8981\u6C42",
+  uploadFileInvalid: "\u6587\u4EF6\u4E0D\u7B26\u5408\u8981\u6C42",
+  uploadFileFailed: "\u9644\u4EF6\u4E0A\u4F20\u5931\u8D25",
+  uploadDeleteAria: "\u5220\u9664\u56FE\u7247",
+  uploadPreviewAria: "\u56FE\u7247\u5927\u56FE\u9884\u89C8",
+  uploadPreviewAlt: "\u5927\u56FE\u9884\u89C8",
+  uploadFileFallbackName: "\u9644\u4EF6",
+  minSelectError: (min) => `\u81F3\u5C11\u9009\u62E9 ${min} \u9879`,
+  maxSelectError: (max) => `\u6700\u591A\u9009\u62E9 ${max} \u9879`,
+  decreaseAria: "\u51CF\u5C11",
+  increaseAria: "\u589E\u52A0",
+  starAria: (s) => `${s}\u661F`,
+  sliderFallbackAria: "\u6ED1\u5757",
+  listAddDefault: "+ \u6DFB\u52A0",
+  listNoSubItems: "\u5B50\u8868\u5355\u672A\u5B9A\u4E49\u5B57\u6BB5",
+  agreementDefaultTitle: "\u76F8\u5173\u670D\u52A1\u534F\u8BAE",
+  agreementViewTitle: "\u67E5\u770B\u534F\u8BAE",
+  agreementDefaultContent: "\u8BF7\u9605\u8BFB\u5E76\u540C\u610F\u76F8\u5173\u670D\u52A1\u534F\u8BAE\u3002",
+  agreementDefaultText: "\u540C\u610F\u534F\u8BAE",
+  extensionSignatureHint: "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u624B\u5199\u7B7E\u540D",
+  extensionTaskHint: "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u5916\u8DF3\u4EFB\u52A1\uFF08form-render-task\uFF09",
+  extensionCustomHint: "\u5BBF\u4E3B\u63D2\u69FD \xB7 \u7531\u4E1A\u52A1\u6CE8\u518C\u8868\u6E32\u67D3",
+  extensionDefaultHint: "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u6682\u4E0D\u652F\u6301\u76F4\u63A5\u7F16\u8F91",
+  extensionLaunchedNote: (label, taskType) => `\u5DF2\u89E6\u53D1\u5916\u8DF3\u4EFB\u52A1\uFF1A${label}\uFF08${taskType}\uFF09`,
+  valIdcardFormat: "\u8BF7\u8F93\u516518\u4F4D\u6709\u6548\u8EAB\u4EFD\u8BC1\u53F7",
+  valIdcardBirthInvalid: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u683C\u5F0F\u5F02\u5E38",
+  valIdcardBirthNonexistent: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9",
+  valIdcardChecksum: "\u8EAB\u4EFD\u8BC1\u53F7\u6821\u9A8C\u4F4D\u9519\u8BEF\uFF0C\u8BF7\u6838\u5BF9\u6700\u540E\u4E00\u4F4D",
+  valBankCardLength: "\u8BF7\u8F93\u516512\uFF5E19\u4F4D\u6709\u6548\u94F6\u884C\u5361\u53F7",
+  valBankCardLuhn: "\u94F6\u884C\u5361\u53F7\u6821\u9A8C\u4E0D\u901A\u8FC7\uFF08Luhn\uFF09\uFF0C\u8BF7\u6838\u5BF9\u5361\u53F7",
+  valMobileInvalid: "\u8BF7\u8F93\u516511\u4F4D\u6709\u6548\u624B\u673A\u53F7",
+  valNumberInvalid: "\u8BF7\u8F93\u5165\u6709\u6548\u6570\u5B57",
+  valNumberNegative: "\u6570\u503C\u4E0D\u80FD\u5C0F\u4E8E 0",
+  valNumberMin: (min) => `\u6570\u503C\u4E0D\u80FD\u5C0F\u4E8E ${min}`,
+  valNumberMax: (max) => `\u6570\u503C\u4E0D\u80FD\u5927\u4E8E ${max}`,
+  valDateBeforeMin: (min) => `\u65E5\u671F\u4E0D\u80FD\u65E9\u4E8E ${min}`,
+  valDateNoLongTerm: "\u8BE5\u65E5\u671F\u5B57\u6BB5\u4E0D\u652F\u6301\u201C\u957F\u671F\u201D\u9009\u9879",
+  valDateAfterMax: (max) => `\u65E5\u671F\u4E0D\u80FD\u665A\u4E8E ${max}`,
+  valDateEndBeforeStart: "\u7ED3\u675F\u65E5\u671F\u4E0D\u80FD\u65E9\u4E8E\u5F00\u59CB\u65E5\u671F",
+  valFileSizeExceeded: (maxMB) => `\u5355\u4E2A\u6587\u4EF6\u5927\u5C0F\u4E0D\u80FD\u8D85\u8FC7 ${maxMB}MB`,
+  valFileTypeNotAllowed: (allowed) => `\u4EC5\u652F\u6301 ${allowed} \u683C\u5F0F\u6587\u4EF6`
+};
+var EN_MESSAGES = {
+  progressLabel: (p, rf, rt) => `Progress ${p}% (Required ${rf}/${rt})`,
+  jumpToNextRequired: "Next required \u203A",
+  stepFallback: (n) => `Step ${n}`,
+  prevStep: "Previous",
+  nextStep: "Next",
+  submitDefault: "Submit Form",
+  submitting: "Submitting\u2026",
+  trustBarText: "Encrypted transmission \xB7 Used solely for this submission",
+  defaultGroupTitle: "Section",
+  groupErrorBadge: (c) => `${c} to fix`,
+  emptyGroupText: "No fields in this section",
+  reviewEmpty: "Not provided",
+  reviewReveal: "Show",
+  reviewHide: "Mask",
+  agreementChecked: "Agreed",
+  agreementUnchecked: "Not checked",
+  switchOn: "Enabled",
+  switchOff: "Disabled",
+  rateScore: (v, max) => `${v} / ${max}`,
+  listCount: (n) => `${n} item${n === 1 ? "" : "s"}`,
+  imageUploadedCount: (n) => `${n} image${n === 1 ? "" : "s"} uploaded`,
+  fileUploadedCount: (n) => `${n} file${n === 1 ? "" : "s"} uploaded`,
+  selectPlaceholder: "Select",
+  inputPlaceholder: (label) => label ? `Enter ${label}` : "Enter value",
+  selectPlaceholderWithLabel: (label) => label ? `Select ${label}` : "Select",
+  searchPlaceholder: (label) => label ? `Search ${label}` : "Search\u2026",
+  searching: "Searching\u2026",
+  confirm: "Confirm",
+  cancel: "Cancel",
+  clear: "Clear",
+  delete: "Delete",
+  remove: "Remove",
+  retry: "Retry",
+  loading: "Loading\u2026",
+  noOptions: "No options available",
+  noData: "No data",
+  selectAddressPlaceholder: "Select region",
+  selectAddressTitle: "Select Region",
+  mapPicker: "Pick on map",
+  addressLoadFailed: "Failed to load regions.",
+  dateStart: "Start date",
+  dateEnd: "End date",
+  dateTo: "to",
+  dateLongTerm: "Long-term",
+  dateUnselected: "Unset",
+  dateSelectTitle: (label) => label ? `Select ${label}` : "Select Date",
+  dateLabelFallback: "Date",
+  datePlaceholderYear: "Select year",
+  datePlaceholderMonth: "Select month",
+  datePlaceholderDay: "Select date",
+  dateYearAria: "Year",
+  dateMonthAria: "Month",
+  dateDayAria: "Day",
+  dateYearOption: (y) => String(y),
+  dateMonthOption: (m) => String(m).padStart(2, "0"),
+  dateDayOption: (d) => String(d).padStart(2, "0"),
+  verifyCodeButton: "Send Code",
+  verifyCodeSending: "Sending\u2026",
+  verifyCodePlaceholder: "Enter verification code",
+  verifyMobileRequired: "Please enter a mobile number first",
+  verifyMobileInvalid: "Please enter a valid mobile number first",
+  verifySendFailed: "Failed to send code",
+  uploadText: "Upload",
+  uploadMissingUrl: "Upload response missing url",
+  uploadFailed: "Upload failed",
+  uploadImageInvalid: "Image does not meet upload requirements",
+  uploadFileInvalid: "File does not meet upload requirements",
+  uploadFileFailed: "Attachment upload failed",
+  uploadDeleteAria: "Delete image",
+  uploadPreviewAria: "Image preview",
+  uploadPreviewAlt: "Preview",
+  uploadFileFallbackName: "Attachment",
+  minSelectError: (min) => `Select at least ${min} option${min === 1 ? "" : "s"}`,
+  maxSelectError: (max) => `Select at most ${max} option${max === 1 ? "" : "s"}`,
+  decreaseAria: "Decrease",
+  increaseAria: "Increase",
+  starAria: (s) => `${s} star${s === 1 ? "" : "s"}`,
+  sliderFallbackAria: "Slider",
+  listAddDefault: "+ Add",
+  listNoSubItems: "No sub-fields configured",
+  agreementDefaultTitle: "Terms & Agreement",
+  agreementViewTitle: "View Agreement",
+  agreementDefaultContent: "Please read and accept the service agreement.",
+  agreementDefaultText: "Accept agreement",
+  extensionSignatureHint: "Host extension \xB7 Signature",
+  extensionTaskHint: "Host extension \xB7 External task (form-render-task)",
+  extensionCustomHint: "Host slot \xB7 Rendered via customControls",
+  extensionDefaultHint: "Host extension \xB7 Direct editing unavailable",
+  extensionLaunchedNote: (label, taskType) => `Launched task: ${label} (${taskType})`,
+  valIdcardFormat: "Please enter a valid 18-digit ID number",
+  valIdcardBirthInvalid: "Invalid birth date in ID number",
+  valIdcardBirthNonexistent: "Birth date in ID number does not exist",
+  valIdcardChecksum: "ID number checksum mismatch (Mod-11)",
+  valBankCardLength: "Please enter a 12\u201319 digit bank card number",
+  valBankCardLuhn: "Bank card number failed Luhn checksum",
+  valMobileInvalid: "Please enter a valid 11-digit mobile number",
+  valNumberInvalid: "Please enter a valid number",
+  valNumberNegative: "Value cannot be negative",
+  valNumberMin: (min) => `Value cannot be less than ${min}`,
+  valNumberMax: (max) => `Value cannot exceed ${max}`,
+  valDateBeforeMin: (min) => `Date cannot be earlier than ${min}`,
+  valDateNoLongTerm: "Long-term is not allowed for this field",
+  valDateAfterMax: (max) => `Date cannot be later than ${max}`,
+  valDateEndBeforeStart: "End date cannot be earlier than start date",
+  valFileSizeExceeded: (maxMB) => `File size cannot exceed ${maxMB}MB`,
+  valFileTypeNotAllowed: (allowed) => `Only ${allowed} files are supported`
+};
+function getWebMessages(locale) {
+  return normalizeWebLocale(locale) === "en-US" ? EN_MESSAGES : ZH_MESSAGES;
+}
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/inputExperience.ts
 function resolveWebKeyboardKind(item) {
@@ -197,20 +434,21 @@ function maskWebSensitiveValue(raw, item) {
   }
   return s;
 }
-function formatWebReviewValue(item, field) {
+function formatWebReviewValue(item, field, locale) {
+  const msg = getWebMessages(locale);
   if (field?.showValue) return String(field.showValue);
   const v = field?.value;
   if (v === void 0 || v === null || v === "") return "";
   if (item.type === "agreement") {
-    return v === true || v === "1" || v === 1 ? "\u5DF2\u9605\u8BFB\u5E76\u540C\u610F" : "\u672A\u52FE\u9009";
+    return v === true || v === "1" || v === 1 ? msg.agreementChecked : msg.agreementUnchecked;
   }
   if (item.type === "switch") {
     const on = v === true || v === "1" || v === 1 || v === item.props?.trueValue;
-    return on ? String(item.props?.activeText || "\u5DF2\u5F00\u542F") : String(item.props?.inactiveText || "\u5DF2\u5173\u95ED");
+    return on ? String(item.props?.activeText || msg.switchOn) : String(item.props?.inactiveText || msg.switchOff);
   }
   if (item.type === "rate") {
     const max = typeof item.props?.max === "number" ? item.props.max : 5;
-    return `${v} / ${max} \u5206`;
+    return msg.rateScore(v, max);
   }
   if (item.type === "stepper") {
     const unit = item.props?.unit ? String(item.props.unit) : "";
@@ -219,23 +457,23 @@ function formatWebReviewValue(item, field) {
   if (item.type === "dateRange") {
     if (Array.isArray(v)) {
       const s = v[0] || "";
-      const e = v[1] === "long_term" ? "\u957F\u671F" : v[1] || "";
-      return s || e ? `${s || "\u672A\u9009"} \u81F3 ${e || "\u672A\u9009"}` : "";
+      const e = v[1] === "long_term" ? msg.dateLongTerm : v[1] || "";
+      return s || e ? `${s || msg.dateUnselected} ${msg.dateTo} ${e || msg.dateUnselected}` : "";
     }
     if (typeof v === "object") {
       const obj = v;
       const s = obj.start || "";
-      const e = obj.end === "long_term" ? "\u957F\u671F" : obj.end || "";
-      return s || e ? `${s || "\u672A\u9009"} \u81F3 ${e || "\u672A\u9009"}` : "";
+      const e = obj.end === "long_term" ? msg.dateLongTerm : obj.end || "";
+      return s || e ? `${s || msg.dateUnselected} ${msg.dateTo} ${e || msg.dateUnselected}` : "";
     }
   }
   if (Array.isArray(v)) {
     if (!v.length) return "";
-    if (item.type === "list") return `\u5171 ${v.length} \u6761\u8BB0\u5F55`;
-    if (item.type === "imageUpload") return `\u5DF2\u4E0A\u4F20 ${v.length} \u5F20`;
-    if (item.type === "fileUpload") return `\u5DF2\u4E0A\u4F20 ${v.length} \u4E2A\u9644\u4EF6`;
+    if (item.type === "list") return msg.listCount(v.length);
+    if (item.type === "imageUpload") return msg.imageUploadedCount(v.length);
+    if (item.type === "fileUpload") return msg.fileUploadedCount(v.length);
     if (item.type === "checkboxGroup" && Array.isArray(item.initOptions)) {
-      return v.map((code) => item.initOptions?.find((o) => String(o.code) === String(code))?.name || String(code)).join("\u3001");
+      return v.map((code) => item.initOptions?.find((o) => String(o.code) === String(code))?.name || String(code)).join(locale === "en-US" ? ", " : "\u3001");
     }
     return v.map((x) => x && typeof x === "object" ? x.name || x.label || x.code : x).filter(Boolean).join(" / ");
   }
@@ -253,36 +491,38 @@ function formatWebReviewValue(item, field) {
 }
 var IDCARD_WEIGHTS = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
 var IDCARD_CHECK_CODES = ["1", "0", "X", "9", "8", "7", "6", "5", "4", "3", "2"];
-function validateWebCnIdcardChecksum(raw) {
+function validateWebCnIdcardChecksum(raw, locale) {
+  const msg = getWebMessages(locale);
   const id = String(raw ?? "").trim().replace(/\s+/g, "").toUpperCase();
   if (!id) return { valid: true };
   if (!/^[1-9]\d{16}[\dX]$/.test(id)) {
-    return { valid: false, reason: "\u8BF7\u8F93\u516518\u4F4D\u6709\u6548\u8EAB\u4EFD\u8BC1\u53F7" };
+    return { valid: false, reason: msg.valIdcardFormat };
   }
   const y = Number(id.slice(6, 10));
   const m = Number(id.slice(10, 12));
   const d = Number(id.slice(12, 14));
   if (y < 1900 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) {
-    return { valid: false, reason: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u4E0D\u5408\u6CD5" };
+    return { valid: false, reason: msg.valIdcardBirthInvalid };
   }
   const dt = new Date(y, m - 1, d);
   if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
-    return { valid: false, reason: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u4E0D\u5B58\u5728" };
+    return { valid: false, reason: msg.valIdcardBirthNonexistent };
   }
   let sum = 0;
   for (let i = 0; i < 17; i++) {
     sum += Number(id[i]) * IDCARD_WEIGHTS[i];
   }
   if (id[17] !== IDCARD_CHECK_CODES[sum % 11]) {
-    return { valid: false, reason: "\u8EAB\u4EFD\u8BC1\u6821\u9A8C\u4F4D\u4E0D\u6B63\u786E\uFF0C\u8BF7\u6838\u5BF9\u672B\u4F4D\u6570\u5B57\u6216X" };
+    return { valid: false, reason: msg.valIdcardChecksum };
   }
   return { valid: true };
 }
-function validateWebBankCardLuhn(raw) {
+function validateWebBankCardLuhn(raw, locale) {
+  const msg = getWebMessages(locale);
   const digits = String(raw ?? "").trim().replace(/\s+/g, "");
   if (!digits) return { valid: true };
   if (!/^\d{15,19}$/.test(digits)) {
-    return { valid: false, reason: "\u8BF7\u8F93\u516515\u81F319\u4F4D\u6709\u6548\u94F6\u884C\u5361\u53F7" };
+    return { valid: false, reason: msg.valBankCardLength };
   }
   let sum = 0;
   let shouldDouble = false;
@@ -296,36 +536,39 @@ function validateWebBankCardLuhn(raw) {
     shouldDouble = !shouldDouble;
   }
   if (sum % 10 !== 0) {
-    return { valid: false, reason: "\u94F6\u884C\u5361\u53F7\u6821\u9A8C\u672A\u901A\u8FC7\uFF0C\u8BF7\u6838\u5BF9\u5361\u53F7\u662F\u5426\u8F93\u9519" };
+    return { valid: false, reason: msg.valBankCardLuhn };
   }
   return { valid: true };
 }
 function validateWebCnMobile(raw, opts) {
+  const msg = getWebMessages(opts?.locale);
   const s = String(raw ?? "").trim().replace(/[\s-]/g, "");
   if (!s) return { valid: true };
   if (opts?.allowInternational && /^\+\d{7,15}$/.test(s)) {
     return { valid: true };
   }
   if (!/^1[3-9]\d{9}$/.test(s)) {
-    return { valid: false, reason: "\u8BF7\u8F93\u516511\u4F4D\u6709\u6548\u4E2D\u56FD\u5927\u9646\u624B\u673A\u53F7" };
+    return { valid: false, reason: msg.valMobileInvalid };
   }
   return { valid: true };
 }
 function validateWebNumericRange(raw, opts) {
+  const msg = getWebMessages(opts?.locale);
   const s = String(raw ?? "").trim();
   if (!s) return { valid: true };
   const n = Number(s);
-  if (!Number.isFinite(n)) return { valid: false, reason: "\u8BF7\u8F93\u5165\u6709\u6548\u6570\u503C" };
-  if (opts?.allowNegative === false && n < 0) return { valid: false, reason: "\u6570\u503C\u4E0D\u80FD\u4E3A\u8D1F\u6570" };
+  if (!Number.isFinite(n)) return { valid: false, reason: msg.valNumberInvalid };
+  if (opts?.allowNegative === false && n < 0) return { valid: false, reason: msg.valNumberNegative };
   if (typeof opts?.min === "number" && n < opts.min) {
-    return { valid: false, reason: `\u6570\u503C\u4E0D\u80FD\u5C0F\u4E8E ${opts.min}` };
+    return { valid: false, reason: msg.valNumberMin(opts.min) };
   }
   if (typeof opts?.max === "number" && n > opts.max) {
-    return { valid: false, reason: `\u6570\u503C\u4E0D\u80FD\u5927\u4E8E ${opts.max}` };
+    return { valid: false, reason: msg.valNumberMax(opts.max) };
   }
   return { valid: true };
 }
 function validateWebDateRangeValue(raw, opts) {
+  const msg = getWebMessages(opts?.locale);
   if (!raw) return { valid: true };
   let start = "";
   let end = "";
@@ -339,24 +582,25 @@ function validateWebDateRangeValue(raw, opts) {
   }
   if (!start && !end) return { valid: true };
   if (start && opts?.minDate && start < opts.minDate) {
-    return { valid: false, reason: `\u5F00\u59CB\u65E5\u671F\u4E0D\u80FD\u65E9\u4E8E ${opts.minDate}` };
+    return { valid: false, reason: msg.valDateBeforeMin(opts.minDate) };
   }
   const isLongTerm = end === "long_term" || end === "\u957F\u671F";
   if (isLongTerm && opts?.allowLongTerm === false) {
-    return { valid: false, reason: "\u8BE5\u65E5\u671F\u533A\u95F4\u4E0D\u652F\u6301\u957F\u671F\u6709\u6548" };
+    return { valid: false, reason: msg.valDateNoLongTerm };
   }
   if (end && !isLongTerm && opts?.maxDate && end > opts.maxDate) {
-    return { valid: false, reason: `\u7ED3\u675F\u65E5\u671F\u4E0D\u80FD\u665A\u4E8E ${opts.maxDate}` };
+    return { valid: false, reason: msg.valDateAfterMax(opts.maxDate) };
   }
   if (start && end && !isLongTerm && start > end) {
-    return { valid: false, reason: "\u7ED3\u675F\u65E5\u671F\u4E0D\u80FD\u65E9\u4E8E\u5F00\u59CB\u65E5\u671F" };
+    return { valid: false, reason: msg.valDateEndBeforeStart };
   }
   return { valid: true };
 }
 function validateWebUploadFile(file, opts) {
+  const msg = getWebMessages(opts?.locale);
   const maxMB = typeof opts?.maxSizeMB === "number" && opts.maxSizeMB > 0 ? opts.maxSizeMB : 10;
   if (typeof file.size === "number" && file.size > maxMB * 1024 * 1024) {
-    return { valid: false, reason: `\u5355\u4E2A\u6587\u4EF6\u4E0D\u80FD\u8D85\u8FC7 ${maxMB}MB` };
+    return { valid: false, reason: msg.valFileSizeExceeded(maxMB) };
   }
   if (Array.isArray(opts?.accept) && opts.accept.length > 0 && file.name) {
     const lower = file.name.toLowerCase();
@@ -367,47 +611,60 @@ function validateWebUploadFile(file, opts) {
       return lower.endsWith(`.${rule}`);
     });
     if (!matched) {
-      return { valid: false, reason: `\u4EC5\u652F\u6301\u4EE5\u4E0B\u683C\u5F0F\uFF1A${allowed.join(" / ")}` };
+      return { valid: false, reason: msg.valFileTypeNotAllowed(allowed.join(" / ")) };
     }
   }
   return { valid: true };
 }
-function runWebAlgorithmCheck(item, value) {
+function runWebAlgorithmCheck(item, value, locale) {
   if (!item || value === void 0 || value === null || value === "") return { valid: true };
   const t = String(item.type || "");
   const p = item.props || {};
   if (t === "idcard" || p.validateAlgorithm === "cn-idcard") {
-    return validateWebCnIdcardChecksum(String(value));
+    return validateWebCnIdcardChecksum(String(value), locale);
   }
   if (t === "bankCard" || p.validateAlgorithm === "luhn") {
-    return validateWebBankCardLuhn(String(value));
+    return validateWebBankCardLuhn(String(value), locale);
   }
   if (t === "phone" || p.validateAlgorithm === "cn-mobile") {
-    return validateWebCnMobile(String(value), { allowInternational: Boolean(p.allowInternational) });
+    return validateWebCnMobile(String(value), { allowInternational: Boolean(p.allowInternational), locale });
   }
   if (t === "number" || t === "stepper") {
     return validateWebNumericRange(value, {
       min: typeof p.min === "number" ? p.min : void 0,
       max: typeof p.max === "number" ? p.max : void 0,
-      allowNegative: p.allowNegative
+      allowNegative: p.allowNegative,
+      locale
     });
   }
   if (t === "dateRange") {
     return validateWebDateRangeValue(value, {
       minDate: p.minDate,
       maxDate: p.maxDate,
-      allowLongTerm: p.allowLongTerm
+      allowLongTerm: p.allowLongTerm,
+      locale
     });
   }
   return { valid: true };
 }
 
+// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/i18n.ts
+var import_react = __toESM(require("react"));
+var FormWebLocaleContext = import_react.default.createContext("zh-CN");
+function useWebLocale() {
+  return normalizeWebLocale((0, import_react.useContext)(FormWebLocaleContext));
+}
+function useWebMessages() {
+  return getWebMessages(useWebLocale());
+}
+
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/InputControl.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 function InputControl({ item, field, onChange, onFocus, onBlur }) {
-  const [val, setVal] = (0, import_react.useState)("");
-  const [focused, setFocused] = (0, import_react.useState)(false);
-  (0, import_react.useEffect)(() => {
+  const msg = useWebMessages();
+  const [val, setVal] = (0, import_react2.useState)("");
+  const [focused, setFocused] = (0, import_react2.useState)(false);
+  (0, import_react2.useEffect)(() => {
     const v = field && field.value;
     if (v == null || v === "") setVal("");
     else setVal(String(v));
@@ -422,7 +679,7 @@ function InputControl({ item, field, onChange, onFocus, onBlur }) {
   const disabled = !!(field && field.disabled) || !!item.disabled;
   const readonly = !!item.readonly;
   const clearable = !isTextarea && item.props?.clearable !== false && !disabled && !readonly;
-  const placeholder = item.placeholder || `\u8BF7\u8F93\u5165${item.label || ""}`;
+  const placeholder = item.placeholder || msg.inputPlaceholder(item.label);
   const prefixText = item.props?.prefix ? String(item.props.prefix) : "";
   const suffixText = item.props?.suffix ? String(item.props.suffix) : item.props?.unit ? String(item.props.unit) : "";
   const handleChange = (e) => {
@@ -525,7 +782,7 @@ function InputControl({ item, field, onChange, onFocus, onBlur }) {
       "button",
       {
         type: "button",
-        "aria-label": "\u6E05\u9664",
+        "aria-label": msg.clear,
         onMouseDown: (e) => e.preventDefault(),
         onClick: () => {
           setVal("");
@@ -572,7 +829,7 @@ function InputControl({ item, field, onChange, onFocus, onBlur }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
-var import_react5 = require("react");
+var import_react6 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/helpers.ts
 function getRightIcon(type) {
@@ -615,7 +872,7 @@ function getPlaceholder(item) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/hostHandlers.ts
-var import_react2 = require("react");
+var import_react3 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/previewHostHandlers.ts
 function createPreviewHostHandlers(options) {
@@ -653,24 +910,24 @@ function createPreviewHostHandlers(options) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/hostHandlers.ts
-var FormWebHostHandlersContext = (0, import_react2.createContext)(null);
+var FormWebHostHandlersContext = (0, import_react3.createContext)(null);
 function useFormWebHostHandlers() {
-  return (0, import_react2.useContext)(FormWebHostHandlersContext);
+  return (0, import_react3.useContext)(FormWebHostHandlersContext);
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
-var import_react4 = require("react");
+var import_react5 = require("react");
 var import_react_dom = require("react-dom");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/theme/index.ts
-var import_react3 = require("react");
+var import_react4 = require("react");
 var import_render = require("@agentprismform/render");
 var import_render2 = require("@agentprismform/render");
-var FormThemeCssVarsContext = (0, import_react3.createContext)(
+var FormThemeCssVarsContext = (0, import_react4.createContext)(
   (0, import_render.themeToCssVars)(import_render.tdesignMobileTheme)
 );
 function useFormThemeCssVars() {
-  return (0, import_react3.useContext)(FormThemeCssVarsContext);
+  return (0, import_react4.useContext)(FormThemeCssVarsContext);
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
@@ -705,17 +962,21 @@ function RightChevron({ disabled }) {
 function BottomPopup({
   open,
   onClose,
-  title = "\u8BF7\u9009\u62E9",
+  title,
   onConfirm,
-  confirmText = "\u786E\u5B9A",
-  cancelText = "\u53D6\u6D88",
+  confirmText,
+  cancelText,
   confirmVisible = true,
   ariaLabel,
   dataTestId,
   children
 }) {
   const themeCssVars = useFormThemeCssVars();
-  (0, import_react4.useEffect)(() => {
+  const msg = useWebMessages();
+  const resolvedTitle = title ?? msg.selectPlaceholder;
+  const resolvedConfirm = confirmText ?? msg.confirm;
+  const resolvedCancel = cancelText ?? msg.cancel;
+  (0, import_react5.useEffect)(() => {
     if (!open) return;
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
@@ -744,7 +1005,7 @@ function BottomPopup({
           {
             role: "dialog",
             "aria-modal": "true",
-            "aria-label": ariaLabel || title,
+            "aria-label": ariaLabel || resolvedTitle,
             "data-testid": dataTestId,
             onClick: (e) => e.stopPropagation(),
             style: {
@@ -785,7 +1046,7 @@ function BottomPopup({
                           cursor: "pointer",
                           padding: "4px 0"
                         },
-                        children: cancelText
+                        children: resolvedCancel
                       }
                     ),
                     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -796,7 +1057,7 @@ function BottomPopup({
                           fontWeight: 600,
                           color: "var(--td-text-color-primary, rgba(0, 0, 0, 0.9))"
                         },
-                        children: title
+                        children: resolvedTitle
                       }
                     ),
                     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -814,7 +1075,7 @@ function BottomPopup({
                           padding: "4px 0",
                           visibility: confirmVisible && onConfirm ? "visible" : "hidden"
                         },
-                        children: confirmText
+                        children: resolvedConfirm
                       }
                     )
                   ]
@@ -834,16 +1095,18 @@ function BottomPopup({
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
 function SelectControl({ item, field, onChange }) {
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const host = useFormWebHostHandlers();
-  const [dynamicOptions, setDynamicOptions] = (0, import_react5.useState)([]);
+  const [dynamicOptions, setDynamicOptions] = (0, import_react6.useState)([]);
   const staticOptions = getOptions(item);
   const options = Array.isArray(field?.options) && field.options.length > 0 ? field.options : staticOptions.length > 0 ? staticOptions : dynamicOptions;
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const isMulti = item.props?.isSingle === false;
-  const [open, setOpen] = (0, import_react5.useState)(false);
-  const [selected, setSelected] = (0, import_react5.useState)(field?.value);
-  const [draft, setDraft] = (0, import_react5.useState)(field?.value);
-  (0, import_react5.useEffect)(() => {
+  const [open, setOpen] = (0, import_react6.useState)(false);
+  const [selected, setSelected] = (0, import_react6.useState)(field?.value);
+  const [draft, setDraft] = (0, import_react6.useState)(field?.value);
+  (0, import_react6.useEffect)(() => {
     let cancelled = false;
     if (Array.isArray(field?.options) && field.options.length > 0 || staticOptions.length > 0 || dynamicOptions.length > 0 || !host?.loadSelectOptions) {
       return;
@@ -859,10 +1122,10 @@ function SelectControl({ item, field, onChange }) {
       cancelled = true;
     };
   }, [dynamicOptions.length, field?.options, host, item, staticOptions.length]);
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     setSelected(field?.value);
   }, [field?.value]);
-  (0, import_react5.useEffect)(() => {
+  (0, import_react6.useEffect)(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
   const openPicker = () => {
@@ -872,13 +1135,13 @@ function SelectControl({ item, field, onChange }) {
     );
     setOpen(true);
   };
-  const placeholder = item.placeholder || `\u8BF7\u9009\u62E9${item.label || ""}`;
+  const placeholder = item.placeholder || msg.selectPlaceholderWithLabel(item.label);
   const displayText = (() => {
     if (selected == null || selected === "" || Array.isArray(selected) && selected.length === 0) {
       return "";
     }
     if (Array.isArray(selected)) {
-      return selected.map((v) => options.find((o) => o.code === v)?.name || v).join("\u3001");
+      return selected.map((v) => options.find((o) => o.code === v)?.name || v).join(locale === "en-US" ? ", " : "\u3001");
     }
     const opt = options.find((o) => o.code === selected);
     return opt ? opt.name : String(selected);
@@ -944,10 +1207,10 @@ function SelectControl({ item, field, onChange }) {
       {
         open,
         onClose: () => setOpen(false),
-        title: item.props?.dialogTitle || item.label || "\u8BF7\u9009\u62E9",
-        ariaLabel: item.props?.dialogTitle || `\u9009\u62E9${item.label || ""}`,
-        confirmText: item.props?.confirmText || "\u786E\u5B9A",
-        cancelText: item.props?.cancelText || "\u53D6\u6D88",
+        title: item.props?.dialogTitle || item.label || msg.selectPlaceholder,
+        ariaLabel: item.props?.dialogTitle || msg.selectPlaceholderWithLabel(item.label),
+        confirmText: item.props?.confirmText || msg.confirm,
+        cancelText: item.props?.cancelText || msg.cancel,
         onConfirm: handleConfirm,
         confirmVisible: options.length > 0,
         dataTestId: "select-dropdown-portal",
@@ -960,7 +1223,7 @@ function SelectControl({ item, field, onChange }) {
               color: "var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))",
               fontSize: 14
             },
-            children: "\u6682\u65E0\u9009\u9879"
+            children: msg.noOptions
           }
         ) : options.map((opt) => {
           const isActive = isMulti ? Array.isArray(draft) && draft.includes(opt.code) : draft === opt.code;
@@ -999,15 +1262,16 @@ function SelectControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/CascaderControl.tsx
-var import_react6 = require("react");
+var import_react7 = require("react");
 var import_jsx_runtime4 = require("react/jsx-runtime");
 function CascaderControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
-  const [open, setOpen] = (0, import_react6.useState)(false);
-  const [path, setPath] = (0, import_react6.useState)([]);
+  const [open, setOpen] = (0, import_react7.useState)(false);
+  const [path, setPath] = (0, import_react7.useState)([]);
   const roots = item.initOptions || [];
   const current = path.length ? path[path.length - 1]?.child || [] : roots;
-  const display = (0, import_react6.useMemo)(() => {
+  const display = (0, import_react7.useMemo)(() => {
     const val = field?.value;
     if (!val) return "";
     if (Array.isArray(val)) {
@@ -1059,7 +1323,7 @@ function CascaderControl({ item, field, onChange }) {
                 whiteSpace: "nowrap",
                 color: disabled ? "var(--fs-control-disabled-color, var(--td-text-color-disabled, rgba(0, 0, 0, 0.26)))" : display ? "var(--fs-control-color, var(--td-text-color-primary, rgba(0, 0, 0, 0.9)))" : "var(--fs-control-placeholder-color, var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4)))"
               },
-              children: display || item.placeholder || "\u8BF7\u9009\u62E9"
+              children: display || item.placeholder || msg.selectPlaceholder
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(RightChevron, { disabled })
@@ -1071,7 +1335,7 @@ function CascaderControl({ item, field, onChange }) {
       {
         open,
         onClose: () => setOpen(false),
-        title: item.props?.dialogTitle || item.label || "\u8BF7\u9009\u62E9",
+        title: item.props?.dialogTitle || item.label || msg.selectPlaceholder,
         confirmVisible: false,
         dataTestId: "cascader-dropdown-portal",
         children: [
@@ -1117,7 +1381,7 @@ function CascaderControl({ item, field, onChange }) {
                       borderBottom: "2px solid var(--td-brand-color, #0052D9)",
                       paddingBottom: 4
                     },
-                    children: "\u8BF7\u9009\u62E9"
+                    children: msg.selectPlaceholder
                   }
                 )
               ]
@@ -1175,7 +1439,7 @@ function CascaderControl({ item, field, onChange }) {
                   fontSize: 14,
                   padding: "28px 0"
                 },
-                children: "\u6682\u65E0\u9009\u9879"
+                children: msg.noOptions
               }
             )
           ] })
@@ -1186,7 +1450,7 @@ function CascaderControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AddressControl.tsx
-var import_react7 = __toESM(require("react"));
+var import_react8 = __toESM(require("react"));
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/addressMock.ts
 var MOCK = {
@@ -1262,24 +1526,38 @@ function displayFromField(field) {
 }
 function AddressControl({ item, field, onChange, formCore }) {
   const host = useFormWebHostHandlers();
+  const msg = useWebMessages();
   const disabled = !!field?.disabled || !!item.disabled || !!item.readonly;
   const hasMapShortcut = item.props?.taskType === "map";
   const mapLevel = Number(item.props?.mapLevel) || 3;
   const url = item.props?.linkageUrl || "service/geo_code";
-  const [open, setOpen] = (0, import_react7.useState)(false);
-  const [loading, setLoading] = (0, import_react7.useState)(false);
-  const [failedRequest, setFailedRequest] = (0, import_react7.useState)(null);
-  const [hasFinish, setHasFinish] = (0, import_react7.useState)(false);
-  const [currentIndex, setCurrentIndex] = (0, import_react7.useState)(0);
-  const [dataList, setDataList] = (0, import_react7.useState)([]);
-  const [textList, setTextList] = (0, import_react7.useState)([{ adcode: "", name: "\u8BF7\u9009\u62E9" }]);
-  const listMap = (0, import_react7.useRef)(/* @__PURE__ */ new Map());
-  const requestSequence = (0, import_react7.useRef)(0);
-  const previewFetcher = (0, import_react7.useMemo)(() => createPreviewAddressFetcher(item.initOptions), [item.initOptions]);
+  const [open, setOpen] = (0, import_react8.useState)(false);
+  const [loading, setLoading] = (0, import_react8.useState)(false);
+  const [failedRequest, setFailedRequest] = (0, import_react8.useState)(null);
+  const [hasFinish, setHasFinish] = (0, import_react8.useState)(false);
+  const [currentIndex, setCurrentIndex] = (0, import_react8.useState)(0);
+  const [dataList, setDataList] = (0, import_react8.useState)([]);
+  const [textList, setTextList] = (0, import_react8.useState)([{ adcode: "", name: "\u8BF7\u9009\u62E9" }]);
+  const listMap = (0, import_react8.useRef)(/* @__PURE__ */ new Map());
+  const requestSequence = (0, import_react8.useRef)(0);
+  const previewFetcher = (0, import_react8.useMemo)(() => createPreviewAddressFetcher(item.initOptions), [item.initOptions]);
   const display = displayFromField(field);
   const crumbs = textList.slice(0, mapLevel);
   function getFetcher() {
     if (formCore?._linkageFetcher) return formCore._linkageFetcher;
+    if (host?.loadAddressChildren) {
+      return async (params, reqUrl) => {
+        const parentCode = params.town_code || params.district_code || params.city_code || params.province_code || "";
+        const level = params.district_code ? 3 : params.city_code ? 2 : params.province_code ? 1 : 0;
+        const rows = await host.loadAddressChildren(
+          parentCode ? { value: parentCode } : null,
+          { item, url: reqUrl || url, level, path: [] }
+        );
+        return {
+          data: (rows || []).map((r) => ({ adcode: String(r.value), name: String(r.label) }))
+        };
+      };
+    }
     return previewFetcher;
   }
   async function loadOptions(parentCode, trail) {
@@ -1449,7 +1727,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                   whiteSpace: "nowrap",
                   color: disabled ? "var(--fs-control-disabled-color, var(--td-text-color-disabled, rgba(0, 0, 0, 0.26)))" : display ? "var(--fs-control-color, var(--td-text-color-primary, rgba(0, 0, 0, 0.9)))" : "var(--fs-control-placeholder-color, var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4)))"
                 },
-                children: display || item.placeholder || "\u8BF7\u9009\u62E9\u7701\u5E02\u533A"
+                children: display || item.placeholder || msg.selectAddressPlaceholder
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(RightChevron, { disabled })
@@ -1473,7 +1751,7 @@ function AddressControl({ item, field, onChange, formCore }) {
             color: disabled ? "var(--td-text-color-disabled, rgba(0, 0, 0, 0.26))" : "var(--td-brand-color, var(--fs-color-primary, #0052D9))",
             cursor: disabled ? "not-allowed" : "pointer"
           },
-          children: "\u5730\u56FE\u9009\u70B9"
+          children: msg.mapPicker
         }
       )
     ] }),
@@ -1482,8 +1760,8 @@ function AddressControl({ item, field, onChange, formCore }) {
       {
         open,
         onClose: closePanel,
-        title: "\u9009\u62E9\u5730\u5740",
-        ariaLabel: "\u9009\u62E9\u5730\u5740",
+        title: msg.selectAddressTitle,
+        ariaLabel: msg.selectAddressTitle,
         onConfirm: () => hasFinish && confirmSelection(),
         confirmVisible: hasFinish,
         children: [
@@ -1500,7 +1778,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                 whiteSpace: "nowrap",
                 flexShrink: 0
               },
-              children: crumbs.map((t, idx) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_react7.default.Fragment, { children: [
+              children: crumbs.map((t, idx) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_react8.default.Fragment, { children: [
                 /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                   "span",
                   {
@@ -1532,7 +1810,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                       textOverflow: "ellipsis",
                       padding: 0
                     },
-                    children: t.adcode ? t.name : "\u8BF7\u9009\u62E9"
+                    children: t.adcode ? t.name : msg.selectPlaceholder
                   }
                 ),
                 idx < crumbs.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
@@ -1564,7 +1842,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                   color: "var(--td-brand-color, #0052D9)",
                   fontSize: 13
                 },
-                children: "\u52A0\u8F7D\u4E2D..."
+                children: msg.loading
               }
             ),
             dataList.map((opt) => {
@@ -1598,7 +1876,7 @@ function AddressControl({ item, field, onChange, formCore }) {
               );
             }),
             failedRequest && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { role: "alert", style: { padding: 16, fontSize: 14, color: "var(--td-error-color, #D54941)" }, children: [
-              "\u5730\u5740\u52A0\u8F7D\u5931\u8D25\u3002",
+              msg.addressLoadFailed,
               " ",
               /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
                 "button",
@@ -1613,7 +1891,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                     padding: "2px 10px",
                     cursor: "pointer"
                   },
-                  children: "\u91CD\u8BD5"
+                  children: msg.retry
                 }
               )
             ] }),
@@ -1626,7 +1904,7 @@ function AddressControl({ item, field, onChange, formCore }) {
                   color: "var(--td-text-color-placeholder, rgba(0,0,0,0.4))",
                   fontSize: 14
                 },
-                children: "\u6682\u65E0\u6570\u636E"
+                children: msg.noData
               }
             )
           ] })
@@ -1637,7 +1915,7 @@ function AddressControl({ item, field, onChange, formCore }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
-var import_react8 = require("react");
+var import_react9 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/agreementHelpers.ts
 function resolveWebAgreementConfig(item) {
@@ -1714,7 +1992,7 @@ function isWebAgreementChecked(value, config) {
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
 var import_jsx_runtime6 = require("react/jsx-runtime");
 function AgreementControl({ item, field, onChange }) {
-  const [activeDoc, setActiveDoc] = (0, import_react8.useState)(null);
+  const [activeDoc, setActiveDoc] = (0, import_react9.useState)(null);
   const config = resolveWebAgreementConfig(item);
   const checked = isWebAgreementChecked(field?.value, config);
   const disabled = !!field?.disabled || !!item.disabled || !!item.readonly;
@@ -1868,32 +2146,33 @@ function AgreementControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ListControl.tsx
-var import_react11 = require("react");
+var import_react12 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/DateControl.tsx
-var import_react9 = require("react");
+var import_react10 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/dateHelpers.ts
-function resolveWebDateGranularity(item) {
+function resolveWebDateGranularity(item, locale) {
+  const msg = getWebMessages(locale);
   const raw = String(item?.props?.fields || item?.extra?.nodeProps?.fields || "").trim().toLowerCase();
   if (raw === "year") {
     return {
       granularity: "year",
       format: "YYYY",
-      placeholder: item?.placeholder || "\u8BF7\u9009\u62E9\u5E74\u4EFD"
+      placeholder: item?.placeholder || msg.datePlaceholderYear
     };
   }
   if (raw === "month") {
     return {
       granularity: "month",
       format: "YYYY-MM",
-      placeholder: item?.placeholder || "\u8BF7\u9009\u62E9\u5E74\u6708"
+      placeholder: item?.placeholder || msg.datePlaceholderMonth
     };
   }
   return {
     granularity: "day",
     format: "YYYY-MM-DD",
-    placeholder: item?.placeholder || "\u8BF7\u9009\u62E9\u65E5\u671F"
+    placeholder: item?.placeholder || msg.datePlaceholderDay
   };
 }
 
@@ -1945,25 +2224,27 @@ function resolveYearOptions(minDate, maxDate) {
   return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 }
 function DateControl({ item, field, onChange }) {
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const disabled = !!field?.disabled || !!item.disabled || !!item.readonly;
   const isRange = item.type === "dateRange";
   const allowLongTerm = Boolean(item.props?.allowLongTerm);
-  const years = (0, import_react9.useMemo)(
+  const years = (0, import_react10.useMemo)(
     () => resolveYearOptions(item.props?.minDate, item.props?.maxDate),
     [item.props?.minDate, item.props?.maxDate]
   );
-  const dateConfig = (0, import_react9.useMemo)(() => resolveWebDateGranularity(item), [item]);
-  const [single, setSingle] = (0, import_react9.useState)(field?.value == null ? "" : String(field.value));
-  const [start, setStart] = (0, import_react9.useState)(normalizeRange(field?.value)[0]);
-  const [end, setEnd] = (0, import_react9.useState)(normalizeRange(field?.value)[1]);
-  const [activeTarget, setActiveTarget] = (0, import_react9.useState)(null);
-  const [draftYear, setDraftYear] = (0, import_react9.useState)(2026);
-  const [draftMonth, setDraftMonth] = (0, import_react9.useState)(1);
-  const [draftDay, setDraftDay] = (0, import_react9.useState)(1);
-  const yearColRef = (0, import_react9.useRef)(null);
-  const monthColRef = (0, import_react9.useRef)(null);
-  const dayColRef = (0, import_react9.useRef)(null);
-  (0, import_react9.useEffect)(() => {
+  const dateConfig = (0, import_react10.useMemo)(() => resolveWebDateGranularity(item, locale), [item, locale]);
+  const [single, setSingle] = (0, import_react10.useState)(field?.value == null ? "" : String(field.value));
+  const [start, setStart] = (0, import_react10.useState)(normalizeRange(field?.value)[0]);
+  const [end, setEnd] = (0, import_react10.useState)(normalizeRange(field?.value)[1]);
+  const [activeTarget, setActiveTarget] = (0, import_react10.useState)(null);
+  const [draftYear, setDraftYear] = (0, import_react10.useState)(2026);
+  const [draftMonth, setDraftMonth] = (0, import_react10.useState)(1);
+  const [draftDay, setDraftDay] = (0, import_react10.useState)(1);
+  const yearColRef = (0, import_react10.useRef)(null);
+  const monthColRef = (0, import_react10.useRef)(null);
+  const dayColRef = (0, import_react10.useRef)(null);
+  (0, import_react10.useEffect)(() => {
     if (isRange) {
       const [s, e] = normalizeRange(field?.value);
       setStart(s);
@@ -1972,7 +2253,7 @@ function DateControl({ item, field, onChange }) {
       setSingle(field?.value == null || field?.value === "" ? "" : String(field.value));
     }
   }, [field?.value, isRange]);
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (disabled) setActiveTarget(null);
   }, [disabled]);
   const openPicker = (target, current) => {
@@ -1983,7 +2264,7 @@ function DateControl({ item, field, onChange }) {
     setDraftDay(Math.min(d, daysInMonth(y, m)));
     setActiveTarget(target);
   };
-  (0, import_react9.useEffect)(() => {
+  (0, import_react10.useEffect)(() => {
     if (!activeTarget) return;
     const scrollActive = (container) => {
       const el = container?.querySelector('[aria-pressed="true"]');
@@ -1998,8 +2279,8 @@ function DateControl({ item, field, onChange }) {
     });
     return () => cancelAnimationFrame(id);
   }, [activeTarget]);
-  const maxDay = (0, import_react9.useMemo)(() => daysInMonth(draftYear, draftMonth), [draftYear, draftMonth]);
-  const days = (0, import_react9.useMemo)(() => Array.from({ length: maxDay }, (_, i) => i + 1), [maxDay]);
+  const maxDay = (0, import_react10.useMemo)(() => daysInMonth(draftYear, draftMonth), [draftYear, draftMonth]);
+  const days = (0, import_react10.useMemo)(() => Array.from({ length: maxDay }, (_, i) => i + 1), [maxDay]);
   const clampedDay = Math.min(draftDay, maxDay);
   const handleConfirm = () => {
     const formatted = formatDate(draftYear, draftMonth, clampedDay, dateConfig.granularity);
@@ -2083,12 +2364,12 @@ function DateControl({ item, field, onChange }) {
   };
   return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
     isRange ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: { flex: 1, minWidth: 110 }, children: renderTrigger(start, "\u5F00\u59CB\u65E5\u671F", `${item.label || "\u65E5\u671F"}\u5F00\u59CB`, "start") }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: { fontSize: 13, color: "var(--td-text-color-secondary, rgba(0,0,0,0.6))" }, children: "\u81F3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: { flex: 1, minWidth: 110 }, children: renderTrigger(start, msg.dateStart, `${item.label || msg.dateLabelFallback} ${msg.dateStart}`, "start") }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { style: { fontSize: 13, color: "var(--td-text-color-secondary, rgba(0,0,0,0.6))" }, children: msg.dateTo }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: { flex: 1, minWidth: 110 }, children: renderTrigger(
-        end === "long_term" ? "\u957F\u671F" : end,
-        "\u7ED3\u675F\u65E5\u671F",
-        `${item.label || "\u65E5\u671F"}\u7ED3\u675F`,
+        end === "long_term" ? msg.dateLongTerm : end,
+        msg.dateEnd,
+        `${item.label || msg.dateLabelFallback} ${msg.dateEnd}`,
         "end"
       ) }),
       allowLongTerm ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
@@ -2108,14 +2389,14 @@ function DateControl({ item, field, onChange }) {
             fontWeight: end === "long_term" ? 600 : 400,
             cursor: disabled ? "not-allowed" : "pointer"
           },
-          children: "\u957F\u671F"
+          children: msg.dateLongTerm
         }
       ) : null
     ] }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { style: { flex: 1, minWidth: 0 }, children: renderTrigger(
-        single === "long_term" ? "\u957F\u671F" : single,
+        single === "long_term" ? msg.dateLongTerm : single,
         dateConfig.placeholder,
-        item.label || "\u65E5\u671F",
+        item.label || msg.dateLabelFallback,
         "single"
       ) }),
       allowLongTerm ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
@@ -2134,7 +2415,7 @@ function DateControl({ item, field, onChange }) {
             fontSize: 12,
             cursor: disabled ? "not-allowed" : "pointer"
           },
-          children: "\u957F\u671F"
+          children: msg.dateLongTerm
         }
       ) : null
     ] }),
@@ -2143,57 +2424,48 @@ function DateControl({ item, field, onChange }) {
       {
         open: activeTarget !== null,
         onClose: () => setActiveTarget(null),
-        title: `\u9009\u62E9${item.label || "\u65E5\u671F"}`,
+        title: msg.dateSelectTitle(item.label),
         onConfirm: handleConfirm,
         dataTestId: "date-picker-portal",
         children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { style: { display: "flex", padding: "4px 8px" }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: yearColRef, style: colStyle, "aria-label": "\u5E74\u4EFD", children: years.map((y) => {
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: yearColRef, style: colStyle, "aria-label": msg.dateYearAria, children: years.map((y) => {
             const active = y === draftYear;
-            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
               "button",
               {
                 type: "button",
                 "aria-pressed": active,
                 onClick: () => setDraftYear(y),
                 style: colItemStyle(active),
-                children: [
-                  y,
-                  "\u5E74"
-                ]
+                children: msg.dateYearOption(y)
               },
               y
             );
           }) }),
-          dateConfig.granularity !== "year" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: monthColRef, style: colStyle, "aria-label": "\u6708\u4EFD", children: MONTHS.map((m) => {
+          dateConfig.granularity !== "year" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: monthColRef, style: colStyle, "aria-label": msg.dateMonthAria, children: MONTHS.map((m) => {
             const active = m === draftMonth;
-            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
               "button",
               {
                 type: "button",
                 "aria-pressed": active,
                 onClick: () => setDraftMonth(m),
                 style: colItemStyle(active),
-                children: [
-                  String(m).padStart(2, "0"),
-                  "\u6708"
-                ]
+                children: msg.dateMonthOption(m)
               },
               m
             );
           }) }),
-          dateConfig.granularity === "day" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: dayColRef, style: colStyle, "aria-label": "\u65E5\u671F", children: days.map((d) => {
+          dateConfig.granularity === "day" && /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { ref: dayColRef, style: colStyle, "aria-label": msg.dateDayAria, children: days.map((d) => {
             const active = d === clampedDay;
-            return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+            return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
               "button",
               {
                 type: "button",
                 "aria-pressed": active,
                 onClick: () => setDraftDay(d),
                 style: colItemStyle(active),
-                children: [
-                  String(d).padStart(2, "0"),
-                  "\u65E5"
-                ]
+                children: msg.dateDayOption(d)
               },
               d
             );
@@ -2205,7 +2477,7 @@ function DateControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/UniversalControls.tsx
-var import_react10 = require("react");
+var import_react11 = require("react");
 var import_jsx_runtime8 = require("react/jsx-runtime");
 function normalizeOptions(item) {
   const raw = Array.isArray(item?.initOptions) ? item.initOptions : Array.isArray(item?.props?.options) ? item.props.options : [];
@@ -2216,6 +2488,7 @@ function normalizeOptions(item) {
   }));
 }
 function SwitchControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const trueVal = item.props?.trueValue ?? true;
   const falseVal = item.props?.falseValue ?? false;
@@ -2225,7 +2498,7 @@ function SwitchControl({ item, field, onChange }) {
     onChange?.(checked ? falseVal : trueVal, "change");
   };
   return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { fontSize: 13, color: "var(--td-text-color-secondary, #64748B)" }, children: checked ? item.props?.activeText || "\u5DF2\u5F00\u542F" : item.props?.inactiveText || "\u5DF2\u5173\u95ED" }),
+    /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { fontSize: 13, color: "var(--td-text-color-secondary, #64748B)" }, children: checked ? item.props?.activeText || msg.switchOn : item.props?.inactiveText || msg.switchOff }),
     /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
       "button",
       {
@@ -2266,10 +2539,11 @@ function SwitchControl({ item, field, onChange }) {
   ] });
 }
 function ChoiceGroupControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const isMulti = item.type === "checkboxGroup";
   const options = normalizeOptions(item);
-  const [guardMsg, setGuardMsg] = (0, import_react10.useState)("");
+  const [guardMsg, setGuardMsg] = (0, import_react11.useState)("");
   const maxSelect = typeof item.props?.maxSelect === "number" ? item.props.maxSelect : void 0;
   const minSelect = typeof item.props?.minSelect === "number" ? item.props.minSelect : void 0;
   const currentMulti = Array.isArray(field?.value) ? field.value.map((x) => String(x)) : typeof field?.value === "string" && field.value ? field.value.split(",").filter(Boolean) : [];
@@ -2285,13 +2559,13 @@ function ChoiceGroupControl({ item, field, onChange }) {
     let next;
     if (exists) {
       if (minSelect && currentMulti.length <= minSelect) {
-        setGuardMsg(`\u81F3\u5C11\u9009\u62E9 ${minSelect} \u9879`);
+        setGuardMsg(msg.minSelectError(minSelect));
         return;
       }
       next = currentMulti.filter((c) => c !== code);
     } else {
       if (maxSelect && currentMulti.length >= maxSelect) {
-        setGuardMsg(`\u6700\u591A\u9009\u62E9 ${maxSelect} \u9879`);
+        setGuardMsg(msg.maxSelectError(maxSelect));
         return;
       }
       next = [...currentMulti, code];
@@ -2330,6 +2604,7 @@ function ChoiceGroupControl({ item, field, onChange }) {
   ] });
 }
 function StepperControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const min = typeof item.props?.min === "number" ? item.props.min : 0;
   const max = typeof item.props?.max === "number" ? item.props.max : 9999;
@@ -2360,7 +2635,7 @@ function StepperControl({ item, field, onChange }) {
       "button",
       {
         type: "button",
-        "aria-label": "\u51CF\u5C11",
+        "aria-label": msg.decreaseAria,
         disabled: disabled || current <= min,
         onClick: () => update(current - step),
         style: btnStyle(disabled || current <= min),
@@ -2387,7 +2662,7 @@ function StepperControl({ item, field, onChange }) {
       "button",
       {
         type: "button",
-        "aria-label": "\u589E\u52A0",
+        "aria-label": msg.increaseAria,
         disabled: disabled || current >= max,
         onClick: () => update(current + step),
         style: btnStyle(disabled || current >= max),
@@ -2397,6 +2672,7 @@ function StepperControl({ item, field, onChange }) {
   ] });
 }
 function RateControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const max = typeof item.props?.max === "number" && item.props.max > 0 ? item.props.max : 5;
   const score = Number(field?.value) || 0;
@@ -2408,7 +2684,7 @@ function RateControl({ item, field, onChange }) {
         "button",
         {
           type: "button",
-          "aria-label": `${star}\u661F`,
+          "aria-label": msg.starAria(star),
           "aria-pressed": active,
           disabled,
           onClick: () => !disabled && onChange?.(star, "change"),
@@ -2427,21 +2703,16 @@ function RateControl({ item, field, onChange }) {
         star
       );
     }),
-    score > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("span", { style: { fontSize: 13, color: "#64748B", marginLeft: 4 }, children: [
-      score,
-      " / ",
-      max,
-      " \u5206"
-    ] }) : null
+    score > 0 ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { style: { fontSize: 13, color: "#64748B", marginLeft: 4 }, children: msg.rateScore(score, max) }) : null
   ] });
 }
-function normalizeFileRecords(v) {
+function normalizeFileRecords(v, fallbackName) {
   if (!Array.isArray(v)) return [];
   return v.map((entry) => {
     if (typeof entry === "string") return { name: entry.split("/").pop() || entry, url: entry };
     if (entry && typeof entry === "object") {
       return {
-        name: String(entry.name || entry.url || "\u9644\u4EF6"),
+        name: String(entry.name || entry.url || fallbackName),
         url: String(entry.url || ""),
         size: typeof entry.size === "number" ? entry.size : void 0
       };
@@ -2450,15 +2721,17 @@ function normalizeFileRecords(v) {
   }).filter(Boolean);
 }
 function FileUploadControl({ item, field, onChange }) {
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const host = useFormWebHostHandlers();
   const disabled = !!(field && field.disabled) || !!item.disabled || !!item.readonly;
   const maxCount = Number(item.props?.maxCount) || 3;
   const maxSizeMB = typeof item.props?.maxSizeMB === "number" ? item.props.maxSizeMB : 10;
   const acceptList = Array.isArray(item.props?.accept) ? item.props.accept : typeof item.props?.accept === "string" && item.props.accept ? item.props.accept.split(",").map((s) => s.trim()).filter(Boolean) : [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg"];
-  const [busy, setBusy] = (0, import_react10.useState)(false);
-  const [guardError, setGuardError] = (0, import_react10.useState)("");
-  const inputRef = (0, import_react10.useRef)(null);
-  const records = normalizeFileRecords(field?.value);
+  const [busy, setBusy] = (0, import_react11.useState)(false);
+  const [guardError, setGuardError] = (0, import_react11.useState)("");
+  const inputRef = (0, import_react11.useRef)(null);
+  const records = normalizeFileRecords(field?.value, msg.uploadFileFallbackName);
   const canAdd = records.length < maxCount && !disabled && !busy;
   async function handleFiles(files) {
     if (!files.length || disabled) return;
@@ -2468,10 +2741,10 @@ function FileUploadControl({ item, field, onChange }) {
     for (const file of slice) {
       const check = validateWebUploadFile(
         { name: file.name, size: file.size, type: file.type },
-        { maxSizeMB, accept: acceptList }
+        { maxSizeMB, accept: acceptList, locale }
       );
       if (!check.valid) {
-        setGuardError(check.reason || "\u6587\u4EF6\u4E0D\u7B26\u5408\u8981\u6C42");
+        setGuardError(check.reason || msg.uploadFileInvalid);
         return;
       }
     }
@@ -2484,7 +2757,7 @@ function FileUploadControl({ item, field, onChange }) {
             { name: file.name, size: file.size, raw: file },
             { item }
           );
-          if (!res?.url) throw new Error("\u4E0A\u4F20\u672A\u8FD4\u56DE url");
+          if (!res?.url) throw new Error(msg.uploadMissingUrl);
           added.push({ name: file.name, url: res.url, size: file.size });
         } else {
           added.push({ name: file.name, url: URL.createObjectURL(file), size: file.size });
@@ -2492,7 +2765,7 @@ function FileUploadControl({ item, field, onChange }) {
       }
       onChange?.([...records, ...added], "pickChange");
     } catch (e) {
-      setGuardError(e?.message || "\u9644\u4EF6\u4E0A\u4F20\u5931\u8D25");
+      setGuardError(e?.message || msg.uploadFileFailed);
     } finally {
       setBusy(false);
     }
@@ -2536,7 +2809,7 @@ function FileUploadControl({ item, field, onChange }) {
                 cursor: "pointer",
                 flexShrink: 0
               },
-              children: "\u79FB\u9664"
+              children: msg.remove
             }
           ) : null
         ]
@@ -2560,7 +2833,7 @@ function FileUploadControl({ item, field, onChange }) {
           cursor: "pointer",
           textAlign: "center"
         },
-        children: busy ? "\u4E0A\u4F20\u4E2D..." : `+ \u9009\u62E9\u9644\u4EF6\uFF08\u2264${maxSizeMB}MB\uFF0C\u6700\u591A ${maxCount} \u4E2A\uFF09`
+        children: busy ? locale === "en-US" ? "Uploading\u2026" : "\u4E0A\u4F20\u4E2D..." : locale === "en-US" ? `+ Upload file (\u2264${maxSizeMB}MB, max ${maxCount})` : `+ \u9009\u62E9\u9644\u4EF6\uFF08\u2264${maxSizeMB}MB\uFF0C\u6700\u591A ${maxCount} \u4E2A\uFF09`
       }
     ) : null,
     /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
@@ -2585,15 +2858,16 @@ function FileUploadControl({ item, field, onChange }) {
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ListControl.tsx
 var import_jsx_runtime9 = require("react/jsx-runtime");
 function ListControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const subItems = getSubItems(item);
   const listMeta = item.listMeta || {};
   const minItems = listMeta.minItems || 1;
   const maxItems = listMeta.maxItems || 99;
-  const addText = listMeta.addButtonText || "+ \u6DFB\u52A0";
+  const addText = listMeta.addButtonText || msg.listAddDefault;
   const removable = listMeta.removable !== false;
   const disabled = !!(field && field.disabled) || !!item.disabled;
   const rows = Array.isArray(field?.value) ? field.value : [{}];
-  const [expanded, setExpanded] = (0, import_react11.useState)({});
+  const [expanded, setExpanded] = (0, import_react12.useState)({});
   const updateRow = (rowIdx, key, val) => {
     const next = rows.map(
       (row, i) => i === rowIdx ? { ...row, [key]: val } : row
@@ -2614,7 +2888,7 @@ function ListControl({ item, field, onChange }) {
     setExpanded((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
   return /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("div", { children: [
-    subItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { fontSize: 12, color: "var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))" }, children: "\u5B50\u8868\u5355\u672A\u5B9A\u4E49\u5B57\u6BB5" }) : rows.map((row, ri) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+    subItems.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("div", { style: { fontSize: 12, color: "var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))" }, children: msg.listNoSubItems }) : rows.map((row, ri) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
       "div",
       {
         style: {
@@ -2663,7 +2937,7 @@ function ListControl({ item, field, onChange }) {
                         color: "var(--td-error-color, #D54941)",
                         cursor: "pointer"
                       },
-                      children: "\u5220\u9664"
+                      children: msg.delete
                     }
                   ),
                   /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
@@ -2744,7 +3018,7 @@ function ListControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SearchControl.tsx
-var import_react12 = require("react");
+var import_react13 = require("react");
 var import_react_dom2 = require("react-dom");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/searchHelpers.ts
@@ -2782,34 +3056,43 @@ function normalizeWebSearchOption(option, valueCustomKey) {
 var import_jsx_runtime10 = require("react/jsx-runtime");
 function SearchControl({ item, field, formCore, onChange }) {
   const themeCssVars = useFormThemeCssVars();
-  const [inputValue, setInputValue] = (0, import_react12.useState)("");
-  const [results, setResults] = (0, import_react12.useState)([]);
-  const [open, setOpen] = (0, import_react12.useState)(false);
-  const [loading, setLoading] = (0, import_react12.useState)(false);
-  const [menuBox, setMenuBox] = (0, import_react12.useState)(null);
-  const editing = (0, import_react12.useRef)(false);
-  const timer = (0, import_react12.useRef)(null);
-  const triggerRef = (0, import_react12.useRef)(null);
-  const menuRef = (0, import_react12.useRef)(null);
-  (0, import_react12.useEffect)(() => {
+  const host = useFormWebHostHandlers();
+  const msg = useWebMessages();
+  const [inputValue, setInputValue] = (0, import_react13.useState)("");
+  const [results, setResults] = (0, import_react13.useState)([]);
+  const [open, setOpen] = (0, import_react13.useState)(false);
+  const [loading, setLoading] = (0, import_react13.useState)(false);
+  const [menuBox, setMenuBox] = (0, import_react13.useState)(null);
+  const editing = (0, import_react13.useRef)(false);
+  const timer = (0, import_react13.useRef)(null);
+  const triggerRef = (0, import_react13.useRef)(null);
+  const menuRef = (0, import_react13.useRef)(null);
+  (0, import_react13.useEffect)(() => {
     if (editing.current) return;
     const value = field?.value;
     if (value && typeof value === "object" && value.name) setInputValue(value.name);
     else setInputValue(value == null ? "" : String(value));
   }, [field?.value]);
-  const updateMenuPosition = (0, import_react12.useCallback)(() => {
+  const updateMenuPosition = (0, import_react13.useCallback)(() => {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     setMenuBox({ top: rect.bottom + 4, left: rect.left, width: rect.width });
   }, []);
-  const search = (0, import_react12.useCallback)(async (keyword) => {
+  const search = (0, import_react13.useCallback)(async (keyword) => {
     const apiId = item.props?.searchApi;
-    if (!apiId || !formCore?.fetchApi) return;
+    const canFetchApi = Boolean(apiId && formCore?.fetchApi);
+    const canHostSearch = Boolean(host?.searchSuggest);
+    if (!canFetchApi && !canHostSearch) return;
     setLoading(true);
     try {
-      const injects = buildWebSearchInjects(keyword, item.props, formCore.fields);
-      const response = await formCore.fetchApi(apiId, injects);
-      const rawData = Array.isArray(response) ? response : response?.data?.list || response?.data || response?.list || [];
+      let rawData = [];
+      if (canFetchApi) {
+        const injects = buildWebSearchInjects(keyword, item.props, formCore.fields);
+        const response = await formCore.fetchApi(apiId, injects);
+        rawData = Array.isArray(response) ? response : response?.data?.list || response?.data || response?.list || [];
+      } else if (host?.searchSuggest) {
+        rawData = await host.searchSuggest(keyword, { item }) || [];
+      }
       const normalized = Array.isArray(rawData) ? rawData.map((row) => normalizeWebSearchOption(row, item.props?.valueCustomKey)).filter((row) => Boolean(row.name || row.code)) : [];
       setResults(normalized);
       if (normalized.length > 0) {
@@ -2825,7 +3108,7 @@ function SearchControl({ item, field, formCore, onChange }) {
       setLoading(false);
     }
   }, [formCore, item.props, updateMenuPosition]);
-  (0, import_react12.useEffect)(() => {
+  (0, import_react13.useEffect)(() => {
     if (!open) return;
     const onOutside = (event) => {
       const target = event.target;
@@ -2842,7 +3125,7 @@ function SearchControl({ item, field, formCore, onChange }) {
       window.removeEventListener("resize", onViewportChange);
     };
   }, [open, updateMenuPosition]);
-  (0, import_react12.useEffect)(() => () => {
+  (0, import_react13.useEffect)(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
   const disabled = Boolean(field?.disabled || item.disabled || item.readonly);
@@ -2950,7 +3233,7 @@ function SearchControl({ item, field, formCore, onChange }) {
             {
               type: "text",
               value: inputValue,
-              placeholder: item.placeholder || `\u8BF7\u8F93\u5165\u5173\u952E\u8BCD\u641C\u7D22${item.label || ""}`,
+              placeholder: item.placeholder || msg.searchPlaceholder(item.label),
               disabled,
               maxLength: item.props?.maxlength > 0 ? item.props.maxlength : void 0,
               onChange: (event) => {
@@ -3001,7 +3284,7 @@ function SearchControl({ item, field, formCore, onChange }) {
                 color: "var(--td-text-color-secondary, rgba(0, 0, 0, 0.6))",
                 fontSize: 12
               },
-              children: "\u641C\u7D22\u4E2D\u2026"
+              children: msg.searching
             }
           )
         ]
@@ -3012,21 +3295,23 @@ function SearchControl({ item, field, formCore, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/VerifyCodeControl.tsx
-var import_react13 = require("react");
+var import_react14 = require("react");
 var import_jsx_runtime11 = require("react/jsx-runtime");
 function VerifyCodeControl({ item, field, onChange, formCore }) {
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const host = useFormWebHostHandlers();
   const disabled = !!(field && field.disabled) || !!item.disabled;
-  const [val, setVal] = (0, import_react13.useState)(field?.value == null ? "" : String(field.value));
-  const [remain, setRemain] = (0, import_react13.useState)(0);
-  const [sending, setSending] = (0, import_react13.useState)(false);
-  const [hostError, setHostError] = (0, import_react13.useState)("");
+  const [val, setVal] = (0, import_react14.useState)(field?.value == null ? "" : String(field.value));
+  const [remain, setRemain] = (0, import_react14.useState)(0);
+  const [sending, setSending] = (0, import_react14.useState)(false);
+  const [hostError, setHostError] = (0, import_react14.useState)("");
   const countTime = Number(item.props?.countTime) || 60;
-  const verifyText = item.props?.verifyText || item.props?.reVerifyText || "\u83B7\u53D6\u9A8C\u8BC1\u7801";
-  (0, import_react13.useEffect)(() => {
+  const verifyText = item.props?.verifyText || item.props?.reVerifyText || msg.verifyCodeButton;
+  (0, import_react14.useEffect)(() => {
     setVal(field?.value == null || field?.value === "" ? "" : String(field.value));
   }, [field?.value]);
-  (0, import_react13.useEffect)(() => {
+  (0, import_react14.useEffect)(() => {
     if (remain <= 0) return void 0;
     const timer = setInterval(() => {
       setRemain((n) => n <= 1 ? 0 : n - 1);
@@ -3053,14 +3338,15 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
     const bound = resolveBoundMobile();
     if (bound.hasBoundField) {
       if (!bound.value) {
-        setHostError("\u8BF7\u5148\u586B\u5199\u624B\u673A\u53F7\u518D\u83B7\u53D6\u9A8C\u8BC1\u7801");
+        setHostError(msg.verifyMobileRequired);
         return;
       }
       const check = validateWebCnMobile(bound.value, {
-        allowInternational: Boolean(item.props?.allowInternational)
+        allowInternational: Boolean(item.props?.allowInternational),
+        locale
       });
       if (!check.valid) {
-        setHostError(check.reason || "\u8BF7\u5148\u8F93\u5165\u6709\u6548\u624B\u673A\u53F7");
+        setHostError(check.reason || msg.verifyMobileInvalid);
         return;
       }
     }
@@ -3074,7 +3360,7 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
       }
       setRemain(countTime);
     } catch (e) {
-      setHostError(e?.message || "\u53D1\u9001\u5931\u8D25");
+      setHostError(e?.message || msg.verifySendFailed);
     } finally {
       setSending(false);
     }
@@ -3088,7 +3374,7 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
           type: "text",
           inputMode: "numeric",
           value: val,
-          placeholder: item.placeholder || "\u8BF7\u8F93\u5165\u9A8C\u8BC1\u7801",
+          placeholder: item.placeholder || msg.verifyCodePlaceholder,
           disabled,
           maxLength: Number(item.props?.maxlength) || 6,
           onChange: (e) => setVal(e.currentTarget.value),
@@ -3135,7 +3421,7 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
             cursor: btnDisabled ? "not-allowed" : "pointer",
             padding: 0
           },
-          children: remain > 0 ? `${remain}s` : sending ? "\u53D1\u9001\u4E2D" : verifyText
+          children: remain > 0 ? `${remain}s` : sending ? msg.verifyCodeSending : verifyText
         }
       )
     ] }),
@@ -3154,7 +3440,7 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ImageUploadControl.tsx
-var import_react14 = require("react");
+var import_react15 = require("react");
 var import_jsx_runtime12 = require("react/jsx-runtime");
 function normalizeUrls(v) {
   if (Array.isArray(v)) return v.map(String).filter(Boolean);
@@ -3162,17 +3448,19 @@ function normalizeUrls(v) {
   return [];
 }
 function ImageUploadControl({ item, field, onChange }) {
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const host = useFormWebHostHandlers();
   const disabled = !!(field && field.disabled) || !!item.disabled;
   const maxCount = Number(item.props?.maxCount) || 1;
   const maxSizeMB = typeof item.props?.maxSizeMB === "number" ? item.props.maxSizeMB : 10;
   const acceptList = Array.isArray(item.props?.accept) ? item.props.accept : typeof item.props?.accept === "string" && item.props.accept ? item.props.accept.split(",").map((s) => s.trim()).filter(Boolean) : void 0;
-  const [urls, setUrls] = (0, import_react14.useState)(normalizeUrls(field?.value));
-  const [busy, setBusy] = (0, import_react14.useState)(false);
-  const [hostError, setHostError] = (0, import_react14.useState)("");
-  const [lightboxUrl, setLightboxUrl] = (0, import_react14.useState)(null);
-  const inputRef = (0, import_react14.useRef)(null);
-  (0, import_react14.useEffect)(() => {
+  const [urls, setUrls] = (0, import_react15.useState)(normalizeUrls(field?.value));
+  const [busy, setBusy] = (0, import_react15.useState)(false);
+  const [hostError, setHostError] = (0, import_react15.useState)("");
+  const [lightboxUrl, setLightboxUrl] = (0, import_react15.useState)(null);
+  const inputRef = (0, import_react15.useRef)(null);
+  (0, import_react15.useEffect)(() => {
     setUrls(normalizeUrls(field?.value));
   }, [field?.value]);
   const canAdd = urls.length < maxCount && !disabled && !busy;
@@ -3185,10 +3473,10 @@ function ImageUploadControl({ item, field, onChange }) {
     for (const file of slice) {
       const check = validateWebUploadFile(
         { name: file.name, size: file.size, type: file.type },
-        { maxSizeMB, accept: acceptList }
+        { maxSizeMB, accept: acceptList, locale }
       );
       if (!check.valid) {
-        setHostError(check.reason || "\u56FE\u7247\u4E0D\u7B26\u5408\u4E0A\u4F20\u8981\u6C42");
+        setHostError(check.reason || msg.uploadImageInvalid);
         return;
       }
     }
@@ -3202,7 +3490,7 @@ function ImageUploadControl({ item, field, onChange }) {
             { name: file.name, size: file.size, raw: file },
             { item }
           );
-          if (!res?.url) throw new Error("\u4E0A\u4F20\u672A\u8FD4\u56DE url");
+          if (!res?.url) throw new Error(msg.uploadMissingUrl);
           uploaded.push(res.url);
         }
         nextUrls = [...urls, ...uploaded];
@@ -3212,7 +3500,7 @@ function ImageUploadControl({ item, field, onChange }) {
       setUrls(nextUrls);
       onChange?.(nextUrls, "pickChange");
     } catch (e) {
-      setHostError(e?.message || "\u4E0A\u4F20\u5931\u8D25");
+      setHostError(e?.message || msg.uploadFailed);
     } finally {
       setBusy(false);
     }
@@ -3244,7 +3532,7 @@ function ImageUploadControl({ item, field, onChange }) {
               "button",
               {
                 type: "button",
-                "aria-label": "\u5220\u9664\u56FE\u7247",
+                "aria-label": msg.uploadDeleteAria,
                 onClick: () => {
                   const next = urls.filter((_, i) => i !== index);
                   setUrls(next);
@@ -3294,7 +3582,7 @@ function ImageUploadControl({ item, field, onChange }) {
           },
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { lineHeight: 1 }, children: "+" }),
-            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 12, lineHeight: 1 }, children: busy ? "\u2026" : item.placeholder || "\u4E0A\u4F20" })
+            /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("span", { style: { fontSize: 12, lineHeight: 1 }, children: busy ? "\u2026" : item.placeholder || msg.uploadText })
           ]
         }
       ),
@@ -3329,7 +3617,7 @@ function ImageUploadControl({ item, field, onChange }) {
       "div",
       {
         role: "dialog",
-        "aria-label": "\u56FE\u7247\u5927\u56FE\u9884\u89C8",
+        "aria-label": msg.uploadPreviewAria,
         onClick: () => setLightboxUrl(null),
         style: {
           position: "fixed",
@@ -3345,7 +3633,7 @@ function ImageUploadControl({ item, field, onChange }) {
           "img",
           {
             src: lightboxUrl,
-            alt: "\u5927\u56FE\u9884\u89C8",
+            alt: msg.uploadPreviewAlt,
             style: { maxWidth: "100%", maxHeight: "85vh", borderRadius: 10, objectFit: "contain" }
           }
         )
@@ -3355,9 +3643,10 @@ function ImageUploadControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SliderControl.tsx
-var import_react15 = require("react");
+var import_react16 = require("react");
 var import_jsx_runtime13 = require("react/jsx-runtime");
 function SliderControl({ item, field, onChange }) {
+  const msg = useWebMessages();
   const disabled = !!(field && field.disabled) || !!item.disabled;
   const min = Number(item.props?.min ?? 0);
   const max = Number(item.props?.max ?? 100);
@@ -3366,8 +3655,8 @@ function SliderControl({ item, field, onChange }) {
     const n = Number(v);
     return Number.isFinite(n) ? n : min;
   };
-  const [val, setVal] = (0, import_react15.useState)(toNumber(field?.value));
-  (0, import_react15.useEffect)(() => {
+  const [val, setVal] = (0, import_react16.useState)(toNumber(field?.value));
+  (0, import_react16.useEffect)(() => {
     setVal(toNumber(field?.value));
   }, [field?.value]);
   return /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)("div", { style: { display: "flex", alignItems: "center", gap: 12, width: "100%" }, children: [
@@ -3380,7 +3669,7 @@ function SliderControl({ item, field, onChange }) {
         step,
         value: val,
         disabled,
-        "aria-label": item.label || "\u6ED1\u5757",
+        "aria-label": item.label || msg.sliderFallbackAria,
         onChange: (e) => setVal(Number(e.currentTarget.value)),
         onMouseUp: (e) => onChange?.(Number(e.target.value), "pickChange"),
         onTouchEnd: (e) => onChange?.(Number(e.target.value), "pickChange"),
@@ -3409,7 +3698,7 @@ function SliderControl({ item, field, onChange }) {
 }
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
-var import_react16 = require("react");
+var import_react17 = require("react");
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/taskRouting.ts
 var ADDRESS_TYPES = /* @__PURE__ */ new Set(["address", "address5", "addressPinyin"]);
@@ -3512,15 +3801,16 @@ function formatWebTaskStatusText(meta, field) {
 
 // output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
 var import_jsx_runtime14 = require("react/jsx-runtime");
-function resolveExtensionNote(type) {
-  if (type === "signature") return "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u624B\u5199\u7B7E\u540D\uFF08\u975E TDesign \u539F\u5B50\u63A7\u4EF6\uFF09";
-  if (type === "task") return "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u5916\u8DF3\u4EFB\u52A1\uFF08form-render-task\uFF09";
-  if (type === "custom") return "\u5BBF\u4E3B\u63D2\u69FD \xB7 \u7531\u4E1A\u52A1\u6CE8\u518C\u8868\u6E32\u67D3";
-  return "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u6682\u4E0D\u652F\u6301\u76F4\u63A5\u7F16\u8F91";
+function resolveExtensionNote(type, msg) {
+  if (type === "signature") return msg.extensionSignatureHint;
+  if (type === "task") return msg.extensionTaskHint;
+  if (type === "custom") return msg.extensionCustomHint;
+  return msg.extensionDefaultHint;
 }
 function ExtensionControl({ item, field, onChange, formCore }) {
   const host = useFormWebHostHandlers();
-  const [launchedNote, setLaunchedNote] = (0, import_react16.useState)("");
+  const msg = useWebMessages();
+  const [launchedNote, setLaunchedNote] = (0, import_react17.useState)("");
   const disabled = !!(field && field.disabled) || !!item?.disabled;
   const taskMeta = resolveWebTaskMeta(item);
   if (taskMeta) {
@@ -3550,7 +3840,7 @@ function ExtensionControl({ item, field, onChange, formCore }) {
           return;
         }
       }
-      setLaunchedNote(`\u5DF2\u89E6\u53D1\u5916\u8DF3\u4EFB\u52A1\uFF1A${taskMeta.label}\uFF08${taskMeta.taskType}\uFF09`);
+      setLaunchedNote(msg.extensionLaunchedNote(taskMeta.label, taskMeta.taskType));
     };
     return /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)("div", { style: { width: "100%" }, children: [
       /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
@@ -3603,7 +3893,7 @@ function ExtensionControl({ item, field, onChange, formCore }) {
       ) : null
     ] });
   }
-  const note = resolveExtensionNote(String(item?.type || ""));
+  const note = resolveExtensionNote(String(item?.type || ""), msg);
   return /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
     "div",
     {
@@ -3720,14 +4010,16 @@ function FormItem({
   customControls,
   renderControl
 }) {
-  const [revealSensitive, setRevealSensitive] = (0, import_react17.useState)(false);
-  const focusStartRef = (0, import_react17.useRef)(0);
-  const prevErrRef = (0, import_react17.useRef)("");
+  const [revealSensitive, setRevealSensitive] = (0, import_react18.useState)(false);
+  const focusStartRef = (0, import_react18.useRef)(0);
+  const prevErrRef = (0, import_react18.useRef)("");
+  const locale = useWebLocale();
+  const msg = useWebMessages();
   const hostHandlers = useFormWebHostHandlers();
   const taskMeta = resolveWebTaskMeta(item);
   const CustomControl = resolveWebCustomControl(customControls, item);
   const Control = taskMeta ? COMPONENT_REGISTRY.ExtensionControl : COMPONENT_REGISTRY[resolveWebControlName(item.type)];
-  const algoCheck = runWebAlgorithmCheck(item, field?.value);
+  const algoCheck = runWebAlgorithmCheck(item, field?.value, locale);
   const effectiveErrMsg = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || "" : "");
   const hasError = !!effectiveErrMsg;
   const isDisabled = !!(field && field.disabled) || !!item.disabled;
@@ -3738,7 +4030,7 @@ function FormItem({
   const defaultFallback = themePos === "top" ? "top" : AUTO_TOP_WHEN_DEFAULT_LEFT.has(item.type) ? "top" : themePos ?? "left";
   const labelPosition = (0, import_render3.resolveLabelPosition)(item.labelPosition, defaultFallback);
   const isTop = labelPosition === "top";
-  (0, import_react17.useEffect)(() => {
+  (0, import_react18.useEffect)(() => {
     const nextErr = effectiveErrMsg ? String(effectiveErrMsg) : "";
     if (nextErr && nextErr !== prevErrRef.current) {
       onTelemetry?.({
@@ -3785,8 +4077,8 @@ function FormItem({
   };
   if (readOnly) {
     const sensitive = isWebSensitiveField(item);
-    const rawReview = formatWebReviewValue(item, field);
-    const displayReview = !rawReview ? "\u672A\u586B\u5199" : sensitive && !revealSensitive ? maskWebSensitiveValue(String(field?.value ?? rawReview), item) : rawReview;
+    const rawReview = formatWebReviewValue(item, field, locale);
+    const displayReview = !rawReview ? msg.reviewEmpty : sensitive && !revealSensitive ? maskWebSensitiveValue(String(field?.value ?? rawReview), item) : rawReview;
     return /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
       "div",
       {
@@ -3818,7 +4110,7 @@ function FormItem({
                   color: "var(--fs-brand, #0F52BA)",
                   cursor: "pointer"
                 },
-                children: revealSensitive ? "\u9690\u85CF\u8131\u654F" : "\u67E5\u770B\u539F\u6587"
+                children: revealSensitive ? msg.reviewHide : msg.reviewReveal
               }
             ) : null
           ] }),
@@ -4080,19 +4372,20 @@ function FormGroup({
   customControls,
   renderControl
 }) {
+  const msg = useWebMessages();
   const items = group.items || [];
   const isModern = skin !== "tdesign";
-  const [collapsed, setCollapsed] = (0, import_react18.useState)(false);
+  const [collapsed, setCollapsed] = (0, import_react19.useState)(false);
   const visibleItems = items.filter((item) => {
     const f = fields[item.key];
     return f?.visible !== false && item.visible !== false;
   });
   const filledCount = visibleItems.filter((it) => isWebFieldFilled(fields[it.key]?.value)).length;
   const errorCount = visibleItems.filter((it) => Boolean(fields[it.key]?.errMsg)).length;
-  (0, import_react18.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     if (errorCount > 0 && collapsed) setCollapsed(false);
   }, [errorCount, collapsed]);
-  (0, import_react18.useEffect)(() => {
+  (0, import_react19.useEffect)(() => {
     if (!collapsible && collapsed) setCollapsed(false);
   }, [collapsible, collapsed]);
   return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
@@ -4117,7 +4410,7 @@ function FormGroup({
               fontSize: 12,
               lineHeight: "16px"
             },
-            children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: "\u4FE1\u606F\u91C7\u7528\u94F6\u884C\u7EA7\u52A0\u5BC6\u4F20\u8F93\uFF0C\u4EC5\u7528\u4E8E\u672C\u6B21\u4E1A\u52A1\u5BA1\u6838" })
+            children: /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: msg.trustBarText })
           }
         ),
         (group.title || collapsible) && /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
@@ -4141,8 +4434,8 @@ function FormGroup({
             },
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 }, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: group.title || "\u8868\u5355\u5206\u7EC4" }),
-                errorCount > 0 && isModern ? /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
+                /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("span", { children: group.title || msg.defaultGroupTitle }),
+                errorCount > 0 && isModern ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
                   "span",
                   {
                     style: {
@@ -4153,10 +4446,7 @@ function FormGroup({
                       background: "#FEF2F2",
                       color: "#DC2626"
                     },
-                    children: [
-                      errorCount,
-                      " \u9879\u5F85\u5B8C\u5584"
-                    ]
+                    children: msg.groupErrorBadge(errorCount)
                   }
                 ) : null
               ] }),
@@ -4207,7 +4497,7 @@ function FormGroup({
               boxShadow: isModern ? "var(--fs-card-shadow, 0 2px 12px rgba(15, 23, 42, 0.035))" : void 0,
               overflow: "hidden"
             },
-            children: items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { padding: "20px 16px", textAlign: "center", color: "var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))", fontSize: 12 }, children: "\u8BE5\u5206\u7EC4\u6682\u65E0\u5B57\u6BB5" }) : items.map((item, i) => {
+            children: items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime16.jsx)("div", { style: { padding: "20px 16px", textAlign: "center", color: "var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4))", fontSize: 12 }, children: msg.emptyGroupText }) : items.map((item, i) => {
               const field = fields[item.key];
               return /* @__PURE__ */ (0, import_jsx_runtime16.jsx)(
                 FormItem,
@@ -4257,10 +4547,13 @@ function FormRender({
   readOnly = false,
   onTelemetry,
   customControls,
-  renderControl
+  renderControl,
+  locale = "zh-CN"
 }) {
-  const [activeStep, setActiveStep] = (0, import_react19.useState)(0);
-  const changeStep = (0, import_react19.useCallback)(
+  const effectiveLocale = normalizeWebLocale(locale);
+  const msg = getWebMessages(effectiveLocale);
+  const [activeStep, setActiveStep] = (0, import_react20.useState)(0);
+  const changeStep = (0, import_react20.useCallback)(
     (nextStep, totalSteps) => {
       setActiveStep(nextStep);
       onTelemetry?.({
@@ -4273,28 +4566,28 @@ function FormRender({
     [onTelemetry]
   );
   const effectiveLabelPosition = labelAlign || labelPosition || theme.label.position || "left";
-  const effectiveTheme = (0, import_react19.useMemo)(
+  const effectiveTheme = (0, import_react20.useMemo)(
     () => effectiveLabelPosition === theme.label.position ? theme : {
       ...theme,
       label: { ...theme.label, position: effectiveLabelPosition }
     },
     [theme, effectiveLabelPosition]
   );
-  const baseCssVars = (0, import_react19.useMemo)(() => (0, import_render2.themeToCssVars)(effectiveTheme), [effectiveTheme]);
-  const modernVars = (0, import_react19.useMemo)(
+  const baseCssVars = (0, import_react20.useMemo)(() => (0, import_render2.themeToCssVars)(effectiveTheme), [effectiveTheme]);
+  const modernVars = (0, import_react20.useMemo)(
     () => resolveWebModernCssVars(skin, themeOverride),
     [skin, themeOverride]
   );
-  const cssVars = (0, import_react19.useMemo)(
+  const cssVars = (0, import_react20.useMemo)(
     () => ({ ...baseCssVars, ...modernVars }),
     [baseCssVars, modernVars]
   );
-  const showTrustBar = (0, import_react19.useMemo)(
+  const showTrustBar = (0, import_react20.useMemo)(
     () => resolveWebShowTrustBar(skin, themeOverride),
     [skin, themeOverride]
   );
   const groups = schema?.groups || [];
-  const progress = (0, import_react19.useMemo)(
+  const progress = (0, import_react20.useMemo)(
     () => showProgressBar ? computeWebFormProgress(groups, fields) : null,
     [showProgressBar, groups, fields]
   );
@@ -4304,10 +4597,11 @@ function FormRender({
   const visibleGroups = isStepMode ? [groups[safeStep]] : groups;
   const resolvedTitle = (title ?? schema.title ?? "").trim();
   const singleGroupSameTitle = groups.length === 1 && Boolean(resolvedTitle) && String(groups[0]?.title || "").trim() === resolvedTitle;
-  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FormThemeCssVarsContext.Provider, { value: cssVars, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FormWebHostHandlersContext.Provider, { value: hostHandlers, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FormWebLocaleContext.Provider, { value: effectiveLocale, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FormThemeCssVarsContext.Provider, { value: cssVars, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(FormWebHostHandlersContext.Provider, { value: hostHandlers, children: /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)(
     "div",
     {
       className: "fs-form-render-root",
+      "data-locale": effectiveLocale,
       "data-label-align": effectiveLabelPosition,
       "data-modern-skin": skin !== "tdesign" ? skin : void 0,
       style: {
@@ -4381,18 +4675,7 @@ function FormRender({
                     color: "#475569"
                   },
                   children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { children: [
-                      "\u586B\u5199\u8FDB\u5EA6 ",
-                      /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("strong", { children: [
-                        progress.percent,
-                        "%"
-                      ] }),
-                      "\uFF08\u5FC5\u586B ",
-                      progress.requiredFilled,
-                      "/",
-                      progress.requiredTotal,
-                      "\uFF09"
-                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime17.jsx)("span", { children: msg.progressLabel(progress.percent, progress.requiredFilled, progress.requiredTotal) }),
                     progress.firstMissingRequiredKey ? /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
                       "button",
                       {
@@ -4422,7 +4705,7 @@ function FormRender({
                           color: "var(--fs-brand, #0F52BA)",
                           cursor: "pointer"
                         },
-                        children: "\u5B9A\u4F4D\u672A\u586B \u203A"
+                        children: msg.jumpToNextRequired
                       }
                     ) : null
                   ]
@@ -4482,7 +4765,7 @@ function FormRender({
                 children: [
                   idx + 1,
                   ". ",
-                  grp.title || `\u7B2C${idx + 1}\u6B65`
+                  grp.title || msg.stepFallback(idx + 1)
                 ]
               },
               grp.key || idx
@@ -4536,7 +4819,7 @@ function FormRender({
                       cursor: safeStep <= 0 ? "not-allowed" : "pointer",
                       opacity: safeStep <= 0 ? 0.45 : 1
                     },
-                    children: "\u4E0A\u4E00\u6B65"
+                    children: msg.prevStep
                   }
                 ),
                 /* @__PURE__ */ (0, import_jsx_runtime17.jsxs)("span", { style: { fontSize: 12, color: "#64748B" }, children: [
@@ -4561,7 +4844,7 @@ function FormRender({
                       cursor: safeStep >= groups.length - 1 ? "not-allowed" : "pointer",
                       opacity: safeStep >= groups.length - 1 ? 0.45 : 1
                     },
-                    children: "\u4E0B\u4E00\u6B65"
+                    children: msg.nextStep
                   }
                 )
               ]
@@ -4571,17 +4854,17 @@ function FormRender({
         footer
       ]
     }
-  ) }) });
+  ) }) }) });
 }
 function useFormRender() {
-  const [fields, setFields] = (0, import_react19.useState)({});
-  const onFieldChange = (0, import_react19.useCallback)((payload) => {
+  const [fields, setFields] = (0, import_react20.useState)({});
+  const onFieldChange = (0, import_react20.useCallback)((payload) => {
     setFields((prev) => ({
       ...prev,
       [payload.key]: { ...prev[payload.key] || {}, value: payload.value }
     }));
   }, []);
-  const setFieldState = (0, import_react19.useCallback)((key, state) => {
+  const setFieldState = (0, import_react20.useCallback)((key, state) => {
     setFields((prev) => ({
       ...prev,
       [key]: { ...prev[key] || {}, ...state }
@@ -4589,3 +4872,268 @@ function useFormRender() {
   }, []);
   return { fields, onFieldChange, setFieldState };
 }
+
+// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/PrismForm.tsx
+var import_jsx_runtime18 = require("react/jsx-runtime");
+function createMemoryStorage() {
+  const mem = /* @__PURE__ */ new Map();
+  return {
+    get: (k) => mem.get(k),
+    set: (k, v) => mem.set(k, v),
+    remove: (k) => mem.delete(k)
+  };
+}
+var PrismForm = (0, import_react21.forwardRef)(function PrismForm2({
+  schema = null,
+  bundle = null,
+  themeConfig = null,
+  initialValues,
+  skin,
+  themeOverride,
+  formMode,
+  showProgressBar,
+  readOnly,
+  locale,
+  hostHandlers = null,
+  customControls,
+  renderControl,
+  onTelemetry,
+  storageAdapter,
+  submitText,
+  showSubmit = true,
+  submitting: externalSubmitting,
+  maxWidth = 680,
+  footer,
+  onSubmit,
+  onChange,
+  onValidateError
+}, ref) {
+  const resolvedSchema = schema || bundle?.schema || null;
+  const mergedTheme = (0, import_react21.useMemo)(
+    () => ({ ...bundle?.themeConfig || {}, ...themeConfig || {} }),
+    [bundle?.themeConfig, themeConfig]
+  );
+  const effectiveSkin = skin || mergedTheme.skin || "fin-minimal";
+  const effectiveOverride = themeOverride ?? mergedTheme.override ?? null;
+  const effectiveFormMode = formMode || mergedTheme.formMode || "flat";
+  const effectiveShowProgress = typeof showProgressBar === "boolean" ? showProgressBar : typeof mergedTheme.showProgressBar === "boolean" ? mergedTheme.showProgressBar : true;
+  const effectiveReadOnly = typeof readOnly === "boolean" ? readOnly : Boolean(mergedTheme.readOnly);
+  const effectiveLocale = normalizeWebLocale(locale || mergedTheme.locale || "zh-CN");
+  const msg = getWebMessages(effectiveLocale);
+  const rootRef = (0, import_react21.useRef)(null);
+  const coreRef = (0, import_react21.useRef)(null);
+  const onChangeRef = (0, import_react21.useRef)(onChange);
+  onChangeRef.current = onChange;
+  const [fields, setFields] = (0, import_react21.useState)({});
+  const [internalSubmitting, setInternalSubmitting] = (0, import_react21.useState)(false);
+  const syncFromCore = (0, import_react21.useCallback)((c, notify = false) => {
+    if (!c) {
+      setFields({});
+      return;
+    }
+    const next = {};
+    for (const k of Object.keys(c.fields)) next[k] = { ...c.fields[k] };
+    setFields(next);
+    if (notify && onChangeRef.current) {
+      onChangeRef.current({ values: c.collectFormData({ skipVerify: true }), fields: next });
+    }
+  }, []);
+  const mountCore = (0, import_react21.useCallback)(
+    async (targetSchema, initVals) => {
+      if (!targetSchema) {
+        coreRef.current = null;
+        setFields({});
+        return;
+      }
+      const cloned = JSON.parse(JSON.stringify(targetSchema));
+      const c = new import_core.FormCore(cloned, storageAdapter || createMemoryStorage());
+      coreRef.current = c;
+      await c.init(initVals ? { ...initVals } : {});
+      syncFromCore(c, false);
+    },
+    [storageAdapter, syncFromCore]
+  );
+  (0, import_react21.useEffect)(() => {
+    let active = true;
+    let boundCore = null;
+    const handleAfterChange = () => {
+      if (active && boundCore) syncFromCore(boundCore, true);
+    };
+    if (!resolvedSchema) {
+      coreRef.current = null;
+      setFields({});
+      return void 0;
+    }
+    const cloned = JSON.parse(JSON.stringify(resolvedSchema));
+    const c = new import_core.FormCore(cloned, storageAdapter || createMemoryStorage());
+    boundCore = c;
+    coreRef.current = c;
+    c.init(initialValues ? { ...initialValues } : {}).then(() => {
+      if (!active) return;
+      c.on("afterChange", handleAfterChange);
+      syncFromCore(c, false);
+    });
+    return () => {
+      active = false;
+      c.off("afterChange", handleAfterChange);
+    };
+  }, [resolvedSchema, storageAdapter, syncFromCore]);
+  const collectErrors = (0, import_react21.useCallback)(
+    (c) => {
+      const errors = {};
+      let firstErrorKey = null;
+      for (const grp of resolvedSchema?.groups || []) {
+        for (const item of grp.items || []) {
+          const err = c.fields[item.key]?.errMsg;
+          if (err) {
+            errors[item.key] = String(err);
+            if (!firstErrorKey) firstErrorKey = item.key;
+          }
+        }
+      }
+      return { firstErrorKey, errors };
+    },
+    [resolvedSchema]
+  );
+  const scrollToError = (0, import_react21.useCallback)((key) => {
+    if (typeof document === "undefined") return;
+    const scope = rootRef.current || document;
+    const el = (key ? scope.querySelector(`[data-field-key="${key}"]`) : null) || scope.querySelector('[data-has-error="1"]');
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    const input = el?.querySelector("input, textarea, select");
+    input?.focus?.({ preventScroll: true });
+  }, []);
+  const validate = (0, import_react21.useCallback)(() => {
+    const c = coreRef.current;
+    if (!c) return false;
+    const ok = c.validateAll();
+    syncFromCore(c, false);
+    if (!ok) {
+      const errInfo = collectErrors(c);
+      onValidateError?.(errInfo);
+      scrollToError(errInfo.firstErrorKey);
+    }
+    return ok;
+  }, [collectErrors, onValidateError, scrollToError, syncFromCore]);
+  const getValues = (0, import_react21.useCallback)(() => {
+    return coreRef.current ? coreRef.current.collectFormData({ skipVerify: true }) : {};
+  }, []);
+  const setValue = (0, import_react21.useCallback)(
+    (key, value, options) => {
+      coreRef.current?.setControlData(key, value, options);
+    },
+    []
+  );
+  const reset = (0, import_react21.useCallback)(
+    async (nextInitialValues) => {
+      const prev = coreRef.current;
+      await mountCore(resolvedSchema, nextInitialValues ?? initialValues);
+      const nextCore = coreRef.current;
+      if (nextCore && nextCore !== prev) {
+        nextCore.on("afterChange", () => syncFromCore(nextCore, true));
+      }
+    },
+    [initialValues, mountCore, resolvedSchema, syncFromCore]
+  );
+  (0, import_react21.useImperativeHandle)(
+    ref,
+    () => ({
+      validate,
+      getValues,
+      setValue,
+      reset,
+      getCore: () => coreRef.current
+    }),
+    [validate, getValues, setValue, reset]
+  );
+  const handleFieldChange = (0, import_react21.useCallback)(
+    ({
+      key,
+      value,
+      eventType
+    }) => {
+      const c = coreRef.current;
+      if (!c) return;
+      const hadError = Boolean(c.fields[key]?.errMsg);
+      c.setControlData(key, value, {
+        eventType: eventType === "inputChange" ? void 0 : eventType,
+        ...eventType === "inputChange" && !hadError ? { skipVerify: true } : {}
+      });
+    },
+    []
+  );
+  const isBusy = Boolean(externalSubmitting || internalSubmitting);
+  const handleSubmitClick = (0, import_react21.useCallback)(async () => {
+    if (isBusy || effectiveReadOnly) return;
+    if (!validate()) return;
+    const payload = getValues();
+    if (!onSubmit) return;
+    setInternalSubmitting(true);
+    try {
+      await onSubmit(payload);
+    } finally {
+      setInternalSubmitting(false);
+    }
+  }, [effectiveReadOnly, getValues, isBusy, onSubmit, validate]);
+  if (!resolvedSchema) return null;
+  const submitLabel = submitText || mergedTheme.submitText || msg.submitDefault;
+  const renderedFooter = footer !== void 0 ? footer : showSubmit && !effectiveReadOnly ? /* @__PURE__ */ (0, import_jsx_runtime18.jsx)("div", { style: { padding: "12px 16px 20px" }, children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    "button",
+    {
+      type: "button",
+      disabled: isBusy,
+      onClick: handleSubmitClick,
+      style: {
+        width: "100%",
+        height: 44,
+        border: 0,
+        borderRadius: 10,
+        background: effectiveOverride?.brandColor || "var(--fs-brand, #0F52BA)",
+        color: "#FFFFFF",
+        fontSize: 15,
+        fontWeight: 600,
+        cursor: isBusy ? "not-allowed" : "pointer",
+        opacity: isBusy ? 0.65 : 1
+      },
+      children: isBusy ? msg.submitting : submitLabel
+    }
+  ) }) : null;
+  return /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+    "div",
+    {
+      ref: rootRef,
+      style: {
+        width: "100%",
+        maxWidth: typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth,
+        margin: "0 auto",
+        ["--fs-container-max-width"]: typeof maxWidth === "number" ? `${maxWidth}px` : maxWidth
+      },
+      children: /* @__PURE__ */ (0, import_jsx_runtime18.jsx)(
+        FormRender,
+        {
+          schema: resolvedSchema,
+          fields,
+          formCore: coreRef.current,
+          skin: effectiveSkin,
+          themeOverride: effectiveOverride,
+          formMode: effectiveFormMode,
+          showProgressBar: effectiveShowProgress,
+          readOnly: effectiveReadOnly,
+          locale: effectiveLocale,
+          hostHandlers,
+          customControls,
+          renderControl,
+          onTelemetry,
+          onFieldChange: handleFieldChange,
+          footer: renderedFooter
+        }
+      )
+    }
+  );
+});
+var PrismForm_default = PrismForm;
+
+// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/index.ts
+var import_render4 = require("@agentprismform/render");

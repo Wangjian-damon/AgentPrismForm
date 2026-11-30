@@ -1,6 +1,23 @@
+export { default as PrismForm } from './components/PrismForm'
+export type {
+  PrismFormProps,
+  PrismFormHandle,
+  PrismFormBundle,
+  PrismFormThemeConfig,
+} from './components/PrismForm'
 export { default as FormRender, useFormRender } from './components/FormRender'
 export { default as FormGroup } from './components/FormGroup'
 export { default as FormItem } from './components/FormItem'
+export { createFetchHostHandlers } from '@agentprismform/render'
+export type { FetchHostHandlersOptions, UniversalHostHandlers } from '@agentprismform/render'
+export {
+  FormWebLocaleContext,
+  useWebLocale,
+  useWebMessages,
+  normalizeWebLocale,
+  getWebMessages,
+} from './i18n'
+export type { WebLocale, WebUiMessages } from './i18n'
 
 export * from './helpers'
 export * from './theme'

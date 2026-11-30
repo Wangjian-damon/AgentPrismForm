@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useFormWebHostHandlers } from '../../hostHandlers'
 import { validateWebUploadFile } from '../../inputExperience'
+import { useWebLocale, useWebMessages } from '../../i18n'
 
 interface ControlProps {
   item: any
@@ -15,6 +16,8 @@ function normalizeUrls(v: unknown): string[] {
 }
 
 export default function ImageUploadControl({ item, field, onChange }: ControlProps) {
+  const locale = useWebLocale()
+  const msg = useWebMessages()
   const host = useFormWebHostHandlers()
   const disabled = !!(field && field.disabled) || !!item.disabled
   const maxCount = Number(item.props?.maxCount) || 1
@@ -46,10 +49,10 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
     for (const file of slice) {
       const check = validateWebUploadFile(
         { name: file.name, size: file.size, type: file.type },
-        { maxSizeMB, accept: acceptList },
+        { maxSizeMB, accept: acceptList, locale },
       )
       if (!check.valid) {
-        setHostError(check.reason || '图片不符合上传要求')
+        setHostError(check.reason || msg.uploadImageInvalid)
         return
       }
     }
@@ -64,7 +67,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
             { name: file.name, size: file.size, raw: file },
             { item },
           )
-          if (!res?.url) throw new Error('上传未返回 url')
+          if (!res?.url) throw new Error(msg.uploadMissingUrl)
           uploaded.push(res.url)
         }
         nextUrls = [...urls, ...uploaded]
@@ -75,7 +78,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
       setUrls(nextUrls)
       onChange?.(nextUrls, 'pickChange')
     } catch (e: any) {
-      setHostError(e?.message || '上传失败')
+      setHostError(e?.message || msg.uploadFailed)
     } finally {
       setBusy(false)
     }
@@ -105,7 +108,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
             {!disabled && (
               <button
                 type="button"
-                aria-label="删除图片"
+                aria-label={msg.uploadDeleteAria}
                 onClick={() => {
                   const next = urls.filter((_, i) => i !== index)
                   setUrls(next)
@@ -154,7 +157,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
           >
             <span style={{ lineHeight: 1 }}>+</span>
             <span style={{ fontSize: 12, lineHeight: 1 }}>
-              {busy ? '…' : item.placeholder || '上传'}
+              {busy ? '…' : item.placeholder || msg.uploadText}
             </span>
           </button>
         )}
@@ -185,7 +188,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
       {lightboxUrl ? (
         <div
           role="dialog"
-          aria-label="图片大图预览"
+          aria-label={msg.uploadPreviewAria}
           onClick={() => setLightboxUrl(null)}
           style={{
             position: 'fixed',
@@ -200,7 +203,7 @@ export default function ImageUploadControl({ item, field, onChange }: ControlPro
         >
           <img
             src={lightboxUrl}
-            alt="大图预览"
+            alt={msg.uploadPreviewAlt}
             style={{ maxWidth: '100%', maxHeight: '85vh', borderRadius: 10, objectFit: 'contain' }}
           />
         </div>

@@ -6,6 +6,7 @@ import {
 } from '../../addressMock'
 import BottomPopup, { RightChevron } from './BottomPopup'
 import { useFormWebHostHandlers } from '../../hostHandlers'
+import { useWebMessages } from '../../i18n'
 
 type LinkageOption = PreviewLinkageOption
 type FetchLinkageFn = PreviewFetchLinkageFn
@@ -36,6 +37,7 @@ function displayFromField(field?: ControlProps['field']): string {
 
 export default function AddressControl({ item, field, onChange, formCore }: ControlProps) {
   const host = useFormWebHostHandlers()
+  const msg = useWebMessages()
   const disabled = !!field?.disabled || !!item.disabled || !!item.readonly
   const hasMapShortcut = item.props?.taskType === 'map'
   const mapLevel = Number(item.props?.mapLevel) || 3
@@ -56,6 +58,20 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
 
   function getFetcher(): FetchLinkageFn {
     if (formCore?._linkageFetcher) return formCore._linkageFetcher
+    if (host?.loadAddressChildren) {
+      return async (params, reqUrl) => {
+        const parentCode =
+          params.town_code || params.district_code || params.city_code || params.province_code || ''
+        const level = params.district_code ? 3 : params.city_code ? 2 : params.province_code ? 1 : 0
+        const rows = await host.loadAddressChildren!(
+          parentCode ? { value: parentCode } : null,
+          { item, url: reqUrl || url, level, path: [] },
+        )
+        return {
+          data: (rows || []).map((r) => ({ adcode: String(r.value), name: String(r.label) })),
+        }
+      }
+    }
     return previewFetcher
   }
 
@@ -239,7 +255,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
                 : 'var(--fs-control-placeholder-color, var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4)))',
           }}
         >
-          {display || item.placeholder || '请选择省市区'}
+          {display || item.placeholder || msg.selectAddressPlaceholder}
         </span>
         <RightChevron disabled={disabled} />
       </button>
@@ -262,7 +278,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
             cursor: disabled ? 'not-allowed' : 'pointer',
           }}
         >
-          地图选点
+          {msg.mapPicker}
         </button>
       )}
       </div>
@@ -270,8 +286,8 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
       <BottomPopup
         open={open}
         onClose={closePanel}
-        title="选择地址"
-        ariaLabel="选择地址"
+        title={msg.selectAddressTitle}
+        ariaLabel={msg.selectAddressTitle}
         onConfirm={() => hasFinish && confirmSelection()}
         confirmVisible={hasFinish}
       >
@@ -324,7 +340,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
                   padding: 0,
                 }}
               >
-                {t.adcode ? t.name : '请选择'}
+                {t.adcode ? t.name : msg.selectPlaceholder}
               </button>
               {idx < crumbs.length - 1 && (
                 <span
@@ -358,7 +374,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
                 fontSize: 13,
               }}
             >
-              加载中...
+              {msg.loading}
             </div>
           )}
           {dataList.map((opt) => {
@@ -393,7 +409,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
           })}
           {failedRequest && (
             <div role="alert" style={{ padding: 16, fontSize: 14, color: 'var(--td-error-color, #D54941)' }}>
-              地址加载失败。{' '}
+              {msg.addressLoadFailed}{' '}
               <button
                 type="button"
                 onClick={() => void loadOptions(failedRequest.parentCode, failedRequest.trail)}
@@ -406,7 +422,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
                   cursor: 'pointer',
                 }}
               >
-                重试
+                {msg.retry}
               </button>
             </div>
           )}
@@ -419,7 +435,7 @@ export default function AddressControl({ item, field, onChange, formCore }: Cont
                 fontSize: 14,
               }}
             >
-              暂无数据
+              {msg.noData}
             </div>
           )}
         </div>

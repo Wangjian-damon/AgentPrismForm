@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/render-web",
-  "version": "1.2.0",
-  "description": "Zero-dependency React 18 Web & WebView renderer for FormSchema (Modern skins, customControls, Review Mode, telemetry, 24 controls, Mod-11/Luhn validators)",
+  "version": "1.3.0",
+  "description": "One-package React 18 Web/WebView renderer & <PrismForm> facade (Modern skins, full EN/ZH i18n, customControls, Review Mode, 24 controls, createFetchHostHandlers)",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -32,9 +32,12 @@
   "bugs": {
     "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
   },
+  "dependencies": {
+    "@agentprismform/core": "^1.3.0",
+    "@agentprismform/render": "^1.3.0",
+    "@agentprismform/render-task": "^1.3.0"
+  },
   "peerDependencies": {
-    "@agentprismform/core": "^1.2.0",
-    "@agentprismform/render": "^1.2.0",
     "react": "^18.0.0",
     "react-dom": "^18.0.0"
   }

@@ -81,24 +81,32 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
   --out-dir ./my-app/src/forms/event-registration
 ```
 
-### 在你自己的业务工程中安装渲染包（已上架 npm · 预编译 `dist/`）
+### 5 行代码开箱接入（每端只需安装 1 个包）
 
-全部 9 个包均已正式发布至 npm（[@agentprismform/*](https://www.npmjs.com/org/agentprismform)），自带**预编译 ESM/CJS `dist/` + `.d.ts` 类型声明 + 独立 CSS + Sigstore 溯源签名**：
+全部 9 个包均已正式上架 npm（[@agentprismform/*](https://www.npmjs.com/org/agentprismform)），提供 **ESM/CJS 双格式 `dist/` + `.d.ts` 类型 + Sigstore 溯源签名**：
 
 ```bash
-# 在你的 Vue 3 工程中：
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-task @agentprismform/render-vue @agentprismform/render-ui
+# 1. 一条命令免全局安装 AI Agent 插件（自动持久化，不惧 npx 缓存清理）：
+npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
+#    （同时支持 --host deepseek-harness | claude | cursor | all）
 
-# 在你的 React 18 工程中：
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-web
+# 2. Vue 3 业务工程 — 只装 1 个包 + 1 行样式引入 + <PrismForm> 开箱组件：
+npm install @agentprismform/render-vue
 
-# 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
+# 3. React 18 业务工程 — 只装 1 个包 + 0 样式引入 + <PrismForm>（完整中英双语）：
+npm install @agentprismform/render-web
+
+# 4. 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
 npm install @agentprismform/core @agentprismform/render
+```
 
-# 全局安装 AI Agent 插件（CLI + 20 工具 MCP Server + Skill）：
-npm install -g @agentprismform/agent-plugin
-form-schema-install --host antigravity --scope user --write-mcp
-# 离线 / 本地仓库调试备选：npm install --install-links ../AgentPrismForm/packages/core ...
+```tsx
+// React 18 示例（Vue 3 同样用 @agentprismform/render-vue 的 <PrismForm> + 1 行 style.css）
+import { PrismForm, createFetchHostHandlers } from '@agentprismform/render-web'
+import bundle from './form.bundle.json'
+
+const handlers = createFetchHostHandlers({ smsUrl: '/api/sms', uploadUrl: '/api/upload' })
+export default () => <PrismForm bundle={bundle} locale="zh-CN" hostHandlers={handlers} onSubmit={(data) => console.log(data)} />
 ```
 
 ## 三档集成梯度与自定义渲染（[`examples/`](./examples/README.zh-CN.md)）

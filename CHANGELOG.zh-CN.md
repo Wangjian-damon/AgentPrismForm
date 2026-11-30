@@ -2,6 +2,18 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v1.3.0 (2026-11-30)
+
+### 开发者接入体验（DX）全面抛光
+- **单包 5 行代码开箱门面组件 `<PrismForm>`（Vue 3 & React 18）**：
+  - 每端只需安装 **1 个包**（`npm install @agentprismform/render-vue` 或 `npm install @agentprismform/render-web`），内部内核依赖自动拉取；
+  - `<PrismForm>` 内置托管 `FormCore` 生命周期、单字段失焦校验、BFS 联动、顶部进度条、分步向导、校验失败自动滚屏聚焦，并暴露 `validate() / getValues() / setValue() / reset() / getCore()` 方法；
+  - Vue 3 只需 **1 行样式引入**（`import '@agentprismform/render-vue/style.css'`，自动级联加载 `render-ui/style.css`）。
+- **React 18 全控件中英双语（`zh-CN` / `en-US`）与 Vue 3 齐平**：新增 `FormWebLocaleContext` / `useWebLocale` / `useWebMessages`，完整覆盖全部 24 控件、弹出选择器、进度条、分步按钮、审阅脱敏态与算法校验提示（Mod-11 / Luhn / 手机号 / 区间 / 附件校验）。
+- **零依赖 `createFetchHostHandlers` 标准适配工厂**：由 `render` / `render-vue` / `render-web` 统一导出，3 行配置即可接管 `smsUrl` / `uploadUrl` / `searchUrl` / `addressUrl` / `selectOptionsUrl` 与动态鉴权头。
+- **全无头内核包补齐 ESM + CJS 双格式**：`@agentprismform/core`、`@agentprismform/render-task`、`@agentprismform/render` 全面输出 `dist/index.mjs` + `dist/index.js` + 条件 `exports`。
+- **一条命令 `npx @agentprismform/agent-plugin install`**：免全局安装即可一键配置宿主 Skill 与 MCP；检测到临时 `_npx` 缓存路径时自动持久化拷贝至 `~/.agentprismform/agent-plugin`，避免缓存清理导致链接失效。
+
 ## v1.2.0 (2026-11-30)
 
 ### 新增与修复（宿主工程最后一公里闭环）
