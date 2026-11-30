@@ -2,6 +2,20 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v1.4.0 (2026-11-30)
+
+### Added (Agent-First Closed-Loop Delivery)
+- **Auto-Detecting `form_scaffold_host` / `scaffold-host` (`platform: "auto"` default)**:
+  - Agents no longer need to guess or ask humans for the target stack. Calling `scaffold-host` (CLI or MCP) without `--platform` automatically scans the workspace (`package.json`, `project.config.json`, `app.json`) and delivers:
+    - Vue 3 / Nuxt repo → `<CompName>.vue` + 1-package `@agentprismform/render-vue`;
+    - React 18 / Next.js repo → `<CompName>.tsx` + 1-package `@agentprismform/render-web`;
+    - WeChat Miniapp repo → native WXML/WXSS/JS page + 1-package `@agentprismform/render-miniapp` (now a true 1-package install with internal deps bundled in `dependencies`);
+    - No frontend repo (Ops / PM / Backend / empty dir) → `standalone` zero-dependency `index.html` deliverable ready for static hosting.
+- **Optional `submitUrl` Delivery Exit (Zero-Data Default Preserved)**:
+  - `preview-html`, `release-export`, and `scaffold-host` (both CLI `--submit-url` and MCP `submitUrl`) now accept an explicit `http://` or `https://` submission endpoint without mutating source `FormSchema`. When omitted, standalone HTML remains 100% offline with zero outbound calls; when provided, final submissions POST a standard JSON envelope with `Idempotency-Key`, ready for user webhooks or future hosted collection & analytics.
+- **Agent-First Principles & npm Org Noise Reduction**:
+  - Published bilingual [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md), upgraded the OSS `SKILL.md` with reverse-authoring (PRD / OpenAPI / SQL / TS → FormSchema) and auto-delivery guidance, and clearly tagged npm package descriptions as `[PRIMARY ENTRY]` (`@agentprismform/agent-plugin`), `[Agent-Managed Runtime]` (3 platform renderers), and `[Internal Runtime]` (auto-installed engine layers).
+
 ## v1.3.1 (2026-11-30)
 
 ### Fixed (End-to-End Dogfooding Bugfixes)

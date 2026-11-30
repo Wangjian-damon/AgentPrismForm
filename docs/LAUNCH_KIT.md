@@ -1,4 +1,4 @@
-# AgentPrismForm v1.3.1 Launch Kit
+# AgentPrismForm v1.4.0 Launch Kit
 
 > **Language**: **English** | [简体中文](./LAUNCH_KIT.zh-CN.md)
 
@@ -6,13 +6,13 @@
 - **GitHub Repository**: https://github.com/Wangjian-damon/AgentPrismForm
 - **Live Bilingual Showcase (EN)**: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
 - **Live Bilingual Showcase (中文)**: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh
-- **Release v1.3.1**: https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v1.3.1
+- **Release v1.4.0**: https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v1.4.0
 
 ---
 
 ## 1. GitHub Release Notes
 
-**Title**: `AgentPrismForm v1.3.1 — Agent-Native Multi-Platform Form Engine (MIT)`
+**Title**: `AgentPrismForm v1.4.0 — Agent-Native Multi-Platform Form Engine (MIT)`
 
 - **Symbiotic with AI Agents (Zero-Canvas)**: Built-in **20-tool stdio MCP Server + Skill** for Antigravity, DeepSeek-Harness, Claude Code, and Cursor. Clarify requirements & backend data keys in chat → atomic `schema-patch` → headless `FormCore` `selftest` gate → 1-second SSE live reload in the side pane → one-command `form_scaffold_host` drop-in page scaffolding.
 - **Full Bilingual UX (`en-US` / `zh-CN`)**: One-click language switching across the Pure Prism Showcase, all 5 industry templates, 24 UI controls, algorithmic validators, keypad, Retina signature pad, CLI/MCP `--locale`, and repository docs.

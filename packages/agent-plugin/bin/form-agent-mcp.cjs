@@ -16281,6 +16281,7 @@ var require_v2Core = __commonJS({
   "packages/form-agent/src/v2Core.cjs"(exports2, module2) {
     "use strict";
     var fs = require("node:fs");
+    var os2 = require("node:os");
     var path2 = require("node:path");
     var crypto = require("node:crypto");
     var { FormCore } = require_dist();
@@ -16677,7 +16678,18 @@ var require_v2Core = __commonJS({
     function escapeInlineScript(text) {
       return String(text).replace(/<\/(script)/gi, "<\\/$1");
     }
-    function renderStandaloneHtml({ schema, themeConfig, mode, locale, assetsDir }) {
+    function normalizeSubmitUrl(raw) {
+      if (raw === void 0 || raw === null) return "";
+      const trimmed = String(raw).trim();
+      if (!trimmed) return "";
+      if (!/^https?:\/\//i.test(trimmed)) {
+        throw Object.assign(new Error(`\u65E0\u6548\u7684 submitUrl\uFF1A${trimmed}\uFF08\u4EC5\u652F\u6301 http:// \u6216 https:// \u5730\u5740\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      return trimmed;
+    }
+    function renderStandaloneHtml({ schema, themeConfig, mode, locale, submitUrl, assetsDir }) {
       const normalizedTheme = themeConfig ? { ...themeConfig } : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
       const effectiveMode = mode === "final" || normalizedTheme.mode === "final" ? "final" : "preview";
       if (effectiveMode === "final") {
@@ -16687,6 +16699,7 @@ var require_v2Core = __commonJS({
       if (locale !== void 0 || normalizedTheme.locale) {
         normalizedTheme.locale = effectiveLocale;
       }
+      const effectiveSubmitUrl = normalizeSubmitUrl(submitUrl);
       const jsPath = path2.join(assetsDir, "modern-preview.iife.js");
       const cssPath = path2.join(assetsDir, "modern-preview.css");
       if (!fs.existsSync(jsPath) || !fs.existsSync(cssPath)) {
@@ -16698,6 +16711,8 @@ var require_v2Core = __commonJS({
       const cssCode = fs.readFileSync(cssPath, "utf8");
       const safeTitle = String(schema.title || (effectiveLocale === "en-US" ? "FormSchema Live Preview" : "FormSchema \u5B9E\u65F6\u9884\u89C8")).replace(/[<>&"]/g, "");
       const pageTitle = effectiveMode === "final" ? safeTitle : `${safeTitle} \xB7 FormSchema Preview`;
+      const submitUrlScriptLine = effectiveSubmitUrl ? `
+      window.__AGENT_SUBMIT_URL__ = ${escapeInlineScript(JSON.stringify(effectiveSubmitUrl))};` : "";
       const html = `<!DOCTYPE html>
 <html lang="${effectiveLocale}">
   <head>
@@ -16709,7 +16724,7 @@ var require_v2Core = __commonJS({
   <body>
     <div id="app"></div>
     <script>
-      window.__AGENT_PREVIEW_MODE__ = ${JSON.stringify(effectiveMode)};
+      window.__AGENT_PREVIEW_MODE__ = ${JSON.stringify(effectiveMode)};${submitUrlScriptLine}
       window.__AGENT_FORM_SCHEMA__ = ${escapeInlineScript(JSON.stringify(schema))};
       window.__AGENT_THEME_CONFIG__ = ${escapeInlineScript(JSON.stringify(normalizedTheme))};
     </script>
@@ -16717,16 +16732,22 @@ var require_v2Core = __commonJS({
   </body>
 </html>
 `;
-      return { html, mode: effectiveMode, locale: effectiveLocale };
+      return { html, mode: effectiveMode, locale: effectiveLocale, submitUrl: effectiveSubmitUrl || null };
     }
-    function previewExportHtml({ schemaPath, themePath, out, mode, locale, assetsDir }) {
+    function previewExportHtml({ schemaPath, themePath, out, mode, locale, submitUrl, assetsDir }) {
       const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
       const themeConfig = themePath ? readJsonFile(themePath, "ThemeConfigJson \u6587\u4EF6") : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
-      const { html, mode: effectiveMode, locale: effectiveLocale } = renderStandaloneHtml({
+      const {
+        html,
+        mode: effectiveMode,
+        locale: effectiveLocale,
+        submitUrl: effectiveSubmitUrl
+      } = renderStandaloneHtml({
         schema,
         themeConfig,
         mode,
         locale,
+        submitUrl,
         assetsDir
       });
       const absOut = path2.resolve(out);
@@ -16737,6 +16758,7 @@ var require_v2Core = __commonJS({
         status: "exported",
         mode: effectiveMode,
         locale: effectiveLocale,
+        submitUrl: effectiveSubmitUrl,
         path: absOut,
         sizeKb,
         fileUrl: `file://${absOut}`
@@ -16802,8 +16824,10 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       outDir,
       keyStyle = "snake_case",
       includeHtml = true,
+      submitUrl,
       assetsDir
     }) {
+      const effectiveSubmitUrl = normalizeSubmitUrl(submitUrl);
       const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
       const governance = validateFormSchemaGovernance(schema);
       if (!governance.valid) {
@@ -16841,7 +16865,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       let finalHtmlOut = null;
       let finalHtmlSizeKb = null;
       if (includeHtml !== false && assetsDir) {
-        const { html } = renderStandaloneHtml({ schema, themeConfig, mode: "final", assetsDir });
+        const { html } = renderStandaloneHtml({ schema, themeConfig, mode: "final", submitUrl: effectiveSubmitUrl, assetsDir });
         finalHtmlOut = path2.join(absDir, "final.html");
         fs.writeFileSync(finalHtmlOut, html, "utf8");
         finalHtmlSizeKb = Math.round(fs.statSync(finalHtmlOut).size / 1024);
@@ -16858,6 +16882,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         piiFields: contract.piiSummary.map((p) => p.key),
         governanceValid: governance.valid,
         presetAuditCount: auditFieldPresetCoverage(schema).length,
+        ...effectiveSubmitUrl ? { submitUrl: effectiveSubmitUrl } : {},
         artifacts: {
           schema: { file: "form.schema.json", sha256: sha256(schemaOut) },
           theme: { file: "theme.config.json", sha256: sha256(themeOut) },
@@ -16929,22 +16954,148 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       if (!name.endsWith("Form")) name += "Form";
       return name;
     }
+    function tryReadJsonSafe(filePath) {
+      try {
+        if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return null;
+        return JSON.parse(fs.readFileSync(filePath, "utf8"));
+      } catch (_) {
+        return null;
+      }
+    }
+    function findNearestExistingDir(targetPath) {
+      let cur = path2.resolve(targetPath || process.cwd());
+      for (let i = 0; i < 12; i++) {
+        try {
+          if (fs.existsSync(cur)) {
+            return fs.statSync(cur).isDirectory() ? cur : path2.dirname(cur);
+          }
+        } catch (_) {
+        }
+        const parent = path2.dirname(cur);
+        if (parent === cur) break;
+        cur = parent;
+      }
+      return process.cwd();
+    }
+    function detectHostEnvironment({ projectDir, outDir } = {}) {
+      const startDir = findNearestExistingDir(projectDir || outDir || process.cwd());
+      const homeDir = path2.resolve(os2.homedir());
+      const tmpDirs = /* @__PURE__ */ new Set([path2.resolve(os2.tmpdir())]);
+      try {
+        tmpDirs.add(fs.realpathSync(os2.tmpdir()));
+      } catch (_) {
+      }
+      let cur = startDir;
+      for (let depth = 0; depth < 6; depth++) {
+        if (depth > 0 && (cur === homeDir || tmpDirs.has(cur))) break;
+        const wxProj = tryReadJsonSafe(path2.join(cur, "project.config.json"));
+        if (wxProj && (wxProj.appid !== void 0 || wxProj.miniprogramRoot !== void 0 || wxProj.compileType === "miniprogram")) {
+          return {
+            resolvedPlatform: "miniapp",
+            confidence: "high",
+            projectRoot: cur,
+            signals: ["project.config.json"],
+            summary: "Detected WeChat Miniapp project via project.config.json"
+          };
+        }
+        const wxApp = tryReadJsonSafe(path2.join(cur, "app.json"));
+        if (wxApp && Array.isArray(wxApp.pages)) {
+          return {
+            resolvedPlatform: "miniapp",
+            confidence: "high",
+            projectRoot: cur,
+            signals: ["app.json(pages)"],
+            summary: "Detected WeChat Miniapp project via app.json"
+          };
+        }
+        const pkg = tryReadJsonSafe(path2.join(cur, "package.json"));
+        if (pkg && typeof pkg === "object") {
+          const deps = { ...pkg.dependencies || {}, ...pkg.devDependencies || {} };
+          const hasVue = Boolean(deps.vue || deps.nuxt || deps["@vitejs/plugin-vue"]);
+          const hasReact = Boolean(deps.react || deps["react-dom"] || deps.next || deps["@vitejs/plugin-react"]);
+          if (hasVue && !hasReact) {
+            const signals = ["package.json", deps.nuxt ? "dep:nuxt" : "dep:vue"];
+            return {
+              resolvedPlatform: "vue3",
+              confidence: "high",
+              projectRoot: cur,
+              signals,
+              summary: `Detected Vue 3 host project (${signals.join(", ")})`
+            };
+          }
+          if (hasReact && !hasVue) {
+            const signals = ["package.json", deps.next ? "dep:next" : "dep:react"];
+            return {
+              resolvedPlatform: "react18",
+              confidence: "high",
+              projectRoot: cur,
+              signals,
+              summary: `Detected React 18 host project (${signals.join(", ")})`
+            };
+          }
+          if (hasVue && hasReact) {
+            if (fs.existsSync(path2.join(cur, "src/App.vue"))) {
+              return {
+                resolvedPlatform: "vue3",
+                confidence: "high",
+                projectRoot: cur,
+                signals: ["package.json", "src/App.vue"],
+                summary: "Detected Vue 3 host project via src/App.vue"
+              };
+            }
+            if (fs.existsSync(path2.join(cur, "src/App.tsx")) || fs.existsSync(path2.join(cur, "src/App.jsx"))) {
+              return {
+                resolvedPlatform: "react18",
+                confidence: "high",
+                projectRoot: cur,
+                signals: ["package.json", "src/App.tsx"],
+                summary: "Detected React 18 host project via src/App.tsx"
+              };
+            }
+          }
+        }
+        const parent = path2.dirname(cur);
+        if (parent === cur) break;
+        cur = parent;
+      }
+      return {
+        resolvedPlatform: "standalone",
+        confidence: "fallback",
+        projectRoot: startDir,
+        signals: ["no-frontend-framework-detected"],
+        summary: "No Vue/React/Miniapp host detected \u2014 delivering zero-dependency standalone HTML bundle"
+      };
+    }
     function scaffoldHost({
       schemaPath,
       themePath,
-      platform,
+      platform = "auto",
       outDir,
+      projectDir,
       componentName,
       keyStyle = "snake_case",
-      packageScope = "@agentprismform"
+      packageScope = "@agentprismform",
+      submitUrl,
+      assetsDir
     }) {
-      const VALID_PLATFORMS = ["vue3", "react18", "miniapp", "headless"];
-      if (!VALID_PLATFORMS.includes(platform)) {
+      const VALID_PLATFORMS = ["auto", "vue3", "react18", "miniapp", "standalone", "headless"];
+      const requestedPlatform = platform || "auto";
+      if (!VALID_PLATFORMS.includes(requestedPlatform)) {
         throw Object.assign(
-          new Error(`\u4E0D\u652F\u6301\u7684\u76EE\u6807\u5E73\u53F0\uFF1A${platform}\uFF08\u53EF\u9009\uFF1A${VALID_PLATFORMS.join(", ")}\uFF09`),
+          new Error(`\u4E0D\u652F\u6301\u7684\u76EE\u6807\u5E73\u53F0\uFF1A${requestedPlatform}\uFF08\u53EF\u9009\uFF1A${VALID_PLATFORMS.join(", ")}\uFF09`),
           { code: "INVALID_ARGUMENT" }
         );
       }
+      const effectiveSubmitUrl = normalizeSubmitUrl(submitUrl);
+      const detection = requestedPlatform === "auto" ? { requestedPlatform: "auto", ...detectHostEnvironment({ projectDir, outDir }) } : {
+        requestedPlatform,
+        resolvedPlatform: requestedPlatform,
+        confidence: "explicit",
+        projectRoot: findNearestExistingDir(projectDir || outDir || process.cwd()),
+        signals: ["explicit-platform"],
+        summary: `Explicit platform requested: ${requestedPlatform}`
+      };
+      const resolvedPlatform = detection.resolvedPlatform;
       const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
       const rawTheme = themePath ? readJsonFile(themePath, "ThemeConfigJson \u6587\u4EF6") : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
       const themeConfig = { ...rawTheme, mode: "final" };
@@ -16958,7 +17109,8 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         format: "agentprismform-mobile-bundle/v1",
         exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
         schema,
-        themeConfig
+        themeConfig,
+        ...effectiveSubmitUrl ? { submitUrl: effectiveSubmitUrl } : {}
       };
       const bundleOut = writeJsonAtomic(path2.join(absDir, "form.bundle.json"), bundle, { overwrite: true });
       const typesOut = path2.join(absDir, "types.d.ts");
@@ -16967,7 +17119,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       let packages = [];
       let entryFile = "";
       let mountSnippet = "";
-      if (platform === "vue3") {
+      if (resolvedPlatform === "vue3") {
         packages = [`${scope}/render-vue`];
         entryFile = path2.join(absDir, `${compName}.vue`);
         const vueCode = `<script setup lang="ts">
@@ -17012,7 +17164,7 @@ const emit = defineEmits<{
         fs.writeFileSync(entryFile, vueCode, "utf8");
         files.component = entryFile;
         mountSnippet = `<${compName} :host-handlers="hostHandlers" :custom-controls="{}" @submit="handleSubmit" />`;
-      } else if (platform === "react18") {
+      } else if (resolvedPlatform === "react18") {
         packages = [`${scope}/render-web`];
         entryFile = path2.join(absDir, `${compName}.tsx`);
         const reactCode = `import React from 'react'
@@ -17058,7 +17210,7 @@ export function ${compName}({
         fs.writeFileSync(entryFile, reactCode, "utf8");
         files.component = entryFile;
         mountSnippet = `<${compName} hostHandlers={hostHandlers} customControls={{}} onSubmit={handleSubmit} />`;
-      } else if (platform === "headless") {
+      } else if (resolvedPlatform === "headless") {
         packages = [`${scope}/core`, `${scope}/render`];
         entryFile = path2.join(absDir, `${compName}.tsx`);
         const headlessCode = `import React, { useEffect, useRef, useState } from 'react'
@@ -17144,8 +17296,23 @@ export function ${compName}({ onSubmit }: ${compName}Props) {
         fs.writeFileSync(entryFile, headlessCode, "utf8");
         files.component = entryFile;
         mountSnippet = `<${compName} onSubmit={handleSubmit} />`;
+      } else if (resolvedPlatform === "standalone") {
+        packages = [];
+        const resolvedAssetsDir = assetsDir || path2.resolve(__dirname, "../preview");
+        const { html } = renderStandaloneHtml({
+          schema,
+          themeConfig,
+          mode: "final",
+          submitUrl: effectiveSubmitUrl,
+          assetsDir: resolvedAssetsDir
+        });
+        entryFile = path2.join(absDir, "index.html");
+        fs.writeFileSync(entryFile, html, "utf8");
+        files.html = entryFile;
+        mountSnippet = effectiveSubmitUrl ? `# Deploy index.html to any static host (Cloudflare Pages / Vercel / Nginx / OSS)
+# Submissions POST JSON with Idempotency-Key -> ${effectiveSubmitUrl}` : `# Open index.html directly in any browser, or deploy to Cloudflare Pages / Vercel / Nginx / OSS (zero backend required)`;
       } else {
-        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-miniapp`];
+        packages = [`${scope}/render-miniapp`];
         const dataFile = path2.join(absDir, "preview-data.js");
         const jsonFile = path2.join(absDir, "index.json");
         const wxmlFile = path2.join(absDir, "index.wxml");
@@ -17175,6 +17342,7 @@ export function ${compName}({ onSubmit }: ${compName}Props) {
 `,
           "utf8"
         );
+        const defaultMiniappUrl = effectiveSubmitUrl || "https://api.example.com/forms/submit";
         fs.writeFileSync(
           jsFile,
           `const bundle = require('./preview-data.js')
@@ -17187,7 +17355,7 @@ Page({
   onFormSubmit(ev) {
     this.setData({ submitting: true })
     wx.request({
-      url: (this.data.schema && this.data.schema.submitApi) || 'https://api.example.com/forms/submit',
+      url: bundle.submitUrl || (this.data.schema && this.data.schema.submitApi) || ${JSON.stringify(defaultMiniappUrl)},
       method: 'POST',
       header: { 'Idempotency-Key': 'wx_' + Date.now() },
       data: ev.detail,
@@ -17205,14 +17373,19 @@ Page({
         files.pageJs = jsFile;
         mountSnippet = `// Register "${path2.basename(absDir)}/index" inside WeChat Miniapp app.json -> "pages"`;
       }
-      const localInstallCmd = "npm install --install-links " + packages.map((p) => `<path-to-AgentPrismForm>/packages/${p.split("/")[1]}`).join(" ");
-      const npmInstallCmd = `npm install ${packages.join(" ")}`;
-      const integrationDoc = path2.join(absDir, "INTEGRATION.md");
-      fs.writeFileSync(
-        integrationDoc,
-        `# ${compName} Integration Guide / \u63A5\u5165\u6307\u5357
+      const localInstallCmd = packages.length ? "npm install --install-links " + packages.map((p) => `<path-to-AgentPrismForm>/packages/${p.split("/")[1]}`).join(" ") : "";
+      const npmInstallCmd = packages.length ? `npm install ${packages.join(" ")}` : "";
+      const submitNote = effectiveSubmitUrl ? `
+## Submit Endpoint / \u63D0\u4EA4\u63A5\u53E3\u51FA\u53E3
 
-## 1. Install Required Packages / \u5B89\u88C5\u4F9D\u8D56\u5305
+Configured \`submitUrl\`: \`${effectiveSubmitUrl}\`
+
+Payload envelope sent via \`POST\` (with \`Idempotency-Key\` header):
+\`\`\`json
+{ "submissionId": "sub_...", "schemaVersion": "1.0.0", "storageKey": "${schema.storageKey || ""}", "submittedAt": "...", "channel": "web-mobile", "data": { ... } }
+\`\`\`
+` : "";
+      const installSection = packages.length ? `## 1. Install Required Packages / \u5B89\u88C5\u4F9D\u8D56\u5305
 
 **Option A \u2014 From npm registry / \u4ECE npm \u5B98\u65B9\u6E90\u76F4\u63A5\u5B89\u88C5\uFF08\u63A8\u8350\uFF09:**
 \`\`\`bash
@@ -17223,24 +17396,37 @@ ${npmInstallCmd}
 \`\`\`bash
 ${localInstallCmd}
 \`\`\`
+` : `## 1. Zero-Dependency Standalone Delivery / \u96F6\u4F9D\u8D56\u72EC\u7ACB\u4EA4\u4ED8
 
-## 2. Mount in Your App / \u5728\u4E1A\u52A1\u9875\u9762\u6302\u8F7D
+No npm packages or build step required. \`index.html\` is a self-contained zero-chrome deliverable ready for any static host (Cloudflare Pages, Vercel, GitHub Pages, Nginx, or OSS).
+`;
+      const integrationDoc = path2.join(absDir, "INTEGRATION.md");
+      fs.writeFileSync(
+        integrationDoc,
+        `# ${compName} Integration Guide / \u63A5\u5165\u6307\u5357
+
+> **Resolved Delivery Target**: \`${resolvedPlatform}\` (${detection.summary})
+
+${installSection}
+## 2. Mount or Deploy / \u6302\u8F7D\u6216\u90E8\u7F72
 
 \`\`\`tsx
 ${mountSnippet}
 \`\`\`
-
+${submitNote}
 ## 3. Files Generated / \u751F\u6210\u6587\u4EF6\u6E05\u5355
 - \`form.bundle.json\` \u2014 Finalized FormSchema + locked ThemeConfig
 - \`types.d.ts\` \u2014 TypeScript DTO derived from FormSchema
-- \`${path2.basename(entryFile)}\` \u2014 Ready-to-run ${platform} page/component (supports \`hostHandlers\` & \`customControls\`)
+- \`${path2.basename(entryFile)}\` \u2014 Ready-to-run ${resolvedPlatform} deliverable
 `,
         "utf8"
       );
       files.integrationGuide = integrationDoc;
       return {
         status: "scaffolded",
-        platform,
+        platform: resolvedPlatform,
+        detection,
+        submitUrl: effectiveSubmitUrl || null,
         componentName: compName,
         outDir: absDir,
         packages,
@@ -17251,6 +17437,7 @@ ${mountSnippet}
     }
     module2.exports = {
       listSnippetsAndPresets,
+      detectHostEnvironment,
       schemaInit,
       schemaSet,
       schemaPatch,
@@ -17407,7 +17594,7 @@ var TOOLS = [
   },
   {
     name: "form_preview_html",
-    description: '1 \u79D2\u5BFC\u51FA\u96F6\u4F9D\u8D56\u3001\u65E0\u9700\u542F\u52A8\u670D\u52A1\u7684\u79BB\u7EBF\u5355\u6587\u4EF6 HTML\uFF1B\u652F\u6301 mode="preview"\uFF08\u5E26\u6837\u5F0F/\u952E\u76D8\u8C03\u8BD5\u5DE5\u5177\u680F\uFF09\u4E0E mode="final"\uFF08\u96F6\u8C03\u8BD5\u680F\u3001\u6837\u5F0F\u4E0E\u4EA4\u4E92\u5DF2\u6C89\u6DC0\u9501\u5B9A\u7684\u6700\u7EC8\u4EA4\u4ED8\u6210\u54C1\uFF09\uFF0C\u652F\u6301 locale="zh-CN"|"en-US"',
+    description: '1 \u79D2\u5BFC\u51FA\u96F6\u4F9D\u8D56\u3001\u65E0\u9700\u542F\u52A8\u670D\u52A1\u7684\u79BB\u7EBF\u5355\u6587\u4EF6 HTML\uFF1B\u652F\u6301 mode="preview"\uFF08\u5E26\u6837\u5F0F/\u952E\u76D8\u8C03\u8BD5\u5DE5\u5177\u680F\uFF09\u4E0E mode="final"\uFF08\u96F6\u8C03\u8BD5\u680F\u3001\u6837\u5F0F\u4E0E\u4EA4\u4E92\u5DF2\u6C89\u6DC0\u9501\u5B9A\u7684\u6700\u7EC8\u4EA4\u4ED8\u6210\u54C1\uFF09\uFF0C\u652F\u6301 locale="zh-CN"|"en-US" \u4EE5\u53CA\u53EF\u9009 submitUrl \u63D0\u4EA4\u51FA\u53E3',
     inputSchema: {
       type: "object",
       required: ["schemaPath", "out"],
@@ -17416,7 +17603,8 @@ var TOOLS = [
         themePath: { type: "string" },
         out: { type: "string" },
         mode: { type: "string", enum: ["preview", "final"], default: "preview" },
-        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "\u53EF\u9009\u8986\u76D6\u5BFC\u51FA HTML \u7684 UI \u8BED\u8A00\uFF08\u9ED8\u8BA4\u8DDF\u968F theme.locale \u6216 zh-CN\uFF09" }
+        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "\u53EF\u9009\u8986\u76D6\u5BFC\u51FA HTML \u7684 UI \u8BED\u8A00\uFF08\u9ED8\u8BA4\u8DDF\u968F theme.locale \u6216 zh-CN\uFF09" },
+        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u663E\u5F0F\u914D\u7F6E\u72EC\u7ACB\u5B9A\u7A3F HTML \u7684 POST JSON \u63D0\u4EA4\u63A5\u53E3\uFF08http/https\uFF09\uFF1B\u7559\u7A7A\u5219 100% \u79BB\u7EBF\u672C\u5730\u56DE\u6267\u3001\u4E0D\u5916\u53D1\u4EFB\u4F55\u6570\u636E" }
       }
     }
   },
@@ -17445,7 +17633,8 @@ var TOOLS = [
         mappingPath: { type: "string" },
         outDir: { type: "string", description: "\u6700\u7EC8\u4EA4\u4ED8\u5305\u8F93\u51FA\u76EE\u5F55" },
         keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
-        includeHtml: { type: "boolean", default: true }
+        includeHtml: { type: "boolean", default: true },
+        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u4E3A\u5BFC\u51FA\u7684 final.html \u6CE8\u5165 POST JSON \u63D0\u4EA4\u51FA\u53E3\uFF08http/https\uFF09\uFF1B\u7559\u7A7A\u5219\u7EAF\u79BB\u7EBF" }
       }
     }
   },
@@ -17559,18 +17748,25 @@ var TOOLS = [
   },
   {
     name: "form_scaffold_host",
-    description: "\u4E00\u952E\u5C06\u5B9A\u7A3F\u8868\u5355\u811A\u624B\u67B6\u6CE8\u5165\u5230\u76EE\u6807\u5BBF\u4E3B\u5DE5\u7A0B\uFF08vue3 / react18 / miniapp / headless\uFF09\uFF0C\u81EA\u52A8\u751F\u6210 form.bundle.json\u3001types.d.ts\u3001\u63A5\u597D FormCore/\u5355\u5B57\u6BB5\u5931\u7126\u6821\u9A8C/hostHandlers/customControls \u7684\u53EF\u76F4\u63A5\u6302\u8F7D\u9875\u9762\u7EC4\u4EF6\u53CA INTEGRATION.md \u5B89\u88C5\u6307\u5F15",
+    description: 'Agent-First \u4E00\u952E\u81EA\u52A8\u51B3\u7B56\u5E76\u843D\u5730\u6700\u7EC8\u4EA4\u4ED8\u7269\uFF1A\u9ED8\u8BA4 platform="auto" \u81EA\u52A8\u626B\u63CF\u5BBF\u4E3B\u76EE\u5F55\uFF08Vue 3 / React 18 / \u5FAE\u4FE1\u5C0F\u7A0B\u5E8F / \u65E0\u5DE5\u7A0B\u65F6\u81EA\u52A8\u964D\u7EA7\u4E3A\u72EC\u7ACB\u96F6\u4F9D\u8D56 HTML\uFF09\uFF0C\u81EA\u52A8\u751F\u6210 form.bundle.json\u3001types.d.ts\u3001\u53EF\u76F4\u63A5\u6302\u8F7D\u9875\u9762\u6216\u72EC\u7ACB index.html \u53CA INTEGRATION.md',
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "platform", "outDir"],
+      required: ["schemaPath", "outDir"],
       properties: {
         schemaPath: { type: "string" },
         themePath: { type: "string" },
-        platform: { type: "string", enum: ["vue3", "react18", "miniapp", "headless"] },
-        outDir: { type: "string", description: "\u76EE\u6807\u4E1A\u52A1\u5DE5\u7A0B\u5185\u7684\u76EE\u5F55\u8DEF\u5F84\uFF0C\u5982 ./src/forms/event-reg" },
+        platform: {
+          type: "string",
+          enum: ["auto", "vue3", "react18", "miniapp", "standalone", "headless"],
+          default: "auto",
+          description: "\u76EE\u6807\u4EA4\u4ED8\u5F62\u6001\uFF1B\u9ED8\u8BA4 auto \u81EA\u52A8\u63A2\u6D4B\u9879\u76EE\u6280\u672F\u6808\uFF08\u65E0\u524D\u7AEF\u4ED3\u5E93\u65F6\u81EA\u52A8\u4EA7\u51FA\u96F6\u4F9D\u8D56 standalone index.html\uFF09"
+        },
+        projectDir: { type: "string", description: "\u53EF\u9009\uFF1A\u7528\u4E8E auto \u63A2\u6D4B\u7684\u5BBF\u4E3B\u5DE5\u7A0B\u6839\u76EE\u5F55\uFF08\u9ED8\u8BA4\u4ECE outDir \u5411\u4E0A\u626B\u63CF\uFF09" },
+        outDir: { type: "string", description: "\u76EE\u6807\u4EA4\u4ED8\u76EE\u5F55\u8DEF\u5F84\uFF0C\u5982 ./src/forms/event-reg \u6216 ./dist-form" },
         componentName: { type: "string", description: "\u53EF\u9009\u7EC4\u4EF6\u540D\uFF08PascalCase\uFF09" },
         keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
-        packageScope: { type: "string", default: "@agentprismform" }
+        packageScope: { type: "string", default: "@agentprismform" },
+        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u663E\u5F0F\u914D\u7F6E\u63D0\u4EA4\u63A5\u6536\u7AEF\u70B9\uFF08http/https\uFF09\uFF0C\u7528\u4E8E\u72EC\u7ACB HTML \u6216\u5C0F\u7A0B\u5E8F\u9ED8\u8BA4\u63D0\u4EA4\u63A5\u53E3" }
       }
     }
   }
@@ -17618,7 +17814,7 @@ async function callTool(name, args = {}) {
     case "form_hub_webhook":
       return await v2.hubWebhook(args);
     case "form_scaffold_host":
-      return v2.scaffoldHost(args);
+      return v2.scaffoldHost({ ...args, assetsDir });
     default:
       throw Object.assign(new Error(`\u672A\u77E5 MCP \u5DE5\u5177\uFF1A${name}`), { code: "INVALID_ARGUMENT" });
   }

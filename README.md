@@ -4,7 +4,7 @@
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
 > **Symbiotic with AI Agents · Zero-Canvas · Write Once, Refract Everywhere.**  
-> [Live Showcase (EN/中文)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en) · [Integration & Self-Host Examples](./examples/) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md) · [Launch Kit](./docs/LAUNCH_KIT.md)
+> [Live Showcase (EN/中文)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Integration & Self-Host Examples](./examples/) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md) · [Launch Kit](./docs/LAUNCH_KIT.md)
 
 <p align="center"><img src="./docs/assets/showcase-prism-en.png" alt="AgentPrismForm Pure Prism Showcase (English)" width="880" /></p>
 
@@ -41,19 +41,33 @@ flowchart LR
 | **Data Contract + `OutputMapping` + Local Data Hub** | JSON Schema, TS DTO, CSV, signed `WebhookSink` | DIY | None |
 | **Mobile UX (Adaptive Keypad, Retina Signature, Review Masking, Draft Autosave)** | Built-in | DIY | DIY |
 
-## Packages
+## Packages — 1 Entry for Your Agent, Everything Else Auto-Managed
+
+> **Agent-First Principle**: You only install **1 package** into your AI Agent (`npx @agentprismform/agent-plugin install`). Your Agent automatically detects your workspace (Vue 3, React 18, WeChat Miniapp, or no frontend repo → zero-dependency standalone HTML) and pulls the right runtime on demand. See [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md).
+
+### Primary Entry (Install This)
 
 | Package | Description |
 |---|---|
-| `@agentprismform/core` | Framework-agnostic `FormCore` runtime (state, validation, BFS relations, eval-free safe expression engine, AI questionnaire) |
-| `@agentprismform/render` | Headless render state, dynamic visibility, layout & theme token bridge |
-| `@agentprismform/render-task` | External task routing contract (signature, map picker, verification, custom tasks) |
-| `@agentprismform/render-ui` | Zero-dependency Vue 3 Modern UI kit (3 skins, `en-US`/`zh-CN` i18n, X-keypad, Retina signature, Review Mode, Mod-11/Luhn validators, 24 controls) |
-| `@agentprismform/render-vue` | Vue 3 renderer adapter |
-| `@agentprismform/render-web` | Zero-dependency React 18 Web / WebView renderer |
-| `@agentprismform/render-miniapp` | Native WeChat Miniapp WXML/WXSS renderer (incremental `setData` diffing + 24 controls) |
-| `@agentprismform/agent-plugin` | AI Agent CLI + 20-tool stdio MCP Server + Skill + standalone offline HTML previewer + SSE Live Reload |
-| `@agentprismform/templates` | 5 decoupled cross-industry bilingual (EN & ZH) starter packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking) |
+| `@agentprismform/agent-plugin` | **[PRIMARY ENTRY]** Zero-dependency AI Agent CLI + 20-tool stdio MCP Server + Skill + SSE live reload + auto-detecting `scaffold-host` + standalone HTML exporter (with optional `submitUrl`) |
+
+### Agent-Managed Platform Runtimes (Auto-Selected — 1 Package per Platform)
+
+| Package | Description |
+|---|---|
+| `@agentprismform/render-vue` | Vue 3 one-package `<PrismForm>` renderer & `createFetchHostHandlers` (pulls internal deps automatically) |
+| `@agentprismform/render-web` | React 18 one-package `<PrismForm>` renderer with full `en-US` / `zh-CN` i18n (pulls internal deps automatically) |
+| `@agentprismform/render-miniapp` | WeChat Miniapp one-package native WXML/WXSS renderer (24 controls, incremental `setData` diffing) |
+
+### Internal Engine & Starter Layers (Installed Automatically — No Manual Install Needed)
+
+| Package | Description |
+|---|---|
+| `@agentprismform/core` | `[Internal Headless Engine]` Framework-agnostic `FormCore` runtime (state, validation, BFS relations, safe expressions) |
+| `@agentprismform/render` | `[Internal Runtime]` Headless render state, dynamic visibility, layout, theme token bridge & `createFetchHostHandlers` |
+| `@agentprismform/render-task` | `[Internal Runtime]` External task routing contract (signature, map picker, verification, custom tasks) |
+| `@agentprismform/render-ui` | `[Internal Runtime]` Zero-dependency Vue 3 Modern UI kit (3 skins, EN/ZH i18n, X-keypad, Retina signature, 24 controls) |
+| `@agentprismform/templates` | `[Starter Templates]` 5 decoupled cross-industry bilingual starter packs (Events, SaaS Onboarding, NPS, HR, Healthcare) |
 
 ## 10-Second Quickstart (AI Agent MCP + Skill)
 
@@ -73,12 +87,12 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --theme packages/templates/schemas/event-registration.en.theme.json \
   --out-dir ./event-release
 
-# 4. Drop a ready-to-mount component + form.bundle.json + types.d.ts directly into your Vue 3 / React 18 / Miniapp / Headless app
+# 4. Let the Agent auto-detect your repo (Vue 3 / React 18 / Miniapp / zero-repo Standalone HTML) & deliver
 node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
   --schema packages/templates/schemas/event-registration.en.schema.json \
   --theme packages/templates/schemas/event-registration.en.theme.json \
-  --platform vue3 \
   --out-dir ./my-app/src/forms/event-registration
+# Optional: add --submit-url https://hooks.example.com/forms for zero-backend live submission on standalone HTML
 ```
 
 ### 5-Line Drop-In Integration (1 Package per Platform)

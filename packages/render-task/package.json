@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/render-task",
-  "version": "1.3.1",
-  "description": "Platform-agnostic external task routing contract (signature, map picker, verification, custom tasks)",
+  "version": "1.4.0",
+  "description": "[Internal Runtime] Platform-agnostic external task routing contract (signature, map picker, verification) — installed automatically by @agentprismform/render-*",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -30,6 +30,6 @@
     "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
   },
   "dependencies": {
-    "@agentprismform/core": "^1.3.1"
+    "@agentprismform/core": "^1.4.0"
   }
 }

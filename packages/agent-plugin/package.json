@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/agent-plugin",
-  "version": "1.3.1",
-  "description": "AI Agent plugin for schema-driven forms: zero-dependency CLI, stdio MCP Server, Skill, SSE live-reload preview, and standalone offline HTML exporter",
+  "version": "1.4.0",
+  "description": "[PRIMARY ENTRY] Agent-First form closed-loop plugin (20-tool MCP Server + CLI + Skill): author, self-test, preview, auto-detect target stack & deliver to Vue 3, React 18, Miniapp, or Standalone HTML",
   "bin": {
     "agent-plugin": "bin/form-agent.cjs",
     "form-schema-agent": "bin/form-agent.cjs",

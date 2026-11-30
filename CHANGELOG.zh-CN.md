@@ -2,6 +2,20 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v1.4.0 (2026-11-30)
+
+### 新增（Agent-First 闭环交付）
+- **`form_scaffold_host` / `scaffold-host` 默认 `platform: "auto"` 自动环境探测与交付决策**：
+  - Agent 调用 `scaffold-host`（CLI 或 MCP）时**无需手填 `--platform`**，自动向上扫描工作区（`package.json` / `project.config.json` / `app.json`）并自主选择交付载体：
+    - Vue 3 / Nuxt 工程 → 自动生成 `<CompName>.vue` + 单包 `@agentprismform/render-vue`；
+    - React 18 / Next.js 工程 → 自动生成 `<CompName>.tsx` + 单包 `@agentprismform/render-web`；
+    - 微信小程序工程 → 自动生成原生 `index.wxml/js/json` + 单包 `@agentprismform/render-miniapp`（三端渲染器现已全部实现单包自动拉取底层依赖）；
+    - 无前端工程目录（运营 / 产品 / 后端 / 空目录）→ 自动降级为 `standalone`，直接产出零依赖可静态托管的 `index.html`。
+- **独立 HTML 可选 `submitUrl` 提交出口（默认仍 100% 离线零外发）**：
+  - `preview-html`、`release-export` 与 `scaffold-host`（CLI `--submit-url` 与 MCP `submitUrl`）支持显式传入 `http/https` 提交接收地址，且不污染原始 `FormSchema`；留空时 100% 离线演示，配置后定稿提交自动附带 `Idempotency-Key` POST 标准 JSON 信封，直接对接 Webhook 或为后续托管收集与数据分析留好标准出口。
+- **Agent-First 第一性原理与 npm 组织页降噪**：
+  - 新增中英双语 [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md)，升级开源 `SKILL.md` 补充从接口/SQL/文档反推表单与自动交付决策流，并在 npm 包描述与 README 中清晰区分 **唯一主入口（`@agentprismform/agent-plugin`）**、**Agent 自动选用的三端运行时** 与 **内部内核底座**。
+
 ## v1.3.1 (2026-11-30)
 
 ### 修复与抛光（全链路真机自测回归修复）

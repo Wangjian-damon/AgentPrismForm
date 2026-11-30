@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/templates",
-  "version": "1.3.1",
-  "description": "Decoupled cross-industry starter form template packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking)",
+  "version": "1.4.0",
+  "description": "[Starter Templates] Bilingual cross-industry starter FormSchema packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking)",
   "main": "index.js",
   "types": "index.d.ts",
   "files": [

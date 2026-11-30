@@ -37,10 +37,16 @@ jobs:
           test -s "$TMP/out.csv"
           node "$CLI" release-export --schema packages/templates/schemas/event-registration.schema.json --theme packages/templates/schemas/event-registration.theme.json --out-dir "$TMP/release" > /dev/null
           test -s "$TMP/release/form.schema.json" && test -s "$TMP/release/form.bundle.json" && test -s "$TMP/release/final.html" && test -s "$TMP/release/manifest.json"
-          for plat in vue3 react18 miniapp headless; do
+          for plat in vue3 react18 miniapp standalone headless; do
             node "$CLI" scaffold-host --schema packages/templates/schemas/event-registration.en.schema.json --theme packages/templates/schemas/event-registration.en.theme.json --platform "$plat" --out-dir "$TMP/host-$plat" > /dev/null
             test -s "$TMP/host-$plat/form.bundle.json" && test -s "$TMP/host-$plat/types.d.ts" && test -s "$TMP/host-$plat/INTEGRATION.md"
           done
+          test -s "$TMP/host-standalone/index.html"
+          mkdir -p "$TMP/auto-vue" && echo '{"dependencies":{"vue":"^3.5.0"}}' > "$TMP/auto-vue/package.json"
+          node "$CLI" scaffold-host --schema packages/templates/schemas/event-registration.en.schema.json --out-dir "$TMP/auto-vue/src/forms/reg" | grep -Eq '"platform":[[:space:]]*"vue3"'
+          mkdir -p "$TMP/auto-standalone"
+          node "$CLI" scaffold-host --schema packages/templates/schemas/event-registration.en.schema.json --out-dir "$TMP/auto-standalone/out" --submit-url "https://hooks.example.com/forms" | grep -Eq '"platform":[[:space:]]*"standalone"'
+          grep -q 'https://hooks.example.com/forms' "$TMP/auto-standalone/out/index.html"
 
           node "$CLI" install --host cursor --scope user --dry-run > /dev/null
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_scaffold_host"

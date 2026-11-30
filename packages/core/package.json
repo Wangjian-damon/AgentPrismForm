@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/core",
-  "version": "1.3.1",
-  "description": "Framework-agnostic schema-driven dynamic form engine (state, validation, BFS relations, AI questionnaire)",
+  "version": "1.4.0",
+  "description": "[Internal Headless Engine] Framework-agnostic FormCore runtime (state, validation, BFS relations, safe expressions) — installed automatically by @agentprismform/render-*",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",

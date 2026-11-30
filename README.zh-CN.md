@@ -4,7 +4,7 @@
 
 > **语言**：[English](./README.md) | **简体中文**  
 > **不另起低代码拖拉拽炉灶，与 AI Agent 原生共生：自然语言描述 → 串联澄清（含字段键规范与语言） → 确定性生成与无头自测 → 折射至全端渲染与数据中心。**  
-> [在线折射展台（中/英切换）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh) · [接入与自部署示例](./examples/README.zh-CN.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
+> [在线折射展台（中/英切换）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入与自部署示例](./examples/README.zh-CN.md) · [贡献指南](./CONTRIBUTING.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
 
 <p align="center"><img src="./docs/assets/showcase-prism-zh.png" alt="AgentPrismForm 纯渲染折射展台（中文）" width="880" /></p>
 
@@ -41,19 +41,33 @@ flowchart LR
 | **数据契约 + `OutputMapping` + 本地 Data Hub** | JSON Schema、TS DTO、脱敏 CSV、签名 `WebhookSink` | 需自研 | 无 |
 | **移动端防呆体验（自适应软键盘 / Retina 签名 / 审阅脱敏 / 断点续填）** | 开箱即用 | 需自研 | 需自研 |
 
-## 模块包一览
+## 模块包一览 — 给 Agent 只装 1 个入口，底层按需自动决策
+
+> **Agent-First 第一性原理**：用户只需给自己的 AI Agent 安装 **1 个入口包**（`npx @agentprismform/agent-plugin install`）。无论你是运营、后端还是前端，Agent 会自动探测当前环境（Vue 3 / React 18 / 微信小程序，或无前端工程时直接产出零依赖独立 HTML）并按需拉取对应运行时。详见 [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md)。
+
+### 核心唯一入口（直接安装此包）
 
 | 包名 | 说明 |
 |---|---|
-| `@agentprismform/core` | 框架无关的 `FormCore` 运行时内核（状态、校验、BFS 联动图、免 `eval` 安全表达式引擎、AI 问卷导出） |
-| `@agentprismform/render` | 无头渲染状态层、动态显隐分组、布局与主题 Token 桥接 |
-| `@agentprismform/render-task` | 跨端外跳任务路由契约（电子签名、地图选点、实名认证、自定义任务） |
-| `@agentprismform/render-ui` | 零依赖 Vue 3 Modern UI 套件（3 套皮肤、`zh-CN`/`en-US` 双语、带 X 软键盘、Retina 签名板、审阅脱敏、Mod-11/Luhn 校验、24 种控件） |
-| `@agentprismform/render-vue` | Vue 3 渲染适配器 |
-| `@agentprismform/render-web` | 零依赖 React 18 Web / WebView 渲染器 |
-| `@agentprismform/render-miniapp` | 微信小程序原生 WXML/WXSS 渲染器（增量 `setData` diff + 24 种控件） |
-| `@agentprismform/agent-plugin` | AI Agent CLI + 20 工具 stdio MCP Server + Skill + 离线单文件 HTML 导出 + SSE 热刷新 |
-| `@agentprismform/templates` | 5 套去耦合跨行业中英双语起步模板包（活动报名、SaaS 商家入驻、NPS 调研、HR 招聘、门诊预约） |
+| `@agentprismform/agent-plugin` | **【主入口】** 零依赖 AI Agent 插件（CLI + 20 工具 MCP Server + Skill + SSE 热刷新 + 自动探测宿主 `scaffold-host` + 独立 HTML 导出与可选 `submitUrl` 出口） |
+
+### Agent 自动选用的三端运行时（每端仅 1 个包，自动拉取底层依赖）
+
+| 包名 | 说明 |
+|---|---|
+| `@agentprismform/render-vue` | Vue 3 单包开箱 `<PrismForm>` 渲染器与 `createFetchHostHandlers`（Agent 识别到 Vue 3 工程时自动选用） |
+| `@agentprismform/render-web` | React 18 单包开箱 `<PrismForm>` 渲染器，完整中英双语（Agent 识别到 React 工程时自动选用） |
+| `@agentprismform/render-miniapp` | 微信小程序单包原生 WXML/WXSS 渲染器（24 控件、增量 `setData` diff，Agent 识别到小程序工程时自动选用） |
+
+### 内部内核与模板底座（自动作为依赖安装，无需手动安装）
+
+| 包名 | 说明 |
+|---|---|
+| `@agentprismform/core` | `[内部无头内核]` 框架无关 `FormCore` 运行时（状态、校验、BFS 联动图、免 `eval` 安全表达式引擎） |
+| `@agentprismform/render` | `[内部运行时]` 无头渲染状态层、动态显隐分组、主题 Token 桥接与 `createFetchHostHandlers` |
+| `@agentprismform/render-task` | `[内部运行时]` 跨端外跳任务路由契约（电子签名、地图选点、实名认证、自定义任务） |
+| `@agentprismform/render-ui` | `[内部运行时]` 零依赖 Vue 3 Modern UI 套件（3 套皮肤、双语、带 X 软键盘、Retina 签名板、24 种控件） |
+| `@agentprismform/templates` | `[起步模板包]` 5 套跨行业中英双语起步模板（活动报名、SaaS 商家入驻、NPS 调研、HR 招聘、门诊预约） |
 
 ## 10 秒快速开始（接入 AI Agent MCP + Skill）
 
@@ -73,12 +87,12 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --theme packages/templates/schemas/event-registration.theme.json \
   --out-dir ./event-release
 
-# 4. 一键落入业务工程（直接生成可挂载 Vue 3 / React 18 / 微信小程序 / Headless 页面 + form.bundle.json + types.d.ts）
+# 4. 让 Agent 自动探测宿主环境（Vue 3 / React 18 / 小程序 / 无工程则自动降级为零依赖独立 HTML）并一键落地
 node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
   --schema packages/templates/schemas/event-registration.schema.json \
   --theme packages/templates/schemas/event-registration.theme.json \
-  --platform vue3 \
   --out-dir ./my-app/src/forms/event-registration
+# 可选：追加 --submit-url https://hooks.example.com/forms，让独立 HTML 直接 POST JSON 上线收数据
 ```
 
 ### 5 行代码开箱接入（每端只需安装 1 个包）

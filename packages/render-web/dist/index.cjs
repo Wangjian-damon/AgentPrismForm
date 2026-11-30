@@ -27,7 +27,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/index.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/index.ts
 var src_exports = {};
 __export(src_exports, {
   CONTROL_MAP: () => CONTROL_MAP,
@@ -91,23 +91,23 @@ __export(src_exports, {
 });
 module.exports = __toCommonJS(src_exports);
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/PrismForm.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/PrismForm.tsx
 var import_react21 = require("react");
 var import_core = require("@agentprismform/core");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormRender.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormRender.tsx
 var import_react20 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormGroup.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormGroup.tsx
 var import_react19 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormItem.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormItem.tsx
 var import_react18 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/InputControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/InputControl.tsx
 var import_react2 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/i18nMessages.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/i18nMessages.ts
 function normalizeWebLocale(raw) {
   const s = String(raw || "").trim().toLowerCase();
   if (s === "en" || s.startsWith("en-") || s.startsWith("en_")) return "en-US";
@@ -335,7 +335,7 @@ function getWebMessages(locale) {
   return normalizeWebLocale(locale) === "en-US" ? EN_MESSAGES : ZH_MESSAGES;
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/inputExperience.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/inputExperience.ts
 function resolveWebKeyboardKind(item) {
   if (!item) return "text";
   const t = String(item.type || "").toLowerCase();
@@ -650,7 +650,7 @@ function runWebAlgorithmCheck(item, value, locale) {
   return { valid: true };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/i18n.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/i18n.ts
 var import_react = __toESM(require("react"));
 var FormWebLocaleContext = import_react.default.createContext("zh-CN");
 function useWebLocale() {
@@ -660,7 +660,7 @@ function useWebMessages() {
   return getWebMessages(useWebLocale());
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/InputControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/InputControl.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 function InputControl({ item, field, onChange, onFocus, onBlur }) {
   const msg = useWebMessages();
@@ -830,10 +830,10 @@ function InputControl({ item, field, onChange, onFocus, onBlur }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
 var import_react6 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/helpers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/helpers.ts
 function getRightIcon(type) {
   switch (type) {
     case "select":
@@ -873,10 +873,10 @@ function getPlaceholder(item) {
   return item.placeholder || `\u8BF7\u8F93\u5165${item.label || ""}`;
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/hostHandlers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/hostHandlers.ts
 var import_react3 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/previewHostHandlers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/previewHostHandlers.ts
 function createPreviewHostHandlers(options) {
   return {
     uploadFile: async (file) => {
@@ -911,17 +911,17 @@ function createPreviewHostHandlers(options) {
   };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/hostHandlers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/hostHandlers.ts
 var FormWebHostHandlersContext = (0, import_react3.createContext)(null);
 function useFormWebHostHandlers() {
   return (0, import_react3.useContext)(FormWebHostHandlersContext);
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
 var import_react5 = require("react");
 var import_react_dom = require("react-dom");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/theme/index.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/theme/index.ts
 var import_react4 = require("react");
 var import_render = require("@agentprismform/render");
 var import_render2 = require("@agentprismform/render");
@@ -932,7 +932,7 @@ function useFormThemeCssVars() {
   return (0, import_react4.useContext)(FormThemeCssVarsContext);
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/BottomPopup.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 function RightChevron({ disabled }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -1094,7 +1094,7 @@ function BottomPopup({
   );
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/SelectControl.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
 function SelectControl({ item, field, onChange }) {
   const locale = useWebLocale();
@@ -1263,7 +1263,7 @@ function SelectControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/CascaderControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/CascaderControl.tsx
 var import_react7 = require("react");
 var import_jsx_runtime4 = require("react/jsx-runtime");
 function CascaderControl({ item, field, onChange }) {
@@ -1451,10 +1451,10 @@ function CascaderControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AddressControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/AddressControl.tsx
 var import_react8 = __toESM(require("react"));
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/addressMock.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/addressMock.ts
 var MOCK = {
   root: [
     { adcode: "110000", name: "\u5317\u4EAC\u5E02" },
@@ -1509,7 +1509,7 @@ function createPreviewAddressFetcher(options) {
   };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AddressControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/AddressControl.tsx
 var import_jsx_runtime5 = require("react/jsx-runtime");
 var SPEC_CUT = { "710000": 1, "810000": 2, "820000": 2 };
 function displayFromField(field) {
@@ -1916,10 +1916,10 @@ function AddressControl({ item, field, onChange, formCore }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
 var import_react9 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/agreementHelpers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/agreementHelpers.ts
 function resolveWebAgreementConfig(item) {
   const nodeProps = item?.extra?.nodeProps || {};
   const hasTrue = Object.prototype.hasOwnProperty.call(nodeProps, "true_value") && nodeProps.true_value !== void 0;
@@ -1991,7 +1991,7 @@ function isWebAgreementChecked(value, config) {
   return value === true || value === "true" || value === "1" || value === 1;
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/AgreementControl.tsx
 var import_jsx_runtime6 = require("react/jsx-runtime");
 function AgreementControl({ item, field, onChange }) {
   const [activeDoc, setActiveDoc] = (0, import_react9.useState)(null);
@@ -2147,13 +2147,13 @@ function AgreementControl({ item, field, onChange }) {
   );
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ListControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/ListControl.tsx
 var import_react12 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/DateControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/DateControl.tsx
 var import_react10 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/dateHelpers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/dateHelpers.ts
 function resolveWebDateGranularity(item, locale) {
   const msg = getWebMessages(locale);
   const raw = String(item?.props?.fields || item?.extra?.nodeProps?.fields || "").trim().toLowerCase();
@@ -2178,7 +2178,7 @@ function resolveWebDateGranularity(item, locale) {
   };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/DateControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/DateControl.tsx
 var import_jsx_runtime7 = require("react/jsx-runtime");
 function normalizeRange(v) {
   if (Array.isArray(v)) return [String(v[0] || ""), String(v[1] || "")];
@@ -2478,7 +2478,7 @@ function DateControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/UniversalControls.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/UniversalControls.tsx
 var import_react11 = require("react");
 var import_jsx_runtime8 = require("react/jsx-runtime");
 function normalizeOptions(item) {
@@ -2857,7 +2857,7 @@ function FileUploadControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ListControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/ListControl.tsx
 var import_jsx_runtime9 = require("react/jsx-runtime");
 function ListControl({ item, field, onChange }) {
   const msg = useWebMessages();
@@ -3019,11 +3019,11 @@ function ListControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SearchControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/SearchControl.tsx
 var import_react13 = require("react");
 var import_react_dom2 = require("react-dom");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/searchHelpers.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/searchHelpers.ts
 function buildWebSearchInjects(keyword, itemProps, fields) {
   const injects = { keywords: keyword };
   if (itemProps?.searchType) injects.searchType = itemProps.searchType;
@@ -3054,7 +3054,7 @@ function normalizeWebSearchOption(option, valueCustomKey) {
   return { code: code || name, name: name || code, raw };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SearchControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/SearchControl.tsx
 var import_jsx_runtime10 = require("react/jsx-runtime");
 function SearchControl({ item, field, formCore, onChange }) {
   const themeCssVars = useFormThemeCssVars();
@@ -3296,7 +3296,7 @@ function SearchControl({ item, field, formCore, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/VerifyCodeControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/VerifyCodeControl.tsx
 var import_react14 = require("react");
 var import_jsx_runtime11 = require("react/jsx-runtime");
 function VerifyCodeControl({ item, field, onChange, formCore }) {
@@ -3441,7 +3441,7 @@ function VerifyCodeControl({ item, field, onChange, formCore }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ImageUploadControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/ImageUploadControl.tsx
 var import_react15 = require("react");
 var import_jsx_runtime12 = require("react/jsx-runtime");
 function normalizeUrls(v) {
@@ -3644,7 +3644,7 @@ function ImageUploadControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/SliderControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/SliderControl.tsx
 var import_react16 = require("react");
 var import_jsx_runtime13 = require("react/jsx-runtime");
 function SliderControl({ item, field, onChange }) {
@@ -3699,10 +3699,10 @@ function SliderControl({ item, field, onChange }) {
   ] });
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
 var import_react17 = require("react");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/taskRouting.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/taskRouting.ts
 var ADDRESS_TYPES = /* @__PURE__ */ new Set(["address", "address5", "addressPinyin"]);
 var WEB_TASK_TYPE_LABELS = {
   signature: "\u624B\u5199\u7B7E\u540D",
@@ -3801,7 +3801,7 @@ function formatWebTaskStatusText(meta, field) {
   return "\u53BB\u529E\u7406";
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/controls/ExtensionControl.tsx
 var import_jsx_runtime14 = require("react/jsx-runtime");
 function resolveExtensionNote(type, msg) {
   if (type === "signature") return msg.extensionSignatureHint;
@@ -3913,10 +3913,10 @@ function ExtensionControl({ item, field, onChange, formCore }) {
   );
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormItem.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormItem.tsx
 var import_render3 = require("@agentprismform/render");
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/controlMap.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/controlMap.ts
 var CONTROL_MAP = {
   input: "InputControl",
   textarea: "InputControl",
@@ -3951,7 +3951,7 @@ function resolveWebControlName(type) {
   return CONTROL_MAP[type] || "InputControl";
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/customControls.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/customControls.ts
 function resolveWebCustomControl(customControls, item) {
   if (!customControls || !item) return null;
   if (item.key && customControls[item.key]) return customControls[item.key];
@@ -3963,7 +3963,7 @@ function resolveWebCustomControl(customControls, item) {
   return null;
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormItem.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormItem.tsx
 var import_jsx_runtime15 = require("react/jsx-runtime");
 var COMPONENT_REGISTRY = {
   InputControl,
@@ -4208,7 +4208,7 @@ function FormItem({
   );
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/modernSkin.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/modernSkin.ts
 var WEB_MODERN_SKIN_LIST = [
   {
     id: "fin-minimal",
@@ -4358,7 +4358,7 @@ function computeWebFormProgress(groups, fields) {
   };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormGroup.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormGroup.tsx
 var import_jsx_runtime16 = require("react/jsx-runtime");
 function FormGroup({
   group,
@@ -4530,7 +4530,7 @@ function FormGroup({
   );
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/FormRender.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/FormRender.tsx
 var import_jsx_runtime17 = require("react/jsx-runtime");
 function FormRender({
   schema,
@@ -4877,7 +4877,7 @@ function useFormRender() {
   return { fields, onFieldChange, setFieldState };
 }
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/components/PrismForm.tsx
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/components/PrismForm.tsx
 var import_jsx_runtime18 = require("react/jsx-runtime");
 function createMemoryStorage() {
   const mem = /* @__PURE__ */ new Map();
@@ -5156,5 +5156,5 @@ var PrismForm = (0, import_react21.forwardRef)(function PrismForm2({
 });
 var PrismForm_default = PrismForm;
 
-// output/oss-release/agentprismform-1.0.0-stage/packages/render-web/src/index.ts
+// output/oss-release/agentprismform-1.4.0-stage/packages/render-web/src/index.ts
 var import_render4 = require("@agentprismform/render");
