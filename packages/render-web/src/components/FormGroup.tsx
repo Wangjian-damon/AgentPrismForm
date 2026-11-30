@@ -46,7 +46,7 @@ export default function FormGroup({
 
   const visibleItems = items.filter((item: any) => {
     const f = fields[item.key]
-    return f?.visible !== false && item.visible !== false
+    return typeof f?.visible === 'boolean' ? f.visible : item.visible !== false
   })
   const filledCount = visibleItems.filter((it: any) => isWebFieldFilled(fields[it.key]?.value)).length
   const errorCount = visibleItems.filter((it: any) => Boolean(fields[it.key]?.errMsg)).length
@@ -58,6 +58,9 @@ export default function FormGroup({
   useEffect(() => {
     if (!collapsible && collapsed) setCollapsed(false)
   }, [collapsible, collapsed])
+
+  // 运行态自动隐藏空分组（如 schema-init 默认的空白 group_basic），编辑器选中态保留空卡片占位
+  if (!onSelect && visibleItems.length === 0) return null
 
   return (
     <div

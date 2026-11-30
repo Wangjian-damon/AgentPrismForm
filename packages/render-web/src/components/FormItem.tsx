@@ -140,12 +140,15 @@ export default function FormItem({
     ? COMPONENT_REGISTRY.ExtensionControl
     : COMPONENT_REGISTRY[resolveWebControlName(item.type)]
   const algoCheck = runWebAlgorithmCheck(item, field?.value, locale)
-  const effectiveErrMsg = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || '' : '')
+  const rawFieldErr = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || '' : '')
+  const effectiveErrMsg =
+    locale === 'en-US' && rawFieldErr === '字段不能为空' ? msg.valRequired : rawFieldErr
   const hasError = !!effectiveErrMsg
   const isDisabled = !!(field && field.disabled) || !!item.disabled
   const isRequired =
     typeof field?.required === 'boolean' ? field.required : Boolean(item.required)
-  const isVisible = field?.visible !== false && item.visible !== false
+  const isVisible =
+    typeof field?.visible === 'boolean' ? field.visible : item.visible !== false
   const hideLabel = ALWAYS_HIDE_LABEL_TYPES.has(item.type) || !item.label
   const themePos = themeLabelPosition ?? readThemeLabelPosition()
   const defaultFallback: LabelPosition =

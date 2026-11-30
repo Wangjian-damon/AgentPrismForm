@@ -2,6 +2,16 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v1.3.1 (2026-11-30)
+
+### 修复与抛光（全链路真机自测回归修复）
+- **三端条件显隐联动与提交数据结构彻底统一**：
+  - **React 18（`@agentprismform/render-web`）**：修复 `FormItem`、`FormGroup` 与 `computeWebFormProgress` 中 `item.visible: false` 阻断运行时联动 `field.visible = true` 的问题；
+  - **Vue 3（`@agentprismform/render-ui`）**：将 `select` / 多选 / `radioGroup` / `checkboxGroup` 默认输出统一为纯字符串 `code`（与 React 18、`logic: "value === '...'"` 联动表达式及数据契约完全一致；如需旧版对象形态可显式声明 `valueType: 'object'`）。
+- **双端 `<PrismForm>` 补齐必填 `agreement` 协议勾选拦截**：Vue 3 与 React 18 提交前均校验未勾选的必填协议框，且智能防重复前缀（避免「请先阅读并同意我已阅读并同意…」）。
+- **外部 AI Agent 零踩坑改造**：开源版 `SKILL.md` 彻底剥离内部 V1 失效命令与死链，内嵌 `schema-patch` / `relations` / `schema-selftest` 精确 JSON 契约示例，补强 MCP 工具描述，并为 `applyFormSchemaPatch` 加上友好容错与可读报错。
+- **界面与双语细节抛光**：React 18 运行态自动隐藏空分组、标题副标题改为竖排、统一中英文报错角标（`1 issue` / `4 issues`）、英文态自动翻译默认 `字段不能为空` 且避免中英混拼占位符；离线 `final.html` Toast 移至底部不再遮挡进度条，并加大移动端底部留白。
+
 ## v1.3.0 (2026-11-30)
 
 ### 开发者接入体验（DX）全面抛光

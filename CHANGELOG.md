@@ -2,6 +2,16 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v1.3.1 (2026-11-30)
+
+### Fixed (End-to-End Dogfooding Bugfixes)
+- **Dynamic Conditional Visibility Fixed Across All 3 Runtimes**:
+  - **React 18 (`@agentprismform/render-web`)**: Fixed `FormItem`, `FormGroup`, and `computeWebFormProgress` so fields starting with `item.visible: false` now dynamically appear when a BFS relation flips `field.visible = true`.
+  - **Vue 3 (`@agentprismform/render-ui`)**: Unified `select`, multi-select, `radioGroup`, `checkboxGroup`, and list sub-select default value output to scalar string codes (matching React 18, `FormCore` relation `logic: "value === '...'"`, `schema-selftest`, and `schema-contract`; opt in to legacy `{ code, name }` objects via `valueType: 'object'`).
+- **Required `agreement` Guard on `<PrismForm>` (Vue 3 & React 18)**: Both `<PrismForm>` facades now enforce required unchecked `agreement` checkboxes on submit with non-duplicating EN/ZH error messages.
+- **Clean Agent Authoring DX**: Stripped dead internal V1 instructions from the OSS `SKILL.md`, embedded copy-pasteable JSON contracts for `schema-patch`, `relations`, and `schema-selftest`, enriched MCP tool descriptions, and hardened `applyFormSchemaPatch` against malformed `SET_FORM_META` / `ADD_GROUP` inputs.
+- **UI & i18n Polish**: Auto-hid empty runtime groups in React 18, stacked React header title/description vertically, unified EN error badge copy (`1 issue` / `4 issues`), translated default `字段不能为空` errors in EN mode, prevented mixed EN/ZH select placeholders, moved Final HTML toast to the bottom so it never overlaps the progress bar, and increased mobile footer clearance.
+
 ## v1.3.0 (2026-11-30)
 
 ### Developer Experience (DX) Polish

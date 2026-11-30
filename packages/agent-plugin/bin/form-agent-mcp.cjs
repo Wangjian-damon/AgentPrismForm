@@ -14783,19 +14783,37 @@ var require_patch = __commonJS({
       for (const op of operations) {
         switch (op.type) {
           case "SET_FORM_META": {
-            if (op.patch.title !== void 0)
-              next.title = op.patch.title;
-            if (op.patch.description !== void 0)
-              next.description = op.patch.description;
-            if (op.patch.submitApi !== void 0)
-              next.submitApi = op.patch.submitApi;
-            if (op.patch.storageKey !== void 0)
-              next.storageKey = op.patch.storageKey;
+            const meta = op.patch || op;
+            if (!meta || typeof meta !== "object") {
+              opErrors.push({
+                code: "INVALID_FIELD_KEY",
+                severity: "error",
+                message: 'SET_FORM_META \u9700\u8981 patch \u5BF9\u8C61\uFF0C\u4F8B\u5982 { "type": "SET_FORM_META", "patch": { "title": "...", "storageKey": "..." } }'
+              });
+              break;
+            }
+            if (meta.title !== void 0)
+              next.title = meta.title;
+            if (meta.description !== void 0)
+              next.description = meta.description;
+            if (meta.submitApi !== void 0)
+              next.submitApi = meta.submitApi;
+            if (meta.storageKey !== void 0)
+              next.storageKey = meta.storageKey;
             break;
           }
           case "ADD_GROUP": {
+            const grp = op.group || (op.key ? { key: op.key, title: op.title || "", items: op.items || [] } : null);
+            if (!grp || typeof grp !== "object" || !grp.key) {
+              opErrors.push({
+                code: "GROUP_NOT_FOUND",
+                severity: "error",
+                message: 'ADD_GROUP \u9700\u8981 group \u5BF9\u8C61\u4E14\u542B key\uFF0C\u4F8B\u5982 { "type": "ADD_GROUP", "group": { "key": "group_info", "title": "\u57FA\u672C\u4FE1\u606F", "items": [] } }'
+              });
+              break;
+            }
             const idx = clampIndex(op.index, next.groups.length);
-            next.groups.splice(idx, 0, JSON.parse(JSON.stringify(op.group)));
+            next.groups.splice(idx, 0, JSON.parse(JSON.stringify(grp)));
             break;
           }
           case "UPDATE_GROUP": {
@@ -14809,12 +14827,13 @@ var require_patch = __commonJS({
               });
               break;
             }
-            if (op.patch.title !== void 0)
-              g.title = op.patch.title;
-            if (op.patch.description !== void 0)
-              g.description = op.patch.description;
-            if (op.patch.visible !== void 0)
-              g.visible = op.patch.visible;
+            const gPatch = op.patch || {};
+            if (gPatch.title !== void 0)
+              g.title = gPatch.title;
+            if (gPatch.description !== void 0)
+              g.description = gPatch.description;
+            if (gPatch.visible !== void 0)
+              g.visible = gPatch.visible;
             break;
           }
           case "REMOVE_GROUP": {
@@ -17299,13 +17318,16 @@ var TOOLS = [
   },
   {
     name: "form_schema_patch",
-    description: "\u6309\u539F\u5B50 Patch \u64CD\u4F5C\u589E\u91CF\u7F16\u8F91\u5DF2\u6709 FormSchema\uFF08\u81EA\u52A8\u8865\u9F50\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u7B49\u6807\u51C6\u683C\u5F0F\u6821\u9A8C\u5E76\u8FD4\u56DE Diff \u4E0E\u6CBB\u7406\u7ED3\u679C\uFF09",
+    description: `\u6309\u539F\u5B50 Patch \u64CD\u4F5C\u589E\u91CF\u7F16\u8F91\u5DF2\u6709 FormSchema\uFF08\u81EA\u52A8\u8865\u9F50\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u7B49\u6807\u51C6\u683C\u5F0F\u6821\u9A8C\u5E76\u8FD4\u56DE Diff \u4E0E\u6CBB\u7406\u7ED3\u679C\uFF09\u3002inputPath JSON \u793A\u4F8B\uFF1A{"ops":[{"type":"SET_FORM_META","patch":{"storageKey":"apf_demo"}},{"type":"ADD_GROUP","group":{"key":"g1","title":"\u5206\u7EC4","items":[]}},{"type":"ADD_FIELD","groupKey":"g1","item":{"key":"team_mode","type":"radioGroup","label":"\u65B9\u5F0F","required":true,"initOptions":[{"code":"solo","name":"\u4E2A\u4EBA"},{"code":"team","name":"\u7EC4\u961F"}],"relations":[{"target":"team_size","effect":"visible","type":"local","logic":"value === 'team'"}]}}]}`,
     inputSchema: {
       type: "object",
       required: ["schemaPath", "inputPath"],
       properties: {
         schemaPath: { type: "string" },
-        inputPath: { type: "string", description: "\u5305\u542B ops \u6570\u7EC4\u7684 JSON \u6587\u4EF6\u8DEF\u5F84" },
+        inputPath: {
+          type: "string",
+          description: "\u5305\u542B ops \u6570\u7EC4\u7684 JSON \u6587\u4EF6\u8DEF\u5F84\uFF08\u652F\u6301 SET_FORM_META.patch / ADD_GROUP.group / UPDATE_GROUP / REMOVE_GROUP / ADD_FIELD.groupKey+item / PATCH_FIELD.fieldKey+patch / REMOVE_FIELD / MOVE_FIELD / UPSERT_RELATION / INSERT_SNIPPET\uFF09"
+        },
         enrich: { type: "boolean", default: true }
       }
     }
@@ -17336,13 +17358,16 @@ var TOOLS = [
   },
   {
     name: "form_schema_selftest",
-    description: "\u4F7F\u7528\u771F\u5B9E\u65E0\u5934 FormCore \u6267\u884C\u573A\u666F\u6D4B\u8BD5\uFF08\u6821\u9A8C\u62E6\u622A\u3001\u8054\u52A8\u663E\u9690\u3001collectFormData \u65AD\u8A00\uFF09\uFF0C\u4F5C\u4E3A\u4EA4\u4ED8\u95E8\u7981",
+    description: '\u4F7F\u7528\u771F\u5B9E\u65E0\u5934 FormCore \u6267\u884C\u573A\u666F\u6D4B\u8BD5\uFF08\u6821\u9A8C\u62E6\u622A\u3001\u8054\u52A8\u663E\u9690\u3001collectFormData \u65AD\u8A00\uFF09\uFF0C\u4F5C\u4E3A\u4EA4\u4ED8\u95E8\u7981\u3002inputPath JSON \u793A\u4F8B\uFF1A{"name":"E2E","steps":[{"name":"\u8054\u52A8","set":{"team_mode":"team"},"validateAll":true,"expect":{"visible":{"team_size":true},"values":{"team_mode":"team"},"errMsg":{"full_name":null}}}]}',
     inputSchema: {
       type: "object",
       required: ["schemaPath", "inputPath"],
       properties: {
         schemaPath: { type: "string" },
-        inputPath: { type: "string", description: "\u81EA\u6D4B\u573A\u666F JSON \u8DEF\u5F84" }
+        inputPath: {
+          type: "string",
+          description: '\u81EA\u6D4B\u573A\u666F JSON \u8DEF\u5F84\uFF08\u683C\u5F0F\uFF1A{"name":"...","steps":[{"name":"...","set":{},"validateAll":true,"expect":{"visible":{},"values":{},"errMsg":{},"relationApplied":[]}}]}\uFF09'
+        }
       }
     }
   },

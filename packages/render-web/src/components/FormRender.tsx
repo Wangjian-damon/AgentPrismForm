@@ -182,14 +182,13 @@ export default function FormRender({
           {resolvedTitle ? (
             <div
               data-testid="form-title-header"
-              data-title-layout={effectiveLabelPosition === 'top' ? 'vertical' : 'horizontal'}
+              data-title-layout="vertical"
               style={{
                 padding: '16px 16px 4px',
                 display: 'flex',
-                flexDirection: effectiveLabelPosition === 'top' ? 'column' : 'row',
-                alignItems: effectiveLabelPosition === 'top' ? 'flex-start' : 'baseline',
-                justifyContent: 'space-between',
-                gap: effectiveLabelPosition === 'top' ? 4 : 12,
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 4,
               }}
             >
               <div

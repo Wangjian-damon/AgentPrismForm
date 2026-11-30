@@ -310,11 +310,45 @@ function collectErrors(core: FormCore): { firstErrorKey: string | null; errors: 
   return { firstErrorKey, errors }
 }
 
+function isAgreementValueChecked(v: unknown): boolean {
+  return v === true || v === '1' || v === 1 || v === 'true'
+}
+
+function formatAgreementRequiredMsg(label: string): string {
+  const clean = String(label || '').trim()
+  if (isEn.value) {
+    if (clean && /^(I have read|I agree|Agree)/i.test(clean)) return `Please accept "${clean}"`
+    return `Please read and accept ${clean || 'the agreement'}`
+  }
+  if (clean && /^(我已|已)?阅读并同意/.test(clean)) return `请先勾选「${clean}」`
+  return `请先阅读并同意${clean || '相关协议'}`
+}
+
 function validate(): boolean {
   const core = coreRef.value
   const schema = resolvedSchema.value
   if (!core || !schema) return false
-  const ok = core.validateAll()
+  let ok = core.validateAll()
+  for (const g of groups.value) {
+    for (const item of g.items || []) {
+      const f = core.fields[item.key]
+      if (!f || f.visible === false) continue
+      if (item.type === 'agreement' && !f.errMsg) {
+        const req =
+          typeof f.required === 'boolean'
+            ? f.required
+            : item.required === true ||
+              (Array.isArray(item.rules) && item.rules.some((r: any) => r.type === 'required'))
+        if (req && !isAgreementValueChecked(f.value)) {
+          const ruleMsg = Array.isArray(item.rules)
+            ? item.rules.find((r: any) => r.type === 'required')?.message
+            : ''
+          f.errMsg = String(ruleMsg || formatAgreementRequiredMsg(item.label || ''))
+          ok = false
+        }
+      }
+    }
+  }
   syncFromCore(core, schema)
   if (!ok) {
     const errInfo = collectErrors(core)

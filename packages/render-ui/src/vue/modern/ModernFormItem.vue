@@ -201,9 +201,11 @@ const userHelp = computed(() => {
   if (!h || isCorpusMetaHelp(h)) return ''
   return h
 })
-const feedbackMsg = computed(
-  () => props.field?.errMsg || localGuardError.value || algoError.value || props.field?.warningMsg || '',
-)
+const feedbackMsg = computed(() => {
+  const raw = props.field?.errMsg || localGuardError.value || algoError.value || props.field?.warningMsg || ''
+  if (locale.value === 'en-US' && raw === '字段不能为空') return 'This field is required'
+  return raw
+})
 
 const localText = ref('')
 watch(
@@ -482,9 +484,13 @@ const selectDisplay = computed(() => {
   const v = props.field?.value
   if (Array.isArray(v)) {
     return v
-      .map((x: any) => (x && typeof x === 'object' ? x.name || x.code : x))
+      .map((x: any) => {
+        if (x && typeof x === 'object') return x.name || x.code
+        const hit = resolvedSelectOptions.value.find((o: any) => String(o.code) === String(x))
+        return hit ? hit.name : x
+      })
       .filter(Boolean)
-      .join('、')
+      .join(locale.value === 'en-US' ? ', ' : '、')
   }
   if (v && typeof v === 'object' && 'name' in v) return String((v as any).name || '')
   if (v != null && v !== '') {
@@ -532,7 +538,8 @@ function onTapSelectOption(opt: { code: string | number; name: string }) {
     else multiDraft.value = [...multiDraft.value, c]
     return
   }
-  commit({ code: opt.code, name: opt.name }, 'pickChange')
+  const val = props.item.valueType === 'object' ? { code: opt.code, name: opt.name } : String(opt.code)
+  commit(val, 'pickChange')
   selectSheetVisible.value = false
 }
 
@@ -541,9 +548,9 @@ function onConfirmMultiSelect() {
     multiDraft.value.includes(String(o.code)),
   )
   const val =
-    props.item.valueType === 'string'
-      ? picked.map((o: any) => String(o.code))
-      : picked.map((o: any) => ({ code: o.code, name: o.name }))
+    props.item.valueType === 'object'
+      ? picked.map((o: any) => ({ code: o.code, name: o.name }))
+      : picked.map((o: any) => String(o.code))
   commit(val, 'pickChange')
   selectSheetVisible.value = false
 }
@@ -985,7 +992,7 @@ const chipOptions = computed<Array<{ code: string | number; name: string; disabl
 )
 function onPickRadioChip(opt: { code: string | number; name: string; disabled?: boolean }) {
   if (isDisabled.value || opt.disabled) return
-  const val = props.item.valueType === 'string' ? String(opt.code) : { code: opt.code, name: opt.name }
+  const val = props.item.valueType === 'object' ? { code: opt.code, name: opt.name } : String(opt.code)
   commit(val, 'pickChange')
 }
 function isRadioChipActive(code: string | number): boolean {
@@ -1021,9 +1028,9 @@ function onToggleCheckboxChip(opt: { code: string | number; name: string; disabl
   }
   const picked = chipOptions.value.filter((o) => nextCodes.includes(String(o.code)))
   const val =
-    props.item.valueType === 'string'
-      ? picked.map((o) => String(o.code))
-      : picked.map((o) => ({ code: o.code, name: o.name }))
+    props.item.valueType === 'object'
+      ? picked.map((o) => ({ code: o.code, name: o.name }))
+      : picked.map((o) => String(o.code))
   commit(val, 'pickChange')
 }
 
@@ -1093,7 +1100,7 @@ function onUpdateListCell(rowIdx: number, sub: any, rawVal: string) {
   const nextRows = listRows.value.map((r, i) => {
     if (i !== rowIdx) return r
     let nextVal: any = rawVal
-    if (sub.type === 'select' && Array.isArray(sub.initOptions) && sub.valueType !== 'string') {
+    if (sub.type === 'select' && Array.isArray(sub.initOptions) && sub.valueType === 'object') {
       const hit = sub.initOptions.find((o: any) => String(o.code) === String(rawVal))
       nextVal = hit ? { code: hit.code, name: hit.name } : rawVal
     }

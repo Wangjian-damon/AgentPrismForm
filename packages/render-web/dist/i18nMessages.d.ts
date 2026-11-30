@@ -95,6 +95,7 @@ export interface WebUiMessages {
     extensionCustomHint: string;
     extensionDefaultHint: string;
     extensionLaunchedNote: (label: string, taskType: string) => string;
+    valRequired: string;
     valIdcardFormat: string;
     valIdcardBirthInvalid: string;
     valIdcardBirthNonexistent: string;

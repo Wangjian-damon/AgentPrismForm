@@ -247,7 +247,38 @@ const PrismForm = forwardRef<PrismFormHandle, PrismFormProps>(function PrismForm
   const validate = useCallback((): boolean => {
     const c = coreRef.current
     if (!c) return false
-    const ok = c.validateAll()
+    let ok = c.validateAll()
+    for (const grp of resolvedSchema?.groups || []) {
+      for (const item of (grp as any).items || []) {
+        const f = c.fields[item.key]
+        if (!f || f.visible === false) continue
+        if (item.type === 'agreement' && !f.errMsg) {
+          const req =
+            typeof f.required === 'boolean'
+              ? f.required
+              : item.required === true ||
+                (Array.isArray(item.rules) && item.rules.some((r: any) => r.type === 'required'))
+          const checked =
+            f.value === true || f.value === '1' || f.value === 1 || f.value === 'true'
+          if (req && !checked) {
+            const ruleMsg = Array.isArray(item.rules)
+              ? item.rules.find((r: any) => r.type === 'required')?.message
+              : ''
+            const clean = String(item.label || '').trim()
+            const fallback =
+              effectiveLocale === 'en-US'
+                ? clean && /^(I have read|I agree|Agree)/i.test(clean)
+                  ? `Please accept "${clean}"`
+                  : `Please read and accept ${clean || 'the agreement'}`
+                : clean && /^(我已|已)?阅读并同意/.test(clean)
+                  ? `请先勾选「${clean}」`
+                  : `请先阅读并同意${clean || '相关协议'}`
+            f.errMsg = String(ruleMsg || fallback)
+            ok = false
+          }
+        }
+      }
+    }
     syncFromCore(c, false)
     if (!ok) {
       const errInfo = collectErrors(c)
@@ -255,7 +286,7 @@ const PrismForm = forwardRef<PrismFormHandle, PrismFormProps>(function PrismForm
       scrollToError(errInfo.firstErrorKey)
     }
     return ok
-  }, [collectErrors, onValidateError, scrollToError, syncFromCore])
+  }, [collectErrors, effectiveLocale, onValidateError, resolvedSchema, scrollToError, syncFromCore])
 
   const getValues = useCallback((): Record<string, any> => {
     return coreRef.current ? coreRef.current.collectFormData({ skipVerify: true }) : {}

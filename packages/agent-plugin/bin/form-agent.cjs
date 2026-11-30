@@ -3131,19 +3131,37 @@ var require_patch = __commonJS({
       for (const op of operations) {
         switch (op.type) {
           case "SET_FORM_META": {
-            if (op.patch.title !== void 0)
-              next.title = op.patch.title;
-            if (op.patch.description !== void 0)
-              next.description = op.patch.description;
-            if (op.patch.submitApi !== void 0)
-              next.submitApi = op.patch.submitApi;
-            if (op.patch.storageKey !== void 0)
-              next.storageKey = op.patch.storageKey;
+            const meta = op.patch || op;
+            if (!meta || typeof meta !== "object") {
+              opErrors.push({
+                code: "INVALID_FIELD_KEY",
+                severity: "error",
+                message: 'SET_FORM_META \u9700\u8981 patch \u5BF9\u8C61\uFF0C\u4F8B\u5982 { "type": "SET_FORM_META", "patch": { "title": "...", "storageKey": "..." } }'
+              });
+              break;
+            }
+            if (meta.title !== void 0)
+              next.title = meta.title;
+            if (meta.description !== void 0)
+              next.description = meta.description;
+            if (meta.submitApi !== void 0)
+              next.submitApi = meta.submitApi;
+            if (meta.storageKey !== void 0)
+              next.storageKey = meta.storageKey;
             break;
           }
           case "ADD_GROUP": {
+            const grp = op.group || (op.key ? { key: op.key, title: op.title || "", items: op.items || [] } : null);
+            if (!grp || typeof grp !== "object" || !grp.key) {
+              opErrors.push({
+                code: "GROUP_NOT_FOUND",
+                severity: "error",
+                message: 'ADD_GROUP \u9700\u8981 group \u5BF9\u8C61\u4E14\u542B key\uFF0C\u4F8B\u5982 { "type": "ADD_GROUP", "group": { "key": "group_info", "title": "\u57FA\u672C\u4FE1\u606F", "items": [] } }'
+              });
+              break;
+            }
             const idx = clampIndex(op.index, next.groups.length);
-            next.groups.splice(idx, 0, JSON.parse(JSON.stringify(op.group)));
+            next.groups.splice(idx, 0, JSON.parse(JSON.stringify(grp)));
             break;
           }
           case "UPDATE_GROUP": {
@@ -3157,12 +3175,13 @@ var require_patch = __commonJS({
               });
               break;
             }
-            if (op.patch.title !== void 0)
-              g.title = op.patch.title;
-            if (op.patch.description !== void 0)
-              g.description = op.patch.description;
-            if (op.patch.visible !== void 0)
-              g.visible = op.patch.visible;
+            const gPatch = op.patch || {};
+            if (gPatch.title !== void 0)
+              g.title = gPatch.title;
+            if (gPatch.description !== void 0)
+              g.description = gPatch.description;
+            if (gPatch.visible !== void 0)
+              g.visible = gPatch.visible;
             break;
           }
           case "REMOVE_GROUP": {
@@ -5986,7 +6005,7 @@ async function run() {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "1.3.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "1.3.1", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {

@@ -1,11 +1,11 @@
-import { defineComponent as U, ref as E, watch as Z, computed as b, openBlock as s, createElementBlock as i, createCommentVNode as x, createElementVNode as l, normalizeClass as K, toDisplayString as $, createVNode as se, Transition as ie, withCtx as te, withModifiers as ae, Fragment as q, renderList as W, createBlock as ee, Teleport as Ie, normalizeStyle as re, createTextVNode as X, withDirectives as Oe, vModelText as Me, useCssVars as Ve, nextTick as Ee, resolveDynamicComponent as ce, inject as le, onBeforeUnmount as Pe, unref as ne, provide as G, renderSlot as ye, shallowRef as Fe, reactive as ke, onUnmounted as be, mergeProps as De, getCurrentInstance as Re } from "vue";
-import { FormCore as he } from "@agentprismform/core";
-import { resolveLabelPosition as Ne, createFormRenderState as _e } from "@agentprismform/render";
-import { createFetchHostHandlers as yn } from "@agentprismform/render";
-import { FORM_UI_HOST_HANDLERS_KEY as ue, normalizeModernLocale as Le, resolveModernThemeVars as je, getModernShellComponents as Be, MODERN_SHELL_SKIN_KEY as Ke, MODERN_THEME_OVERRIDE_KEY as Ue, MODERN_COLLAPSIBLE_KEY as He, MODERN_KEYBOARD_POLICY_KEY as Ye, MODERN_READONLY_KEY as qe, MODERN_TELEMETRY_KEY as ze, MODERN_LOCALE_KEY as Ge, MODERN_CUSTOM_CONTROLS_KEY as We, computeFormProgress as Je } from "@agentprismform/render-ui";
-import { completeTask as Q, getTaskHandlers as Xe, classifyTask as Qe, resolveTaskByKey as Ce } from "@agentprismform/render-task";
-import { setTaskHandlers as bn } from "@agentprismform/render-task";
-const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disabled", "maxlength"], tt = ["type", "value", "placeholder", "disabled", "maxlength"], lt = /* @__PURE__ */ U({
+import { defineComponent as U, ref as P, watch as ee, computed as b, openBlock as s, createElementBlock as i, createCommentVNode as x, createElementVNode as l, normalizeClass as q, toDisplayString as $, createVNode as se, Transition as ie, withCtx as le, withModifiers as ne, Fragment as z, renderList as J, createBlock as te, Teleport as Pe, normalizeStyle as re, createTextVNode as Q, withDirectives as Ee, vModelText as Fe, useCssVars as Re, nextTick as De, resolveDynamicComponent as ce, inject as ae, onBeforeUnmount as Ne, unref as oe, provide as W, renderSlot as be, shallowRef as Le, reactive as _e, onUnmounted as Ce, mergeProps as je, getCurrentInstance as Be } from "vue";
+import { FormCore as ye } from "@agentprismform/core";
+import { resolveLabelPosition as Ke, createFormRenderState as $e } from "@agentprismform/render";
+import { createFetchHostHandlers as Cn } from "@agentprismform/render";
+import { FORM_UI_HOST_HANDLERS_KEY as ue, normalizeModernLocale as qe, resolveModernThemeVars as Ue, getModernShellComponents as He, MODERN_SHELL_SKIN_KEY as Ye, MODERN_THEME_OVERRIDE_KEY as ze, MODERN_COLLAPSIBLE_KEY as Ge, MODERN_KEYBOARD_POLICY_KEY as We, MODERN_READONLY_KEY as Je, MODERN_TELEMETRY_KEY as Xe, MODERN_LOCALE_KEY as Qe, MODERN_CUSTOM_CONTROLS_KEY as Ze, computeFormProgress as et } from "@agentprismform/render-ui";
+import { completeTask as Z, getTaskHandlers as tt, classifyTask as lt, resolveTaskByKey as Te } from "@agentprismform/render-task";
+import { setTaskHandlers as Tn } from "@agentprismform/render-task";
+const at = { class: "ctrl-input-wrapper" }, nt = ["value", "placeholder", "disabled", "maxlength"], ot = ["type", "value", "placeholder", "disabled", "maxlength"], st = /* @__PURE__ */ U({
   __name: "InputControl",
   props: {
     item: {},
@@ -15,8 +15,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   emits: ["change"],
   setup(t, { emit: n }) {
     var g;
-    const e = t, r = n, f = E(((g = e.field) == null ? void 0 : g.value) || "");
-    Z(() => {
+    const e = t, r = n, f = P(((g = e.field) == null ? void 0 : g.value) || "");
+    ee(() => {
       var a;
       return (a = e.field) == null ? void 0 : a.value;
     }, (a) => {
@@ -33,8 +33,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       f.value = c, r("change", { value: c, eventType: "inputBlur" });
     }
     return (a, o) => {
-      var c, y, M, v, T;
-      return s(), i("div", Ze, [
+      var c, y, O, d, T;
+      return s(), i("div", at, [
         p.value ? (s(), i("textarea", {
           key: 0,
           class: "ctrl-input ctrl-textarea",
@@ -45,17 +45,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           rows: "3",
           onInput: m,
           onBlur: h
-        }, null, 40, et)) : (s(), i("input", {
+        }, null, 40, nt)) : (s(), i("input", {
           key: 1,
           class: "ctrl-input",
           type: t.item.type === "number" ? "number" : t.item.type === "phone" ? "tel" : "text",
           value: f.value,
           placeholder: t.item.placeholder || "请输入",
-          disabled: (M = t.field) == null ? void 0 : M.disabled,
-          maxlength: (v = t.item.props) == null ? void 0 : v.maxlength,
+          disabled: (O = t.field) == null ? void 0 : O.disabled,
+          maxlength: (d = t.item.props) == null ? void 0 : d.maxlength,
           onInput: m,
           onBlur: h
-        }, null, 40, tt)),
+        }, null, 40, ot)),
         (T = t.item.props) != null && T.guideText ? (s(), i("span", {
           key: 2,
           class: "ctrl-guide",
@@ -64,15 +64,15 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), Y = (t, n) => {
+}), H = (t, n) => {
   const e = t.__vccOpts || t;
   for (const [r, f] of n)
     e[r] = f;
   return e;
-}, at = /* @__PURE__ */ Y(lt, [["__scopeId", "data-v-c8af62aa"]]), nt = { class: "ctrl-select" }, ot = { class: "panel-header" }, st = { class: "panel-title" }, it = {
+}, it = /* @__PURE__ */ H(st, [["__scopeId", "data-v-c8af62aa"]]), rt = { class: "ctrl-select" }, ct = { class: "panel-header" }, ut = { class: "panel-title" }, dt = {
   class: "panel-body",
   role: "listbox"
-}, rt = ["aria-selected", "onClick"], ct = { class: "option-text" }, ut = /* @__PURE__ */ U({
+}, vt = ["aria-selected", "onClick"], ft = { class: "option-text" }, mt = /* @__PURE__ */ U({
   __name: "SelectControl",
   props: {
     item: {},
@@ -81,9 +81,9 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   emits: ["change"],
   setup(t, { emit: n }) {
-    const e = t, r = n, f = E(!1), p = b(() => {
-      var M, v;
-      const c = ((M = e.item) == null ? void 0 : M.initOptions) || [], y = (v = e.field) == null ? void 0 : v.value;
+    const e = t, r = n, f = P(!1), p = b(() => {
+      var O, d;
+      const c = ((O = e.item) == null ? void 0 : O.initOptions) || [], y = (d = e.field) == null ? void 0 : d.value;
       return y ? c.map((T) => {
         var A;
         return {
@@ -92,9 +92,9 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         };
       }) : c;
     }), m = b(() => {
-      var y, M;
+      var y, O;
       const c = (y = e.field) == null ? void 0 : y.value;
-      return c ? typeof c == "object" && c.name ? c.name : (M = e.field) != null && M.showValue ? e.field.showValue : String(c) : "";
+      return c ? typeof c == "object" && c.name ? c.name : (O = e.field) != null && O.showValue ? e.field.showValue : String(c) : "";
     }), h = b(() => {
       var c;
       return ((c = e.item.props) == null ? void 0 : c.dialogTitle) || "请选择";
@@ -107,17 +107,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       f.value = !1;
     }
     function o(c) {
-      var M;
-      ((M = e.item.props) == null ? void 0 : M.isSingle) !== !1 && (r("change", { value: { code: c.code, name: c.name }, eventType: "pickChange" }), f.value = !1);
+      var O;
+      ((O = e.item.props) == null ? void 0 : O.isSingle) !== !1 && (r("change", { value: { code: c.code, name: c.name }, eventType: "pickChange" }), f.value = !1);
     }
     return (c, y) => {
-      var M;
-      return s(), i("div", nt, [
+      var O;
+      return s(), i("div", rt, [
         x(" 触发器 "),
         l(
           "div",
           {
-            class: K(["select-trigger", { disabled: (M = t.field) == null ? void 0 : M.disabled, placeholder: !m.value }]),
+            class: q(["select-trigger", { disabled: (O = t.field) == null ? void 0 : O.disabled, placeholder: !m.value }]),
             onClick: g
           },
           [
@@ -134,7 +134,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         ),
         x(" 遮罩 + 底部弹窗 "),
         se(ie, { name: "panel" }, {
-          default: te(() => [
+          default: le(() => [
             f.value ? (s(), i("div", {
               key: 0,
               class: "select-overlay",
@@ -144,14 +144,14 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                 class: "select-panel",
                 role: "dialog",
                 "aria-label": "选择选项",
-                onClick: y[0] || (y[0] = ae(() => {
+                onClick: y[0] || (y[0] = ne(() => {
                 }, ["stop"]))
               }, [
                 x(" 头部 "),
-                l("div", ot, [
+                l("div", ct, [
                   l(
                     "span",
-                    st,
+                    ut,
                     $(h.value),
                     1
                     /* TEXT */
@@ -163,34 +163,34 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                   }, "×")
                 ]),
                 x(" 选项列表 "),
-                l("div", it, [
+                l("div", dt, [
                   (s(!0), i(
-                    q,
+                    z,
                     null,
-                    W(p.value, (v) => (s(), i("div", {
-                      key: v.code,
-                      class: K(["option-card", { "option-selected": v._selected }]),
+                    J(p.value, (d) => (s(), i("div", {
+                      key: d.code,
+                      class: q(["option-card", { "option-selected": d._selected }]),
                       role: "option",
-                      "aria-selected": v._selected,
-                      onClick: (T) => o(v)
+                      "aria-selected": d._selected,
+                      onClick: (T) => o(d)
                     }, [
                       l(
                         "span",
-                        ct,
-                        $(v.name),
+                        ft,
+                        $(d.name),
                         1
                         /* TEXT */
                       ),
                       l(
                         "span",
                         {
-                          class: K(["option-btn", { "option-btn-selected": v._selected }])
+                          class: q(["option-btn", { "option-btn-selected": d._selected }])
                         },
-                        $(v._selected ? "✓ 已选" : "选择"),
+                        $(d._selected ? "✓ 已选" : "选择"),
                         3
                         /* TEXT, CLASS */
                       )
-                    ], 10, rt))),
+                    ], 10, vt))),
                     128
                     /* KEYED_FRAGMENT */
                   ))
@@ -212,19 +212,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), dt = /* @__PURE__ */ Y(ut, [["__scopeId", "data-v-352c2c2f"]]), vt = { class: "ctrl-cascader" }, ft = ["aria-label"], mt = { class: "panel-header" }, pt = { class: "panel-title" }, ht = {
+}), pt = /* @__PURE__ */ H(mt, [["__scopeId", "data-v-352c2c2f"]]), ht = { class: "ctrl-cascader" }, gt = ["aria-label"], yt = { class: "panel-header" }, kt = { class: "panel-title" }, bt = {
   key: 0,
   class: "panel-path"
-}, gt = {
+}, _t = {
   class: "panel-body",
   role: "listbox"
-}, yt = ["onClick"], kt = { class: "option-text" }, bt = {
+}, Ct = ["onClick"], $t = { class: "option-text" }, Tt = {
   key: 0,
   class: "option-arrow"
-}, _t = {
+}, wt = {
   key: 0,
   class: "option-empty"
-}, Ct = /* @__PURE__ */ U({
+}, St = /* @__PURE__ */ U({
   __name: "CascaderControl",
   props: {
     item: {},
@@ -233,59 +233,59 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   emits: ["change"],
   setup(t, { emit: n }) {
-    const e = t, r = n, f = E(!1), p = E([]), m = b(() => {
-      var v;
-      return ((v = e.item) == null ? void 0 : v.initOptions) || [];
+    const e = t, r = n, f = P(!1), p = P([]), m = b(() => {
+      var d;
+      return ((d = e.item) == null ? void 0 : d.initOptions) || [];
     }), h = b(() => {
-      var v;
-      return p.value.length === 0 ? m.value : ((v = p.value[p.value.length - 1]) == null ? void 0 : v.child) || [];
+      var d;
+      return p.value.length === 0 ? m.value : ((d = p.value[p.value.length - 1]) == null ? void 0 : d.child) || [];
     }), g = b(() => {
       var T, A;
-      const v = (T = e.field) == null ? void 0 : T.value;
-      if (!v) return "";
-      if (typeof v == "object" && v !== null) {
-        if (Array.isArray(v.pathNames)) return v.pathNames.join(" / ");
-        if (v.name) return String(v.name);
-        if (v.showValue) return String(v.showValue);
+      const d = (T = e.field) == null ? void 0 : T.value;
+      if (!d) return "";
+      if (typeof d == "object" && d !== null) {
+        if (Array.isArray(d.pathNames)) return d.pathNames.join(" / ");
+        if (d.name) return String(d.name);
+        if (d.showValue) return String(d.showValue);
       }
-      return (A = e.field) != null && A.showValue ? String(e.field.showValue) : String(v);
+      return (A = e.field) != null && A.showValue ? String(e.field.showValue) : String(d);
     }), a = b(() => {
-      var v;
-      return ((v = e.item.props) == null ? void 0 : v.dialogTitle) || e.item.label || "请选择";
+      var d;
+      return ((d = e.item.props) == null ? void 0 : d.dialogTitle) || e.item.label || "请选择";
     });
     function o() {
-      var v;
-      (v = e.field) != null && v.disabled || (p.value = [], f.value = !0);
+      var d;
+      (d = e.field) != null && d.disabled || (p.value = [], f.value = !0);
     }
     function c() {
       f.value = !1;
     }
-    function y(v) {
-      const T = [...p.value, v];
-      if (v.child && v.child.length > 0) {
+    function y(d) {
+      const T = [...p.value, d];
+      if (d.child && d.child.length > 0) {
         p.value = T;
         return;
       }
       r("change", {
         value: {
-          code: v.code,
-          name: v.name,
+          code: d.code,
+          name: d.name,
           pathCodes: T.map((A) => A.code),
           pathNames: T.map((A) => A.name)
         },
         eventType: "pickChange"
       }), f.value = !1;
     }
-    function M() {
+    function O() {
       p.value = p.value.slice(0, -1);
     }
-    return (v, T) => {
+    return (d, T) => {
       var A;
-      return s(), i("div", vt, [
+      return s(), i("div", ht, [
         l(
           "div",
           {
-            class: K(["cascader-trigger", { disabled: (A = t.field) == null ? void 0 : A.disabled, placeholder: !g.value }]),
+            class: q(["cascader-trigger", { disabled: (A = t.field) == null ? void 0 : A.disabled, placeholder: !g.value }]),
             onClick: o
           },
           [
@@ -301,7 +301,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           /* CLASS */
         ),
         se(ie, { name: "panel" }, {
-          default: te(() => [
+          default: le(() => [
             f.value ? (s(), i("div", {
               key: 0,
               class: "cascader-overlay",
@@ -311,20 +311,20 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                 class: "cascader-panel",
                 role: "dialog",
                 "aria-label": a.value,
-                onClick: T[0] || (T[0] = ae(() => {
+                onClick: T[0] || (T[0] = ne(() => {
                 }, ["stop"]))
               }, [
-                l("div", mt, [
+                l("div", yt, [
                   p.value.length ? (s(), i("button", {
                     key: 0,
                     type: "button",
                     class: "panel-back",
                     "aria-label": "返回上一级",
-                    onClick: M
+                    onClick: O
                   }, " ‹ ")) : x("v-if", !0),
                   l(
                     "span",
-                    pt,
+                    kt,
                     $(a.value),
                     1
                     /* TEXT */
@@ -338,17 +338,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                 ]),
                 p.value.length ? (s(), i(
                   "div",
-                  ht,
+                  bt,
                   $(p.value.map((L) => L.name).join(" / ")),
                   1
                   /* TEXT */
                 )) : x("v-if", !0),
-                l("div", gt, [
+                l("div", _t, [
                   (s(!0), i(
-                    q,
+                    z,
                     null,
-                    W(h.value, (L) => {
-                      var P;
+                    J(h.value, (L) => {
+                      var R;
                       return s(), i("div", {
                         key: L.code,
                         class: "option-card",
@@ -357,18 +357,18 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                       }, [
                         l(
                           "span",
-                          kt,
+                          $t,
                           $(L.name),
                           1
                           /* TEXT */
                         ),
-                        (P = L.child) != null && P.length ? (s(), i("span", bt, "›")) : x("v-if", !0)
-                      ], 8, yt);
+                        (R = L.child) != null && R.length ? (s(), i("span", Tt, "›")) : x("v-if", !0)
+                      ], 8, Ct);
                     }),
                     128
                     /* KEYED_FRAGMENT */
                   )),
-                  h.value.length ? x("v-if", !0) : (s(), i("div", _t, "暂无选项"))
+                  h.value.length ? x("v-if", !0) : (s(), i("div", wt, "暂无选项"))
                 ]),
                 T[1] || (T[1] = l(
                   "div",
@@ -377,7 +377,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                   -1
                   /* CACHED */
                 ))
-              ], 8, ft)
+              ], 8, gt)
             ])) : x("v-if", !0)
           ]),
           _: 1
@@ -386,16 +386,16 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), $t = /* @__PURE__ */ Y(Ct, [["__scopeId", "data-v-a66f7439"]]), Tt = { class: "ctrl-search" }, wt = ["value", "placeholder", "disabled"], St = {
+}), xt = /* @__PURE__ */ H(St, [["__scopeId", "data-v-a66f7439"]]), At = { class: "ctrl-search" }, It = ["value", "placeholder", "disabled"], Mt = {
   key: 0,
   class: "search-icon loading"
-}, xt = ["onClick"], At = { class: "result-name" }, It = {
+}, Ot = ["onClick"], Vt = { class: "result-name" }, Pt = {
   key: 0,
   class: "result-code"
-}, Ot = {
+}, Et = {
   key: 0,
   class: "search-hint"
-}, Mt = /* @__PURE__ */ U({
+}, Ft = /* @__PURE__ */ U({
   __name: "SearchControl",
   props: {
     item: {},
@@ -404,11 +404,11 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   emits: ["change"],
   setup(t, { emit: n }) {
-    const e = t, r = n, f = E(""), p = E([]), m = E(!1), h = E(!1), g = E(!1), a = b(() => {
+    const e = t, r = n, f = P(""), p = P([]), m = P(!1), h = P(!1), g = P(!1), a = b(() => {
       var u;
       return ((u = e.item.props) == null ? void 0 : u.searchApi) || "";
-    }), o = E(null), c = E({});
-    Z(() => {
+    }), o = P(null), c = P({});
+    ee(() => {
       var u;
       return (u = e.field) == null ? void 0 : u.value;
     }, (u) => {
@@ -428,10 +428,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         width: `${u.width}px`
       };
     }
-    let M = null;
-    function v(u) {
+    let O = null;
+    function d(u) {
       const k = u.target;
-      f.value = k.value, g.value = !0, M && clearTimeout(M), M = setTimeout(() => {
+      f.value = k.value, g.value = !0, O && clearTimeout(O), O = setTimeout(() => {
         f.value.trim() ? T(f.value.trim()) : (p.value = [], m.value = !1);
       }, 200);
     }
@@ -454,12 +454,12 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function L() {
       p.value.length > 0 && f.value && (y(), m.value = !0);
     }
-    function P() {
+    function R() {
       m.value = !1, p.value = [], g.value && r("change", { value: f.value.trim(), eventType: "inputBlur" }), g.value = !1;
     }
     return (u, k) => {
       var V;
-      return s(), i("div", Tt, [
+      return s(), i("div", At, [
         l(
           "div",
           {
@@ -474,17 +474,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               value: f.value,
               placeholder: t.item.placeholder || "请输入关键词搜索",
               disabled: (V = t.field) == null ? void 0 : V.disabled,
-              onInput: v,
+              onInput: d,
               onFocus: L,
-              onBlur: P
-            }, null, 40, wt),
-            h.value ? (s(), i("span", St, "⏳")) : x("v-if", !0)
+              onBlur: R
+            }, null, 40, It),
+            h.value ? (s(), i("span", Mt, "⏳")) : x("v-if", !0)
           ],
           512
           /* NEED_PATCH */
         ),
         x(" 下拉结果列表 — Teleport 到 body，fixed 定位避免被父容器裁剪 "),
-        (s(), ee(Ie, { to: "body" }, [
+        (s(), te(Pe, { to: "body" }, [
           m.value && p.value.length > 0 ? (s(), i(
             "div",
             {
@@ -494,30 +494,30 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
             },
             [
               (s(!0), i(
-                q,
+                z,
                 null,
-                W(p.value, (d) => (s(), i("div", {
-                  key: d.code,
+                J(p.value, (v) => (s(), i("div", {
+                  key: v.code,
                   class: "search-result-item",
-                  onMousedown: k[0] || (k[0] = ae(() => {
+                  onMousedown: k[0] || (k[0] = ne(() => {
                   }, ["prevent"])),
-                  onClick: (_) => A(d)
+                  onClick: (_) => A(v)
                 }, [
                   l(
                     "span",
-                    At,
-                    $(d.name),
+                    Vt,
+                    $(v.name),
                     1
                     /* TEXT */
                   ),
-                  d.code ? (s(), i(
+                  v.code ? (s(), i(
                     "span",
-                    It,
-                    $(d.code),
+                    Pt,
+                    $(v.code),
                     1
                     /* TEXT */
                   )) : x("v-if", !0)
-                ], 40, xt))),
+                ], 40, Ot))),
                 128
                 /* KEYED_FRAGMENT */
               ))
@@ -526,20 +526,20 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
             /* STYLE */
           )) : x("v-if", !0)
         ])),
-        a.value ? x("v-if", !0) : (s(), i("div", Ot, " ⚠ 未配置 searchApi "))
+        a.value ? x("v-if", !0) : (s(), i("div", Et, " ⚠ 未配置 searchApi "))
       ]);
     };
   }
-}), Vt = /* @__PURE__ */ Y(Mt, [["__scopeId", "data-v-1e915735"]]), Et = { class: "ctrl-address" }, Pt = { class: "addr-hd" }, Ft = { class: "addr-crumbs" }, Dt = ["onClick"], Rt = { class: "addr-body" }, Nt = {
+}), Rt = /* @__PURE__ */ H(Ft, [["__scopeId", "data-v-1e915735"]]), Dt = { class: "ctrl-address" }, Nt = { class: "addr-hd" }, Lt = { class: "addr-crumbs" }, jt = ["onClick"], Bt = { class: "addr-body" }, Kt = {
   key: 0,
   class: "addr-loading"
-}, Lt = ["onClick"], jt = {
+}, qt = ["onClick"], Ut = {
   key: 0,
   class: "addr-check"
-}, Bt = {
+}, Ht = {
   key: 1,
   class: "addr-empty"
-}, Kt = /* @__PURE__ */ U({
+}, Yt = /* @__PURE__ */ U({
   __name: "AddressControl",
   props: {
     item: {},
@@ -550,43 +550,43 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   emits: ["change"],
   setup(t, { emit: n }) {
     const e = t, r = n, f = b(() => {
-      var d, _;
-      return ((_ = (d = e.item) == null ? void 0 : d.props) == null ? void 0 : _.linkageUrl) || "service/geo_code";
+      var v, _;
+      return ((_ = (v = e.item) == null ? void 0 : v.props) == null ? void 0 : _.linkageUrl) || "service/geo_code";
     }), p = b(() => {
-      var d, _;
-      return ((_ = (d = e.item) == null ? void 0 : d.props) == null ? void 0 : _.mapLevel) || 3;
-    }), m = E(!1), h = E(0), g = E(!1), a = E(!1), o = E([]), c = E([{ adcode: "", name: "请选择" }]), y = /* @__PURE__ */ new Map(), M = b(() => {
+      var v, _;
+      return ((_ = (v = e.item) == null ? void 0 : v.props) == null ? void 0 : _.mapLevel) || 3;
+    }), m = P(!1), h = P(0), g = P(!1), a = P(!1), o = P([]), c = P([{ adcode: "", name: "请选择" }]), y = /* @__PURE__ */ new Map(), O = b(() => {
       var _, I, w;
-      const d = (_ = e.field) == null ? void 0 : _.value;
-      if (Array.isArray(d) && d.length) return d.map((O) => O.name).join("");
+      const v = (_ = e.field) == null ? void 0 : _.value;
+      if (Array.isArray(v) && v.length) return v.map((M) => M.name).join("");
       if ((I = e.field) != null && I.showValue) return e.field.showValue;
-      if (d && typeof d == "object") {
-        const O = [d.province, d.city, d.country].filter(Boolean);
-        if (O.length) return O.join("");
+      if (v && typeof v == "object") {
+        const M = [v.province, v.city, v.country].filter(Boolean);
+        if (M.length) return M.join("");
       }
-      return (w = e.field) != null && w.province ? [e.field.province, e.field.city, e.field.country].filter(Boolean).join("") : typeof d == "string" && d ? d : "";
-    }), v = b(() => c.value.slice(0, p.value));
+      return (w = e.field) != null && w.province ? [e.field.province, e.field.city, e.field.country].filter(Boolean).join("") : typeof v == "string" && v ? v : "";
+    }), d = b(() => c.value.slice(0, p.value));
     function T() {
-      var d;
-      return e.onFetchLinkage ? e.onFetchLinkage : (d = e.formCore) != null && d._linkageFetcher ? e.formCore._linkageFetcher : async () => ({ data: [] });
+      var v;
+      return e.onFetchLinkage ? e.onFetchLinkage : (v = e.formCore) != null && v._linkageFetcher ? e.formCore._linkageFetcher : async () => ({ data: [] });
     }
-    async function A(d) {
-      var O, S, C;
+    async function A(v) {
+      var M, S, C;
       g.value = !0;
       const _ = T(), I = c.value.filter((j) => j.adcode), w = {
-        province_code: ((O = I[0]) == null ? void 0 : O.adcode) || "",
+        province_code: ((M = I[0]) == null ? void 0 : M.adcode) || "",
         city_code: ((S = I[1]) == null ? void 0 : S.adcode) || "",
         district_code: ((C = I[2]) == null ? void 0 : C.adcode) || ""
       };
       try {
         const j = await _(w, f.value);
         if (j.data === null) {
-          c.value = c.value.filter((B) => B.adcode), a.value = !0, g.value = !1, V();
+          c.value = c.value.filter((K) => K.adcode), a.value = !0, g.value = !1, V();
           return;
         }
         o.value = j.data || [];
-        const z = d || w.district_code || w.city_code || w.province_code || "root";
-        o.value.length > 0 && y.set(z, o.value);
+        const G = v || w.district_code || w.city_code || w.province_code || "root";
+        o.value.length > 0 && y.set(G, o.value);
       } catch {
       } finally {
         g.value = !1;
@@ -596,19 +596,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       var I, w;
       if ((I = e.field) != null && I.disabled) return;
       h.value = 0;
-      const d = (w = e.field) == null ? void 0 : w.value;
-      Array.isArray(d) && d.length && d[0].code ? (c.value = d.map((O) => ({ adcode: O.code, name: O.name })), a.value = c.value.length >= 2) : (c.value = [{ adcode: "", name: "请选择" }], a.value = !1), m.value = !0;
+      const v = (w = e.field) == null ? void 0 : w.value;
+      Array.isArray(v) && v.length && v[0].code ? (c.value = v.map((M) => ({ adcode: M.code, name: M.name })), a.value = c.value.length >= 2) : (c.value = [{ adcode: "", name: "请选择" }], a.value = !1), m.value = !0;
       const _ = y.get("root");
       _ ? o.value = _ : A("root");
     }
-    function P() {
+    function R() {
       m.value = !1;
     }
-    function u(d) {
-      if (g.value || !d.adcode) return;
+    function u(v) {
+      if (g.value || !v.adcode) return;
       const _ = { 71e4: 1, 81e4: 2, 82e4: 2 }, I = [...c.value];
-      d.brother = o.value, I[h.value] = d;
-      const w = _[d.adcode];
+      v.brother = o.value, I[h.value] = v;
+      const w = _[v.adcode];
       if (w !== void 0) {
         I.splice(w, I.length - w), c.value = I.filter((C) => C.adcode), a.value = !0, V();
         return;
@@ -617,49 +617,49 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         a.value = !0, V();
         return;
       }
-      const S = y.get(d.adcode);
-      S ? o.value = S : A(d.adcode);
+      const S = y.get(v.adcode);
+      S ? o.value = S : A(v.adcode);
     }
-    function k(d) {
+    function k(v) {
       var w;
-      h.value = d, a.value = !1;
-      const _ = c.value.slice(0, d + 1);
-      _[d].adcode || (_[d] = { adcode: "", name: "请选择" }), c.value = _;
-      const I = c.value[d];
+      h.value = v, a.value = !1;
+      const _ = c.value.slice(0, v + 1);
+      _[v].adcode || (_[v] = { adcode: "", name: "请选择" }), c.value = _;
+      const I = c.value[v];
       if (I.adcode && I.brother)
         o.value = I.brother;
       else {
-        const O = d > 0 ? (w = c.value[d - 1]) == null ? void 0 : w.adcode : "root", S = y.get(O);
-        S ? o.value = S : A(O);
+        const M = v > 0 ? (w = c.value[v - 1]) == null ? void 0 : w.adcode : "root", S = y.get(M);
+        S ? o.value = S : A(M);
       }
     }
     function V() {
-      const d = c.value.filter((w) => w.adcode);
-      if (d.length === 0) return;
-      const _ = d.map((w) => ({ code: w.adcode, name: w.name })), I = { showValue: "" };
-      _.forEach((w, O) => {
-        I.showValue += w.name, O === 0 && (I.province_code = w.code, I.province = w.name), O === 1 && (I.city_code = w.code, I.city = w.name), O === 2 && (I.country_code = w.code, I.country = w.name);
+      const v = c.value.filter((w) => w.adcode);
+      if (v.length === 0) return;
+      const _ = v.map((w) => ({ code: w.adcode, name: w.name })), I = { showValue: "" };
+      _.forEach((w, M) => {
+        I.showValue += w.name, M === 0 && (I.province_code = w.code, I.province = w.name), M === 1 && (I.city_code = w.code, I.city = w.name), M === 2 && (I.country_code = w.code, I.country = w.name);
       }), r("change", { value: _, eventType: "pickChange", ...I }), m.value = !1;
     }
-    return Z(() => {
-      var d;
-      return (d = e.field) == null ? void 0 : d.value;
-    }, (d) => {
-      !m.value && Array.isArray(d) && d.length && (c.value = d.map((_) => ({ adcode: _.code, name: _.name })));
-    }), (d, _) => {
+    return ee(() => {
+      var v;
+      return (v = e.field) == null ? void 0 : v.value;
+    }, (v) => {
+      !m.value && Array.isArray(v) && v.length && (c.value = v.map((_) => ({ adcode: _.code, name: _.name })));
+    }), (v, _) => {
       var I;
-      return s(), i("div", Et, [
+      return s(), i("div", Dt, [
         l(
           "div",
           {
-            class: K(["address-trigger", { disabled: (I = t.field) == null ? void 0 : I.disabled, placeholder: !M.value }]),
+            class: q(["address-trigger", { disabled: (I = t.field) == null ? void 0 : I.disabled, placeholder: !O.value }]),
             onClick: L
           },
           [
             l(
               "span",
               null,
-              $(M.value || t.item.placeholder || "请选择省市区"),
+              $(O.value || t.item.placeholder || "请选择省市区"),
               1
               /* TEXT */
             )
@@ -668,24 +668,24 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           /* CLASS */
         ),
         se(ie, { name: "addr-fade" }, {
-          default: te(() => [
+          default: le(() => [
             m.value ? (s(), i("div", {
               key: 0,
               class: "addr-mask",
-              onClick: P
+              onClick: R
             }, [
               se(ie, { name: "addr-slide" }, {
-                default: te(() => [
+                default: le(() => [
                   m.value ? (s(), i("div", {
                     key: 0,
                     class: "addr-panel",
-                    onClick: _[1] || (_[1] = ae(() => {
+                    onClick: _[1] || (_[1] = ne(() => {
                     }, ["stop"]))
                   }, [
-                    l("div", Pt, [
+                    l("div", Nt, [
                       l("span", {
                         class: "addr-hd-cancel",
-                        onClick: P
+                        onClick: R
                       }, "取消"),
                       _[2] || (_[2] = l(
                         "span",
@@ -697,7 +697,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                       l(
                         "span",
                         {
-                          class: K(["addr-hd-ok", { on: a.value }]),
+                          class: q(["addr-hd-ok", { on: a.value }]),
                           onClick: _[0] || (_[0] = (w) => a.value ? V() : null)
                         },
                         "确定",
@@ -705,32 +705,32 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                         /* CLASS */
                       )
                     ]),
-                    l("div", Ft, [
+                    l("div", Lt, [
                       (s(!0), i(
-                        q,
+                        z,
                         null,
-                        W(v.value, (w, O) => (s(), i(
-                          q,
-                          { key: O },
+                        J(d.value, (w, M) => (s(), i(
+                          z,
+                          { key: M },
                           [
                             l(
                               "span",
                               {
-                                class: K(["addr-dot", { cur: O === h.value, done: !!w.adcode && O < h.value }])
+                                class: q(["addr-dot", { cur: M === h.value, done: !!w.adcode && M < h.value }])
                               },
                               null,
                               2
                               /* CLASS */
                             ),
                             l("span", {
-                              class: K(["addr-label", { cur: O === h.value, done: !!w.adcode }]),
-                              onClick: (S) => w.adcode ? k(O) : null
-                            }, $(w.adcode ? w.name : "请选择"), 11, Dt),
-                            O < v.value.length - 1 ? (s(), i(
+                              class: q(["addr-label", { cur: M === h.value, done: !!w.adcode }]),
+                              onClick: (S) => w.adcode ? k(M) : null
+                            }, $(w.adcode ? w.name : "请选择"), 11, jt),
+                            M < d.value.length - 1 ? (s(), i(
                               "span",
                               {
                                 key: 0,
-                                class: K(["addr-line", { done: !!w.adcode && O < h.value }])
+                                class: q(["addr-line", { done: !!w.adcode && M < h.value }])
                               },
                               null,
                               2
@@ -744,8 +744,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                         /* KEYED_FRAGMENT */
                       ))
                     ]),
-                    l("div", Rt, [
-                      g.value ? (s(), i("div", Nt, [..._[3] || (_[3] = [
+                    l("div", Bt, [
+                      g.value ? (s(), i("div", Kt, [..._[3] || (_[3] = [
                         l(
                           "span",
                           { class: "addr-spinner" },
@@ -753,20 +753,20 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                           -1
                           /* CACHED */
                         ),
-                        X(
+                        Q(
                           "加载中...",
                           -1
                           /* CACHED */
                         )
                       ])])) : x("v-if", !0),
                       (s(!0), i(
-                        q,
+                        z,
                         null,
-                        W(o.value, (w) => {
-                          var O, S;
+                        J(o.value, (w) => {
+                          var M, S;
                           return s(), i("div", {
                             key: w.adcode,
-                            class: K(["addr-item", { sel: ((O = c.value[h.value]) == null ? void 0 : O.adcode) === w.adcode }]),
+                            class: q(["addr-item", { sel: ((M = c.value[h.value]) == null ? void 0 : M.adcode) === w.adcode }]),
                             onClick: (C) => u(w)
                           }, [
                             l(
@@ -776,13 +776,13 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                               1
                               /* TEXT */
                             ),
-                            ((S = c.value[h.value]) == null ? void 0 : S.adcode) === w.adcode ? (s(), i("span", jt, "✓")) : x("v-if", !0)
-                          ], 10, Lt);
+                            ((S = c.value[h.value]) == null ? void 0 : S.adcode) === w.adcode ? (s(), i("span", Ut, "✓")) : x("v-if", !0)
+                          ], 10, qt);
                         }),
                         128
                         /* KEYED_FRAGMENT */
                       )),
-                      !g.value && o.value.length === 0 ? (s(), i("div", Bt, "暂无数据")) : x("v-if", !0)
+                      !g.value && o.value.length === 0 ? (s(), i("div", Ht, "暂无数据")) : x("v-if", !0)
                     ]),
                     _[4] || (_[4] = l(
                       "div",
@@ -804,10 +804,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), Ut = /* @__PURE__ */ Y(Kt, [["__scopeId", "data-v-e9b83ac3"]]), Ht = { class: "ctrl-agreement" }, Yt = {
+}), zt = /* @__PURE__ */ H(Yt, [["__scopeId", "data-v-e9b83ac3"]]), Gt = { class: "ctrl-agreement" }, Wt = {
   key: 0,
   class: "check-mark"
-}, qt = { class: "agreement-text" }, zt = /* @__PURE__ */ U({
+}, Jt = { class: "agreement-text" }, Xt = /* @__PURE__ */ U({
   __name: "AgreementControl",
   props: {
     item: {},
@@ -840,25 +840,25 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     }
     return (a, o) => {
       var c;
-      return s(), i("div", Ht, [
+      return s(), i("div", Gt, [
         l("label", {
           class: "agreement-row",
-          onClick: ae(g, ["prevent"])
+          onClick: ne(g, ["prevent"])
         }, [
           l(
             "span",
             {
-              class: K(["checkbox", { checked: m.value, disabled: (c = t.field) == null ? void 0 : c.disabled }])
+              class: q(["checkbox", { checked: m.value, disabled: (c = t.field) == null ? void 0 : c.disabled }])
             },
             [
-              m.value ? (s(), i("span", Yt, "✓")) : x("v-if", !0)
+              m.value ? (s(), i("span", Wt, "✓")) : x("v-if", !0)
             ],
             2
             /* CLASS */
           ),
           l(
             "span",
-            qt,
+            Jt,
             $(h.value),
             1
             /* TEXT */
@@ -867,7 +867,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), Gt = /* @__PURE__ */ Y(zt, [["__scopeId", "data-v-16bbffa8"]]), Wt = { class: "task-label" }, Jt = { class: "modal-card" }, Xt = { class: "modal-header" }, Qt = { class: "modal-body" }, Zt = ["onUpdate:modelValue", "placeholder"], el = /* @__PURE__ */ U({
+}), Qt = /* @__PURE__ */ H(Xt, [["__scopeId", "data-v-16bbffa8"]]), Zt = { class: "task-label" }, el = { class: "modal-card" }, tl = { class: "modal-header" }, ll = { class: "modal-body" }, al = ["onUpdate:modelValue", "placeholder"], nl = /* @__PURE__ */ U({
   __name: "SubFormTask",
   props: {
     item: {},
@@ -875,7 +875,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    const n = t, e = E(!1), r = E({}), f = b(() => {
+    const n = t, e = P(!1), r = P({}), f = b(() => {
       var y;
       const o = (y = n.item.props) == null ? void 0 : y.taskType, c = {
         contact_info: [
@@ -904,7 +904,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       }), e.value = !0;
     }
     function m() {
-      e.value = !1, Q(n.formCore, n.item.key, {
+      e.value = !1, Z(n.formCore, n.item.key, {
         ...r.value,
         _completed: !0,
         _completedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -928,7 +928,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: a.value }])
+          class: q(["task-trigger", { completed: a.value }])
         },
         [
           c[0] || (c[0] = l(
@@ -940,7 +940,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "span",
-            Wt,
+            Zt,
             $(a.value ? "✅ 已完成" : t.item.placeholder || "点击填写子表单"),
             1
             /* TEXT */
@@ -962,8 +962,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         class: "modal-overlay",
         onClick: g
       }, [
-        l("div", Jt, [
-          l("div", Xt, [
+        l("div", el, [
+          l("div", tl, [
             l(
               "span",
               null,
@@ -976,11 +976,11 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               onClick: h
             }, "✕")
           ]),
-          l("div", Qt, [
+          l("div", ll, [
             (s(!0), i(
-              q,
+              z,
               null,
-              W(f.value, (y) => (s(), i("div", {
+              J(f.value, (y) => (s(), i("div", {
                 key: y.key,
                 class: "modal-field"
               }, [
@@ -991,12 +991,12 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                   1
                   /* TEXT */
                 ),
-                Oe(l("input", {
-                  "onUpdate:modelValue": (M) => r.value[y.key] = M,
+                Ee(l("input", {
+                  "onUpdate:modelValue": (O) => r.value[y.key] = O,
                   placeholder: y.placeholder,
                   class: "modal-input"
-                }, null, 8, Zt), [
-                  [Me, r.value[y.key]]
+                }, null, 8, al), [
+                  [Fe, r.value[y.key]]
                 ])
               ]))),
               128
@@ -1017,7 +1017,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ])) : x("v-if", !0)
     ]));
   }
-}), ge = /* @__PURE__ */ Y(el, [["__scopeId", "data-v-f15e7819"]]), tl = { class: "task-label" }, ll = { class: "confirm-card" }, al = { class: "confirm-url" }, nl = /* @__PURE__ */ U({
+}), ke = /* @__PURE__ */ H(nl, [["__scopeId", "data-v-f15e7819"]]), ol = { class: "task-label" }, sl = { class: "confirm-card" }, il = { class: "confirm-url" }, rl = /* @__PURE__ */ U({
   __name: "H5JumpTask",
   props: {
     item: {},
@@ -1025,7 +1025,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    const n = t, e = E(!1), r = b(() => {
+    const n = t, e = P(!1), r = b(() => {
       var a, o;
       return ((a = n.item.props) == null ? void 0 : a.h5link) || ((o = n.item.props) == null ? void 0 : o.taxLink) || "https://example.com/task";
     });
@@ -1034,7 +1034,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     }
     function p() {
       e.value = !1, setTimeout(() => {
-        Q(n.formCore, n.item.key, {
+        Z(n.formCore, n.item.key, {
           url: r.value,
           _completed: !0,
           _completedAt: (/* @__PURE__ */ new Date()).toISOString(),
@@ -1060,7 +1060,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: g.value }])
+          class: q(["task-trigger", { completed: g.value }])
         },
         [
           o[1] || (o[1] = l(
@@ -1072,7 +1072,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "span",
-            tl,
+            ol,
             $(g.value ? "✅ 已完成" : t.item.placeholder || "点击跳转 H5 页面"),
             1
             /* TEXT */
@@ -1101,7 +1101,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         class: "modal-overlay",
         onClick: o[0] || (o[0] = (c) => h(c, m))
       }, [
-        l("div", ll, [
+        l("div", sl, [
           o[4] || (o[4] = l(
             "div",
             { class: "confirm-icon" },
@@ -1118,7 +1118,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "div",
-            al,
+            il,
             $(r.value),
             1
             /* TEXT */
@@ -1144,10 +1144,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ])) : x("v-if", !0)
     ]));
   }
-}), ol = /* @__PURE__ */ Y(nl, [["__scopeId", "data-v-2f7717cb"]]), sl = { class: "task-icon" }, il = { class: "task-label" }, rl = { class: "sig-card" }, cl = { class: "sig-header" }, ul = { class: "sig-body" }, dl = {
+}), cl = /* @__PURE__ */ H(rl, [["__scopeId", "data-v-2f7717cb"]]), ul = { class: "task-icon" }, dl = { class: "task-label" }, vl = { class: "sig-card" }, fl = { class: "sig-header" }, ml = { class: "sig-body" }, pl = {
   key: 0,
   class: "sig-placeholder"
-}, vl = { class: "sig-footer" }, fl = ["disabled"], ml = { class: "map-card" }, pl = { class: "map-header" }, hl = { class: "native-card" }, gl = { class: "native-icon" }, yl = { class: "native-title" }, kl = { class: "native-desc" }, bl = { class: "native-actions" }, _l = /* @__PURE__ */ U({
+}, hl = { class: "sig-footer" }, gl = ["disabled"], yl = { class: "map-card" }, kl = { class: "map-header" }, bl = { class: "native-card" }, _l = { class: "native-icon" }, Cl = { class: "native-title" }, $l = { class: "native-desc" }, Tl = { class: "native-actions" }, wl = /* @__PURE__ */ U({
   __name: "NativeTask",
   props: {
     item: {},
@@ -1155,26 +1155,26 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    Ve((S) => ({
-      v9ce02c4c: O.value
+    Re((S) => ({
+      v9ce02c4c: M.value
     }));
     const n = t, e = b(() => {
       var S;
       return ((S = n.item.props) == null ? void 0 : S.taskType) || "";
-    }), r = E(!1), f = E(null), p = E(!1), m = E(null), h = E(!1);
+    }), r = P(!1), f = P(null), p = P(!1), m = P(null), h = P(!1);
     function g() {
-      r.value = !0, h.value = !1, Ee(() => {
+      r.value = !0, h.value = !1, De(() => {
         const S = f.value;
         if (!S) return;
         const C = window.devicePixelRatio || 1, j = S.getBoundingClientRect();
         S.width = j.width * C, S.height = j.height * C;
-        const z = S.getContext("2d");
-        z.scale(C, C), z.strokeStyle = "#333", z.lineWidth = 3, z.lineCap = "round", z.lineJoin = "round", m.value = z;
+        const G = S.getContext("2d");
+        G.scale(C, C), G.strokeStyle = "#333", G.lineWidth = 3, G.lineCap = "round", G.lineJoin = "round", m.value = G;
       });
     }
     function a(S) {
-      const j = f.value.getBoundingClientRect(), z = "touches" in S ? S.touches[0].clientX : S.clientX, B = "touches" in S ? S.touches[0].clientY : S.clientY;
-      return { x: z - j.left, y: B - j.top };
+      const j = f.value.getBoundingClientRect(), G = "touches" in S ? S.touches[0].clientX : S.clientX, K = "touches" in S ? S.touches[0].clientY : S.clientY;
+      return { x: G - j.left, y: K - j.top };
     }
     function o(S) {
       S.preventDefault(), p.value = !0, h.value = !0;
@@ -1189,13 +1189,13 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function y() {
       p.value = !1;
     }
-    function M() {
+    function O() {
       const S = f.value;
       m.value.clearRect(0, 0, S.width, S.height), h.value = !1;
     }
-    function v() {
+    function d() {
       const S = f.value.toDataURL("image/png");
-      r.value = !1, Q(n.formCore, n.item.key, {
+      r.value = !1, Z(n.formCore, n.item.key, {
         signatureDataUrl: S,
         _completed: !0,
         _completedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -1204,12 +1204,12 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function T() {
       r.value = !1;
     }
-    const A = E(!1);
+    const A = P(!1);
     function L() {
       A.value = !0;
     }
-    function P() {
-      A.value = !1, Q(n.formCore, n.item.key, {
+    function R() {
+      A.value = !1, Z(n.formCore, n.item.key, {
         lng: 116.404 + Math.random() * 0.1,
         lat: 39.915 + Math.random() * 0.1,
         address: `模拟选点地址 ${Date.now()}`,
@@ -1217,18 +1217,18 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         _completedAt: (/* @__PURE__ */ new Date()).toISOString()
       });
     }
-    const u = E(!1);
+    const u = P(!1);
     function k() {
       u.value = !0;
     }
     function V() {
-      u.value = !1, Q(n.formCore, n.item.key, {
+      u.value = !1, Z(n.formCore, n.item.key, {
         _completed: !0,
         _completedAt: (/* @__PURE__ */ new Date()).toISOString(),
         _mock: `已完成原生任务: ${e.value}`
       });
     }
-    function d(S, C) {
+    function v(S, C) {
       S.stopPropagation(), S.target === S.currentTarget && C();
     }
     function _() {
@@ -1238,7 +1238,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       var C;
       const S = (C = n.field) == null ? void 0 : C.value;
       return S && typeof S == "object" && S._completed;
-    }), w = b(() => e.value === "signature" ? "✍️" : e.value === "map" ? "📍" : "📱"), O = b(() => e.value === "signature" ? "#eb2f96" : e.value === "map" ? "#2f54eb" : "#fa8c16");
+    }), w = b(() => e.value === "signature" ? "✍️" : e.value === "map" ? "📍" : "📱"), M = b(() => e.value === "signature" ? "#eb2f96" : e.value === "map" ? "#2f54eb" : "#fa8c16");
     return (S, C) => (s(), i("div", {
       class: "task-native",
       onClick: _
@@ -1246,19 +1246,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: I.value }])
+          class: q(["task-trigger", { completed: I.value }])
         },
         [
           l(
             "span",
-            sl,
+            ul,
             $(w.value),
             1
             /* TEXT */
           ),
           l(
             "span",
-            il,
+            dl,
             $(I.value ? "✅ 已完成" : t.item.placeholder || `点击完成${t.item.label}`),
             1
             /* TEXT */
@@ -1278,10 +1278,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       r.value ? (s(), i("div", {
         key: 0,
         class: "modal-overlay",
-        onClick: C[0] || (C[0] = (j) => d(j, T))
+        onClick: C[0] || (C[0] = (j) => v(j, T))
       }, [
-        l("div", rl, [
-          l("div", cl, [
+        l("div", vl, [
+          l("div", fl, [
             l(
               "span",
               null,
@@ -1294,7 +1294,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               onClick: T
             }, "✕")
           ]),
-          l("div", ul, [
+          l("div", ml, [
             l(
               "canvas",
               {
@@ -1313,18 +1313,18 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               544
               /* NEED_HYDRATION, NEED_PATCH */
             ),
-            h.value ? x("v-if", !0) : (s(), i("div", dl, "在此处签名"))
+            h.value ? x("v-if", !0) : (s(), i("div", pl, "在此处签名"))
           ]),
-          l("div", vl, [
+          l("div", hl, [
             l("button", {
               class: "btn-clear",
-              onClick: M
+              onClick: O
             }, "清除"),
             l("button", {
               class: "btn-confirm-sig",
-              onClick: v,
+              onClick: d,
               disabled: !h.value
-            }, "确认签名", 8, fl)
+            }, "确认签名", 8, gl)
           ])
         ])
       ])) : x("v-if", !0),
@@ -1332,10 +1332,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       A.value ? (s(), i("div", {
         key: 1,
         class: "modal-overlay",
-        onClick: C[1] || (C[1] = (j) => d(j, P))
+        onClick: C[1] || (C[1] = (j) => v(j, R))
       }, [
-        l("div", ml, [
-          l("div", pl, [
+        l("div", yl, [
+          l("div", kl, [
             l(
               "span",
               null,
@@ -1345,7 +1345,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
             ),
             l("button", {
               class: "modal-close",
-              onClick: P
+              onClick: R
             }, "✕")
           ]),
           C[5] || (C[5] = l(
@@ -1362,7 +1362,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           l("div", { class: "map-footer" }, [
             l("button", {
               class: "btn-confirm-sig",
-              onClick: P
+              onClick: R
             }, "在此位置选点")
           ])
         ])
@@ -1371,19 +1371,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       u.value ? (s(), i("div", {
         key: 2,
         class: "modal-overlay",
-        onClick: C[3] || (C[3] = (j) => d(j, () => u.value = !1))
+        onClick: C[3] || (C[3] = (j) => v(j, () => u.value = !1))
       }, [
-        l("div", hl, [
+        l("div", bl, [
           l(
             "div",
-            gl,
+            _l,
             $(w.value),
             1
             /* TEXT */
           ),
           l(
             "div",
-            yl,
+            Cl,
             $(t.item.label || "原生页面任务"),
             1
             /* TEXT */
@@ -1397,12 +1397,12 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "div",
-            kl,
+            $l,
             "taskType: " + $(e.value),
             1
             /* TEXT */
           ),
-          l("div", bl, [
+          l("div", Tl, [
             l("button", {
               class: "btn-cancel",
               onClick: C[2] || (C[2] = (j) => u.value = !1)
@@ -1416,13 +1416,13 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ])) : x("v-if", !0)
     ]));
   }
-}), ve = /* @__PURE__ */ Y(_l, [["__scopeId", "data-v-d1a3f489"]]), Cl = { class: "task-icon" }, $l = { class: "task-label" }, Tl = {
+}), fe = /* @__PURE__ */ H(wl, [["__scopeId", "data-v-d1a3f489"]]), Sl = { class: "task-icon" }, xl = { class: "task-label" }, Al = {
   key: 0,
   class: "spinner"
-}, wl = {
+}, Il = {
   key: 1,
   class: "task-arrow"
-}, Sl = /* @__PURE__ */ U({
+}, Ml = /* @__PURE__ */ U({
   __name: "ApiTask",
   props: {
     item: {},
@@ -1430,23 +1430,23 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    const n = t, e = E(!1), r = E(""), f = b(() => {
+    const n = t, e = P(!1), r = P(""), f = b(() => {
       var g;
       return ((g = n.item.props) == null ? void 0 : g.taskType) || "";
-    }), p = b(() => Xe()[f.value]);
+    }), p = b(() => tt()[f.value]);
     async function m() {
       if (!e.value) {
         e.value = !0, r.value = "";
         try {
           if (p.value) {
             const g = await p.value(n.formCore, n.item.key);
-            e.value = !1, Q(n.formCore, n.item.key, {
+            e.value = !1, Z(n.formCore, n.item.key, {
               ...g,
               _completed: !0,
               _completedAt: (/* @__PURE__ */ new Date()).toISOString()
             });
           } else
-            await new Promise((g) => setTimeout(g, 800)), e.value = !1, Q(n.formCore, n.item.key, {
+            await new Promise((g) => setTimeout(g, 800)), e.value = !1, Z(n.formCore, n.item.key, {
               code: "00",
               data: { id: `mock_${Date.now()}`, name: `模拟${n.item.label}结果` },
               _completed: !0,
@@ -1471,30 +1471,30 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: h.value, loading: e.value, error: !!r.value }])
+          class: q(["task-trigger", { completed: h.value, loading: e.value, error: !!r.value }])
         },
         [
           l(
             "span",
-            Cl,
+            Sl,
             $(e.value ? "⏳" : r.value ? "⚠️" : "🔌"),
             1
             /* TEXT */
           ),
-          l("span", $l, [
+          l("span", xl, [
             e.value ? (s(), i(
-              q,
+              z,
               { key: 0 },
               [
-                X("请求中...")
+                Q("请求中...")
               ],
               64
               /* STABLE_FRAGMENT */
             )) : r.value ? (s(), i(
-              q,
+              z,
               { key: 1 },
               [
-                X(
+                Q(
                   $(r.value),
                   1
                   /* TEXT */
@@ -1503,18 +1503,18 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               64
               /* STABLE_FRAGMENT */
             )) : h.value ? (s(), i(
-              q,
+              z,
               { key: 2 },
               [
-                X("✅ 已完成")
+                Q("✅ 已完成")
               ],
               64
               /* STABLE_FRAGMENT */
             )) : (s(), i(
-              q,
+              z,
               { key: 3 },
               [
-                X(
+                Q(
                   $(t.item.placeholder || `点击获取${t.item.label}`),
                   1
                   /* TEXT */
@@ -1524,17 +1524,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               /* STABLE_FRAGMENT */
             ))
           ]),
-          e.value ? (s(), i("span", Tl)) : (s(), i("span", wl, "▸"))
+          e.value ? (s(), i("span", Al)) : (s(), i("span", Il, "▸"))
         ],
         2
         /* CLASS */
       )
     ]));
   }
-}), xl = /* @__PURE__ */ Y(Sl, [["__scopeId", "data-v-33fee019"]]), Al = { class: "task-icon" }, Il = { class: "task-label" }, Ol = {
+}), Ol = /* @__PURE__ */ H(Ml, [["__scopeId", "data-v-33fee019"]]), Vl = { class: "task-icon" }, Pl = { class: "task-label" }, El = {
   key: 0,
   class: "progress-bar"
-}, Ml = /* @__PURE__ */ U({
+}, Fl = /* @__PURE__ */ U({
   __name: "CustomerTask",
   props: {
     item: {},
@@ -1542,7 +1542,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    const n = t, e = E(!1), r = E(0), f = b(() => {
+    const n = t, e = P(!1), r = P(0), f = b(() => {
       var g;
       return ((g = n.item.props) == null ? void 0 : g.taskType) || "";
     });
@@ -1550,7 +1550,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       if (e.value) return;
       e.value = !0, r.value = 0;
       const g = setInterval(() => {
-        r.value += 20, r.value >= 100 && (clearInterval(g), e.value = !1, Q(n.formCore, n.item.key, {
+        r.value += 20, r.value >= 100 && (clearInterval(g), e.value = !1, Z(n.formCore, n.item.key, {
           score: Math.floor(Math.random() * 30) + 70,
           passed: !0,
           _completed: !0,
@@ -1570,19 +1570,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: m.value, loading: e.value }])
+          class: q(["task-trigger", { completed: m.value, loading: e.value }])
         },
         [
           l(
             "span",
-            Al,
+            Vl,
             $(h.value),
             1
             /* TEXT */
           ),
           l(
             "span",
-            Il,
+            Pl,
             $(e.value ? "检测中..." : m.value ? "✅ 已完成" : t.item.placeholder || `点击启动${t.item.label}`),
             1
             /* TEXT */
@@ -1599,7 +1599,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         /* CLASS */
       ),
       x(" Progress overlay "),
-      e.value ? (s(), i("div", Ol, [
+      e.value ? (s(), i("div", El, [
         l(
           "div",
           {
@@ -1613,7 +1613,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ])) : x("v-if", !0)
     ]));
   }
-}), Vl = /* @__PURE__ */ Y(Ml, [["__scopeId", "data-v-bb43982b"]]), El = { class: "task-label" }, Pl = { class: "inline-card" }, Fl = { class: "inline-link" }, Dl = /* @__PURE__ */ U({
+}), Rl = /* @__PURE__ */ H(Fl, [["__scopeId", "data-v-bb43982b"]]), Dl = { class: "task-label" }, Nl = { class: "inline-card" }, Ll = { class: "inline-link" }, jl = /* @__PURE__ */ U({
   __name: "InlineTask",
   props: {
     item: {},
@@ -1621,7 +1621,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     formCore: {}
   },
   setup(t) {
-    const n = t, e = E(!1), r = b(() => {
+    const n = t, e = P(!1), r = b(() => {
       var a;
       return ((a = n.item.props) == null ? void 0 : a.taxLink) || `https://tax.example.com/copy?id=${Date.now()}`;
     });
@@ -1631,7 +1631,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function p() {
       var a;
       e.value = !1, (a = navigator.clipboard) == null || a.writeText(r.value).catch(() => {
-      }), Q(n.formCore, n.item.key, {
+      }), Z(n.formCore, n.item.key, {
         copied: !0,
         url: r.value,
         _completed: !0,
@@ -1656,7 +1656,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       l(
         "div",
         {
-          class: K(["task-trigger", { completed: g.value }])
+          class: q(["task-trigger", { completed: g.value }])
         },
         [
           o[1] || (o[1] = l(
@@ -1668,7 +1668,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "span",
-            El,
+            Dl,
             $(g.value ? "✅ 已复制" : t.item.placeholder || "复制链接"),
             1
             /* TEXT */
@@ -1690,7 +1690,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         class: "modal-overlay",
         onClick: o[0] || (o[0] = (c) => h(c, m))
       }, [
-        l("div", Pl, [
+        l("div", Nl, [
           o[3] || (o[3] = l(
             "div",
             { class: "inline-icon" },
@@ -1707,7 +1707,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "div",
-            Fl,
+            Ll,
             $(r.value),
             1
             /* TEXT */
@@ -1733,7 +1733,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ])) : x("v-if", !0)
     ]));
   }
-}), Rl = /* @__PURE__ */ Y(Dl, [["__scopeId", "data-v-612f91c9"]]), Nl = /* @__PURE__ */ U({
+}), Bl = /* @__PURE__ */ H(jl, [["__scopeId", "data-v-612f91c9"]]), Kl = /* @__PURE__ */ U({
   __name: "TaskControl",
   props: {
     item: {},
@@ -1742,31 +1742,31 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   setup(t) {
     const n = t, e = b(() => {
-      const r = Qe(n.item.props);
+      const r = lt(n.item.props);
       return {
-        subForm: ge,
-        h5: ol,
-        signature: ve,
-        map: ve,
-        native: ve,
-        api: xl,
-        customer: Vl,
-        inline: Rl
-      }[r] || ge;
+        subForm: ke,
+        h5: cl,
+        signature: fe,
+        map: fe,
+        native: fe,
+        api: Ol,
+        customer: Rl,
+        inline: Bl
+      }[r] || ke;
     });
-    return (r, f) => (s(), ee(ce(e.value), {
+    return (r, f) => (s(), te(ce(e.value), {
       item: t.item,
       field: t.field,
       formCore: t.formCore
     }, null, 8, ["item", "field", "formCore"]));
   }
-}), Ll = { class: "list-row-head" }, jl = ["disabled", "onClick"], Bl = ["value", "disabled", "onChange"], Kl = { value: "" }, Ul = ["value"], Hl = ["type", "value", "placeholder", "disabled", "onBlur"], Yl = {
+}), ql = { class: "list-row-head" }, Ul = ["disabled", "onClick"], Hl = ["value", "disabled", "onChange"], Yl = { value: "" }, zl = ["value"], Gl = ["type", "value", "placeholder", "disabled", "onBlur"], Wl = {
   key: 2,
   class: "list-error"
-}, ql = {
+}, Jl = {
   key: 0,
   class: "list-summary-error"
-}, zl = ["disabled"], Gl = { class: "list-hint" }, Wl = /* @__PURE__ */ U({
+}, Xl = ["disabled"], Ql = { class: "list-hint" }, Zl = /* @__PURE__ */ U({
   __name: "ListControl",
   props: {
     item: {},
@@ -1802,17 +1802,17 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function y(u) {
       return u && typeof u == "object" ? u.code || "" : u == null ? "" : String(u);
     }
-    function M(u, k, V) {
-      const d = f.value.map((_) => ({ ..._ }));
-      d[u] = { ...d[u] ?? {}, [k.key]: V }, r("change", { value: d, eventType: "inputBlur" });
+    function O(u, k, V) {
+      const v = f.value.map((_) => ({ ..._ }));
+      v[u] = { ...v[u] ?? {}, [k.key]: V }, r("change", { value: v, eventType: "inputBlur" });
     }
-    function v(u, k, V) {
-      const d = V.target;
-      M(u, k, d.value.trim());
+    function d(u, k, V) {
+      const v = V.target;
+      O(u, k, v.value.trim());
     }
     function T(u, k, V) {
-      const d = V.target, _ = (k.initOptions ?? []).find((I) => I.code === d.value);
-      M(u, k, _ ? { code: _.code, name: _.name } : "");
+      const v = V.target, _ = (k.initOptions ?? []).find((I) => I.code === v.value);
+      O(u, k, _ ? { code: _.code, name: _.name } : "");
     }
     function A() {
       var u;
@@ -1821,31 +1821,31 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     function L(u) {
       var k;
       !a.value || (k = e.field) != null && k.disabled || r("change", {
-        value: f.value.filter((V, d) => d !== u),
+        value: f.value.filter((V, v) => v !== u),
         eventType: "inputChange"
       });
     }
-    function P(u, k) {
+    function R(u, k) {
       return o.value[`${e.item.key}[${u}].${k}`];
     }
     return (u, k) => {
-      var V, d, _;
+      var V, v, _;
       return s(), i(
         "div",
         {
-          class: K(["ctrl-list", { disabled: (V = t.field) == null ? void 0 : V.disabled }])
+          class: q(["ctrl-list", { disabled: (V = t.field) == null ? void 0 : V.disabled }])
         },
         [
           (s(!0), i(
-            q,
+            z,
             null,
-            W(f.value, (I, w) => {
-              var O, S;
+            J(f.value, (I, w) => {
+              var M, S;
               return s(), i("article", {
                 key: w,
                 class: "list-row"
               }, [
-                l("div", Ll, [
+                l("div", ql, [
                   l(
                     "strong",
                     null,
@@ -1853,19 +1853,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                     1
                     /* TEXT */
                   ),
-                  ((O = t.item.listMeta) == null ? void 0 : O.removable) !== !1 ? (s(), i("button", {
+                  ((M = t.item.listMeta) == null ? void 0 : M.removable) !== !1 ? (s(), i("button", {
                     key: 0,
                     type: "button",
                     class: "remove-button",
                     disabled: !a.value || ((S = t.field) == null ? void 0 : S.disabled),
                     onClick: (C) => L(w)
-                  }, " 删除 ", 8, jl)) : x("v-if", !0)
+                  }, " 删除 ", 8, Ul)) : x("v-if", !0)
                 ]),
                 (s(!0), i(
-                  q,
+                  z,
                   null,
-                  W(p.value, (C) => {
-                    var j, z;
+                  J(p.value, (C) => {
+                    var j, G;
                     return s(), i("label", {
                       key: C.key,
                       class: "list-field"
@@ -1873,7 +1873,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                       l(
                         "span",
                         {
-                          class: K(["list-field-label", { required: C.required }])
+                          class: q(["list-field-label", { required: C.required }])
                         },
                         $(C.label || C.key),
                         3
@@ -1884,38 +1884,38 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
                         class: "list-input",
                         value: y(c(w, C)),
                         disabled: ((j = t.field) == null ? void 0 : j.disabled) || C.disabled,
-                        onChange: (B) => T(w, C, B)
+                        onChange: (K) => T(w, C, K)
                       }, [
                         l(
                           "option",
-                          Kl,
+                          Yl,
                           $(C.placeholder || "请选择"),
                           1
                           /* TEXT */
                         ),
                         (s(!0), i(
-                          q,
+                          z,
                           null,
-                          W(C.initOptions || [], (B) => (s(), i("option", {
-                            key: B.code,
-                            value: B.code
-                          }, $(B.name), 9, Ul))),
+                          J(C.initOptions || [], (K) => (s(), i("option", {
+                            key: K.code,
+                            value: K.code
+                          }, $(K.name), 9, zl))),
                           128
                           /* KEYED_FRAGMENT */
                         ))
-                      ], 40, Bl)) : (s(), i("input", {
+                      ], 40, Hl)) : (s(), i("input", {
                         key: 1,
                         class: "list-input",
                         type: C.type === "number" ? "number" : C.type === "phone" ? "tel" : "text",
                         value: c(w, C),
                         placeholder: C.placeholder || "请输入",
-                        disabled: ((z = t.field) == null ? void 0 : z.disabled) || C.disabled,
-                        onBlur: (B) => v(w, C, B)
-                      }, null, 40, Hl)),
-                      P(w, C.key) ? (s(), i(
+                        disabled: ((G = t.field) == null ? void 0 : G.disabled) || C.disabled,
+                        onBlur: (K) => d(w, C, K)
+                      }, null, 40, Gl)),
+                      R(w, C.key) ? (s(), i(
                         "span",
-                        Yl,
-                        $(P(w, C.key)),
+                        Wl,
+                        $(R(w, C.key)),
                         1
                         /* TEXT */
                       )) : x("v-if", !0)
@@ -1929,16 +1929,16 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
             128
             /* KEYED_FRAGMENT */
           )),
-          Object.keys(o.value).length ? (s(), i("p", ql, " 请修改重复或冲突的联系人手机号。 ")) : x("v-if", !0),
+          Object.keys(o.value).length ? (s(), i("p", Jl, " 请修改重复或冲突的联系人手机号。 ")) : x("v-if", !0),
           l("button", {
             type: "button",
             class: "add-button",
-            disabled: !g.value || ((d = t.field) == null ? void 0 : d.disabled),
+            disabled: !g.value || ((v = t.field) == null ? void 0 : v.disabled),
             onClick: A
-          }, $(((_ = t.item.listMeta) == null ? void 0 : _.addButtonText) || "+ 添加联系人"), 9, zl),
+          }, $(((_ = t.item.listMeta) == null ? void 0 : _.addButtonText) || "+ 添加联系人"), 9, Xl),
           l(
             "p",
-            Gl,
+            Ql,
             $(m.value) + "–" + $(h.value ?? "∞") + " 项，当前 " + $(f.value.length) + " 项",
             1
             /* TEXT */
@@ -1949,7 +1949,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       );
     };
   }
-}), Jl = /* @__PURE__ */ Y(Wl, [["__scopeId", "data-v-e320f716"]]), Xl = { class: "ctrl-date" }, Ql = ["value", "disabled", "aria-label"], Zl = ["value", "disabled", "aria-label"], ea = ["value", "disabled", "aria-label"], ta = /* @__PURE__ */ U({
+}), ea = /* @__PURE__ */ H(Zl, [["__scopeId", "data-v-e320f716"]]), ta = { class: "ctrl-date" }, la = ["value", "disabled", "aria-label"], aa = ["value", "disabled", "aria-label"], na = ["value", "disabled", "aria-label"], oa = /* @__PURE__ */ U({
   __name: "DateControl",
   props: {
     item: {},
@@ -1958,9 +1958,9 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   emits: ["change"],
   setup(t, { emit: n }) {
-    var y, M, v;
-    const e = t, r = n, f = b(() => e.item.type === "dateRange"), p = E(g((y = e.field) == null ? void 0 : y.value)), m = E(a((M = e.field) == null ? void 0 : M.value)[0]), h = E(a((v = e.field) == null ? void 0 : v.value)[1]);
-    Z(
+    var y, O, d;
+    const e = t, r = n, f = b(() => e.item.type === "dateRange"), p = P(g((y = e.field) == null ? void 0 : y.value)), m = P(a((O = e.field) == null ? void 0 : O.value)[0]), h = P(a((d = e.field) == null ? void 0 : d.value)[1]);
+    ee(
       () => {
         var T;
         return (T = e.field) == null ? void 0 : T.value;
@@ -1993,10 +1993,10 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       r("change", { value: T || A ? [T, A] : "", eventType: "pickChange" });
     }
     return (T, A) => {
-      var L, P, u;
-      return s(), i("div", Xl, [
+      var L, R, u;
+      return s(), i("div", ta, [
         f.value ? (s(), i(
-          q,
+          z,
           { key: 0 },
           [
             l("input", {
@@ -2008,7 +2008,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               onChange: A[0] || (A[0] = (k) => {
                 m.value = k.target.value, c();
               })
-            }, null, 40, Ql),
+            }, null, 40, la),
             A[2] || (A[2] = l(
               "span",
               { class: "ctrl-date-sep" },
@@ -2020,12 +2020,12 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               class: "ctrl-date-input",
               type: "date",
               value: h.value,
-              disabled: (P = t.field) == null ? void 0 : P.disabled,
+              disabled: (R = t.field) == null ? void 0 : R.disabled,
               "aria-label": (t.item.label || "日期") + "结束",
               onChange: A[1] || (A[1] = (k) => {
                 h.value = k.target.value, c();
               })
-            }, null, 40, Zl)
+            }, null, 40, aa)
           ],
           64
           /* STABLE_FRAGMENT */
@@ -2037,14 +2037,14 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           disabled: (u = t.field) == null ? void 0 : u.disabled,
           "aria-label": t.item.label || "日期",
           onChange: o
-        }, null, 40, ea))
+        }, null, 40, na))
       ]);
     };
   }
-}), la = /* @__PURE__ */ Y(ta, [["__scopeId", "data-v-fdf889db"]]), aa = { class: "ctrl-verify-wrap" }, na = { class: "ctrl-verify" }, oa = ["value", "placeholder", "disabled", "maxlength"], sa = ["disabled"], ia = {
+}), sa = /* @__PURE__ */ H(oa, [["__scopeId", "data-v-fdf889db"]]), ia = { class: "ctrl-verify-wrap" }, ra = { class: "ctrl-verify" }, ca = ["value", "placeholder", "disabled", "maxlength"], ua = ["disabled"], da = {
   key: 0,
   class: "ctrl-verify-error"
-}, ra = /* @__PURE__ */ U({
+}, va = /* @__PURE__ */ U({
   __name: "VerifyCodeControl",
   props: {
     item: {},
@@ -2054,9 +2054,9 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   emits: ["change"],
   setup(t, { emit: n }) {
     var u;
-    const e = t, r = n, f = le(ue, null), p = E(String(((u = e.field) == null ? void 0 : u.value) || "")), m = E(0), h = E(!1), g = E("");
+    const e = t, r = n, f = ae(ue, null), p = P(String(((u = e.field) == null ? void 0 : u.value) || "")), m = P(0), h = P(!1), g = P("");
     let a = null;
-    Z(
+    ee(
       () => {
         var k;
         return (k = e.field) == null ? void 0 : k.value;
@@ -2073,8 +2073,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         var k, V;
         return ((k = e.item.props) == null ? void 0 : k.verifyText) || ((V = e.item.props) == null ? void 0 : V.reVerifyText) || "获取验证码";
       }
-    ), y = b(() => m.value > 0), M = b(() => m.value > 0 ? `${m.value}s` : h.value ? "发送中" : c.value);
-    function v(k) {
+    ), y = b(() => m.value > 0), O = b(() => m.value > 0 ? `${m.value}s` : h.value ? "发送中" : c.value);
+    function d(k) {
       p.value = k.target.value;
     }
     function T() {
@@ -2089,49 +2089,49 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         m.value -= 1, m.value <= 0 && A();
       }, 1e3);
     }
-    async function P() {
-      var k, V, d, _, I, w;
+    async function R() {
+      var k, V, v, _, I, w;
       if (!(y.value || h.value || (k = e.field) != null && k.disabled)) {
         g.value = "", h.value = !0;
         try {
-          const O = ne(f);
-          if (O != null && O.sendVerifyCode) {
-            const S = ((V = e.item.props) == null ? void 0 : V.mobileKey) || ((d = e.item.props) == null ? void 0 : d.bindMobileKey), C = S && ((w = (I = (_ = e.formCore) == null ? void 0 : _.fields) == null ? void 0 : I[S]) == null ? void 0 : w.value) != null ? String(e.formCore.fields[S].value) : void 0;
-            await O.sendVerifyCode({ item: e.item, mobile: C });
+          const M = oe(f);
+          if (M != null && M.sendVerifyCode) {
+            const S = ((V = e.item.props) == null ? void 0 : V.mobileKey) || ((v = e.item.props) == null ? void 0 : v.bindMobileKey), C = S && ((w = (I = (_ = e.formCore) == null ? void 0 : _.fields) == null ? void 0 : I[S]) == null ? void 0 : w.value) != null ? String(e.formCore.fields[S].value) : void 0;
+            await M.sendVerifyCode({ item: e.item, mobile: C });
           }
           L();
-        } catch (O) {
-          g.value = (O == null ? void 0 : O.message) || "发送失败";
+        } catch (M) {
+          g.value = (M == null ? void 0 : M.message) || "发送失败";
         } finally {
           h.value = !1;
         }
       }
     }
-    return Pe(A), (k, V) => {
-      var d, _, I;
-      return s(), i("div", aa, [
-        l("div", na, [
+    return Ne(A), (k, V) => {
+      var v, _, I;
+      return s(), i("div", ia, [
+        l("div", ra, [
           l("input", {
             class: "ctrl-verify-input",
             type: "text",
             inputmode: "numeric",
             value: p.value,
             placeholder: t.item.placeholder || "请输入验证码",
-            disabled: (d = t.field) == null ? void 0 : d.disabled,
+            disabled: (v = t.field) == null ? void 0 : v.disabled,
             maxlength: ((_ = t.item.props) == null ? void 0 : _.maxlength) || 6,
-            onInput: v,
+            onInput: d,
             onBlur: T
-          }, null, 40, oa),
+          }, null, 40, ca),
           l("button", {
             type: "button",
             class: "ctrl-verify-btn",
             disabled: ((I = t.field) == null ? void 0 : I.disabled) || y.value || h.value,
-            onClick: P
-          }, $(M.value), 9, sa)
+            onClick: R
+          }, $(O.value), 9, ua)
         ]),
         g.value ? (s(), i(
           "div",
-          ia,
+          da,
           $(g.value),
           1
           /* TEXT */
@@ -2139,13 +2139,13 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), ca = /* @__PURE__ */ Y(ra, [["__scopeId", "data-v-53229668"]]), ua = { class: "ctrl-upload-wrap" }, da = { class: "ctrl-upload" }, va = ["src"], fa = ["onClick"], ma = {
+}), fa = /* @__PURE__ */ H(va, [["__scopeId", "data-v-53229668"]]), ma = { class: "ctrl-upload-wrap" }, pa = { class: "ctrl-upload" }, ha = ["src"], ga = ["onClick"], ya = {
   key: 0,
   class: "ctrl-upload-add"
-}, pa = { class: "ctrl-upload-hint" }, ha = ["multiple"], ga = {
+}, ka = { class: "ctrl-upload-hint" }, ba = ["multiple"], _a = {
   key: 0,
   class: "ctrl-upload-error"
-}, ya = /* @__PURE__ */ U({
+}, Ca = /* @__PURE__ */ U({
   __name: "ImageUploadControl",
   props: {
     item: {},
@@ -2154,52 +2154,52 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   },
   emits: ["change"],
   setup(t, { emit: n }) {
-    var M;
-    const e = t, r = n, f = le(ue, null), p = E(o((M = e.field) == null ? void 0 : M.value)), m = E(!1), h = E("");
-    Z(
+    var O;
+    const e = t, r = n, f = ae(ue, null), p = P(o((O = e.field) == null ? void 0 : O.value)), m = P(!1), h = P("");
+    ee(
       () => {
-        var v;
-        return (v = e.field) == null ? void 0 : v.value;
+        var d;
+        return (d = e.field) == null ? void 0 : d.value;
       },
-      (v) => {
-        p.value = o(v);
+      (d) => {
+        p.value = o(d);
       }
     );
     const g = b(() => {
-      var v;
-      return Number((v = e.item.props) == null ? void 0 : v.maxCount) || 1;
+      var d;
+      return Number((d = e.item.props) == null ? void 0 : d.maxCount) || 1;
     }), a = b(
       () => {
-        var v;
-        return p.value.length < g.value && !((v = e.field) != null && v.disabled) && !m.value;
+        var d;
+        return p.value.length < g.value && !((d = e.field) != null && d.disabled) && !m.value;
       }
     );
-    function o(v) {
-      return Array.isArray(v) ? v.map(String).filter(Boolean) : typeof v == "string" && v ? [v] : [];
+    function o(d) {
+      return Array.isArray(d) ? d.map(String).filter(Boolean) : typeof d == "string" && d ? [d] : [];
     }
-    async function c(v) {
+    async function c(d) {
       var u;
-      const T = v.target, A = Array.from(T.files || []);
+      const T = d.target, A = Array.from(T.files || []);
       if (T.value = "", !A.length || (u = e.field) != null && u.disabled) return;
-      const L = g.value - p.value.length, P = A.slice(0, Math.max(0, L));
-      if (P.length) {
+      const L = g.value - p.value.length, R = A.slice(0, Math.max(0, L));
+      if (R.length) {
         h.value = "", m.value = !0;
         try {
-          const k = ne(f);
+          const k = oe(f);
           let V;
           if (k != null && k.uploadFile) {
-            const d = [];
-            for (const _ of P) {
+            const v = [];
+            for (const _ of R) {
               const I = await k.uploadFile(
                 { name: _.name, size: _.size, raw: _ },
                 { item: e.item }
               );
               if (!(I != null && I.url)) throw new Error("上传未返回 url");
-              d.push(I.url);
+              v.push(I.url);
             }
-            V = [...p.value, ...d];
+            V = [...p.value, ...v];
           } else
-            V = [...p.value, ...P.map((d) => URL.createObjectURL(d))];
+            V = [...p.value, ...R.map((v) => URL.createObjectURL(v))];
           p.value = V, r("change", { value: V, eventType: "pickChange" });
         } catch (k) {
           h.value = (k == null ? void 0 : k.message) || "上传失败";
@@ -2208,19 +2208,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         }
       }
     }
-    function y(v) {
+    function y(d) {
       var A;
       if ((A = e.field) != null && A.disabled) return;
-      const T = p.value.filter((L, P) => P !== v);
+      const T = p.value.filter((L, R) => R !== d);
       p.value = T, r("change", { value: T, eventType: "pickChange" });
     }
-    return (v, T) => (s(), i("div", ua, [
-      l("div", da, [
+    return (d, T) => (s(), i("div", ma, [
+      l("div", pa, [
         (s(!0), i(
-          q,
+          z,
           null,
-          W(p.value, (A, L) => {
-            var P;
+          J(p.value, (A, L) => {
+            var R;
             return s(), i("div", {
               key: A + L,
               class: "ctrl-upload-thumb"
@@ -2228,20 +2228,20 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
               l("img", {
                 src: A,
                 alt: ""
-              }, null, 8, va),
-              (P = t.field) != null && P.disabled ? x("v-if", !0) : (s(), i("button", {
+              }, null, 8, ha),
+              (R = t.field) != null && R.disabled ? x("v-if", !0) : (s(), i("button", {
                 key: 0,
                 type: "button",
                 class: "ctrl-upload-remove",
                 "aria-label": "删除图片",
                 onClick: (u) => y(L)
-              }, " × ", 8, fa))
+              }, " × ", 8, ga))
             ]);
           }),
           128
           /* KEYED_FRAGMENT */
         )),
-        a.value ? (s(), i("label", ma, [
+        a.value ? (s(), i("label", ya, [
           T[0] || (T[0] = l(
             "span",
             null,
@@ -2251,7 +2251,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           )),
           l(
             "span",
-            pa,
+            ka,
             $(m.value ? "…" : t.item.placeholder || "上传"),
             1
             /* TEXT */
@@ -2262,19 +2262,19 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
             multiple: g.value > 1,
             hidden: "",
             onChange: c
-          }, null, 40, ha)
+          }, null, 40, ba)
         ])) : x("v-if", !0)
       ]),
       h.value ? (s(), i(
         "div",
-        ga,
+        _a,
         $(h.value),
         1
         /* TEXT */
       )) : x("v-if", !0)
     ]));
   }
-}), ka = /* @__PURE__ */ Y(ya, [["__scopeId", "data-v-f549efb4"]]), ba = { class: "ctrl-slider" }, _a = ["min", "max", "step", "value", "disabled", "aria-label"], Ca = { class: "ctrl-slider-value" }, $a = /* @__PURE__ */ U({
+}), $a = /* @__PURE__ */ H(Ca, [["__scopeId", "data-v-f549efb4"]]), Ta = { class: "ctrl-slider" }, wa = ["min", "max", "step", "value", "disabled", "aria-label"], Sa = { class: "ctrl-slider-value" }, xa = /* @__PURE__ */ U({
   __name: "SliderControl",
   props: {
     item: {},
@@ -2293,8 +2293,8 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
     }), m = b(() => {
       var y;
       return Number(((y = e.item.props) == null ? void 0 : y.step) ?? 1);
-    }), h = E(g((c = e.field) == null ? void 0 : c.value, f.value));
-    Z(
+    }), h = P(g((c = e.field) == null ? void 0 : c.value, f.value));
+    ee(
       () => {
         var y;
         return (y = e.field) == null ? void 0 : y.value;
@@ -2303,20 +2303,20 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
         h.value = g(y, f.value);
       }
     );
-    function g(y, M) {
-      const v = Number(y);
-      return Number.isFinite(v) ? v : M;
+    function g(y, O) {
+      const d = Number(y);
+      return Number.isFinite(d) ? d : O;
     }
     function a(y) {
       h.value = Number(y.target.value);
     }
     function o(y) {
-      const M = Number(y.target.value);
-      h.value = M, r("change", { value: M, eventType: "pickChange" });
+      const O = Number(y.target.value);
+      h.value = O, r("change", { value: O, eventType: "pickChange" });
     }
-    return (y, M) => {
-      var v;
-      return s(), i("div", ba, [
+    return (y, O) => {
+      var d;
+      return s(), i("div", Ta, [
         l("input", {
           class: "ctrl-slider-input",
           type: "range",
@@ -2324,14 +2324,14 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
           max: p.value,
           step: m.value,
           value: h.value,
-          disabled: (v = t.field) == null ? void 0 : v.disabled,
+          disabled: (d = t.field) == null ? void 0 : d.disabled,
           "aria-label": t.item.label || "滑块",
           onInput: a,
           onChange: o
-        }, null, 40, _a),
+        }, null, 40, wa),
         l(
           "span",
-          Ca,
+          Sa,
           $(h.value),
           1
           /* TEXT */
@@ -2339,7 +2339,7 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
       ]);
     };
   }
-}), Ta = /* @__PURE__ */ Y($a, [["__scopeId", "data-v-ac8f0c27"]]), wa = {
+}), Aa = /* @__PURE__ */ H(xa, [["__scopeId", "data-v-ac8f0c27"]]), Ia = {
   input: "InputControl",
   textarea: "InputControl",
   number: "InputControl",
@@ -2363,30 +2363,30 @@ const Ze = { class: "ctrl-input-wrapper" }, et = ["value", "placeholder", "disab
   custom: "InputControl",
   list: "ListControl"
 };
-function Sa(t, n) {
-  return Ce(t) ? "TaskControl" : wa[n] || "InputControl";
+function Ma(t, n) {
+  return Te(t) ? "TaskControl" : Ia[n] || "InputControl";
 }
-function xa(t, n, e) {
-  const r = Ce(t);
+function Oa(t, n, e) {
+  const r = Te(t);
   return r ? {
     ...e || {},
     taskType: t,
     taskCategory: r === "customer" ? "CUSTOMER_TASK" : r === "inline" ? "inline" : "TASKS"
   } : e;
 }
-function Aa(t) {
+function Va(t) {
   if (typeof t != "object" || t === null)
     return { value: t };
   const n = t.value !== void 0 ? t.value : t, e = t.eventType, { value: r, eventType: f, ...p } = t;
   return Object.keys(p).length > 0 ? { value: n, eventType: e, extraFields: p } : { value: n, eventType: e };
 }
-const Ia = ["data-label-position", "data-field-key"], Oa = {
+const Pa = ["data-label-position", "data-field-key"], Ea = {
   key: 0,
   class: "form-error"
-}, Ma = {
+}, Fa = {
   key: 1,
   class: "form-icon"
-}, Va = { key: 0 }, Ea = { key: 1 }, Pa = { key: 2 }, Fa = /* @__PURE__ */ U({
+}, Ra = { key: 0 }, Da = { key: 1 }, Na = { key: 2 }, La = /* @__PURE__ */ U({
   __name: "FormItem",
   props: {
     item: {},
@@ -2394,21 +2394,21 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     formCore: {}
   },
   setup(t) {
-    const n = t, e = le("customControls", {}), r = le("themeLabelPosition", void 0), f = {
-      InputControl: at,
-      SelectControl: dt,
-      CascaderControl: $t,
-      SearchControl: Vt,
-      AddressControl: Ut,
-      AgreementControl: Gt,
-      TaskControl: Nl,
-      ListControl: Jl,
-      DateControl: la,
-      VerifyCodeControl: ca,
-      ImageUploadControl: ka,
-      SliderControl: Ta
+    const n = t, e = ae("customControls", {}), r = ae("themeLabelPosition", void 0), f = {
+      InputControl: it,
+      SelectControl: pt,
+      CascaderControl: xt,
+      SearchControl: Rt,
+      AddressControl: zt,
+      AgreementControl: Qt,
+      TaskControl: Kl,
+      ListControl: ea,
+      DateControl: sa,
+      VerifyCodeControl: fa,
+      ImageUploadControl: $a,
+      SliderControl: Aa
     }, p = b(() => {
-      const a = xa(
+      const a = Oa(
         n.item.key,
         n.item.type,
         n.item.raw.props || {}
@@ -2423,9 +2423,9 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     }), m = b(
       () => {
         var a;
-        return Ne(
+        return Ke(
           (a = n.item.raw) == null ? void 0 : a.labelPosition,
-          ne(r)
+          oe(r)
         );
       }
     ), h = b(() => {
@@ -2437,11 +2437,11 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
         if (c && typeof c != "string")
           return c;
       }
-      const a = Sa(n.item.key, n.item.type);
+      const a = Ma(n.item.key, n.item.type);
       return f[a];
     });
     function g(a) {
-      const { value: o, eventType: c, extraFields: y } = Aa(a);
+      const { value: o, eventType: c, extraFields: y } = Va(a);
       n.formCore.setControlData(n.item.key, o, {
         eventType: c,
         ...y ? { extraFields: y } : {}
@@ -2450,7 +2450,7 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     return (a, o) => {
       var c, y;
       return s(), i("div", {
-        class: K(["form-item", {
+        class: q(["form-item", {
           "form-item-error": (c = t.field) == null ? void 0 : c.errMsg,
           "form-item--top": m.value === "top",
           "form-item--left": m.value === "left"
@@ -2462,7 +2462,7 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
           "label",
           {
             key: 0,
-            class: K(["form-label", { required: t.item.required }])
+            class: q(["form-label", { required: t.item.required }])
           },
           $(t.item.label),
           3
@@ -2471,10 +2471,10 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
         l(
           "div",
           {
-            class: K(["form-control", { "form-control-full": t.item.hideLabel }])
+            class: q(["form-control", { "form-control-full": t.item.hideLabel }])
           },
           [
-            (s(), ee(ce(h.value), {
+            (s(), te(ce(h.value), {
               item: p.value.raw,
               field: t.field,
               formCore: t.formCore,
@@ -2482,7 +2482,7 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
             }, null, 40, ["item", "field", "formCore"])),
             (y = t.field) != null && y.errMsg ? (s(), i(
               "div",
-              Oa,
+              Ea,
               $(t.field.errMsg),
               1
               /* TEXT */
@@ -2491,13 +2491,13 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
           2
           /* CLASS */
         ),
-        t.item.rightIcon && !t.item.hideLabel && m.value === "left" ? (s(), i("span", Ma, [
-          t.item.rightIcon === "arrow" ? (s(), i("span", Va, "›")) : t.item.rightIcon === "location" ? (s(), i("span", Ea, "📍")) : t.item.rightIcon === "search" ? (s(), i("span", Pa, "🔍")) : x("v-if", !0)
+        t.item.rightIcon && !t.item.hideLabel && m.value === "left" ? (s(), i("span", Fa, [
+          t.item.rightIcon === "arrow" ? (s(), i("span", Ra, "›")) : t.item.rightIcon === "location" ? (s(), i("span", Da, "📍")) : t.item.rightIcon === "search" ? (s(), i("span", Na, "🔍")) : x("v-if", !0)
         ])) : x("v-if", !0)
-      ], 10, Ia);
+      ], 10, Pa);
     };
   }
-}), $e = /* @__PURE__ */ Y(Fa, [["__scopeId", "data-v-177bcff2"]]), Da = { class: "form-group" }, Ra = { class: "group-body" }, Na = /* @__PURE__ */ U({
+}), we = /* @__PURE__ */ H(La, [["__scopeId", "data-v-177bcff2"]]), ja = { class: "form-group" }, Ba = { class: "group-body" }, Ka = /* @__PURE__ */ U({
   __name: "FormGroup",
   props: {
     group: {},
@@ -2505,23 +2505,23 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     formCore: {}
   },
   setup(t) {
-    const n = t, e = le(
+    const n = t, e = ae(
       "FormItemComponent",
       void 0
     ), r = b(
-      () => e ? ne(e) : $e
+      () => e ? oe(e) : we
     ), f = b(
       () => n.group.items.filter((p) => {
         const m = n.fields[p.key];
         return !m || m.visible;
       })
     );
-    return (p, m) => (s(), i("div", Da, [
-      l("div", Ra, [
+    return (p, m) => (s(), i("div", ja, [
+      l("div", Ba, [
         (s(!0), i(
-          q,
+          z,
           null,
-          W(f.value, (h) => (s(), ee(ce(r.value), {
+          J(f.value, (h) => (s(), te(ce(r.value), {
             key: h.key,
             item: h,
             field: t.fields[h.key],
@@ -2533,10 +2533,10 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
       ])
     ]));
   }
-}), La = /* @__PURE__ */ Y(Na, [["__scopeId", "data-v-83eda13b"]]), ja = ["data-shell", "data-label-align", "data-content-align"], Ba = {
+}), qa = /* @__PURE__ */ H(Ka, [["__scopeId", "data-v-83eda13b"]]), Ua = ["data-shell", "data-label-align", "data-content-align"], Ha = {
   key: 0,
   class: "form-render__title"
-}, Ka = /* @__PURE__ */ U({
+}, Ya = /* @__PURE__ */ U({
   __name: "FormRender",
   props: {
     groups: {},
@@ -2556,18 +2556,18 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     const n = t, e = b(() => n.labelAlign === "left" || n.labelAlign === "right" || n.labelAlign === "top" ? n.labelAlign : n.labelPosition === "top" ? "top" : (n.labelPosition === "left", "left")), r = b(
       () => e.value === "top" ? "top" : "left"
     );
-    G("customControls", n.customControls || {}), G("themeLabelPosition", r), G("formUiLayout", b(() => ({
+    W("customControls", n.customControls || {}), W("themeLabelPosition", r), W("formUiLayout", b(() => ({
       labelAlign: e.value,
       labelWidth: n.labelWidth ?? "81px",
       contentAlign: n.contentAlign ?? "left"
-    }))), G(
+    }))), W(
       "FormItemComponent",
-      b(() => n.FormItemComponent || $e)
-    ), G(
+      b(() => n.FormItemComponent || we)
+    ), W(
       ue,
       b(() => n.hostHandlers ?? null)
     );
-    const f = b(() => n.FormGroupComponent || La);
+    const f = b(() => n.FormGroupComponent || qa);
     return (p, m) => (s(), i("div", {
       class: "form-render",
       "data-shell": t.FormGroupComponent ? "override" : "default",
@@ -2576,15 +2576,15 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
     }, [
       t.title ? (s(), i(
         "div",
-        Ba,
+        Ha,
         $(t.title),
         1
         /* TEXT */
       )) : x("v-if", !0),
       (s(!0), i(
-        q,
+        z,
         null,
-        W(t.groups, (h) => (s(), ee(ce(f.value), {
+        J(t.groups, (h) => (s(), te(ce(f.value), {
           key: h.key,
           group: h,
           fields: t.fields,
@@ -2593,30 +2593,30 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
         128
         /* KEYED_FRAGMENT */
       )),
-      ye(p.$slots, "footer", {}, void 0, !0)
-    ], 8, ja));
+      be(p.$slots, "footer", {}, void 0, !0)
+    ], 8, Ua));
   }
-}), Ua = /* @__PURE__ */ Y(Ka, [["__scopeId", "data-v-c936694c"]]), Ha = ["data-modern-skin"], Ya = {
+}), za = /* @__PURE__ */ H(Ya, [["__scopeId", "data-v-c936694c"]]), Ga = ["data-modern-skin"], Wa = {
   key: 0,
   class: "apf-prism-form__header"
-}, qa = { class: "apf-prism-form__title" }, za = {
+}, Ja = { class: "apf-prism-form__title" }, Xa = {
   key: 0,
   class: "apf-prism-form__desc"
-}, Ga = {
+}, Qa = {
   key: 1,
   class: "apf-prism-form__progress",
   "data-testid": "prism-form-progress"
-}, Wa = { class: "apf-prism-form__progress-row" }, Ja = { key: 0 }, Xa = { key: 1 }, Qa = { class: "apf-prism-form__bar" }, Za = {
+}, Za = { class: "apf-prism-form__progress-row" }, en = { key: 0 }, tn = { key: 1 }, ln = { class: "apf-prism-form__bar" }, an = {
   key: 2,
   class: "apf-prism-form__steps",
   "data-testid": "prism-form-steps"
-}, en = ["onClick"], tn = {
+}, nn = ["onClick"], on = {
   key: 0,
   class: "apf-prism-form__step-nav"
-}, ln = ["disabled"], an = { class: "apf-prism-form__step-count" }, nn = ["disabled"], on = {
+}, sn = ["disabled"], rn = { class: "apf-prism-form__step-count" }, cn = ["disabled"], un = {
   key: 0,
   class: "apf-prism-form__footer"
-}, sn = ["disabled"], rn = /* @__PURE__ */ U({
+}, dn = ["disabled"], vn = /* @__PURE__ */ U({
   __name: "PrismForm",
   props: {
     schema: { default: null },
@@ -2658,150 +2658,166 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
       () => r.formMode || m.value.formMode || "flat"
     ), o = b(() => typeof r.showProgressBar == "boolean" ? r.showProgressBar : typeof m.value.showProgressBar == "boolean" ? m.value.showProgressBar : !0), c = b(() => typeof r.readOnly == "boolean" ? r.readOnly : !!m.value.readOnly), y = b(
       () => r.keyboardPolicy || m.value.keyboardPolicy || "auto"
-    ), M = b(
-      () => Le(r.locale || m.value.locale || "zh-CN")
-    ), v = b(() => M.value === "en-US"), T = b(() => je(h.value, g.value)), A = Be();
-    G(Ke, h), G(Ue, g), G(
-      He,
+    ), O = b(
+      () => qe(r.locale || m.value.locale || "zh-CN")
+    ), d = b(() => O.value === "en-US"), T = b(() => Ue(h.value, g.value)), A = He();
+    W(Ye, h), W(ze, g), W(
+      Ge,
       b(() => a.value === "collapsible")
-    ), G(Ye, y), G(qe, c), G(
-      ze,
+    ), W(We, y), W(Je, c), W(
+      Xe,
       b(() => r.onTelemetry || null)
-    ), G(Ge, M), G(
-      We,
+    ), W(Qe, O), W(
+      Ze,
       b(() => r.customControls || {})
-    ), G(
+    ), W(
       ue,
       b(() => r.hostHandlers ?? null)
     );
-    const L = E(null), P = Fe(null), u = ke({}), k = E([]), V = E(0), d = E(!1);
+    const L = P(null), R = Le(null), u = _e({}), k = P([]), V = P(0), v = P(!1);
     let _ = null;
     function I() {
       const F = /* @__PURE__ */ new Map();
       return {
-        get: (D) => F.get(D),
-        set: (D, R) => F.set(D, R),
-        remove: (D) => F.delete(D)
+        get: (E) => F.get(E),
+        set: (E, D) => F.set(E, D),
+        remove: (E) => F.delete(E)
       };
     }
     function w(F) {
       return JSON.parse(JSON.stringify(F));
     }
-    function O(F, D) {
-      const R = new Set(Object.keys(F.fields));
-      for (const H of Object.keys(u))
-        R.has(H) || delete u[H];
+    function M(F, E) {
+      const D = new Set(Object.keys(F.fields));
+      for (const B of Object.keys(u))
+        D.has(B) || delete u[B];
       const N = {};
-      for (const H of R) {
-        const J = { ...F.fields[H] };
-        u[H] = J, N[H] = J;
+      for (const B of D) {
+        const Y = { ...F.fields[B] };
+        u[B] = Y, N[B] = Y;
       }
-      k.value = _e(D, N, { excludeTaskAndAgreement: !1 }).groups;
+      k.value = $e(E, N, { excludeTaskAndAgreement: !1 }).groups;
     }
     async function S(F) {
-      if (_ && (_(), _ = null), d.value = !1, V.value = 0, !F) {
-        P.value = null, k.value = [];
+      if (_ && (_(), _ = null), v.value = !1, V.value = 0, !F) {
+        R.value = null, k.value = [];
         return;
       }
-      const D = w(F), R = new he(D, r.storageAdapter || I());
-      P.value = R;
+      const E = w(F), D = new ye(E, r.storageAdapter || I());
+      R.value = D;
       const N = () => {
-        O(R, D), f("change", {
-          values: R.collectFormData({ skipVerify: !0 }),
+        M(D, E), f("change", {
+          values: D.collectFormData({ skipVerify: !0 }),
           fields: { ...u }
         });
       };
-      await R.init(r.initialValues ? { ...r.initialValues } : {}), R.on("afterChange", N), _ = () => {
-        R.off("afterChange", N);
-      }, O(R, D), d.value = !0;
+      await D.init(r.initialValues ? { ...r.initialValues } : {}), D.on("afterChange", N), _ = () => {
+        D.off("afterChange", N);
+      }, M(D, E), v.value = !0;
     }
-    Z(
+    ee(
       p,
       (F) => {
         S(F);
       },
       { immediate: !0 }
-    ), be(() => {
+    ), Ce(() => {
       _ && (_(), _ = null);
     });
-    const C = b(() => a.value === "step" && k.value.length > 1), j = b(() => Math.min(V.value, Math.max(0, k.value.length - 1))), z = b(
+    const C = b(() => a.value === "step" && k.value.length > 1), j = b(() => Math.min(V.value, Math.max(0, k.value.length - 1))), G = b(
       () => C.value ? [k.value[j.value]].filter(Boolean) : k.value
-    ), B = b(
-      () => o.value ? Je(k.value, u) : null
-    ), Te = b(
-      () => r.submitText || m.value.submitText || (v.value ? "Submit Form" : "提交表单")
+    ), K = b(
+      () => o.value ? et(k.value, u) : null
+    ), Se = b(
+      () => r.submitText || m.value.submitText || (d.value ? "Submit Form" : "提交表单")
     );
-    function fe(F) {
-      var H;
+    function me(F) {
+      var B;
       if (!F || typeof document > "u") return;
       if (C.value) {
-        const J = k.value.findIndex((oe) => (oe.items || []).some((Ae) => Ae.key === F));
-        J >= 0 && (V.value = J);
+        const Y = k.value.findIndex((X) => (X.items || []).some((ge) => ge.key === F));
+        Y >= 0 && (V.value = Y);
       }
-      const D = L.value || document, R = D.querySelector(`[data-field-key="${F}"]`) || D.querySelector('[data-has-error="1"], .m-field-error');
-      R && typeof R.scrollIntoView == "function" && R.scrollIntoView({ behavior: "smooth", block: "center" });
-      const N = R == null ? void 0 : R.querySelector("input, textarea, select");
-      (H = N == null ? void 0 : N.focus) == null || H.call(N, { preventScroll: !0 });
+      const E = L.value || document, D = E.querySelector(`[data-field-key="${F}"]`) || E.querySelector('[data-has-error="1"], .m-field-error');
+      D && typeof D.scrollIntoView == "function" && D.scrollIntoView({ behavior: "smooth", block: "center" });
+      const N = D == null ? void 0 : D.querySelector("input, textarea, select");
+      (B = N == null ? void 0 : N.focus) == null || B.call(N, { preventScroll: !0 });
     }
-    function we(F) {
+    function xe(F) {
       var N;
-      const D = {};
-      let R = null;
-      for (const H of k.value)
-        for (const J of H.items || []) {
-          const oe = (N = F.fields[J.key]) == null ? void 0 : N.errMsg;
-          oe && (D[J.key] = String(oe), R || (R = J.key));
+      const E = {};
+      let D = null;
+      for (const B of k.value)
+        for (const Y of B.items || []) {
+          const X = (N = F.fields[Y.key]) == null ? void 0 : N.errMsg;
+          X && (E[Y.key] = String(X), D || (D = Y.key));
         }
-      return { firstErrorKey: R, errors: D };
+      return { firstErrorKey: D, errors: E };
+    }
+    function Ae(F) {
+      return F === !0 || F === "1" || F === 1 || F === "true";
+    }
+    function Ie(F) {
+      const E = String(F || "").trim();
+      return d.value ? E && /^(I have read|I agree|Agree)/i.test(E) ? `Please accept "${E}"` : `Please read and accept ${E || "the agreement"}` : E && /^(我已|已)?阅读并同意/.test(E) ? `请先勾选「${E}」` : `请先阅读并同意${E || "相关协议"}`;
     }
     function de() {
-      const F = P.value, D = p.value;
-      if (!F || !D) return !1;
-      const R = F.validateAll();
-      if (O(F, D), !R) {
-        const N = we(F);
-        f("validate-error", N), fe(N.firstErrorKey);
-      }
-      return R;
-    }
-    function me() {
-      return P.value ? P.value.collectFormData({ skipVerify: !0 }) : {};
-    }
-    function Se(F, D, R) {
       var N;
-      (N = P.value) == null || N.setControlData(F, D, R);
+      const F = R.value, E = p.value;
+      if (!F || !E) return !1;
+      let D = F.validateAll();
+      for (const B of k.value)
+        for (const Y of B.items || []) {
+          const X = F.fields[Y.key];
+          if (!(!X || X.visible === !1) && Y.type === "agreement" && !X.errMsg && (typeof X.required == "boolean" ? X.required : Y.required === !0 || Array.isArray(Y.rules) && Y.rules.some((ve) => ve.type === "required")) && !Ae(X.value)) {
+            const ve = Array.isArray(Y.rules) ? (N = Y.rules.find((Ve) => Ve.type === "required")) == null ? void 0 : N.message : "";
+            X.errMsg = String(ve || Ie(Y.label || "")), D = !1;
+          }
+        }
+      if (M(F, E), !D) {
+        const B = xe(F);
+        f("validate-error", B), me(B.firstErrorKey);
+      }
+      return D;
     }
-    async function xe(F) {
-      const D = p.value;
-      if (D) {
+    function pe() {
+      return R.value ? R.value.collectFormData({ skipVerify: !0 }) : {};
+    }
+    function Me(F, E, D) {
+      var N;
+      (N = R.value) == null || N.setControlData(F, E, D);
+    }
+    async function Oe(F) {
+      const E = p.value;
+      if (E) {
         if (F !== void 0) {
-          const R = w(D);
+          const D = w(E);
           _ && (_(), _ = null);
-          const N = new he(R, r.storageAdapter || I());
-          P.value = N;
-          const H = () => {
-            O(N, R), f("change", {
+          const N = new ye(D, r.storageAdapter || I());
+          R.value = N;
+          const B = () => {
+            M(N, D), f("change", {
               values: N.collectFormData({ skipVerify: !0 }),
               fields: { ...u }
             });
           };
-          await N.init({ ...F }), N.on("afterChange", H), _ = () => N.off("afterChange", H), O(N, R), d.value = !0;
+          await N.init({ ...F }), N.on("afterChange", B), _ = () => N.off("afterChange", B), M(N, D), v.value = !0;
           return;
         }
-        await S(D);
+        await S(E);
       }
     }
-    function pe() {
-      r.submitting || c.value || de() && f("submit", me());
+    function he() {
+      r.submitting || c.value || de() && f("submit", pe());
     }
     return n({
       validate: de,
-      getValues: me,
-      setValue: Se,
-      reset: xe,
-      getCore: () => P.value
-    }), (F, D) => {
-      var R;
+      getValues: pe,
+      setValue: Me,
+      reset: Oe,
+      getCore: () => R.value
+    }), (F, E) => {
+      var D;
       return s(), i("div", {
         ref_key: "rootEl",
         ref: L,
@@ -2809,26 +2825,26 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
         "data-modern-skin": h.value,
         style: re({ ...T.value, maxWidth: t.maxWidth })
       }, [
-        (R = p.value) != null && R.title ? (s(), i("div", Ya, [
+        (D = p.value) != null && D.title ? (s(), i("div", Wa, [
           l(
             "div",
-            qa,
+            Ja,
             $(p.value.title),
             1
             /* TEXT */
           ),
           p.value.description ? (s(), i(
             "div",
-            za,
+            Xa,
             $(p.value.description),
             1
             /* TEXT */
           )) : x("v-if", !0)
         ])) : x("v-if", !0),
-        d.value && B.value && B.value.total > 0 ? (s(), i("div", Ga, [
-          l("div", Wa, [
-            v.value ? (s(), i("span", Ja, [
-              D[3] || (D[3] = X(
+        v.value && K.value && K.value.total > 0 ? (s(), i("div", Qa, [
+          l("div", Za, [
+            d.value ? (s(), i("span", en, [
+              E[3] || (E[3] = Q(
                 " Progress ",
                 -1
                 /* CACHED */
@@ -2836,17 +2852,17 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
               l(
                 "strong",
                 null,
-                $(B.value.percent) + "%",
+                $(K.value.percent) + "%",
                 1
                 /* TEXT */
               ),
-              X(
-                " (Required " + $(B.value.requiredFilled) + "/" + $(B.value.requiredTotal) + ") ",
+              Q(
+                " (Required " + $(K.value.requiredFilled) + "/" + $(K.value.requiredTotal) + ") ",
                 1
                 /* TEXT */
               )
-            ])) : (s(), i("span", Xa, [
-              D[4] || (D[4] = X(
+            ])) : (s(), i("span", tn, [
+              E[4] || (E[4] = Q(
                 " 填写进度 ",
                 -1
                 /* CACHED */
@@ -2854,35 +2870,35 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
               l(
                 "strong",
                 null,
-                $(B.value.percent) + "%",
+                $(K.value.percent) + "%",
                 1
                 /* TEXT */
               ),
-              X(
-                "（必填 " + $(B.value.requiredFilled) + "/" + $(B.value.requiredTotal) + "） ",
+              Q(
+                "（必填 " + $(K.value.requiredFilled) + "/" + $(K.value.requiredTotal) + "） ",
                 1
                 /* TEXT */
               )
             ])),
-            B.value.firstMissingRequiredKey ? (s(), i(
+            K.value.firstMissingRequiredKey ? (s(), i(
               "button",
               {
                 key: 2,
                 type: "button",
                 class: "apf-prism-form__jump",
-                onClick: D[0] || (D[0] = (N) => fe(B.value.firstMissingRequiredKey))
+                onClick: E[0] || (E[0] = (N) => me(K.value.firstMissingRequiredKey))
               },
-              $(v.value ? "Next required ›" : "定位未填 ›"),
+              $(d.value ? "Next required ›" : "定位未填 ›"),
               1
               /* TEXT */
             )) : x("v-if", !0)
           ]),
-          l("div", Qa, [
+          l("div", ln, [
             l(
               "div",
               {
                 class: "apf-prism-form__bar-fill",
-                style: re({ width: `${B.value.percent}%` })
+                style: re({ width: `${K.value.percent}%` })
               },
               null,
               4
@@ -2890,39 +2906,39 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
             )
           ])
         ])) : x("v-if", !0),
-        d.value && C.value ? (s(), i("div", Za, [
+        v.value && C.value ? (s(), i("div", an, [
           (s(!0), i(
-            q,
+            z,
             null,
-            W(k.value, (N, H) => (s(), i("button", {
-              key: N.key || H,
+            J(k.value, (N, B) => (s(), i("button", {
+              key: N.key || B,
               type: "button",
-              class: K(["apf-prism-form__step-pill", { "is-active": j.value === H }]),
-              onClick: (J) => V.value = H
-            }, $(H + 1) + ". " + $(N.title || (v.value ? `Step ${H + 1}` : `第${H + 1}步`)), 11, en))),
+              class: q(["apf-prism-form__step-pill", { "is-active": j.value === B }]),
+              onClick: (Y) => V.value = B
+            }, $(B + 1) + ". " + $(N.title || (d.value ? `Step ${B + 1}` : `第${B + 1}步`)), 11, nn))),
             128
             /* KEYED_FRAGMENT */
           ))
         ])) : x("v-if", !0),
-        d.value && P.value ? (s(), ee(Ua, De({
+        v.value && R.value ? (s(), te(za, je({
           key: 3,
-          groups: z.value,
+          groups: G.value,
           fields: u,
-          "form-core": P.value,
+          "form-core": R.value,
           "custom-controls": t.customControls,
           "host-handlers": t.hostHandlers
-        }, ne(A)), {
-          footer: te(() => [
-            C.value ? (s(), i("div", tn, [
+        }, oe(A)), {
+          footer: le(() => [
+            C.value ? (s(), i("div", on, [
               l("button", {
                 type: "button",
                 class: "apf-prism-form__step-btn",
                 disabled: j.value <= 0,
-                onClick: D[1] || (D[1] = (N) => V.value = Math.max(0, j.value - 1))
-              }, $(v.value ? "Previous" : "上一步"), 9, ln),
+                onClick: E[1] || (E[1] = (N) => V.value = Math.max(0, j.value - 1))
+              }, $(d.value ? "Previous" : "上一步"), 9, sn),
               l(
                 "span",
-                an,
+                rn,
                 $(j.value + 1) + " / " + $(k.value.length),
                 1
                 /* TEXT */
@@ -2931,33 +2947,33 @@ const Ia = ["data-label-position", "data-field-key"], Oa = {
                 type: "button",
                 class: "apf-prism-form__step-btn is-primary",
                 disabled: j.value >= k.value.length - 1,
-                onClick: D[2] || (D[2] = (N) => V.value = Math.min(k.value.length - 1, j.value + 1))
-              }, $(v.value ? "Next" : "下一步"), 9, nn)
+                onClick: E[2] || (E[2] = (N) => V.value = Math.min(k.value.length - 1, j.value + 1))
+              }, $(d.value ? "Next" : "下一步"), 9, cn)
             ])) : x("v-if", !0),
-            ye(F.$slots, "footer", {
-              submit: pe,
+            be(F.$slots, "footer", {
+              submit: he,
               validate: de,
               submitting: t.submitting
             }, () => [
-              t.showSubmit && !c.value ? (s(), i("div", on, [
+              t.showSubmit && !c.value ? (s(), i("div", un, [
                 l("button", {
                   type: "button",
                   class: "apf-prism-form__submit",
                   disabled: t.submitting,
-                  onClick: pe
-                }, $(t.submitting ? v.value ? "Submitting…" : "提交中…" : Te.value), 9, sn)
+                  onClick: he
+                }, $(t.submitting ? d.value ? "Submitting…" : "提交中…" : Se.value), 9, dn)
               ])) : x("v-if", !0)
             ], !0)
           ]),
           _: 3
           /* FORWARDED */
         }, 16, ["groups", "fields", "form-core", "custom-controls", "host-handlers"])) : x("v-if", !0)
-      ], 12, Ha);
+      ], 12, Ga);
     };
   }
-}), mn = /* @__PURE__ */ Y(rn, [["__scopeId", "data-v-0355ca79"]]);
-function pn(t, n, e) {
-  const r = _e(t, void 0, e), f = ke({
+}), yn = /* @__PURE__ */ H(vn, [["__scopeId", "data-v-7cc6ff7e"]]);
+function kn(t, n, e) {
+  const r = $e(t, void 0, e), f = _e({
     groups: r.groups,
     fields: {}
   });
@@ -2978,18 +2994,18 @@ function pn(t, n, e) {
   function h() {
     n.off("afterChange", m);
   }
-  Re() && be(h), p();
+  Be() && Ce(h), p();
   const g = {};
   for (const a of Object.keys(n.fields))
     g[a] = n.fields[a];
   return r.update(g), f.groups = r.groups, { groups: f.groups, fields: f.fields, formCore: n, destroy: h };
 }
 export {
-  La as FormGroup,
-  $e as FormItem,
-  Ua as FormRender,
-  mn as PrismForm,
-  yn as createFetchHostHandlers,
-  bn as setTaskHandlers,
-  pn as useFormRender
+  qa as FormGroup,
+  we as FormItem,
+  za as FormRender,
+  yn as PrismForm,
+  Cn as createFetchHostHandlers,
+  Tn as setTaskHandlers,
+  kn as useFormRender
 };

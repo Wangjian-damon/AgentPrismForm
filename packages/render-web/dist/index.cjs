@@ -203,6 +203,7 @@ var ZH_MESSAGES = {
   extensionCustomHint: "\u5BBF\u4E3B\u63D2\u69FD \xB7 \u7531\u4E1A\u52A1\u6CE8\u518C\u8868\u6E32\u67D3",
   extensionDefaultHint: "\u5BBF\u4E3B\u6269\u5C55\u58F3 \xB7 \u6682\u4E0D\u652F\u6301\u76F4\u63A5\u7F16\u8F91",
   extensionLaunchedNote: (label, taskType) => `\u5DF2\u89E6\u53D1\u5916\u8DF3\u4EFB\u52A1\uFF1A${label}\uFF08${taskType}\uFF09`,
+  valRequired: "\u5B57\u6BB5\u4E0D\u80FD\u4E3A\u7A7A",
   valIdcardFormat: "\u8BF7\u8F93\u516518\u4F4D\u6709\u6548\u8EAB\u4EFD\u8BC1\u53F7",
   valIdcardBirthInvalid: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u683C\u5F0F\u5F02\u5E38",
   valIdcardBirthNonexistent: "\u8EAB\u4EFD\u8BC1\u51FA\u751F\u65E5\u671F\u4E0D\u5B58\u5728\uFF0C\u8BF7\u6838\u5BF9",
@@ -231,7 +232,7 @@ var EN_MESSAGES = {
   submitting: "Submitting\u2026",
   trustBarText: "Encrypted transmission \xB7 Used solely for this submission",
   defaultGroupTitle: "Section",
-  groupErrorBadge: (c) => `${c} to fix`,
+  groupErrorBadge: (c) => c === 1 ? "1 issue" : `${c} issues`,
   emptyGroupText: "No fields in this section",
   reviewEmpty: "Not provided",
   reviewReveal: "Show",
@@ -245,9 +246,9 @@ var EN_MESSAGES = {
   imageUploadedCount: (n) => `${n} image${n === 1 ? "" : "s"} uploaded`,
   fileUploadedCount: (n) => `${n} file${n === 1 ? "" : "s"} uploaded`,
   selectPlaceholder: "Select",
-  inputPlaceholder: (label) => label ? `Enter ${label}` : "Enter value",
-  selectPlaceholderWithLabel: (label) => label ? `Select ${label}` : "Select",
-  searchPlaceholder: (label) => label ? `Search ${label}` : "Search\u2026",
+  inputPlaceholder: (label) => label && !/[\u4e00-\u9fff]/.test(label) ? `Enter ${label}` : "Enter value",
+  selectPlaceholderWithLabel: (label) => label && !/[\u4e00-\u9fff]/.test(label) ? `Select ${label}` : "Select",
+  searchPlaceholder: (label) => label && !/[\u4e00-\u9fff]/.test(label) ? `Search ${label}` : "Search\u2026",
   searching: "Searching\u2026",
   confirm: "Confirm",
   cancel: "Cancel",
@@ -311,6 +312,7 @@ var EN_MESSAGES = {
   extensionCustomHint: "Host slot \xB7 Rendered via customControls",
   extensionDefaultHint: "Host extension \xB7 Direct editing unavailable",
   extensionLaunchedNote: (label, taskType) => `Launched task: ${label} (${taskType})`,
+  valRequired: "This field is required",
   valIdcardFormat: "Please enter a valid 18-digit ID number",
   valIdcardBirthInvalid: "Invalid birth date in ID number",
   valIdcardBirthNonexistent: "Birth date in ID number does not exist",
@@ -4020,11 +4022,12 @@ function FormItem({
   const CustomControl = resolveWebCustomControl(customControls, item);
   const Control = taskMeta ? COMPONENT_REGISTRY.ExtensionControl : COMPONENT_REGISTRY[resolveWebControlName(item.type)];
   const algoCheck = runWebAlgorithmCheck(item, field?.value, locale);
-  const effectiveErrMsg = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || "" : "");
+  const rawFieldErr = field?.errMsg || (!algoCheck.valid ? algoCheck.reason || "" : "");
+  const effectiveErrMsg = locale === "en-US" && rawFieldErr === "\u5B57\u6BB5\u4E0D\u80FD\u4E3A\u7A7A" ? msg.valRequired : rawFieldErr;
   const hasError = !!effectiveErrMsg;
   const isDisabled = !!(field && field.disabled) || !!item.disabled;
   const isRequired = typeof field?.required === "boolean" ? field.required : Boolean(item.required);
-  const isVisible = field?.visible !== false && item.visible !== false;
+  const isVisible = typeof field?.visible === "boolean" ? field.visible : item.visible !== false;
   const hideLabel = ALWAYS_HIDE_LABEL_TYPES.has(item.type) || !item.label;
   const themePos = themeLabelPosition ?? readThemeLabelPosition();
   const defaultFallback = themePos === "top" ? "top" : AUTO_TOP_WHEN_DEFAULT_LEFT.has(item.type) ? "top" : themePos ?? "left";
@@ -4332,7 +4335,8 @@ function computeWebFormProgress(groups, fields) {
   for (const g of groups || []) {
     for (const item of g.items || []) {
       const f = fields?.[item.key];
-      if (f && f.visible === false) continue;
+      const isVis = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
+      if (!isVis) continue;
       total += 1;
       const ok = isWebFieldFilled(f?.value);
       if (ok) filled += 1;
@@ -4378,7 +4382,7 @@ function FormGroup({
   const [collapsed, setCollapsed] = (0, import_react19.useState)(false);
   const visibleItems = items.filter((item) => {
     const f = fields[item.key];
-    return f?.visible !== false && item.visible !== false;
+    return typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
   });
   const filledCount = visibleItems.filter((it) => isWebFieldFilled(fields[it.key]?.value)).length;
   const errorCount = visibleItems.filter((it) => Boolean(fields[it.key]?.errMsg)).length;
@@ -4388,6 +4392,7 @@ function FormGroup({
   (0, import_react19.useEffect)(() => {
     if (!collapsible && collapsed) setCollapsed(false);
   }, [collapsible, collapsed]);
+  if (!onSelect && visibleItems.length === 0) return null;
   return /* @__PURE__ */ (0, import_jsx_runtime16.jsxs)(
     "div",
     {
@@ -4622,14 +4627,13 @@ function FormRender({
           "div",
           {
             "data-testid": "form-title-header",
-            "data-title-layout": effectiveLabelPosition === "top" ? "vertical" : "horizontal",
+            "data-title-layout": "vertical",
             style: {
               padding: "16px 16px 4px",
               display: "flex",
-              flexDirection: effectiveLabelPosition === "top" ? "column" : "row",
-              alignItems: effectiveLabelPosition === "top" ? "flex-start" : "baseline",
-              justifyContent: "space-between",
-              gap: effectiveLabelPosition === "top" ? 4 : 12
+              flexDirection: "column",
+              alignItems: "flex-start",
+              gap: 4
             },
             children: [
               /* @__PURE__ */ (0, import_jsx_runtime17.jsx)(
@@ -5008,7 +5012,24 @@ var PrismForm = (0, import_react21.forwardRef)(function PrismForm2({
   const validate = (0, import_react21.useCallback)(() => {
     const c = coreRef.current;
     if (!c) return false;
-    const ok = c.validateAll();
+    let ok = c.validateAll();
+    for (const grp of resolvedSchema?.groups || []) {
+      for (const item of grp.items || []) {
+        const f = c.fields[item.key];
+        if (!f || f.visible === false) continue;
+        if (item.type === "agreement" && !f.errMsg) {
+          const req = typeof f.required === "boolean" ? f.required : item.required === true || Array.isArray(item.rules) && item.rules.some((r) => r.type === "required");
+          const checked = f.value === true || f.value === "1" || f.value === 1 || f.value === "true";
+          if (req && !checked) {
+            const ruleMsg = Array.isArray(item.rules) ? item.rules.find((r) => r.type === "required")?.message : "";
+            const clean = String(item.label || "").trim();
+            const fallback = effectiveLocale === "en-US" ? clean && /^(I have read|I agree|Agree)/i.test(clean) ? `Please accept "${clean}"` : `Please read and accept ${clean || "the agreement"}` : clean && /^(我已|已)?阅读并同意/.test(clean) ? `\u8BF7\u5148\u52FE\u9009\u300C${clean}\u300D` : `\u8BF7\u5148\u9605\u8BFB\u5E76\u540C\u610F${clean || "\u76F8\u5173\u534F\u8BAE"}`;
+            f.errMsg = String(ruleMsg || fallback);
+            ok = false;
+          }
+        }
+      }
+    }
     syncFromCore(c, false);
     if (!ok) {
       const errInfo = collectErrors(c);
@@ -5016,7 +5037,7 @@ var PrismForm = (0, import_react21.forwardRef)(function PrismForm2({
       scrollToError(errInfo.firstErrorKey);
     }
     return ok;
-  }, [collectErrors, onValidateError, scrollToError, syncFromCore]);
+  }, [collectErrors, effectiveLocale, onValidateError, resolvedSchema, scrollToError, syncFromCore]);
   const getValues = (0, import_react21.useCallback)(() => {
     return coreRef.current ? coreRef.current.collectFormData({ skipVerify: true }) : {};
   }, []);

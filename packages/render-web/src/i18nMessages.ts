@@ -113,6 +113,7 @@ export interface WebUiMessages {
   extensionDefaultHint: string
   extensionLaunchedNote: (label: string, taskType: string) => string
   // Algorithmic Validators
+  valRequired: string
   valIdcardFormat: string
   valIdcardBirthInvalid: string
   valIdcardBirthNonexistent: string
@@ -222,6 +223,7 @@ const ZH_MESSAGES: WebUiMessages = {
   extensionCustomHint: '宿主插槽 · 由业务注册表渲染',
   extensionDefaultHint: '宿主扩展壳 · 暂不支持直接编辑',
   extensionLaunchedNote: (label, taskType) => `已触发外跳任务：${label}（${taskType}）`,
+  valRequired: '字段不能为空',
   valIdcardFormat: '请输入18位有效身份证号',
   valIdcardBirthInvalid: '身份证出生日期格式异常',
   valIdcardBirthNonexistent: '身份证出生日期不存在，请核对',
@@ -251,7 +253,7 @@ const EN_MESSAGES: WebUiMessages = {
   submitting: 'Submitting…',
   trustBarText: 'Encrypted transmission · Used solely for this submission',
   defaultGroupTitle: 'Section',
-  groupErrorBadge: (c) => `${c} to fix`,
+  groupErrorBadge: (c) => (c === 1 ? '1 issue' : `${c} issues`),
   emptyGroupText: 'No fields in this section',
   reviewEmpty: 'Not provided',
   reviewReveal: 'Show',
@@ -265,9 +267,9 @@ const EN_MESSAGES: WebUiMessages = {
   imageUploadedCount: (n) => `${n} image${n === 1 ? '' : 's'} uploaded`,
   fileUploadedCount: (n) => `${n} file${n === 1 ? '' : 's'} uploaded`,
   selectPlaceholder: 'Select',
-  inputPlaceholder: (label) => (label ? `Enter ${label}` : 'Enter value'),
-  selectPlaceholderWithLabel: (label) => (label ? `Select ${label}` : 'Select'),
-  searchPlaceholder: (label) => (label ? `Search ${label}` : 'Search…'),
+  inputPlaceholder: (label) => (label && !/[\u4e00-\u9fff]/.test(label) ? `Enter ${label}` : 'Enter value'),
+  selectPlaceholderWithLabel: (label) => (label && !/[\u4e00-\u9fff]/.test(label) ? `Select ${label}` : 'Select'),
+  searchPlaceholder: (label) => (label && !/[\u4e00-\u9fff]/.test(label) ? `Search ${label}` : 'Search…'),
   searching: 'Searching…',
   confirm: 'Confirm',
   cancel: 'Cancel',
@@ -331,6 +333,7 @@ const EN_MESSAGES: WebUiMessages = {
   extensionCustomHint: 'Host slot · Rendered via customControls',
   extensionDefaultHint: 'Host extension · Direct editing unavailable',
   extensionLaunchedNote: (label, taskType) => `Launched task: ${label} (${taskType})`,
+  valRequired: 'This field is required',
   valIdcardFormat: 'Please enter a valid 18-digit ID number',
   valIdcardBirthInvalid: 'Invalid birth date in ID number',
   valIdcardBirthNonexistent: 'Birth date in ID number does not exist',

@@ -1,4 +1,4 @@
-# AgentPrismForm v1.3.0 开源首发工具包
+# AgentPrismForm v1.3.1 开源首发工具包
 
 > **语言**：[English](./LAUNCH_KIT.md) | **简体中文**
 
@@ -6,7 +6,7 @@
 - **GitHub 公开仓库**：https://github.com/Wangjian-damon/AgentPrismForm
 - **在线双语展台（中文）**：https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh
 - **在线双语展台（English）**：https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
-- **Release v1.3.0**：https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v1.3.0
+- **Release v1.3.1**：https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v1.3.1
 
 ---
 

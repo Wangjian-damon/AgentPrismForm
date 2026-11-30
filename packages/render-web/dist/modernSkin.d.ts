@@ -34,6 +34,7 @@ export interface WebFormProgress {
 export declare function computeWebFormProgress(groups: Array<{
     items?: Array<{
         key: string;
+        visible?: boolean;
         required?: boolean;
         rules?: Array<{
             type?: string;

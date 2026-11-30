@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render-vue",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "One-package Vue 3 renderer & <PrismForm> facade for FormSchema (includes core, render, Modern UI, EN/ZH i18n & createFetchHostHandlers)",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
@@ -31,10 +31,10 @@
     "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
   },
   "dependencies": {
-    "@agentprismform/core": "^1.3.0",
-    "@agentprismform/render": "^1.3.0",
-    "@agentprismform/render-task": "^1.3.0",
-    "@agentprismform/render-ui": "^1.3.0"
+    "@agentprismform/core": "^1.3.1",
+    "@agentprismform/render": "^1.3.1",
+    "@agentprismform/render-task": "^1.3.1",
+    "@agentprismform/render-ui": "^1.3.1"
   },
   "peerDependencies": {
     "vue": "^3.3.0"

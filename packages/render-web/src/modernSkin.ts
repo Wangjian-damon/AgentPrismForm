@@ -163,7 +163,7 @@ export interface WebFormProgress {
 }
 
 export function computeWebFormProgress(
-  groups: Array<{ items?: Array<{ key: string; required?: boolean; rules?: Array<{ type?: string }> }> }>,
+  groups: Array<{ items?: Array<{ key: string; visible?: boolean; required?: boolean; rules?: Array<{ type?: string }> }> }>,
   fields: Record<string, { value?: unknown; visible?: boolean } | undefined>,
 ): WebFormProgress {
   let total = 0
@@ -175,7 +175,8 @@ export function computeWebFormProgress(
   for (const g of groups || []) {
     for (const item of g.items || []) {
       const f = fields?.[item.key]
-      if (f && f.visible === false) continue
+      const isVis = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false
+      if (!isVis) continue
       total += 1
       const ok = isWebFieldFilled(f?.value)
       if (ok) filled += 1
