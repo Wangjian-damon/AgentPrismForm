@@ -112,7 +112,8 @@ node REPO/packages/form-authoring/scripts/form-skill.cjs catalog
    - 通过 `hub-query --form-key <key> --schema form.json [--channel web] [--where '{"ticket_tier":"vip"}']`（MCP: `form_hub_query`）直接对收件箱记录做筛选、按渠道/日期/枚举选项/数值字段做分类汇总；
    - 通过 `hub-export-csv --form-key <key> --schema form.json --out report.csv`（MCP: `form_hub_export_csv`）一键导出 UTF-8 BOM 中文表头 CSV（默认 PII 脱敏并防公式注入，Excel 直接打开不乱码）；
    - 通过 `hub-webhook --schema form.json --data raw.json --url https://... [--secret ...] [--payload-mode mapped] [--dry-run true]`（MCP: `form_hub_webhook`）按 `Idempotency-Key` + `X-PrismForm-Signature`（HMAC-SHA256）回传企业接口（默认 `dryRun=true`，仅在用户明确授权目标 URL 时执行真实投递）。
-8. **双轨最终交付导出**：
-   - 推荐：`release-export --schema form.json --theme theme.json [--mapping map.json] --out-dir dist/release`（MCP: `form_release_export`），一次输出 `form.schema.json`、`theme.config.json`、`form.bundle.json`（移动端合一包）、`data-contract.json`、`types.d.ts`、`final.html` 与 `manifest.json`；
-   - 轻量导出：`schema-export --schema form.json --out dist/form.schema.json --theme theme.json --theme-out dist/theme.config.json`。
+8. **双轨最终交付与一键落入宿主工程（最后一公里）**：
+   - **直接注入到用户的 Vue 3 / React 18 / 微信小程序 / Headless 工程（推荐）**：当用户要把做好的表单集成进当前业务项目时，直接调用 `scaffold-host --schema form.json --theme theme.json --platform vue3|react18|miniapp|headless --out-dir ./src/forms/<name>`（MCP: `form_scaffold_host`），一次生成 `form.bundle.json`、`types.d.ts`、已接好 `FormCore` / 单字段失焦校验 / `hostHandlers` / `customControls` 的可运行页面组件与 `INTEGRATION.md` 安装命令；
+   - **双轨归档包导出**：`release-export --schema form.json --theme theme.json [--mapping map.json] --out-dir dist/release`（MCP: `form_release_export`），一次输出 `form.schema.json`、`theme.config.json`、`form.bundle.json`、`data-contract.json`、`types.d.ts`、`final.html` 与 `manifest.json`；
+   - **轻量导出**：`schema-export --schema form.json --out dist/form.schema.json --theme theme.json --theme-out dist/theme.config.json`。
 9. **MCP 宿主一键接入**：能力包同级内置 `bin/form-agent-mcp.cjs`（标准 stdio MCP Server）与 `bin/install-host.cjs`（支持 `--host antigravity|deepseek-harness|claude|cursor|all` 一键安装 Skill 并生成 MCP 配置）。

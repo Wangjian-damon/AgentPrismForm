@@ -14,9 +14,13 @@ Resolution priority (identical in Vue 3 & React 18):
 Your custom widget automatically inherits single-field blur validation, BFS conditional relations, Review Mode, progress tracking, and submit error auto-scroll.
 
 ## Option B — 100% Headless Custom Renderer (Ant Design / Element Plus / Shadcn / Tailwind / Vant)
-Install only the two zero-dependency headless packages:
+Install only the two zero-dependency prebuilt headless packages:
 
 ```bash
+# From local AgentPrismForm clone (works immediately)
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+
+# Or from npm (once published)
 npm install @agentprismform/core @agentprismform/render
 ```
 

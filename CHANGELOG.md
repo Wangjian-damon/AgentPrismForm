@@ -2,6 +2,14 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v1.2.0 (2026-11-30)
+
+### Added & Fixed (Last-Mile Host Integration)
+- **Precompiled `dist/` Across All Renderers**: `@agentprismform/render-ui`, `@agentprismform/render-vue`, and `@agentprismform/render-web` now ship prebuilt ESM (`dist/index.mjs`), CJS (`dist/index.cjs`), TypeScript declarations (`dist/index.d.ts`), standalone CSS (`./style.css`), proper `exports` maps, and `publishConfig`.
+- **20th MCP Tool — `form_scaffold_host` / `scaffold-host` CLI**: Drop a ready-to-mount form component + `form.bundle.json` + `types.d.ts` + `INTEGRATION.md` directly into your Vue 3, React 18, WeChat Miniapp, or Headless BYO-UI project right after editing in your AI Agent.
+- **Zero-Broken-Import Hygiene Gate**: Fixed missing `resolve-control.ts` & brand-neutral `sampleData.ts` in `render-ui`, removed internal TDesign-only contract files, and added automated `auditRelativeImports` validation into `auditOssRelease`.
+- **Automated npm Publishing Workflow & Zero-404 Install Guides**: Added `.github/workflows/publish-npm.yml` plus immediate local-clone installation paths that work before npm publication.
+
 ## v1.1.0 (2026-11-30)
 
 ### Added

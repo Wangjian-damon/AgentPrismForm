@@ -4,6 +4,12 @@
   "description": "Framework-agnostic schema-driven dynamic form engine (state, validation, BFS relations, AI questionnaire)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "dist",
     "src"

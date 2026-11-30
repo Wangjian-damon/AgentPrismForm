@@ -37,7 +37,11 @@ jobs:
           test -s "$TMP/out.csv"
           node "$CLI" release-export --schema packages/templates/schemas/event-registration.schema.json --theme packages/templates/schemas/event-registration.theme.json --out-dir "$TMP/release" > /dev/null
           test -s "$TMP/release/form.schema.json" && test -s "$TMP/release/form.bundle.json" && test -s "$TMP/release/final.html" && test -s "$TMP/release/manifest.json"
+          for plat in vue3 react18 miniapp headless; do
+            node "$CLI" scaffold-host --schema packages/templates/schemas/event-registration.en.schema.json --theme packages/templates/schemas/event-registration.en.theme.json --platform "$plat" --out-dir "$TMP/host-$plat" > /dev/null
+            test -s "$TMP/host-$plat/form.bundle.json" && test -s "$TMP/host-$plat/types.d.ts" && test -s "$TMP/host-$plat/INTEGRATION.md"
+          done
 
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_release_export"
-          node -e "const fs = require('node:fs'); const t = require('./packages/templates'); const c = require('./packages/core'); const rt = require('./packages/render-task'); if (t.listIndustryTemplates().length < 5 || !c.FormCore || !rt || !fs.existsSync('./packages/render/dist/index.js') || !fs.existsSync('./packages/render/dist/index.d.ts')) process.exit(1);"
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_scaffold_host"
+          node -e "const fs = require('node:fs'); const t = require('./packages/templates'); const c = require('./packages/core'); const rt = require('./packages/render-task'); const reqFiles = ['./packages/render/dist/index.js','./packages/render/dist/index.d.ts','./packages/render-web/dist/index.mjs','./packages/render-web/dist/index.cjs','./packages/render-web/dist/index.d.ts','./packages/render-ui/dist/index.mjs','./packages/render-ui/dist/index.cjs','./packages/render-ui/dist/style.css','./packages/render-ui/dist/index.d.ts','./packages/render-vue/dist/index.mjs','./packages/render-vue/dist/index.cjs','./packages/render-vue/dist/style.css','./packages/render-vue/dist/index.d.ts']; if (t.listIndustryTemplates().length < 5 || !c.FormCore || !rt || reqFiles.some((f) => !fs.existsSync(f))) process.exit(1);"
           node --check examples/self-host-node-docker/server.mjs

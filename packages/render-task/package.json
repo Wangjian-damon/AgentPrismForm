@@ -4,6 +4,12 @@
   "description": "Platform-agnostic external task routing contract (signature, map picker, verification, custom tasks)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "dist",
     "src"

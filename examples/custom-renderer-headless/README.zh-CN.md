@@ -14,9 +14,13 @@ Vue 3 与 React 18 统一遵循相同匹配优先级：
 接入后依然自动享有单字段失焦校验、BFS 条件显隐联动、进度定位与统一提交聚焦报错。
 
 ## 档位 B — 100% 无头自绘 UI（接入 Ant Design / Element Plus / Vant / Shadcn / Tailwind）
-只需安装两个零 UI 依赖的无头内核包：
+只需安装两个零 UI 依赖的预编译无头内核包：
 
 ```bash
+# 从本地克隆直接安装（当下立即可用）
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+
+# 或从 npm 官方源安装（发布后可用）
 npm install @agentprismform/core @agentprismform/render
 ```
 

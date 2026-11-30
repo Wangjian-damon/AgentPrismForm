@@ -1,6 +1,6 @@
 # AgentPrismForm
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 19](https://img.shields.io/badge/MCP_Tools-19-6366f1.svg) ![i18n: EN / 中文](https://img.shields.io/badge/i18n-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![Platforms: Vue 3 · React 18 · Miniapp](https://img.shields.io/badge/Platforms-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![i18n: EN / 中文](https://img.shields.io/badge/i18n-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![Platforms: Vue 3 · React 18 · Miniapp](https://img.shields.io/badge/Platforms-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
 > **Symbiotic with AI Agents · Zero-Canvas · Write Once, Refract Everywhere.**  
@@ -12,7 +12,7 @@
 |:---:|:---:|
 | <img src="./docs/assets/preview-live-sse-en.png" alt="AgentPrismForm Draft SSE Preview (English)" width="360" /> | <img src="./docs/assets/preview-final-mode-en.png" alt="AgentPrismForm Final Deliverable (English)" width="360" /> |
 
-**AgentPrismForm** is not another drag-and-drop low-code form builder. It is designed to **coexist symbiotically with AI Agents** (Antigravity, DeepSeek-Harness, Claude Code, Cursor): you describe what you need in your Agent session, the Agent runs a lightweight clarification round (including backend `data key` style and language), deterministically authors & self-tests a single `FormSchema` via **19 zero-dep MCP tools / CLI**, derives a full **Data Contract** (JSON Schema + TypeScript DTO + Field Dictionary + declarative `OutputMapping`), refracts it live across **Vue 3 Modern H5**, **React 18 Web/WebView**, **Native WeChat Miniapp**, and **standalone offline HTML** (with built-in `en-US` / `zh-CN` UI switching), and routes submissions via a **Local Data Hub** (JSONL inbox, UTF-8 BOM CSV export, and HMAC-SHA256 signed `WebhookSink`).
+**AgentPrismForm** is not another drag-and-drop low-code form builder. It is designed to **coexist symbiotically with AI Agents** (Antigravity, DeepSeek-Harness, Claude Code, Cursor): you describe what you need in your Agent session, the Agent runs a lightweight clarification round (including backend `data key` style and language), deterministically authors & self-tests a single `FormSchema` via **20 zero-dep MCP tools / CLI**, derives a full **Data Contract** (JSON Schema + TypeScript DTO + Field Dictionary + declarative `OutputMapping`), refracts it live across **Vue 3 Modern H5**, **React 18 Web/WebView**, **Native WeChat Miniapp**, and **standalone offline HTML** (with built-in `en-US` / `zh-CN` UI switching), scaffolds drop-in host pages directly into your repo (`form_scaffold_host`), and routes submissions via a **Local Data Hub** (JSONL inbox, UTF-8 BOM CSV export, and HMAC-SHA256 signed `WebhookSink`).
 
 ## Why AgentPrismForm?
 
@@ -72,6 +72,31 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --schema packages/templates/schemas/event-registration.en.schema.json \
   --theme packages/templates/schemas/event-registration.en.theme.json \
   --out-dir ./event-release
+
+# 4. Drop a ready-to-mount component + form.bundle.json + types.d.ts directly into your Vue 3 / React 18 / Miniapp / Headless app
+node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
+  --schema packages/templates/schemas/event-registration.en.schema.json \
+  --theme packages/templates/schemas/event-registration.en.theme.json \
+  --platform vue3 \
+  --out-dir ./my-app/src/forms/event-registration
+```
+
+### Installing the Prebuilt Renderer Packages in Your Own Project
+
+Every runtime and renderer package (`core`, `render`, `render-task`, `render-ui`, `render-vue`, `render-web`) ships **precompiled ESM/CJS `dist/` + TypeScript `.d.ts` + standalone CSS** right inside this repository:
+
+```bash
+# Option A — Works immediately from a local clone (no npm publish needed)
+git clone https://github.com/Wangjian-damon/AgentPrismForm.git
+# Inside your Vue 3 app:
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-task ../AgentPrismForm/packages/render-ui ../AgentPrismForm/packages/render-vue
+# Inside your React 18 app:
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-web
+# Inside any Headless / BYO-UI app (AntD, Element Plus, Shadcn, Tailwind):
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+
+# Option B — From npm registry (once published via .github/workflows/publish-npm.yml)
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-vue @agentprismform/render-ui
 ```
 
 ## Integration Tiers — Bring Your Own UI (`examples/`)

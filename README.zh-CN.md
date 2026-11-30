@@ -1,6 +1,6 @@
 # AgentPrismForm（与 Agent 共生的跨端表单引擎）
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 19](https://img.shields.io/badge/MCP_Tools-19-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平: Vue 3 · React 18 · 微信小程序](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平: Vue 3 · React 18 · 微信小程序](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
 
 > **语言**：[English](./README.md) | **简体中文**  
 > **不另起低代码拖拉拽炉灶，与 AI Agent 原生共生：自然语言描述 → 串联澄清（含字段键规范与语言） → 确定性生成与无头自测 → 折射至全端渲染与数据中心。**  
@@ -12,7 +12,7 @@
 |:---:|:---:|
 | <img src="./docs/assets/preview-live-sse-zh.png" alt="AgentPrismForm 调试预览态（中文）" width="360" /> | <img src="./docs/assets/preview-final-mode-zh.png" alt="AgentPrismForm 定稿成品态（中文）" width="360" /> |
 
-**AgentPrismForm** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI Agent 时代设计的**框架无关表单内核与三端渲染引擎**：宿主 Agent（Antigravity / DeepSeek-Harness / Claude Code / Cursor）负责理解需求、串联澄清（含后端字段键与语言偏好）并增量追改；本引擎通过零外部依赖的 **19 个 MCP 工具 + CLI + 无头 `FormCore` 自测门禁** 确定性产出 `FormSchema`，自动派生数据契约，一键折射至 **Vue 3 Modern H5 / React 18 WebView / 微信小程序原生 / 零调试栏定稿单文件 HTML**（内置 `zh-CN` / `en-US` 一键切换），并通过本地 **Data Hub**（幂等 JSONL 收件箱、中文表头 CSV 导出与 HMAC-SHA256 签名 `WebhookSink`）完成数据流转。
+**AgentPrismForm** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI Agent 时代设计的**框架无关表单内核与三端渲染引擎**：宿主 Agent（Antigravity / DeepSeek-Harness / Claude Code / Cursor）负责理解需求、串联澄清（含后端字段键与语言偏好）并增量追改；本引擎通过零外部依赖的 **20 个 MCP 工具 + CLI + 无头 `FormCore` 自测门禁** 确定性产出 `FormSchema`，自动派生数据契约，一键折射至 **Vue 3 Modern H5 / React 18 WebView / 微信小程序原生 / 零调试栏定稿单文件 HTML**（内置 `zh-CN` / `en-US` 一键切换），支持 `form_scaffold_host` 直接把可运行页面落入业务工程，并通过本地 **Data Hub**（幂等 JSONL 收件箱、中文表头 CSV 导出与 HMAC-SHA256 签名 `WebhookSink`）完成数据流转。
 
 ## 为什么选择 AgentPrismForm？
 
@@ -72,6 +72,31 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --schema packages/templates/schemas/event-registration.schema.json \
   --theme packages/templates/schemas/event-registration.theme.json \
   --out-dir ./event-release
+
+# 4. 一键落入业务工程（直接生成可挂载 Vue 3 / React 18 / 微信小程序 / Headless 页面 + form.bundle.json + types.d.ts）
+node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
+  --schema packages/templates/schemas/event-registration.schema.json \
+  --theme packages/templates/schemas/event-registration.theme.json \
+  --platform vue3 \
+  --out-dir ./my-app/src/forms/event-registration
+```
+
+### 在你自己的业务工程中安装渲染包（已预编译 `dist/` · 零 404）
+
+所有内核与渲染包（`core` / `render` / `render-task` / `render-ui` / `render-vue` / `render-web`）均已在仓库内附带**预编译好的 ESM/CJS `dist/` + `.d.ts` 类型 + 独立 CSS**：
+
+```bash
+# 方式 A — 本地克隆直接安装（无需等待发布 npm，当下 100% 可用）
+git clone https://github.com/Wangjian-damon/AgentPrismForm.git
+# 在你的 Vue 3 工程中：
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-task ../AgentPrismForm/packages/render-ui ../AgentPrismForm/packages/render-vue
+# 在你的 React 18 工程中：
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-web
+# 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+
+# 方式 B — 从 npm 官方源安装（配置 NPM_TOKEN 触发 .github/workflows/publish-npm.yml 发布后）
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-vue @agentprismform/render-ui
 ```
 
 ## 三档集成梯度与自定义渲染（[`examples/`](./examples/README.zh-CN.md)）

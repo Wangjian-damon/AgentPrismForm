@@ -1,10 +1,23 @@
 {
   "name": "@agentprismform/render-ui",
   "version": "1.0.0",
-  "description": "Zero-dependency Modern Render UI kit for Vue 3 (3 skins, X-keypad, Retina signature, Review Mode, Mod-11/Luhn validators, 24 controls)",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "description": "Zero-dependency Modern Render UI kit for Vue 3 (3 skins, EN/ZH i18n, customControls, X-keypad, Retina signature, Review Mode, Mod-11/Luhn validators, 24 controls)",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css"
+  },
   "files": [
+    "dist",
     "src"
   ],
   "keywords": [

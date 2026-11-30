@@ -16902,6 +16902,522 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         envelope
       };
     }
+    function toPascalComponentName(raw) {
+      const cleaned = String(raw || "PrismForm").replace(/^apf_/i, "").replace(/[^a-zA-Z0-9]+/g, " ").trim();
+      const parts = cleaned ? cleaned.split(/\s+/) : ["Prism"];
+      let name = parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("");
+      if (!/^[A-Z]/.test(name)) name = "Form" + name;
+      if (!name.endsWith("Form")) name += "Form";
+      return name;
+    }
+    function scaffoldHost({
+      schemaPath,
+      themePath,
+      platform,
+      outDir,
+      componentName,
+      keyStyle = "snake_case",
+      packageScope = "@agentprismform"
+    }) {
+      const VALID_PLATFORMS = ["vue3", "react18", "miniapp", "headless"];
+      if (!VALID_PLATFORMS.includes(platform)) {
+        throw Object.assign(
+          new Error(`\u4E0D\u652F\u6301\u7684\u76EE\u6807\u5E73\u53F0\uFF1A${platform}\uFF08\u53EF\u9009\uFF1A${VALID_PLATFORMS.join(", ")}\uFF09`),
+          { code: "INVALID_ARGUMENT" }
+        );
+      }
+      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
+      const rawTheme = themePath ? readJsonFile(themePath, "ThemeConfigJson \u6587\u4EF6") : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
+      const themeConfig = { ...rawTheme, mode: "final" };
+      const style = keyStyle === "camelCase" ? "camelCase" : "snake_case";
+      const contract = deriveDataContract(schema, { keyStyle: style });
+      const compName = componentName ? String(componentName).replace(/[^a-zA-Z0-9]/g, "") || "PrismForm" : toPascalComponentName(schema.storageKey || schema.title);
+      const scope = packageScope.startsWith("@") ? packageScope : `@${packageScope}`;
+      const absDir = path2.resolve(outDir);
+      fs.mkdirSync(absDir, { recursive: true });
+      const bundle = {
+        format: "agentprismform-mobile-bundle/v1",
+        exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        schema,
+        themeConfig
+      };
+      const bundleOut = writeJsonAtomic(path2.join(absDir, "form.bundle.json"), bundle, { overwrite: true });
+      const typesOut = path2.join(absDir, "types.d.ts");
+      fs.writeFileSync(typesOut, contract.typescriptInterface + "\n", "utf8");
+      const files = { bundle: bundleOut, types: typesOut };
+      let packages = [];
+      let entryFile = "";
+      let mountSnippet = "";
+      if (platform === "vue3") {
+        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-vue`, `${scope}/render-ui`];
+        entryFile = path2.join(absDir, `${compName}.vue`);
+        const vueCode = `<script setup lang="ts">
+import { onMounted, onUnmounted, provide, reactive, ref, watch } from 'vue'
+import { FormCore, type FormSchema } from '${scope}/core'
+import { createFormRenderState, type ResolvedFormGroup } from '${scope}/render'
+import { FormRender } from '${scope}/render-vue'
+import {
+  FORM_UI_HOST_HANDLERS_KEY,
+  MODERN_COLLAPSIBLE_KEY,
+  MODERN_CUSTOM_CONTROLS_KEY,
+  MODERN_KEYBOARD_POLICY_KEY,
+  MODERN_LOCALE_KEY,
+  MODERN_SHELL_SKIN_KEY,
+  MODERN_THEME_OVERRIDE_KEY,
+  getModernShellComponents,
+  resolveModernThemeVars,
+  type FormUiHostHandlers,
+  type ModernCustomControlsMap,
+  type ModernKeyboardPolicy,
+  type ModernLocale,
+  type ModernShellSkin,
+} from '${scope}/render-ui'
+import '${scope}/render-ui/style.css'
+import '${scope}/render-vue/style.css'
+import bundle from './form.bundle.json'
+
+const props = withDefaults(
+  defineProps<{
+    hostHandlers?: FormUiHostHandlers | null
+    customControls?: ModernCustomControlsMap
+    locale?: ModernLocale
+    submitText?: string
+  }>(),
+  {
+    hostHandlers: null,
+    customControls: () => ({}),
+    locale: ((bundle.themeConfig as any)?.locale || 'zh-CN') as ModernLocale,
+    submitText: ((bundle.themeConfig as any)?.submitText || '') as string,
+  },
+)
+
+const emit = defineEmits<{
+  (e: 'submit', payload: Record<string, unknown>): void
+}>()
+
+const schema = bundle.schema as unknown as FormSchema
+const themeCfg = (bundle.themeConfig || {}) as Record<string, any>
+const skin = ref<ModernShellSkin>((themeCfg.skin || 'fin-minimal') as ModernShellSkin)
+const localeRef = ref<ModernLocale>(props.locale)
+watch(() => props.locale, (v) => { localeRef.value = v })
+
+const themeVars = resolveModernThemeVars(skin.value, themeCfg.override || null)
+const modernShell = getModernShellComponents()
+
+const fields = reactive<Record<string, any>>({})
+const groups = ref<ResolvedFormGroup[]>([])
+const submitting = ref(false)
+let core: FormCore | null = null
+
+provide(FORM_UI_HOST_HANDLERS_KEY, props.hostHandlers)
+provide(MODERN_SHELL_SKIN_KEY, skin)
+provide(MODERN_THEME_OVERRIDE_KEY, themeCfg.override || null)
+provide(MODERN_COLLAPSIBLE_KEY, themeCfg.formMode === 'collapsible')
+provide(MODERN_KEYBOARD_POLICY_KEY, (themeCfg.keyboardPolicy || 'auto') as ModernKeyboardPolicy)
+provide(MODERN_LOCALE_KEY, localeRef)
+provide(MODERN_CUSTOM_CONTROLS_KEY, props.customControls)
+
+function syncState() {
+  if (!core) return
+  for (const k of Object.keys(fields)) delete fields[k]
+  for (const k of Object.keys(core.fields)) fields[k] = { ...core.fields[k] }
+  groups.value = createFormRenderState(schema, { ...fields }, { excludeTaskAndAgreement: false }).groups
+}
+
+async function onSubmit() {
+  if (!core || submitting.value) return
+  if (!core.validateAll()) {
+    syncState()
+    const firstErr = document.querySelector('[data-has-error="1"]') as HTMLElement | null
+    firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    const input = firstErr?.querySelector('input, textarea, select') as HTMLElement | null
+    input?.focus?.({ preventScroll: true })
+    return
+  }
+  submitting.value = true
+  try {
+    const payload = core.collectFormData({ skipVerify: true })
+    emit('submit', payload)
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(async () => {
+  const mem = new Map<string, any>()
+  core = new FormCore(JSON.parse(JSON.stringify(schema)), {
+    get: (k) => mem.get(k),
+    set: (k, v) => mem.set(k, v),
+    remove: (k) => mem.delete(k),
+  })
+  await core.init({})
+  core.on('afterChange', syncState)
+  syncState()
+})
+
+onUnmounted(() => {
+  core?.off('afterChange', syncState)
+})
+</script>
+
+<template>
+  <div class="apf-host-page" :style="themeVars" style="max-width: 480px; margin: 0 auto; padding-bottom: 72px;">
+    <FormRender
+      v-if="core"
+      :groups="groups"
+      :fields="fields"
+      :formCore="core"
+      :host-handlers="hostHandlers"
+      :custom-controls="customControls"
+      v-bind="modernShell"
+    />
+    <div style="padding: 12px 16px;">
+      <button
+        type="button"
+        :disabled="submitting"
+        style="width: 100%; height: 44px; border: 0; border-radius: 10px; background: var(--fs-brand, #0F52BA); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;"
+        @click="onSubmit"
+      >
+        {{ submitText || (localeRef === 'en-US' ? 'Submit Form' : '\u63D0\u4EA4\u8868\u5355') }}
+      </button>
+    </div>
+  </div>
+</template>
+`;
+        fs.writeFileSync(entryFile, vueCode, "utf8");
+        files.component = entryFile;
+        mountSnippet = `<${compName} :host-handlers="hostHandlers" :custom-controls="{}" @submit="handleSubmit" />`;
+      } else if (platform === "react18") {
+        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-web`];
+        entryFile = path2.join(absDir, `${compName}.tsx`);
+        const reactCode = `import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { FormCore, type FormSchema } from '${scope}/core'
+import {
+  FormRender,
+  type FormWebHostHandlers,
+  type WebCustomControlsMap,
+  type WebModernSkin,
+  type WebRenderControlFn,
+} from '${scope}/render-web'
+import bundle from './form.bundle.json'
+
+export interface ${compName}Props {
+  hostHandlers?: FormWebHostHandlers | null
+  customControls?: WebCustomControlsMap
+  renderControl?: WebRenderControlFn
+  submitText?: string
+  onSubmit: (payload: Record<string, unknown>) => void | Promise<void>
+}
+
+export function ${compName}({
+  hostHandlers = null,
+  customControls,
+  renderControl,
+  submitText,
+  onSubmit,
+}: ${compName}Props) {
+  const schema = bundle.schema as unknown as FormSchema
+  const themeCfg = (bundle.themeConfig || {}) as Record<string, any>
+  const coreRef = useRef<FormCore | null>(null)
+  const [fields, setFields] = useState<Record<string, any>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const syncState = useCallback(() => {
+    const c = coreRef.current
+    if (!c) return
+    const next: Record<string, any> = {}
+    for (const k of Object.keys(c.fields)) next[k] = { ...c.fields[k] }
+    setFields(next)
+  }, [])
+
+  useEffect(() => {
+    const mem = new Map<string, any>()
+    const c = new FormCore(JSON.parse(JSON.stringify(schema)), {
+      get: (k) => mem.get(k),
+      set: (k, v) => mem.set(k, v),
+      remove: (k) => mem.delete(k),
+    })
+    coreRef.current = c
+    c.init({}).then(() => {
+      c.on('afterChange', syncState)
+      syncState()
+    })
+    return () => { c.off('afterChange', syncState) }
+  }, [schema, syncState])
+
+  const handleFieldChange = useCallback(
+    ({ key, value, eventType }: { key: string; value: any; eventType?: string }) => {
+      const c = coreRef.current
+      if (!c) return
+      const hadError = Boolean(c.fields[key]?.errMsg)
+      c.setControlData(key, value, {
+        eventType: eventType === 'inputChange' ? undefined : eventType,
+        ...(eventType === 'inputChange' && !hadError ? { skipVerify: true } : {}),
+      })
+    },
+    [],
+  )
+
+  const handleSubmit = async () => {
+    const c = coreRef.current
+    if (!c || submitting) return
+    if (!c.validateAll()) {
+      syncState()
+      const firstErr = document.querySelector('[data-has-error="1"]') as HTMLElement | null
+      firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const input = firstErr?.querySelector('input, textarea, select') as HTMLElement | null
+      input?.focus?.({ preventScroll: true })
+      return
+    }
+    setSubmitting(true)
+    try {
+      const payload = c.collectFormData({ skipVerify: true })
+      await onSubmit(payload)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const label =
+    submitText ||
+    themeCfg.submitText ||
+    (String(themeCfg.locale || '').startsWith('en') ? 'Submit Form' : '\u63D0\u4EA4\u8868\u5355')
+
+  return (
+    <div style={{ maxWidth: 680, margin: '0 auto', paddingBottom: 48 }}>
+      <FormRender
+        schema={schema}
+        fields={fields}
+        formCore={coreRef.current}
+        skin={(themeCfg.skin || 'fin-minimal') as WebModernSkin}
+        themeOverride={themeCfg.override || null}
+        formMode={themeCfg.formMode || 'flat'}
+        showProgressBar={themeCfg.showProgressBar !== false}
+        hostHandlers={hostHandlers}
+        customControls={customControls}
+        renderControl={renderControl}
+        onFieldChange={handleFieldChange}
+        footer={
+          <div style={{ padding: '12px 16px' }}>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleSubmit}
+              style={{
+                width: '100%',
+                height: 44,
+                border: 0,
+                borderRadius: 10,
+                background: themeCfg.override?.brandColor || '#0F52BA',
+                color: '#fff',
+                fontSize: 15,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {label}
+            </button>
+          </div>
+        }
+      />
+    </div>
+  )
+}
+`;
+        fs.writeFileSync(entryFile, reactCode, "utf8");
+        files.component = entryFile;
+        mountSnippet = `<${compName} hostHandlers={hostHandlers} customControls={{}} onSubmit={handleSubmit} />`;
+      } else if (platform === "headless") {
+        packages = [`${scope}/core`, `${scope}/render`];
+        entryFile = path2.join(absDir, `${compName}.tsx`);
+        const headlessCode = `import React, { useEffect, useRef, useState } from 'react'
+import { FormCore, type FormSchema } from '${scope}/core'
+import { createFormRenderState, type ResolvedFormGroup } from '${scope}/render'
+import bundle from './form.bundle.json'
+
+export interface ${compName}Props {
+  onSubmit: (payload: Record<string, unknown>) => void | Promise<void>
+}
+
+/**
+ * 100% Headless Renderer \u2014 plug in Ant Design, Element Plus, Shadcn/UI, Tailwind, or your own UI kit.
+ */
+export function ${compName}({ onSubmit }: ${compName}Props) {
+  const schema = bundle.schema as unknown as FormSchema
+  const coreRef = useRef<FormCore | null>(null)
+  const [fields, setFields] = useState<Record<string, any>>({})
+  const [groups, setGroups] = useState<ResolvedFormGroup[]>([])
+
+  useEffect(() => {
+    const mem = new Map<string, any>()
+    const c = new FormCore(JSON.parse(JSON.stringify(schema)), {
+      get: (k) => mem.get(k),
+      set: (k, v) => mem.set(k, v),
+      remove: (k) => mem.delete(k),
+    })
+    coreRef.current = c
+    const sync = () => {
+      const next: Record<string, any> = {}
+      for (const k of Object.keys(c.fields)) next[k] = { ...c.fields[k] }
+      setFields(next)
+      setGroups(createFormRenderState(schema, next, { excludeTaskAndAgreement: false }).groups)
+    }
+    c.init({}).then(() => {
+      c.on('afterChange', sync)
+      sync()
+    })
+    return () => { c.off('afterChange', sync) }
+  }, [schema])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const c = coreRef.current
+    if (!c) return
+    if (!c.validateAll()) {
+      const firstErr = document.querySelector('[data-has-error="1"]') as HTMLElement | null
+      firstErr?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    await onSubmit(c.collectFormData({ skipVerify: true }))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      {groups.map((grp) => (
+        <fieldset key={grp.key}>
+          {grp.title && <legend>{grp.title}</legend>}
+          {grp.items.map((item) => {
+            const f = fields[item.key]
+            if (!f || f.visible === false) return null
+            return (
+              <div key={item.key} data-field-key={item.key} data-has-error={f.errMsg ? '1' : undefined}>
+                <label>{item.required ? '* ' : ''}{item.label}</label>
+                <input
+                  value={f.value ?? ''}
+                  disabled={Boolean(f.disabled)}
+                  placeholder={item.placeholder}
+                  onChange={(e) => coreRef.current?.setControlData(item.key, e.target.value, { skipVerify: !f.errMsg })}
+                  onBlur={(e) => coreRef.current?.setControlData(item.key, e.target.value, { eventType: 'inputBlur' })}
+                />
+                {f.errMsg && <p role="alert">{f.errMsg}</p>}
+              </div>
+            )
+          })}
+        </fieldset>
+      ))}
+      <button type="submit">{(bundle.themeConfig as any)?.submitText || 'Submit'}</button>
+    </form>
+  )
+}
+`;
+        fs.writeFileSync(entryFile, headlessCode, "utf8");
+        files.component = entryFile;
+        mountSnippet = `<${compName} onSubmit={handleSubmit} />`;
+      } else {
+        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-miniapp`];
+        const dataFile = path2.join(absDir, "preview-data.js");
+        const jsonFile = path2.join(absDir, "index.json");
+        const wxmlFile = path2.join(absDir, "index.wxml");
+        const jsFile = path2.join(absDir, "index.js");
+        fs.writeFileSync(dataFile, `module.exports = ${JSON.stringify(bundle, null, 2)}
+`, "utf8");
+        fs.writeFileSync(
+          jsonFile,
+          JSON.stringify(
+            {
+              navigationBarTitleText: schema.title || "\u8868\u5355\u586B\u5199",
+              usingComponents: {
+                "form-render": "/components/form-render-lib/form-render/index"
+              }
+            },
+            null,
+            2
+          ) + "\n",
+          "utf8"
+        );
+        fs.writeFileSync(
+          wxmlFile,
+          `<view class="page">
+  <form-render id="prismForm" schema="{{schema}}" modernSkin="{{themeConfig.skin || 'fin-minimal'}}" bind:submit="onFormSubmit" />
+  <button type="primary" loading="{{submitting}}" bindtap="onTapSubmit">{{themeConfig.submitText || '\u63D0\u4EA4\u8868\u5355'}}</button>
+</view>
+`,
+          "utf8"
+        );
+        fs.writeFileSync(
+          jsFile,
+          `const bundle = require('./preview-data.js')
+Page({
+  data: { schema: bundle.schema, themeConfig: bundle.themeConfig || {}, submitting: false },
+  onTapSubmit() {
+    const comp = this.selectComponent('#prismForm')
+    if (comp && typeof comp.submit === 'function') comp.submit()
+  },
+  onFormSubmit(ev) {
+    this.setData({ submitting: true })
+    wx.request({
+      url: (this.data.schema && this.data.schema.submitApi) || 'https://api.example.com/forms/submit',
+      method: 'POST',
+      header: { 'Idempotency-Key': 'wx_' + Date.now() },
+      data: ev.detail,
+      complete: () => this.setData({ submitting: false }),
+    })
+  },
+})
+`,
+          "utf8"
+        );
+        entryFile = jsFile;
+        files.previewData = dataFile;
+        files.pageJson = jsonFile;
+        files.pageWxml = wxmlFile;
+        files.pageJs = jsFile;
+        mountSnippet = `// Register "${path2.basename(absDir)}/index" inside WeChat Miniapp app.json -> "pages"`;
+      }
+      const localInstallCmd = "npm install --install-links " + packages.map((p) => `<path-to-AgentPrismForm>/packages/${p.split("/")[1]}`).join(" ");
+      const npmInstallCmd = `npm install ${packages.join(" ")}`;
+      const integrationDoc = path2.join(absDir, "INTEGRATION.md");
+      fs.writeFileSync(
+        integrationDoc,
+        `# ${compName} Integration Guide / \u63A5\u5165\u6307\u5357
+
+## 1. Install Required Packages / \u5B89\u88C5\u4F9D\u8D56\u5305
+
+**Option A \u2014 From local AgentPrismForm clone (works immediately without npm publish / \u65E0\u9700\u53D1 npm \u7ACB\u5373\u53EF\u7528):**
+\`\`\`bash
+${localInstallCmd}
+\`\`\`
+
+**Option B \u2014 From npm registry (after \`@agentprismform/*\` is published):**
+\`\`\`bash
+${npmInstallCmd}
+\`\`\`
+
+## 2. Mount in Your App / \u5728\u4E1A\u52A1\u9875\u9762\u6302\u8F7D
+
+\`\`\`tsx
+${mountSnippet}
+\`\`\`
+
+## 3. Files Generated / \u751F\u6210\u6587\u4EF6\u6E05\u5355
+- \`form.bundle.json\` \u2014 Finalized FormSchema + locked ThemeConfig
+- \`types.d.ts\` \u2014 TypeScript DTO derived from FormSchema
+- \`${path2.basename(entryFile)}\` \u2014 Ready-to-run ${platform} page/component (supports \`hostHandlers\` & \`customControls\`)
+`,
+        "utf8"
+      );
+      files.integrationGuide = integrationDoc;
+      return {
+        status: "scaffolded",
+        platform,
+        componentName: compName,
+        outDir: absDir,
+        packages,
+        installCommands: { local: localInstallCmd, npm: npmInstallCmd },
+        mountSnippet,
+        files
+      };
+    }
     module2.exports = {
       listSnippetsAndPresets,
       schemaInit,
@@ -16917,6 +17433,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       previewSyncMiniapp,
       schemaExport,
       releaseExport,
+      scaffoldHost,
       schemaContract,
       contractVerify,
       payloadMap,
@@ -17202,6 +17719,23 @@ var TOOLS = [
         retries: { type: "number", default: 2 }
       }
     }
+  },
+  {
+    name: "form_scaffold_host",
+    description: "\u4E00\u952E\u5C06\u5B9A\u7A3F\u8868\u5355\u811A\u624B\u67B6\u6CE8\u5165\u5230\u76EE\u6807\u5BBF\u4E3B\u5DE5\u7A0B\uFF08vue3 / react18 / miniapp / headless\uFF09\uFF0C\u81EA\u52A8\u751F\u6210 form.bundle.json\u3001types.d.ts\u3001\u63A5\u597D FormCore/\u5355\u5B57\u6BB5\u5931\u7126\u6821\u9A8C/hostHandlers/customControls \u7684\u53EF\u76F4\u63A5\u6302\u8F7D\u9875\u9762\u7EC4\u4EF6\u53CA INTEGRATION.md \u5B89\u88C5\u6307\u5F15",
+    inputSchema: {
+      type: "object",
+      required: ["schemaPath", "platform", "outDir"],
+      properties: {
+        schemaPath: { type: "string" },
+        themePath: { type: "string" },
+        platform: { type: "string", enum: ["vue3", "react18", "miniapp", "headless"] },
+        outDir: { type: "string", description: "\u76EE\u6807\u4E1A\u52A1\u5DE5\u7A0B\u5185\u7684\u76EE\u5F55\u8DEF\u5F84\uFF0C\u5982 ./src/forms/event-reg" },
+        componentName: { type: "string", description: "\u53EF\u9009\u7EC4\u4EF6\u540D\uFF08PascalCase\uFF09" },
+        keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
+        packageScope: { type: "string", default: "@agentprismform" }
+      }
+    }
   }
 ];
 async function callTool(name, args = {}) {
@@ -17246,6 +17780,8 @@ async function callTool(name, args = {}) {
       return v2.hubExportCsv({ ...args, dataDir });
     case "form_hub_webhook":
       return await v2.hubWebhook(args);
+    case "form_scaffold_host":
+      return v2.scaffoldHost(args);
     default:
       throw Object.assign(new Error(`\u672A\u77E5 MCP \u5DE5\u5177\uFF1A${name}`), { code: "INVALID_ARGUMENT" });
   }

@@ -1,10 +1,19 @@
 {
   "name": "@agentprismform/render-web",
   "version": "1.0.0",
-  "description": "Zero-dependency React 18 Web & WebView renderer for FormSchema (Modern skins, Review Mode, telemetry, 24 controls, Mod-11/Luhn validators)",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "description": "Zero-dependency React 18 Web & WebView renderer for FormSchema (Modern skins, customControls, Review Mode, telemetry, 24 controls, Mod-11/Luhn validators)",
+  "main": "dist/index.cjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    }
+  },
   "files": [
+    "dist",
     "src"
   ],
   "keywords": [

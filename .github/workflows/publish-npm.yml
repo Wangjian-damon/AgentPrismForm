@@ -1,0 +1,37 @@
+name: Publish Packages to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run npm publish --dry-run without publishing'
+        required: false
+        default: 'true'
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || secrets.NPM_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+      - name: Publish all 9 @agentprismform/* packages in dependency order
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          set -euo pipefail
+          ORDER=(core render-task render render-ui render-vue render-web render-miniapp templates agent-plugin)
+          for pkg in "${ORDER[@]}"; do
+            echo "=== Publishing packages/$pkg ==="
+            if [ "$DRY_RUN" = "true" ]; then
+              npm publish "./packages/$pkg" --access public --dry-run
+            else
+              npm publish "./packages/$pkg" --access public
+            fi
+          done
