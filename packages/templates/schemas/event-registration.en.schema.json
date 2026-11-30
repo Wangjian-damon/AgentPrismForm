@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "title": "Developer Conference Registration",
+  "description": "Register your seat, pick breakout tracks, and toggle conditional invoicing.",
+  "storageKey": "apf_event_registration_en",
+  "apis": [],
+  "groups": [
+    {
+      "key": "attendee_info",
+      "title": "Attendee Details",
+      "items": [
+        {
+          "key": "full_name",
+          "type": "input",
+          "label": "Full Name",
+          "required": true,
+          "placeholder": "Enter your full name",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter your full name"
+            }
+          ]
+        },
+        {
+          "key": "mobile",
+          "type": "phone",
+          "label": "Mobile Number",
+          "required": true,
+          "placeholder": "e.g. +14155550192",
+          "props": {
+            "allowInternational": true
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter a mobile number"
+            },
+            {
+              "type": "regex",
+              "regex": "^(\\+?\\d{7,15}|1[3-9]\\d{9})$",
+              "message": "Please enter a valid mobile number (e.g. +14155550192)"
+            }
+          ]
+        },
+        {
+          "key": "sms_code",
+          "type": "verifyCode",
+          "label": "SMS Code",
+          "required": true,
+          "placeholder": "Enter 6-digit code",
+          "props": {
+            "mobileKey": "mobile",
+            "countTime": 60,
+            "allowInternational": true
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter the verification code"
+            }
+          ]
+        },
+        {
+          "key": "attendee_count",
+          "type": "stepper",
+          "label": "Party Size",
+          "props": {
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "unit": "guests"
+          }
+        }
+      ]
+    },
+    {
+      "key": "session_prefs",
+      "title": "Ticket & Track Preferences",
+      "items": [
+        {
+          "key": "ticket_tier",
+          "type": "radioGroup",
+          "label": "Ticket Tier",
+          "required": true,
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please select a ticket tier"
+            }
+          ],
+          "initOptions": [
+            {
+              "code": "standard",
+              "name": "Standard Pass"
+            },
+            {
+              "code": "vip",
+              "name": "VIP All-Access"
+            },
+            {
+              "code": "student",
+              "name": "Student Pass"
+            }
+          ]
+        },
+        {
+          "key": "tracks",
+          "type": "checkboxGroup",
+          "label": "Breakout Tracks (up to 2)",
+          "props": {
+            "maxSelect": 2
+          },
+          "initOptions": [
+            {
+              "code": "ai_agent",
+              "name": "AI Agent Engineering"
+            },
+            {
+              "code": "cross_platform",
+              "name": "Cross-Platform UI"
+            },
+            {
+              "code": "design_system",
+              "name": "Design Systems"
+            },
+            {
+              "code": "open_source",
+              "name": "Open-Core Strategy"
+            }
+          ]
+        },
+        {
+          "key": "need_invoice",
+          "type": "switch",
+          "label": "Need Tax Invoice",
+          "props": {
+            "activeText": "Required",
+            "inactiveText": "Not needed"
+          },
+          "relations": [
+            {
+              "target": "invoice_title",
+              "effect": "visible",
+              "type": "local",
+              "logic": "Boolean(value)"
+            }
+          ]
+        },
+        {
+          "key": "invoice_title",
+          "type": "input",
+          "label": "Billing Entity",
+          "required": true,
+          "visible": false,
+          "placeholder": "Company or individual billing name",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter your billing entity"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

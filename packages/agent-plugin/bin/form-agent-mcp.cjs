@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// ../../dist/types.js
+// dist/types.js
 var require_types = __commonJS({
-  "../../dist/types.js"(exports2) {
+  "dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// ../../dist/expression/types.js
+// dist/expression/types.js
 var require_types2 = __commonJS({
-  "../../dist/expression/types.js"(exports2) {
+  "dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// ../../dist/expression/safeV1.js
+// dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "../../dist/expression/safeV1.js"(exports2) {
+  "dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = tokenize;
@@ -461,9 +461,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// ../../dist/expression/index.js
+// dist/expression/index.js
 var require_expression = __commonJS({
-  "../../dist/expression/index.js"(exports2) {
+  "dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -621,9 +621,9 @@ var require_expression = __commonJS({
   }
 });
 
-// ../../dist/utils.js
+// dist/utils.js
 var require_utils = __commonJS({
-  "../../dist/utils.js"(exports2) {
+  "dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -722,9 +722,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../dist/validate.js
+// dist/validate.js
 var require_validate = __commonJS({
-  "../../dist/validate.js"(exports2) {
+  "dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -920,9 +920,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../dist/relations.js
+// dist/relations.js
 var require_relations = __commonJS({
-  "../../dist/relations.js"(exports2) {
+  "dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1021,9 +1021,9 @@ var require_relations = __commonJS({
   }
 });
 
-// ../../dist/FormCore.js
+// dist/FormCore.js
 var require_FormCore = __commonJS({
-  "../../dist/FormCore.js"(exports2) {
+  "dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2227,9 +2227,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// ../../dist/fromOldConfig.js
+// dist/fromOldConfig.js
 var require_fromOldConfig = __commonJS({
-  "../../dist/fromOldConfig.js"(exports2) {
+  "dist/fromOldConfig.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.oldConfigToSchema = oldConfigToSchema;
@@ -2856,9 +2856,9 @@ var require_fromOldConfig = __commonJS({
   }
 });
 
-// ../../dist/questionnaire.js
+// dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "../../dist/questionnaire.js"(exports2) {
+  "dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2913,9 +2913,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// ../../dist/authoring/validateFormSchema.js
+// dist/authoring/validateFormSchema.js
 var require_validateFormSchema = __commonJS({
-  "../../dist/authoring/validateFormSchema.js"(exports2) {
+  "dist/authoring/validateFormSchema.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.VALID_EFFECTS = exports2.VALID_VALUE_TYPES = exports2.VALID_RULE_TYPES = exports2.VALID_CONTROL_TYPES = void 0;
@@ -3099,9 +3099,9 @@ var require_validateFormSchema = __commonJS({
   }
 });
 
-// ../../dist/authoring/diff.js
+// dist/authoring/diff.js
 var require_diff = __commonJS({
-  "../../dist/authoring/diff.js"(exports2) {
+  "dist/authoring/diff.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.diffSchemas = diffSchemas;
@@ -3228,9 +3228,9 @@ var require_diff = __commonJS({
   }
 });
 
-// ../../dist/authoring/risk.js
+// dist/authoring/risk.js
 var require_risk = __commonJS({
-  "../../dist/authoring/risk.js"(exports2) {
+  "dist/authoring/risk.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.detectRisks = detectRisks;
@@ -3414,9 +3414,9 @@ var require_risk = __commonJS({
   }
 });
 
-// ../../dist/authoring/applyChangeSet.js
+// dist/authoring/applyChangeSet.js
 var require_applyChangeSet = __commonJS({
-  "../../dist/authoring/applyChangeSet.js"(exports2) {
+  "dist/authoring/applyChangeSet.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.applyChangeSet = applyChangeSet;
@@ -3653,9 +3653,9 @@ var require_applyChangeSet = __commonJS({
   }
 });
 
-// ../../dist/authoring/explainChangeSet.js
+// dist/authoring/explainChangeSet.js
 var require_explainChangeSet = __commonJS({
-  "../../dist/authoring/explainChangeSet.js"(exports2) {
+  "dist/authoring/explainChangeSet.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.explainChangeSet = explainChangeSet;
@@ -3708,9 +3708,9 @@ var require_explainChangeSet = __commonJS({
   }
 });
 
-// ../../dist/authoring/impactReport.js
+// dist/authoring/impactReport.js
 var require_impactReport = __commonJS({
-  "../../dist/authoring/impactReport.js"(exports2) {
+  "dist/authoring/impactReport.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.buildImpactReport = buildImpactReport;
@@ -3891,9 +3891,9 @@ var require_impactReport = __commonJS({
   }
 });
 
-// ../../dist/authoring/index.js
+// dist/authoring/index.js
 var require_authoring = __commonJS({
-  "../../dist/authoring/index.js"(exports2) {
+  "dist/authoring/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.buildImpactReport = exports2.explainChangeSet = exports2.detectRisks = exports2.diffSchemas = exports2.applyChangeSet = exports2.VALID_EFFECTS = exports2.VALID_VALUE_TYPES = exports2.VALID_RULE_TYPES = exports2.VALID_CONTROL_TYPES = exports2.validateFormSchema = void 0;
@@ -3936,9 +3936,9 @@ var require_authoring = __commonJS({
   }
 });
 
-// ../../dist/architect/types.js
+// dist/architect/types.js
 var require_types3 = __commonJS({
-  "../../dist/architect/types.js"(exports2) {
+  "dist/architect/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.ArchitectError = exports2.GENERATE_OUTPUT_SCHEMA_VERSION = exports2.OUTPUT_SCHEMA_VERSION = exports2.PROMPT_VERSION = void 0;
@@ -3957,9 +3957,9 @@ var require_types3 = __commonJS({
   }
 });
 
-// ../../dist/preview/manifests.js
+// dist/preview/manifests.js
 var require_manifests = __commonJS({
-  "../../dist/preview/manifests.js"(exports2) {
+  "dist/preview/manifests.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CAPABILITY_MANIFESTS = void 0;
@@ -4128,9 +4128,9 @@ var require_manifests = __commonJS({
   }
 });
 
-// ../../dist/architect/formKnowledge.js
+// dist/architect/formKnowledge.js
 var require_formKnowledge = __commonJS({
-  "../../dist/architect/formKnowledge.js"(exports2) {
+  "dist/architect/formKnowledge.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FORM_KNOWLEDGE_VERSION = void 0;
@@ -4279,9 +4279,9 @@ var require_formKnowledge = __commonJS({
   }
 });
 
-// ../../dist/architect/editConstraints.js
+// dist/architect/editConstraints.js
 var require_editConstraints = __commonJS({
-  "../../dist/architect/editConstraints.js"(exports2) {
+  "dist/architect/editConstraints.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.deriveExplicitEditConstraints = deriveExplicitEditConstraints;
@@ -4410,9 +4410,9 @@ var require_editConstraints = __commonJS({
   }
 });
 
-// ../../dist/architect/editTaskContract.js
+// dist/architect/editTaskContract.js
 var require_editTaskContract = __commonJS({
-  "../../dist/architect/editTaskContract.js"(exports2) {
+  "dist/architect/editTaskContract.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EDIT_TASK_CONTRACT_VERSION = void 0;
@@ -4451,9 +4451,9 @@ var require_editTaskContract = __commonJS({
   }
 });
 
-// ../../dist/studio/fieldKeyCatalog.js
+// dist/studio/fieldKeyCatalog.js
 var require_fieldKeyCatalog = __commonJS({
-  "../../dist/studio/fieldKeyCatalog.js"(exports2) {
+  "dist/studio/fieldKeyCatalog.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.COMMON_FIELD_KEY_MAP = void 0;
@@ -4553,9 +4553,9 @@ var require_fieldKeyCatalog = __commonJS({
   }
 });
 
-// ../../dist/architect/prompts.js
+// dist/architect/prompts.js
 var require_prompts = __commonJS({
-  "../../dist/architect/prompts.js"(exports2) {
+  "dist/architect/prompts.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.EDIT_SYSTEM_PROMPT = exports2.GENERATE_SYSTEM_PROMPT = void 0;
@@ -4653,9 +4653,9 @@ ${input.instruction}
   }
 });
 
-// ../../dist/architect/intentClarifier.js
+// dist/architect/intentClarifier.js
 var require_intentClarifier = __commonJS({
-  "../../dist/architect/intentClarifier.js"(exports2) {
+  "dist/architect/intentClarifier.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createEmptyBrief = createEmptyBrief;
@@ -4802,9 +4802,9 @@ var require_intentClarifier = __commonJS({
   }
 });
 
-// ../../dist/architect/formArchitect.js
+// dist/architect/formArchitect.js
 var require_formArchitect = __commonJS({
-  "../../dist/architect/formArchitect.js"(exports2) {
+  "dist/architect/formArchitect.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormArchitect = exports2.CLARIFICATION_OUTPUT_SCHEMA_VERSION = void 0;
@@ -5275,9 +5275,9 @@ var require_formArchitect = __commonJS({
   }
 });
 
-// ../../dist/architect/llmAdapter.js
+// dist/architect/llmAdapter.js
 var require_llmAdapter = __commonJS({
-  "../../dist/architect/llmAdapter.js"(exports2) {
+  "dist/architect/llmAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FixtureLlmAdapter = void 0;
@@ -5351,9 +5351,9 @@ var require_llmAdapter = __commonJS({
   }
 });
 
-// ../../dist/architect/aiRunMeta.js
+// dist/architect/aiRunMeta.js
 var require_aiRunMeta = __commonJS({
-  "../../dist/architect/aiRunMeta.js"(exports2) {
+  "dist/architect/aiRunMeta.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.hashPrompt = hashPrompt;
@@ -5455,9 +5455,9 @@ var require_aiRunMeta = __commonJS({
   }
 });
 
-// ../../dist/architect/index.js
+// dist/architect/index.js
 var require_architect = __commonJS({
-  "../../dist/architect/index.js"(exports2) {
+  "dist/architect/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.versions = exports2.buildGenerateUserPrompt = exports2.buildEditUserPrompt = exports2.EDIT_SYSTEM_PROMPT = exports2.GENERATE_SYSTEM_PROMPT = exports2.assertNoSensitivePayload = exports2.buildRedactedAiRunRecord = exports2.hashPrompt = exports2.questionsFromStrings = exports2.createEmptyBrief = exports2.answerClarification = exports2.analyzeIntent = exports2.GENERATE_OUTPUT_SCHEMA_VERSION = exports2.OUTPUT_SCHEMA_VERSION = exports2.PROMPT_VERSION = exports2.ArchitectError = exports2.createFunctionLlmAdapter = exports2.FixtureLlmAdapter = exports2.buildEditTaskContract = exports2.EDIT_TASK_CONTRACT_VERSION = exports2.checkExplicitEditConstraints = exports2.deriveExplicitEditConstraints = exports2.mentionedPlatforms = exports2.buildFormDomainKnowledge = exports2.buildFormUnderstanding = exports2.FORM_KNOWLEDGE_VERSION = exports2.FormArchitect = void 0;
@@ -5554,9 +5554,9 @@ var require_architect = __commonJS({
   }
 });
 
-// ../../dist/studio/draftCommands.js
+// dist/studio/draftCommands.js
 var require_draftCommands = __commonJS({
-  "../../dist/studio/draftCommands.js"(exports2) {
+  "dist/studio/draftCommands.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.nextDraftRevision = nextDraftRevision;
@@ -5578,9 +5578,9 @@ var require_draftCommands = __commonJS({
   }
 });
 
-// ../../dist/studio/catalog/catalogBuiltin.js
+// dist/studio/catalog/catalogBuiltin.js
 var require_catalogBuiltin = __commonJS({
-  "../../dist/studio/catalog/catalogBuiltin.js"(exports2) {
+  "dist/studio/catalog/catalogBuiltin.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.CATALOG_V1 = void 0;
@@ -6104,9 +6104,9 @@ var require_catalogBuiltin = __commonJS({
   }
 });
 
-// ../../dist/studio/catalog/search.js
+// dist/studio/catalog/search.js
 var require_search = __commonJS({
-  "../../dist/studio/catalog/search.js"(exports2) {
+  "dist/studio/catalog/search.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.getBuiltinCatalog = getBuiltinCatalog;
@@ -6280,9 +6280,9 @@ var require_search = __commonJS({
   }
 });
 
-// ../../dist/studio/catalog/instantiate.js
+// dist/studio/catalog/instantiate.js
 var require_instantiate = __commonJS({
-  "../../dist/studio/catalog/instantiate.js"(exports2) {
+  "dist/studio/catalog/instantiate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.instantiateCatalogEntry = instantiateCatalogEntry;
@@ -6618,9 +6618,9 @@ var require_instantiate = __commonJS({
   }
 });
 
-// ../../dist/studio/draftMutations.js
+// dist/studio/draftMutations.js
 var require_draftMutations = __commonJS({
-  "../../dist/studio/draftMutations.js"(exports2) {
+  "dist/studio/draftMutations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.applyDraftCommand = applyDraftCommand;
@@ -6934,9 +6934,9 @@ var require_draftMutations = __commonJS({
   }
 });
 
-// ../../dist/studio/workspaceSession.js
+// dist/studio/workspaceSession.js
 var require_workspaceSession = __commonJS({
-  "../../dist/studio/workspaceSession.js"(exports2) {
+  "dist/studio/workspaceSession.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.WorkspaceSession = void 0;
@@ -7230,9 +7230,9 @@ var require_workspaceSession = __commonJS({
   }
 });
 
-// ../../dist/requirement/types.js
+// dist/requirement/types.js
 var require_types4 = __commonJS({
-  "../../dist/requirement/types.js"(exports2) {
+  "dist/requirement/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SENSITIVE_INPUT_PATTERNS = exports2.REQUIREMENT_LIMITS = void 0;
@@ -7256,9 +7256,9 @@ var require_types4 = __commonJS({
   }
 });
 
-// ../../dist/requirement/pipeline.js
+// dist/requirement/pipeline.js
 var require_pipeline = __commonJS({
-  "../../dist/requirement/pipeline.js"(exports2) {
+  "dist/requirement/pipeline.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.flattenRequirementText = flattenRequirementText;
@@ -7426,9 +7426,9 @@ ${docs}`.trim();
   }
 });
 
-// ../../dist/studio/fastFieldEdit.js
+// dist/studio/fastFieldEdit.js
 var require_fastFieldEdit = __commonJS({
-  "../../dist/studio/fastFieldEdit.js"(exports2) {
+  "dist/studio/fastFieldEdit.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.findFieldCandidates = findFieldCandidates;
@@ -7842,9 +7842,9 @@ var require_fastFieldEdit = __commonJS({
   }
 });
 
-// ../../dist/studio/workspaceController.js
+// dist/studio/workspaceController.js
 var require_workspaceController = __commonJS({
-  "../../dist/studio/workspaceController.js"(exports2) {
+  "dist/studio/workspaceController.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.toRequirementSourceContract = toRequirementSourceContract;
@@ -9311,9 +9311,9 @@ var require_workspaceController = __commonJS({
   }
 });
 
-// ../../dist/studio/catalog/index.js
+// dist/studio/catalog/index.js
 var require_catalog = __commonJS({
-  "../../dist/studio/catalog/index.js"(exports2) {
+  "dist/studio/catalog/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.previewCatalogInsert = exports2.findOriginForKey = exports2.instantiateCatalogEntry = exports2.persistCatalogStatusOverlay = exports2.hydrateCatalogStatusFromStorage = exports2.commitCatalogStatus = exports2.transitionCatalogStatus = exports2.clearLocalDraftEntriesForTests = exports2.upsertLocalDraftEntry = exports2.listLocalDraftEntries = exports2.searchCatalog = exports2.getCatalogEntry = exports2.allCatalogEntries = exports2.getBuiltinCatalog = void 0;
@@ -9364,9 +9364,9 @@ var require_catalog = __commonJS({
   }
 });
 
-// ../../dist/studio/semanticProbe.js
+// dist/studio/semanticProbe.js
 var require_semanticProbe = __commonJS({
-  "../../dist/studio/semanticProbe.js"(exports2) {
+  "dist/studio/semanticProbe.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.runInstantSemanticProbe = runInstantSemanticProbe;
@@ -9432,9 +9432,9 @@ var require_semanticProbe = __commonJS({
   }
 });
 
-// ../../dist/studio/scenarioRunner.js
+// dist/studio/scenarioRunner.js
 var require_scenarioRunner = __commonJS({
-  "../../dist/studio/scenarioRunner.js"(exports2) {
+  "dist/studio/scenarioRunner.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.runFormScenario = runFormScenario;
@@ -9576,9 +9576,9 @@ var require_scenarioRunner = __commonJS({
   }
 });
 
-// ../../dist/studio/index.js
+// dist/studio/index.js
 var require_studio = __commonJS({
-  "../../dist/studio/index.js"(exports2) {
+  "dist/studio/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.runFormScenarios = exports2.runFormScenario = exports2.runInstantSemanticProbe = exports2.previewCatalogInsert = exports2.instantiateCatalogEntry = exports2.persistCatalogStatusOverlay = exports2.hydrateCatalogStatusFromStorage = exports2.commitCatalogStatus = exports2.transitionCatalogStatus = exports2.clearLocalDraftEntriesForTests = exports2.upsertLocalDraftEntry = exports2.listLocalDraftEntries = exports2.getCatalogEntry = exports2.searchCatalog = exports2.getBuiltinCatalog = exports2.findFieldCandidates = exports2.fastEditToUnderstandResult = exports2.tryFastGenerateSchema = exports2.tryParseFastFieldEdit = exports2.createMemoryWorkspaceRepository = exports2.createMemoryArchitectPort = exports2.createWorkspaceController = exports2.initCoreWithTrialValues = exports2.pickCompatibleTrialValues = exports2.rebuildFormCoreWithValues = exports2.WorkspaceSession = void 0;
@@ -9669,9 +9669,9 @@ var require_studio = __commonJS({
   }
 });
 
-// ../../dist/import/sanitizeImportedSchema.js
+// dist/import/sanitizeImportedSchema.js
 var require_sanitizeImportedSchema = __commonJS({
-  "../../dist/import/sanitizeImportedSchema.js"(exports2) {
+  "dist/import/sanitizeImportedSchema.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.sanitizeImportedSchema = sanitizeImportedSchema;
@@ -9772,9 +9772,9 @@ var require_sanitizeImportedSchema = __commonJS({
   }
 });
 
-// ../../dist/import/index.js
+// dist/import/index.js
 var require_import = __commonJS({
-  "../../dist/import/index.js"(exports2) {
+  "dist/import/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.buildDxImportReport = exports2.sanitizeImportedSchema = void 0;
@@ -9788,9 +9788,9 @@ var require_import = __commonJS({
   }
 });
 
-// ../../dist/preview/validateCapabilities.js
+// dist/preview/validateCapabilities.js
 var require_validateCapabilities = __commonJS({
-  "../../dist/preview/validateCapabilities.js"(exports2) {
+  "dist/preview/validateCapabilities.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.validateCapabilities = validateCapabilities;
@@ -9878,9 +9878,9 @@ var require_validateCapabilities = __commonJS({
   }
 });
 
-// ../../dist/preview/targetReceipt.js
+// dist/preview/targetReceipt.js
 var require_targetReceipt = __commonJS({
-  "../../dist/preview/targetReceipt.js"(exports2) {
+  "dist/preview/targetReceipt.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.TARGET_PREVIEW_PAYLOAD_VERSION = void 0;
@@ -9958,9 +9958,9 @@ var require_targetReceipt = __commonJS({
   }
 });
 
-// ../../dist/preview/adapters.js
+// dist/preview/adapters.js
 var require_adapters = __commonJS({
-  "../../dist/preview/adapters.js"(exports2) {
+  "dist/preview/adapters.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createWebPreviewAdapter = createWebPreviewAdapter;
@@ -10271,9 +10271,9 @@ var require_adapters = __commonJS({
   }
 });
 
-// ../../dist/preview/previewIo.js
+// dist/preview/previewIo.js
 var require_previewIo = __commonJS({
-  "../../dist/preview/previewIo.js"(exports2) {
+  "dist/preview/previewIo.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PreviewTrialBag = exports2.PREVIEW_IO_POLICY_ID = void 0;
@@ -10382,9 +10382,9 @@ var require_previewIo = __commonJS({
   }
 });
 
-// ../../dist/preview/hostProtocol.js
+// dist/preview/hostProtocol.js
 var require_hostProtocol = __commonJS({
-  "../../dist/preview/hostProtocol.js"(exports2) {
+  "dist/preview/hostProtocol.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PREVIEW_HOST_PROTOCOL_VERSION = exports2.PREVIEW_IO_POLICY_ID = void 0;
@@ -10776,9 +10776,9 @@ var require_hostProtocol = __commonJS({
   }
 });
 
-// ../../dist/preview/orchestrator.js
+// dist/preview/orchestrator.js
 var require_orchestrator = __commonJS({
-  "../../dist/preview/orchestrator.js"(exports2) {
+  "dist/preview/orchestrator.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PreviewOrchestrator = exports2.PREVIEW_LAYER_LABELS = void 0;
@@ -11017,9 +11017,9 @@ var require_orchestrator = __commonJS({
   }
 });
 
-// ../../dist/preview/index.js
+// dist/preview/index.js
 var require_preview = __commonJS({
-  "../../dist/preview/index.js"(exports2) {
+  "dist/preview/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PREVIEW_LAYER_LABELS = exports2.deriveSchemaRevision = exports2.PreviewOrchestrator = exports2.isTargetPlatform = exports2.validateTargetPreviewReceipt = exports2.buildTargetPreviewPayload = exports2.TARGET_PREVIEW_PAYLOAD_VERSION = exports2.isTrialSafe = exports2.PreviewTrialBag = exports2.attachPreviewIoGuards = exports2.createPreviewStorageAdapter = exports2.createPreviewIoCounters = exports2.createHostProtocolResponder = exports2.createHostProtocolClient = exports2.createMemoryTransport = exports2.validatePreviewHostMessage = exports2.buildEnvelope = exports2.createRequestId = exports2.PREVIEW_IO_POLICY_ID = exports2.PREVIEW_HOST_PROTOCOL_VERSION = exports2.createDefaultAdapter = exports2.createPreviewRuntime = exports2.createRnPreviewAdapter = exports2.createMiniappPreviewAdapter = exports2.createTaroH5PreviewAdapter = exports2.createVueH5PreviewAdapter = exports2.createWebPreviewAdapter = exports2.validateCapabilities = exports2.getCapabilityManifest = exports2.CAPABILITY_MANIFESTS = void 0;
@@ -11123,9 +11123,9 @@ var require_preview = __commonJS({
   }
 });
 
-// ../../dist/requirement/documentPort.js
+// dist/requirement/documentPort.js
 var require_documentPort = __commonJS({
-  "../../dist/requirement/documentPort.js"(exports2) {
+  "dist/requirement/documentPort.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.detectDocumentKind = detectDocumentKind;
@@ -11286,9 +11286,9 @@ var require_documentPort = __commonJS({
   }
 });
 
-// ../../dist/requirement/index.js
+// dist/requirement/index.js
 var require_requirement = __commonJS({
-  "../../dist/requirement/index.js"(exports2) {
+  "dist/requirement/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -11313,9 +11313,9 @@ var require_requirement = __commonJS({
   }
 });
 
-// ../../dist/persistence/canonical.js
+// dist/persistence/canonical.js
 var require_canonical = __commonJS({
-  "../../dist/persistence/canonical.js"(exports2) {
+  "dist/persistence/canonical.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.canonicalize = canonicalize;
@@ -11358,9 +11358,9 @@ var require_canonical = __commonJS({
   }
 });
 
-// ../../dist/persistence/audit.js
+// dist/persistence/audit.js
 var require_audit = __commonJS({
-  "../../dist/persistence/audit.js"(exports2) {
+  "dist/persistence/audit.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.createAuditEvent = createAuditEvent;
@@ -11406,9 +11406,9 @@ var require_audit = __commonJS({
   }
 });
 
-// ../../dist/persistence/errors.js
+// dist/persistence/errors.js
 var require_errors = __commonJS({
-  "../../dist/persistence/errors.js"(exports2) {
+  "dist/persistence/errors.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PersistenceError = exports2.LegacyPersistenceNumericCode = exports2.PersistenceErrorCode = void 0;
@@ -11517,9 +11517,9 @@ var require_errors = __commonJS({
   }
 });
 
-// ../../dist/persistence/fingerprint.js
+// dist/persistence/fingerprint.js
 var require_fingerprint = __commonJS({
-  "../../dist/persistence/fingerprint.js"(exports2) {
+  "dist/persistence/fingerprint.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.computeRequestFingerprint = computeRequestFingerprint;
@@ -11576,9 +11576,9 @@ var require_fingerprint = __commonJS({
   }
 });
 
-// ../../dist/persistence/mutationContext.js
+// dist/persistence/mutationContext.js
 var require_mutationContext = __commonJS({
-  "../../dist/persistence/mutationContext.js"(exports2) {
+  "dist/persistence/mutationContext.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.LOCAL_COMPAT_ACTOR = void 0;
@@ -11643,9 +11643,9 @@ var require_mutationContext = __commonJS({
   }
 });
 
-// ../../dist/persistence/publishGate.js
+// dist/persistence/publishGate.js
 var require_publishGate = __commonJS({
-  "../../dist/persistence/publishGate.js"(exports2) {
+  "dist/persistence/publishGate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.runPublishGates = runPublishGates;
@@ -11686,9 +11686,9 @@ var require_publishGate = __commonJS({
   }
 });
 
-// ../../dist/persistence/publishStateMachine.js
+// dist/persistence/publishStateMachine.js
 var require_publishStateMachine = __commonJS({
-  "../../dist/persistence/publishStateMachine.js"(exports2) {
+  "dist/persistence/publishStateMachine.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isTerminalPublishState = isTerminalPublishState;
@@ -11772,9 +11772,9 @@ var require_publishStateMachine = __commonJS({
   }
 });
 
-// ../../dist/persistence/publishingPolicy.js
+// dist/persistence/publishingPolicy.js
 var require_publishingPolicy = __commonJS({
-  "../../dist/persistence/publishingPolicy.js"(exports2) {
+  "dist/persistence/publishingPolicy.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DENY_ALL_PRODUCTION_POLICY = void 0;
@@ -11843,9 +11843,9 @@ var require_publishingPolicy = __commonJS({
   }
 });
 
-// ../../dist/persistence/revisionIntegrity.js
+// dist/persistence/revisionIntegrity.js
 var require_revisionIntegrity = __commonJS({
-  "../../dist/persistence/revisionIntegrity.js"(exports2) {
+  "dist/persistence/revisionIntegrity.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.computeRevisionContentHash = computeRevisionContentHash;
@@ -11928,9 +11928,9 @@ var require_revisionIntegrity = __commonJS({
   }
 });
 
-// ../../dist/persistence/storeEnvelope.js
+// dist/persistence/storeEnvelope.js
 var require_storeEnvelope = __commonJS({
-  "../../dist/persistence/storeEnvelope.js"(exports2) {
+  "dist/persistence/storeEnvelope.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.STORE_ENVELOPE_VERSION = void 0;
@@ -12182,9 +12182,9 @@ var require_storeEnvelope = __commonJS({
   }
 });
 
-// ../../dist/persistence/storeLock.js
+// dist/persistence/storeLock.js
 var require_storeLock = __commonJS({
-  "../../dist/persistence/storeLock.js"(exports2) {
+  "dist/persistence/storeLock.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -12304,9 +12304,9 @@ var require_storeLock = __commonJS({
   }
 });
 
-// ../../dist/persistence/fileStore.js
+// dist/persistence/fileStore.js
 var require_fileStore = __commonJS({
-  "../../dist/persistence/fileStore.js"(exports2) {
+  "dist/persistence/fileStore.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -13328,9 +13328,9 @@ var require_fileStore = __commonJS({
   }
 });
 
-// ../../dist/persistence/contractTests.js
+// dist/persistence/contractTests.js
 var require_contractTests = __commonJS({
-  "../../dist/persistence/contractTests.js"(exports2) {
+  "dist/persistence/contractTests.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.defineFormStoreContractTests = defineFormStoreContractTests;
@@ -13454,9 +13454,9 @@ var require_contractTests = __commonJS({
   }
 });
 
-// ../../dist/persistence/index.js
+// dist/persistence/index.js
 var require_persistence = __commonJS({
-  "../../dist/persistence/index.js"(exports2) {
+  "dist/persistence/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.redactMeta = exports2.createAuditEvent = exports2.withStoreLock = exports2.acquireStoreLock = exports2.parseStoreEnvelope = exports2.sealEnvelope = exports2.computeStoreIntegrityHash = exports2.emptyStoreBody = exports2.STORE_ENVELOPE_VERSION = exports2.defineFormStoreContractTests = exports2.actorMayConfirmPublish = exports2.isProductionEnvironment = exports2.assertPublishingAllowed = exports2.createLocalTestPublishingPolicy = exports2.DENY_ALL_PRODUCTION_POLICY = exports2.applyPublishTransition = exports2.transitionPublishState = exports2.canTransitionPublishState = exports2.listAllowedPublishTransitions = exports2.isTerminalPublishState = exports2.assertContentHashMatch = exports2.withRevisionIntegrity = exports2.buildRevisionIntegrity = exports2.computeRevisionContentHash = exports2.fingerprintsEqual = exports2.assertIdempotentFingerprintMatch = exports2.computeRequestFingerprint = exports2.assertNotProductionActor = exports2.resolveMutationContext = exports2.LOCAL_COMPAT_ACTOR = exports2.canonicalize = exports2.throwPersistence = exports2.persistenceErrorFromLegacyCode = exports2.isPersistenceError = exports2.LegacyPersistenceNumericCode = exports2.PersistenceErrorCode = exports2.PersistenceError = exports2.runPublishGates = exports2.dryRunMigrateStoreEnvelope = exports2.FileFormStore = void 0;
@@ -13596,9 +13596,9 @@ var require_persistence = __commonJS({
   }
 });
 
-// ../../dist/index.js
+// dist/index.js
 var require_dist = __commonJS({
-  "../../dist/index.js"(exports2) {
+  "dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -13983,9 +13983,9 @@ var require_dist = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/snippets.js
+// packages/form-authoring/dist/schema-governance/snippets.js
 var require_snippets = __commonJS({
-  "../form-authoring/dist/schema-governance/snippets.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/snippets.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FORM_SCHEMA_SNIPPETS = void 0;
@@ -14382,9 +14382,9 @@ var require_snippets = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/fieldPresets.js
+// packages/form-authoring/dist/schema-governance/fieldPresets.js
 var require_fieldPresets = __commonJS({
-  "../form-authoring/dist/schema-governance/fieldPresets.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/fieldPresets.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.BUILTIN_FIELD_SEMANTIC_PRESETS = void 0;
@@ -14564,9 +14564,9 @@ var require_fieldPresets = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/validate.js
+// packages/form-authoring/dist/schema-governance/validate.js
 var require_validate2 = __commonJS({
-  "../form-authoring/dist/schema-governance/validate.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.KNOWN_RENDERER_CONTROL_TYPES = void 0;
@@ -14751,9 +14751,9 @@ var require_validate2 = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/patch.js
+// packages/form-authoring/dist/schema-governance/patch.js
 var require_patch = __commonJS({
-  "../form-authoring/dist/schema-governance/patch.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/patch.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.applyFormSchemaPatch = applyFormSchemaPatch;
@@ -14975,9 +14975,9 @@ var require_patch = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/schemaDiff.js
+// packages/form-authoring/dist/schema-governance/schemaDiff.js
 var require_schemaDiff = __commonJS({
-  "../form-authoring/dist/schema-governance/schemaDiff.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/schemaDiff.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.diffFormSchemas = diffFormSchemas;
@@ -15060,9 +15060,9 @@ var require_schemaDiff = __commonJS({
   }
 });
 
-// ../form-authoring/dist/schema-governance/dataContract.js
+// packages/form-authoring/dist/schema-governance/dataContract.js
 var require_dataContract = __commonJS({
-  "../form-authoring/dist/schema-governance/dataContract.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/dataContract.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.formatContractKey = formatContractKey;
@@ -15651,9 +15651,9 @@ ${tsLines.join("\n")}
   }
 });
 
-// ../form-authoring/dist/schema-governance/dataHub.js
+// packages/form-authoring/dist/schema-governance/dataHub.js
 var require_dataHub = __commonJS({
-  "../form-authoring/dist/schema-governance/dataHub.js"(exports2) {
+  "packages/form-authoring/dist/schema-governance/dataHub.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.escapeCsvCell = escapeCsvCell;
@@ -15953,9 +15953,9 @@ var require_dataHub = __commonJS({
   }
 });
 
-// src/dataHubStore.cjs
+// packages/form-agent/src/dataHubStore.cjs
 var require_dataHubStore = __commonJS({
-  "src/dataHubStore.cjs"(exports2, module2) {
+  "packages/form-agent/src/dataHubStore.cjs"(exports2, module2) {
     "use strict";
     var fs = require("node:fs");
     var path2 = require("node:path");
@@ -16257,9 +16257,9 @@ var require_dataHubStore = __commonJS({
   }
 });
 
-// src/v2Core.cjs
+// packages/form-agent/src/v2Core.cjs
 var require_v2Core = __commonJS({
-  "src/v2Core.cjs"(exports2, module2) {
+  "packages/form-agent/src/v2Core.cjs"(exports2, module2) {
     "use strict";
     var fs = require("node:fs");
     var path2 = require("node:path");
@@ -16575,11 +16575,13 @@ var require_v2Core = __commonJS({
       keyboardPolicy,
       viewportMode,
       submitText,
-      mode
+      mode,
+      locale
     }) {
       const VALID_KEYBOARD_POLICIES = ["auto", "always-custom", "native"];
       const VALID_VIEWPORTS = ["mobile", "desktop"];
       const VALID_RENDER_MODES = ["preview", "final"];
+      const VALID_LOCALES = ["zh-CN", "en-US"];
       if (!VALID_SKINS.includes(skin)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u76AE\u80A4\uFF1A${skin}\uFF08\u53EF\u9009\uFF1A${VALID_SKINS.join(", ")}\uFF09`), {
           code: "INVALID_ARGUMENT"
@@ -16602,6 +16604,12 @@ var require_v2Core = __commonJS({
           code: "INVALID_ARGUMENT"
         });
       }
+      const normalizedLocale = locale === void 0 ? void 0 : /^en/i.test(String(locale)) ? "en-US" : /^zh/i.test(String(locale)) ? "zh-CN" : String(locale);
+      if (normalizedLocale !== void 0 && !VALID_LOCALES.includes(normalizedLocale)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u8BED\u8A00\uFF1A${locale}\uFF08\u53EF\u9009\uFF1Azh-CN, en-US\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
       const override = {};
       if (brandColor) override.brandColor = brandColor;
       if (cardRadius) override.cardRadius = cardRadius;
@@ -16617,7 +16625,8 @@ var require_v2Core = __commonJS({
         ...keyboardPolicy ? { keyboardPolicy } : {},
         ...viewportMode ? { viewportMode } : {},
         ...submitText ? { submitText: String(submitText).slice(0, 40) } : {},
-        ...mode ? { mode } : {}
+        ...mode ? { mode } : {},
+        ...normalizedLocale ? { locale: normalizedLocale } : {}
       };
       const saved = writeJsonAtomic(out, themeConfig, { overwrite: true });
       return { status: "saved", path: saved, themeConfig };
@@ -16649,11 +16658,15 @@ var require_v2Core = __commonJS({
     function escapeInlineScript(text) {
       return String(text).replace(/<\/(script)/gi, "<\\/$1");
     }
-    function renderStandaloneHtml({ schema, themeConfig, mode, assetsDir }) {
+    function renderStandaloneHtml({ schema, themeConfig, mode, locale, assetsDir }) {
       const normalizedTheme = themeConfig ? { ...themeConfig } : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
       const effectiveMode = mode === "final" || normalizedTheme.mode === "final" ? "final" : "preview";
       if (effectiveMode === "final") {
         normalizedTheme.mode = "final";
+      }
+      const effectiveLocale = locale !== void 0 ? /^en/i.test(String(locale)) ? "en-US" : "zh-CN" : normalizedTheme.locale && /^en/i.test(String(normalizedTheme.locale)) ? "en-US" : "zh-CN";
+      if (locale !== void 0 || normalizedTheme.locale) {
+        normalizedTheme.locale = effectiveLocale;
       }
       const jsPath = path2.join(assetsDir, "modern-preview.iife.js");
       const cssPath = path2.join(assetsDir, "modern-preview.css");
@@ -16664,10 +16677,10 @@ var require_v2Core = __commonJS({
       }
       const jsCode = fs.readFileSync(jsPath, "utf8");
       const cssCode = fs.readFileSync(cssPath, "utf8");
-      const safeTitle = String(schema.title || "FormSchema \u5B9E\u65F6\u9884\u89C8").replace(/[<>&"]/g, "");
+      const safeTitle = String(schema.title || (effectiveLocale === "en-US" ? "FormSchema Live Preview" : "FormSchema \u5B9E\u65F6\u9884\u89C8")).replace(/[<>&"]/g, "");
       const pageTitle = effectiveMode === "final" ? safeTitle : `${safeTitle} \xB7 FormSchema Preview`;
       const html = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${effectiveLocale}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -16685,15 +16698,16 @@ var require_v2Core = __commonJS({
   </body>
 </html>
 `;
-      return { html, mode: effectiveMode };
+      return { html, mode: effectiveMode, locale: effectiveLocale };
     }
-    function previewExportHtml({ schemaPath, themePath, out, mode, assetsDir }) {
+    function previewExportHtml({ schemaPath, themePath, out, mode, locale, assetsDir }) {
       const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
       const themeConfig = themePath ? readJsonFile(themePath, "ThemeConfigJson \u6587\u4EF6") : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
-      const { html, mode: effectiveMode } = renderStandaloneHtml({
+      const { html, mode: effectiveMode, locale: effectiveLocale } = renderStandaloneHtml({
         schema,
         themeConfig,
         mode,
+        locale,
         assetsDir
       });
       const absOut = path2.resolve(out);
@@ -16703,6 +16717,7 @@ var require_v2Core = __commonJS({
       return {
         status: "exported",
         mode: effectiveMode,
+        locale: effectiveLocale,
         path: absOut,
         sizeKb,
         fileUrl: `file://${absOut}`
@@ -16913,7 +16928,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
   }
 });
 
-// src/mcp-server.cjs
+// packages/form-agent/src/mcp-server.cjs
 var path = require("node:path");
 var os = require("node:os");
 var readline = require("node:readline");
@@ -17018,8 +17033,9 @@ var TOOLS = [
         readOnly: { type: "boolean" },
         keyboardPolicy: { type: "string", enum: ["auto", "always-custom", "native"] },
         viewportMode: { type: "string", enum: ["mobile", "desktop"] },
-        submitText: { type: "string", description: "\u5B9A\u7A3F\u6001\u5E95\u90E8\u63D0\u4EA4\u4E3B\u6309\u94AE\u6587\u6848\uFF0C\u5982\u300C\u63D0\u4EA4\u7533\u8BF7\u300D" },
-        mode: { type: "string", enum: ["preview", "final"], description: "preview=\u5E26\u8C03\u8BD5\u5DE5\u5177\u680F\uFF0Cfinal=\u96F6\u8C03\u8BD5\u680F\u7684\u6B63\u5F0F\u4EA4\u4ED8\u6210\u54C1\u6001" }
+        submitText: { type: "string", description: '\u5B9A\u7A3F\u6001\u5E95\u90E8\u63D0\u4EA4\u4E3B\u6309\u94AE\u6587\u6848\uFF0C\u5982\u300C\u63D0\u4EA4\u7533\u8BF7\u300D\u6216 "Submit Application"' },
+        mode: { type: "string", enum: ["preview", "final"], description: "preview=\u5E26\u8C03\u8BD5\u5DE5\u5177\u680F\uFF0Cfinal=\u96F6\u8C03\u8BD5\u680F\u7684\u6B63\u5F0F\u4EA4\u4ED8\u6210\u54C1\u6001" },
+        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "UI \u8BED\u8A00\uFF08zh-CN \u6216 en-US\uFF09\uFF0C\u81EA\u52A8\u5207\u6362\u5185\u7F6E\u63A7\u4EF6\u3001\u8F6F\u952E\u76D8\u3001\u7B7E\u540D\u677F\u3001\u6821\u9A8C\u63D0\u793A\u4E0E\u9884\u89C8\u58F3\u8BED\u8A00" }
       }
     }
   },
@@ -17037,7 +17053,7 @@ var TOOLS = [
   },
   {
     name: "form_preview_html",
-    description: '1 \u79D2\u5BFC\u51FA\u96F6\u4F9D\u8D56\u3001\u65E0\u9700\u542F\u52A8\u670D\u52A1\u7684\u79BB\u7EBF\u5355\u6587\u4EF6 HTML\uFF1B\u652F\u6301 mode="preview"\uFF08\u5E26\u6837\u5F0F/\u952E\u76D8\u8C03\u8BD5\u5DE5\u5177\u680F\uFF09\u4E0E mode="final"\uFF08\u96F6\u8C03\u8BD5\u680F\u3001\u6837\u5F0F\u4E0E\u4EA4\u4E92\u5DF2\u6C89\u6DC0\u9501\u5B9A\u7684\u6700\u7EC8\u4EA4\u4ED8\u6210\u54C1\uFF09',
+    description: '1 \u79D2\u5BFC\u51FA\u96F6\u4F9D\u8D56\u3001\u65E0\u9700\u542F\u52A8\u670D\u52A1\u7684\u79BB\u7EBF\u5355\u6587\u4EF6 HTML\uFF1B\u652F\u6301 mode="preview"\uFF08\u5E26\u6837\u5F0F/\u952E\u76D8\u8C03\u8BD5\u5DE5\u5177\u680F\uFF09\u4E0E mode="final"\uFF08\u96F6\u8C03\u8BD5\u680F\u3001\u6837\u5F0F\u4E0E\u4EA4\u4E92\u5DF2\u6C89\u6DC0\u9501\u5B9A\u7684\u6700\u7EC8\u4EA4\u4ED8\u6210\u54C1\uFF09\uFF0C\u652F\u6301 locale="zh-CN"|"en-US"',
     inputSchema: {
       type: "object",
       required: ["schemaPath", "out"],
@@ -17045,7 +17061,8 @@ var TOOLS = [
         schemaPath: { type: "string" },
         themePath: { type: "string" },
         out: { type: "string" },
-        mode: { type: "string", enum: ["preview", "final"], default: "preview" }
+        mode: { type: "string", enum: ["preview", "final"], default: "preview" },
+        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "\u53EF\u9009\u8986\u76D6\u5BFC\u51FA HTML \u7684 UI \u8BED\u8A00\uFF08\u9ED8\u8BA4\u8DDF\u968F theme.locale \u6216 zh-CN\uFF09" }
       }
     }
   },

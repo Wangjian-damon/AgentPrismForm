@@ -10,10 +10,13 @@ import type { ResolvedFormGroup } from '@agentprismform/render'
 import ModernFormItemBridge from './ModernFormItemBridge.vue'
 import {
   MODERN_COLLAPSIBLE_KEY,
+  MODERN_LOCALE_KEY,
   MODERN_SHELL_SKIN_KEY,
   MODERN_SKINS,
   MODERN_THEME_OVERRIDE_KEY,
+  getModernMessages,
   isFieldFilledValue,
+  normalizeModernLocale,
   resolveModernThemeVars,
   resolveShowTrustBar,
   type ModernShellSkin,
@@ -33,6 +36,8 @@ const injectedItem = inject<Component | ComputedRef<Component> | undefined>(
 const injectedSkin = inject(MODERN_SHELL_SKIN_KEY, 'fin-minimal')
 const injectedThemeOverride = inject(MODERN_THEME_OVERRIDE_KEY, null)
 const injectedCollapsible = inject(MODERN_COLLAPSIBLE_KEY, false)
+const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+const msg = computed(() => getModernMessages(normalizeModernLocale(unref(injectedLocale))))
 
 const skinId = computed<ModernShellSkin>(() => {
   const raw = unref(injectedSkin) as ModernShellSkin | undefined
@@ -117,7 +122,7 @@ function toggleCollapse() {
           stroke-linejoin="round"
         />
       </svg>
-      <span>信息采用银行级加密传输，仅用于本次业务审核</span>
+      <span>{{ msg.trustBarText }}</span>
     </div>
 
     <header
@@ -127,8 +132,8 @@ function toggleCollapse() {
       @click="toggleCollapse"
     >
       <div class="fs-group__title-wrap">
-        <span class="fs-group__title">{{ group.title || '表单分组' }}</span>
-        <span v-if="errorCount > 0" class="fs-group__err-badge">{{ errorCount }} 项待完善</span>
+        <span class="fs-group__title">{{ group.title || msg.defaultGroupTitle }}</span>
+        <span v-if="errorCount > 0" class="fs-group__err-badge">{{ msg.groupErrorBadge(errorCount) }}</span>
       </div>
       <div class="fs-group__head-right">
         <span class="fs-group__progress" :class="{ 'is-done': filledCount === visibleItems.length }">

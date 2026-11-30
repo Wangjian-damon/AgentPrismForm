@@ -4,5 +4,6 @@
     "brandColor": "#1E293B"
   },
   "formMode": "collapsible",
-  "showProgressBar": true
+  "showProgressBar": true,
+  "locale": "zh-CN"
 }

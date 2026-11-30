@@ -1,0 +1,136 @@
+{
+  "version": "1.0.0",
+  "title": "Outpatient Clinic Appointment",
+  "description": "Complete pre-visit check-in online to shorten waiting room time.",
+  "storageKey": "apf_clinic_booking_en",
+  "apis": [],
+  "groups": [
+    {
+      "key": "patient_info",
+      "title": "Patient Information",
+      "items": [
+        {
+          "key": "patient_name",
+          "type": "input",
+          "label": "Patient Full Name",
+          "required": true,
+          "placeholder": "Enter patient name",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter patient name"
+            }
+          ]
+        },
+        {
+          "key": "patient_idcard",
+          "type": "idcard",
+          "label": "National ID (Mod-11)",
+          "required": true,
+          "placeholder": "18-char ID for medical record",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter patient ID number"
+            }
+          ]
+        },
+        {
+          "key": "patient_mobile",
+          "type": "phone",
+          "label": "Notification Phone",
+          "required": true,
+          "placeholder": "+14155550192",
+          "props": {
+            "allowInternational": true
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter a notification phone number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "visit_plan",
+      "title": "Department & Schedule",
+      "items": [
+        {
+          "key": "department",
+          "type": "radioGroup",
+          "label": "Department",
+          "required": true,
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please pick a department"
+            }
+          ],
+          "initOptions": [
+            {
+              "code": "internal",
+              "name": "General Medicine"
+            },
+            {
+              "code": "dental",
+              "name": "Dental Care"
+            },
+            {
+              "code": "derma",
+              "name": "Dermatology"
+            },
+            {
+              "code": "checkup",
+              "name": "Annual Checkup"
+            }
+          ]
+        },
+        {
+          "key": "visit_date",
+          "type": "date",
+          "label": "Preferred Date",
+          "required": true,
+          "props": {
+            "minDate": "2026-01-01",
+            "maxDate": "2027-12-31"
+          }
+        },
+        {
+          "key": "use_insurance",
+          "type": "switch",
+          "label": "Health Insurance",
+          "props": {
+            "activeText": "Insured",
+            "inactiveText": "Self-pay"
+          }
+        },
+        {
+          "key": "symptom_note",
+          "type": "textarea",
+          "label": "Symptoms / Notes (Optional)",
+          "placeholder": "Briefly describe symptoms or known allergies",
+          "props": {
+            "maxlength": 300
+          }
+        },
+        {
+          "key": "clinic_consent",
+          "type": "agreement",
+          "label": "Booking Consent",
+          "required": true,
+          "props": {
+            "text": "I have read and accept the Outpatient Appointment Notice"
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please accept the appointment notice"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

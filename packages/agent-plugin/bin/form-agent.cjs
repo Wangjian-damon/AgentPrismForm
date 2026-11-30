@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = tokenize;
@@ -461,9 +461,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -621,9 +621,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -722,9 +722,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -920,9 +920,9 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1021,9 +1021,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2227,9 +2227,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2284,9 +2284,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-1.0.0-stage/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -4923,11 +4923,13 @@ var require_v2Core = __commonJS({
       keyboardPolicy,
       viewportMode,
       submitText,
-      mode
+      mode,
+      locale
     }) {
       const VALID_KEYBOARD_POLICIES = ["auto", "always-custom", "native"];
       const VALID_VIEWPORTS = ["mobile", "desktop"];
       const VALID_RENDER_MODES = ["preview", "final"];
+      const VALID_LOCALES = ["zh-CN", "en-US"];
       if (!VALID_SKINS.includes(skin)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u76AE\u80A4\uFF1A${skin}\uFF08\u53EF\u9009\uFF1A${VALID_SKINS.join(", ")}\uFF09`), {
           code: "INVALID_ARGUMENT"
@@ -4950,6 +4952,12 @@ var require_v2Core = __commonJS({
           code: "INVALID_ARGUMENT"
         });
       }
+      const normalizedLocale = locale === void 0 ? void 0 : /^en/i.test(String(locale)) ? "en-US" : /^zh/i.test(String(locale)) ? "zh-CN" : String(locale);
+      if (normalizedLocale !== void 0 && !VALID_LOCALES.includes(normalizedLocale)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u8BED\u8A00\uFF1A${locale}\uFF08\u53EF\u9009\uFF1Azh-CN, en-US\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
       const override = {};
       if (brandColor) override.brandColor = brandColor;
       if (cardRadius) override.cardRadius = cardRadius;
@@ -4965,7 +4973,8 @@ var require_v2Core = __commonJS({
         ...keyboardPolicy ? { keyboardPolicy } : {},
         ...viewportMode ? { viewportMode } : {},
         ...submitText ? { submitText: String(submitText).slice(0, 40) } : {},
-        ...mode ? { mode } : {}
+        ...mode ? { mode } : {},
+        ...normalizedLocale ? { locale: normalizedLocale } : {}
       };
       const saved = writeJsonAtomic(out, themeConfig, { overwrite: true });
       return { status: "saved", path: saved, themeConfig };
@@ -4997,11 +5006,15 @@ var require_v2Core = __commonJS({
     function escapeInlineScript(text) {
       return String(text).replace(/<\/(script)/gi, "<\\/$1");
     }
-    function renderStandaloneHtml({ schema, themeConfig, mode, assetsDir }) {
+    function renderStandaloneHtml({ schema, themeConfig, mode, locale, assetsDir }) {
       const normalizedTheme = themeConfig ? { ...themeConfig } : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
       const effectiveMode = mode === "final" || normalizedTheme.mode === "final" ? "final" : "preview";
       if (effectiveMode === "final") {
         normalizedTheme.mode = "final";
+      }
+      const effectiveLocale = locale !== void 0 ? /^en/i.test(String(locale)) ? "en-US" : "zh-CN" : normalizedTheme.locale && /^en/i.test(String(normalizedTheme.locale)) ? "en-US" : "zh-CN";
+      if (locale !== void 0 || normalizedTheme.locale) {
+        normalizedTheme.locale = effectiveLocale;
       }
       const jsPath = path2.join(assetsDir, "modern-preview.iife.js");
       const cssPath = path2.join(assetsDir, "modern-preview.css");
@@ -5012,10 +5025,10 @@ var require_v2Core = __commonJS({
       }
       const jsCode = fs.readFileSync(jsPath, "utf8");
       const cssCode = fs.readFileSync(cssPath, "utf8");
-      const safeTitle = String(schema.title || "FormSchema \u5B9E\u65F6\u9884\u89C8").replace(/[<>&"]/g, "");
+      const safeTitle = String(schema.title || (effectiveLocale === "en-US" ? "FormSchema Live Preview" : "FormSchema \u5B9E\u65F6\u9884\u89C8")).replace(/[<>&"]/g, "");
       const pageTitle = effectiveMode === "final" ? safeTitle : `${safeTitle} \xB7 FormSchema Preview`;
       const html = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${effectiveLocale}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -5033,15 +5046,16 @@ var require_v2Core = __commonJS({
   </body>
 </html>
 `;
-      return { html, mode: effectiveMode };
+      return { html, mode: effectiveMode, locale: effectiveLocale };
     }
-    function previewExportHtml({ schemaPath, themePath, out, mode, assetsDir }) {
+    function previewExportHtml({ schemaPath, themePath, out, mode, locale, assetsDir }) {
       const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
       const themeConfig = themePath ? readJsonFile(themePath, "ThemeConfigJson \u6587\u4EF6") : { version: "1.0.0", skin: "fin-minimal", override: {}, formMode: "flat", showProgressBar: true };
-      const { html, mode: effectiveMode } = renderStandaloneHtml({
+      const { html, mode: effectiveMode, locale: effectiveLocale } = renderStandaloneHtml({
         schema,
         themeConfig,
         mode,
+        locale,
         assetsDir
       });
       const absOut = path2.resolve(out);
@@ -5051,6 +5065,7 @@ var require_v2Core = __commonJS({
       return {
         status: "exported",
         mode: effectiveMode,
+        locale: effectiveLocale,
         path: absOut,
         sizeKb,
         fileUrl: `file://${absOut}`
@@ -5588,7 +5603,7 @@ data: ${JSON.stringify({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/agent-plugin/.oss-cli-entry.cjs
+// output/oss-release/agentprismform-1.0.0-stage/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var v2 = require_v2Core();
@@ -5664,12 +5679,13 @@ async function run() {
       keyboardPolicy: flags["--keyboard-policy"],
       viewportMode: flags["--viewport"],
       submitText: flags["--submit-text"],
-      mode: flags["--mode"]
+      mode: flags["--mode"],
+      locale: flags["--locale"]
     });
   } else if (command === "preview-register") {
     result = v2.registerV2Preview({ schemaPath: flags["--schema"], themePath: flags["--theme"], dataDir });
   } else if (command === "preview-html") {
-    result = v2.previewExportHtml({ schemaPath: flags["--schema"], themePath: flags["--theme"], out: flags["--out"], mode: flags["--mode"], assetsDir });
+    result = v2.previewExportHtml({ schemaPath: flags["--schema"], themePath: flags["--theme"], out: flags["--out"], mode: flags["--mode"], locale: flags["--locale"], assetsDir });
   } else if (command === "preview-miniapp") {
     result = v2.previewSyncMiniapp({ schemaPath: flags["--schema"], themePath: flags["--theme"], miniappProject: flags["--miniapp-project"] });
   } else if (command === "schema-export") {

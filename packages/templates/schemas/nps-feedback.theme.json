@@ -4,5 +4,6 @@
     "brandColor": "#0B6E4F"
   },
   "formMode": "flat",
-  "showProgressBar": true
+  "showProgressBar": true,
+  "locale": "zh-CN"
 }

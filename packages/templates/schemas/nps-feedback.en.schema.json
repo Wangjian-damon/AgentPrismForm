@@ -1,0 +1,124 @@
+{
+  "version": "1.0.0",
+  "title": "Product NPS & Issue Feedback",
+  "description": "Your feedback directly guides our product roadmap and UX improvements.",
+  "storageKey": "apf_nps_feedback_en",
+  "apis": [],
+  "groups": [
+    {
+      "key": "rating_group",
+      "title": "Overall Experience",
+      "items": [
+        {
+          "key": "overall_score",
+          "type": "rate",
+          "label": "Satisfaction Rating",
+          "required": true,
+          "props": {
+            "max": 5
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please pick a star rating"
+            }
+          ]
+        },
+        {
+          "key": "feedback_type",
+          "type": "radioGroup",
+          "label": "Category",
+          "required": true,
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please select a category"
+            }
+          ],
+          "initOptions": [
+            {
+              "code": "bug",
+              "name": "Bug Report"
+            },
+            {
+              "code": "ux",
+              "name": "UX Suggestion"
+            },
+            {
+              "code": "feature",
+              "name": "Feature Request"
+            }
+          ]
+        },
+        {
+          "key": "highlights",
+          "type": "checkboxGroup",
+          "label": "What stood out most?",
+          "initOptions": [
+            {
+              "code": "speed",
+              "name": "Fast Performance"
+            },
+            {
+              "code": "ui",
+              "name": "Clean Visuals"
+            },
+            {
+              "code": "mobile",
+              "name": "Smooth Mobile UX"
+            },
+            {
+              "code": "ai",
+              "name": "AI Agent Workflow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "detail_group",
+      "title": "Details & Screenshots",
+      "items": [
+        {
+          "key": "detail_desc",
+          "type": "textarea",
+          "label": "Description",
+          "required": true,
+          "placeholder": "Describe the issue or idea in detail",
+          "props": {
+            "maxlength": 500
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter details"
+            }
+          ]
+        },
+        {
+          "key": "screenshots",
+          "type": "imageUpload",
+          "label": "Screenshots (Optional)",
+          "props": {
+            "maxCount": 3,
+            "maxSizeMB": 5,
+            "accept": [
+              ".png",
+              ".jpg",
+              ".jpeg"
+            ]
+          }
+        },
+        {
+          "key": "contact_phone",
+          "type": "phone",
+          "label": "Callback Phone (Optional)",
+          "placeholder": "e.g. +14155550192",
+          "props": {
+            "allowInternational": true
+          }
+        }
+      ]
+    }
+  ]
+}

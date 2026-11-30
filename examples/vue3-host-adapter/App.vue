@@ -6,18 +6,21 @@ import { FormRender } from '@agentprismform/render-vue'
 import {
   FORM_UI_HOST_HANDLERS_KEY,
   MODERN_KEYBOARD_POLICY_KEY,
+  MODERN_LOCALE_KEY,
   MODERN_SHELL_SKIN_KEY,
   MODERN_THEME_OVERRIDE_KEY,
   getModernShellComponents,
   resolveModernThemeVars,
   type FormUiHostHandlers,
+  type ModernLocale,
   type ModernShellSkin,
 } from '@agentprismform/render-ui'
 // Replace with your exported form.bundle.json or fetch('/api/forms/onboarding/bundle')
-import releaseBundle from '../../packages/templates/schemas/event-registration.schema.json'
+import releaseBundle from '../../packages/templates/schemas/event-registration.en.schema.json'
 
 const schema = releaseBundle as unknown as FormSchema
 const skin = ref<ModernShellSkin>('fin-minimal')
+const locale = ref<ModernLocale>('en-US') // switch between 'en-US' and 'zh-CN'
 const themeVars = resolveModernThemeVars(skin.value, { brandColor: '#0F52BA' })
 const modernShell = getModernShellComponents()
 
@@ -57,6 +60,7 @@ provide(FORM_UI_HOST_HANDLERS_KEY, hostHandlers)
 provide(MODERN_SHELL_SKIN_KEY, skin)
 provide(MODERN_THEME_OVERRIDE_KEY, { brandColor: '#0F52BA' })
 provide(MODERN_KEYBOARD_POLICY_KEY, 'auto')
+provide(MODERN_LOCALE_KEY, locale)
 
 function syncState() {
   if (!core) return
@@ -107,7 +111,7 @@ onUnmounted(() => {
   <div :style="themeVars" style="max-width: 480px; margin: 0 auto; padding-bottom: 72px;">
     <FormRender v-if="core" :groups="groups" :fields="fields" :formCore="core" :host-handlers="hostHandlers" v-bind="modernShell" />
     <button type="button" :disabled="submitting" style="width: 100%; height: 44px;" @click="onSubmit">
-      {{ submitting ? '提交中…' : '提交表单' }}
+      {{ submitting ? (locale === 'en-US' ? 'Submitting…' : '提交中…') : (locale === 'en-US' ? 'Submit Form' : '提交表单') }}
     </button>
   </div>
 </template>

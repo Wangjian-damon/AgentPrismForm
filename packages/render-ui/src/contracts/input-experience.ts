@@ -6,6 +6,8 @@
  * - 只读审阅态（Review Mode）敏感信息脱敏与显隐判定
  */
 
+import { getModernMessages, type ModernLocale } from './i18n'
+
 export type ModernKeyboardKind = 'idcard' | 'digit' | 'number' | 'text'
 
 /**
@@ -52,20 +54,24 @@ export function shouldUseCustomKeyboard(
   return kind === 'idcard'
 }
 
-export function getKeyboardMeta(kind: ModernKeyboardKind): {
+export function getKeyboardMeta(
+  kind: ModernKeyboardKind,
+  locale?: ModernLocale,
+): {
   title: string
   badge: string
   extraKey: string
 } {
+  const m = getModernMessages(locale)
   switch (kind) {
     case 'idcard':
-      return { title: '身份证安全数字键盘', badge: '身份证键盘 · X', extraKey: 'X' }
+      return { title: m.keyboardTitleIdcard, badge: m.keyboardBadgeIdcard, extraKey: 'X' }
     case 'digit':
-      return { title: '金额 / 小数数字键盘', badge: '小数键盘 · .', extraKey: '.' }
+      return { title: m.keyboardTitleDigit, badge: m.keyboardBadgeDigit, extraKey: '.' }
     case 'number':
-      return { title: '纯数字安全键盘', badge: '纯数字键盘', extraKey: '' }
+      return { title: m.keyboardTitleNumber, badge: m.keyboardBadgeNumber, extraKey: '' }
     default:
-      return { title: '标准键盘', badge: '', extraKey: '' }
+      return { title: m.keyboardTitleDefault, badge: '', extraKey: '' }
   }
 }
 

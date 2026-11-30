@@ -1,10 +1,12 @@
 # @agentprismform/agent-plugin
 
-Zero-dependency AI Agent plugin (CLI + stdio MCP Server + Skill) for authoring, validating, self-testing, and live-previewing `FormSchema` forms across Web, WebView, offline HTML, and WeChat Miniapp.
+> **Language**: **English** | [简体中文](./README.zh-CN.md)
 
-## Quick Install (Antigravity / Claude Code / Cursor)
+Zero-dependency AI Agent plugin (CLI + 19-tool stdio MCP Server + Skill) for authoring, validating, self-testing, and live-previewing `FormSchema` forms across Vue 3, React 18, WeChat Miniapp, and standalone offline HTML (with full `en-US` / `zh-CN` UI switching).
+
+## Quick Install (Antigravity / DeepSeek-Harness / Claude Code / Cursor)
 
 ```bash
 node bin/install-host.cjs --host antigravity --scope user --write-mcp
-# or --host claude | cursor | all
+# or --host deepseek-harness | claude | cursor | all
 ```

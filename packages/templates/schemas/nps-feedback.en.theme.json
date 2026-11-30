@@ -1,0 +1,10 @@
+{
+  "skin": "fin-minimal",
+  "override": {
+    "brandColor": "#0B6E4F"
+  },
+  "formMode": "flat",
+  "showProgressBar": true,
+  "locale": "en-US",
+  "submitText": "Send Feedback"
+}

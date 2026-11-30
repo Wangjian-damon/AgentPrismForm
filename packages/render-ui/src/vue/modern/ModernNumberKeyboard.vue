@@ -5,8 +5,9 @@
  * 1) 移动 H5 身份证输入（弥补 HTML5 原生缺少带 X 九宫格键盘的短板）；
  * 2) PC 展示站软键盘体验模式，让桌面端可直观体验不同键盘类型与实时格式化。
  */
-import { computed } from 'vue'
+import { computed, inject, unref } from 'vue'
 import { getKeyboardMeta, type ModernKeyboardKind } from '../../contracts/input-experience'
+import { MODERN_LOCALE_KEY, getModernMessages, normalizeModernLocale } from './skins'
 
 const props = withDefaults(
   defineProps<{
@@ -32,7 +33,10 @@ const emit = defineEmits<{
   (e: 'switch-native'): void
 }>()
 
-const meta = computed(() => getKeyboardMeta(props.kind))
+const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+const locale = computed(() => normalizeModernLocale(unref(injectedLocale)))
+const msg = computed(() => getModernMessages(locale.value))
+const meta = computed(() => getKeyboardMeta(props.kind, locale.value))
 
 const keys = computed(() => [
   '1',
@@ -89,15 +93,15 @@ function onDone() {
                 data-testid="modern-kb-switch-native"
                 @click="emit('switch-native')"
               >
-                系统键盘
+                {{ msg.systemKeyboard }}
               </button>
-              <button type="button" class="fs-kb-done" @click="onDone">完成</button>
+              <button type="button" class="fs-kb-done" @click="onDone">{{ msg.done }}</button>
             </div>
           </div>
 
           <div class="fs-kb-preview">
             <span class="fs-kb-preview__val" :class="{ 'is-empty': !displayValue }">
-              {{ displayValue || '点击下方按键输入' }}
+              {{ displayValue || msg.keyboardTapHint }}
             </span>
             <span v-if="maxlength" class="fs-kb-preview__len">
               {{ displayValue.replace(/\s+/g, '').length }}/{{ maxlength }}
@@ -118,7 +122,7 @@ function onDone() {
               @click="onPress(k)"
             >
               <template v-if="k === '__del__'">⌫</template>
-              <template v-else-if="k === '__clear__'">清空</template>
+              <template v-else-if="k === '__clear__'">{{ msg.clear }}</template>
               <template v-else>{{ k }}</template>
             </button>
           </div>

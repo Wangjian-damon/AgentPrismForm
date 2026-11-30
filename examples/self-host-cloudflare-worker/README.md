@@ -1,5 +1,7 @@
 # Self-Host on Cloudflare Workers (Zero Server Cost)
 
+> **Language**: **English** | [简体中文](./README.zh-CN.md)
+
 Host your exported `final.html` and a signed `POST /api/submit` Webhook forwarder in 3 commands on your own Cloudflare account:
 
 ```bash

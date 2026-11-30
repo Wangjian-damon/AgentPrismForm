@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, inject, ref, unref, watch } from 'vue'
+import { MODERN_LOCALE_KEY, getModernMessages, normalizeModernLocale } from './skins'
 
 const props = defineProps<{
   visible: boolean
@@ -10,6 +11,9 @@ const props = defineProps<{
   searchable?: boolean
   searchPlaceholder?: string
 }>()
+
+const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+const msg = computed(() => getModernMessages(normalizeModernLocale(unref(injectedLocale))))
 
 const emit = defineEmits<{
   (e: 'update:visible', v: boolean): void
@@ -55,7 +59,7 @@ const hasConfirm = computed(() => props.showConfirm === true)
         <div class="fs-sheet__handle" />
         <div class="fs-sheet__header">
           <button type="button" class="fs-sheet__action" @click="close">
-            {{ cancelText || '取消' }}
+            {{ cancelText || msg.cancel }}
           </button>
           <div class="fs-sheet__title">{{ title }}</div>
           <button
@@ -64,7 +68,7 @@ const hasConfirm = computed(() => props.showConfirm === true)
             class="fs-sheet__action fs-sheet__action--primary"
             @click="confirm"
           >
-            {{ confirmText || '确认' }}
+            {{ confirmText || msg.confirm }}
           </button>
           <span v-else class="fs-sheet__spacer" />
         </div>
@@ -74,7 +78,7 @@ const hasConfirm = computed(() => props.showConfirm === true)
             :value="query"
             type="search"
             class="fs-sheet__search"
-            :placeholder="searchPlaceholder || '输入关键词快速筛选…'"
+            :placeholder="searchPlaceholder || msg.searchPlaceholder"
             @input="onInput"
           />
         </div>

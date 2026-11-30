@@ -24,9 +24,11 @@ jobs:
           node "$CLI" describe
           node "$CLI" snippets > /dev/null
           node "$CLI" schema-validate --schema packages/templates/schemas/event-registration.schema.json
+          node "$CLI" schema-validate --schema packages/templates/schemas/event-registration.en.schema.json
           node "$CLI" schema-contract --schema packages/templates/schemas/event-registration.schema.json --key-style snake_case --out "$TMP/contract.json" > /dev/null
           node "$CLI" preview-html --schema packages/templates/schemas/event-registration.schema.json --theme packages/templates/schemas/event-registration.theme.json --out "$TMP/preview.html"
-          test -s "$TMP/preview.html"
+          node "$CLI" preview-html --schema packages/templates/schemas/event-registration.en.schema.json --theme packages/templates/schemas/event-registration.en.theme.json --locale en-US --out "$TMP/preview-en.html"
+          test -s "$TMP/preview.html" && grep -q 'lang="en-US"' "$TMP/preview-en.html"
 
           echo '{"full_name":"Demo User","mobile":"13800138000","sms_code":"666888","attendee_count":2,"ticket_tier":"vip","need_invoice":false}' > "$TMP/sample.json"
           node "$CLI" hub-ingest --schema packages/templates/schemas/event-registration.schema.json --data "$TMP/sample.json" --data-dir "$TMP/hub" --submission-id ci_smoke_1

@@ -1,0 +1,130 @@
+{
+  "version": "1.0.0",
+  "title": "SaaS Merchant Onboarding",
+  "description": "Standard B2B entity verification, payout account setup, and compliance files.",
+  "storageKey": "apf_saas_onboarding_en",
+  "apis": [],
+  "groups": [
+    {
+      "key": "entity_basic",
+      "title": "Company & Representative",
+      "items": [
+        {
+          "key": "company_name",
+          "type": "input",
+          "label": "Legal Entity Name",
+          "required": true,
+          "placeholder": "Registered company name",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter the legal entity name"
+            }
+          ]
+        },
+        {
+          "key": "legal_person_id",
+          "type": "idcard",
+          "label": "Representative ID (Mod-11)",
+          "required": true,
+          "placeholder": "18-char ID (built-in Mod-11 check)",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter the ID number"
+            }
+          ]
+        },
+        {
+          "key": "cert_validity",
+          "type": "dateRange",
+          "label": "License Validity",
+          "required": true,
+          "props": {
+            "allowLongTerm": true,
+            "minDate": "2000-01-01",
+            "maxDate": "2050-12-31"
+          }
+        },
+        {
+          "key": "biz_scale",
+          "type": "radioGroup",
+          "label": "Team Size",
+          "initOptions": [
+            {
+              "code": "s",
+              "name": "1–50"
+            },
+            {
+              "code": "m",
+              "name": "51–200"
+            },
+            {
+              "code": "l",
+              "name": "200+"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "settlement_docs",
+      "title": "Payout Account & Compliance Docs",
+      "items": [
+        {
+          "key": "settlement_card",
+          "type": "bankCard",
+          "label": "Settlement Card (Luhn)",
+          "required": true,
+          "placeholder": "15–19 digits (built-in Luhn check)",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter a settlement card number"
+            }
+          ]
+        },
+        {
+          "key": "expected_gmv",
+          "type": "number",
+          "label": "Est. Monthly Volume",
+          "props": {
+            "prefix": "$",
+            "unit": "K USD",
+            "min": 0,
+            "allowNegative": false
+          }
+        },
+        {
+          "key": "license_files",
+          "type": "fileUpload",
+          "label": "Business License & Docs",
+          "props": {
+            "maxCount": 3,
+            "maxSizeMB": 10,
+            "accept": [
+              ".pdf",
+              ".png",
+              ".jpg"
+            ]
+          }
+        },
+        {
+          "key": "service_agreement",
+          "type": "agreement",
+          "label": "Merchant Agreement",
+          "required": true,
+          "props": {
+            "text": "I have read and agree to the Platform Service Terms & Privacy Policy"
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please accept the Merchant Agreement"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

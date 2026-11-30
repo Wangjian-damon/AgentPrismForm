@@ -2,6 +2,10 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { ModernShellSkin, ModernThemeOverride } from '../../contracts/modern-theme'
 import type { ModernKeyboardPolicy } from '../../contracts/input-experience'
 import type { FormTelemetryHandler } from '../../contracts/telemetry'
+import type { ModernLocale } from '../../contracts/i18n'
+
+export { normalizeModernLocale, getModernMessages } from '../../contracts/i18n'
+export type { ModernLocale, ModernUiMessages } from '../../contracts/i18n'
 
 export {
   BRAND_THEME_PRESETS,
@@ -95,3 +99,7 @@ export const MODERN_READONLY_KEY: InjectionKey<
 export const MODERN_TELEMETRY_KEY: InjectionKey<
   FormTelemetryHandler | Ref<FormTelemetryHandler | null> | ComputedRef<FormTelemetryHandler | null> | null
 > = Symbol('formRenderModernTelemetry')
+
+export const MODERN_LOCALE_KEY: InjectionKey<
+  ModernLocale | Ref<ModernLocale> | ComputedRef<ModernLocale>
+> = Symbol('formRenderModernLocale')

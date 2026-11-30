@@ -5,6 +5,8 @@
  * 3. 声明式派生数值汇总计算（Computed / Derived Summary）
  */
 
+import { getModernMessages, type ModernLocale } from './i18n'
+
 export interface AsyncValidationGuard {
   /** 执行一次字段级异步校验；若期间有更新的请求触发，则旧结果返回 stale=true */
   run<T>(
@@ -102,7 +104,9 @@ function readSubRawText(row: Record<string, any> | null | undefined, key: string
 export function validateListSubItems(
   item: ListItemLike,
   rows: Array<Record<string, any>> | unknown,
+  locale?: ModernLocale,
 ): ListValidationResult {
+  const m = getModernMessages(locale)
   const arr = Array.isArray(rows) ? rows : []
   const subItems = item.subItems || item.props?.subItems || []
   const meta = item.listMeta || item.props?.listMeta || {}
@@ -112,7 +116,7 @@ export function validateListSubItems(
 
   const minItems = typeof meta.minItems === 'number' ? meta.minItems : 0
   if (arr.length < minItems) {
-    listError = `请至少填写 ${minItems} 条${item.label || '记录'}`
+    listError = m.listMinError(minItems, item.label || '')
   }
 
   const recordError = (rowIdx: number, subKey: string, msg: string) => {
@@ -130,7 +134,7 @@ export function validateListSubItems(
       const rules = Array.isArray(sub.rules) ? sub.rules : []
       const reqRule = rules.find((r) => r.type === 'required')
       if ((sub.required || reqRule) && !val) {
-        recordError(i, sub.key, reqRule?.message || `请完善${sub.label || sub.key}`)
+        recordError(i, sub.key, reqRule?.message || m.listSubRequired(sub.label || sub.key))
         continue
       }
       if (val) {
@@ -139,7 +143,7 @@ export function validateListSubItems(
             try {
               const re = new RegExp(r.regex)
               if (!re.test(val)) {
-                recordError(i, sub.key, r.message || `${sub.label || sub.key}格式有误`)
+                recordError(i, sub.key, r.message || m.listSubRegex(sub.label || sub.key))
                 break
               }
             } catch {
@@ -166,7 +170,7 @@ export function validateListSubItems(
       const val = readSubRawText(arr[i], uk)
       if (!val) continue
       if (seen.has(val)) {
-        recordError(i, uk, `${subDef?.label || uk}不能与第 ${seen.get(val)! + 1} 项重复`)
+        recordError(i, uk, m.listSubDuplicate(subDef?.label || uk, seen.get(val)! + 1))
       } else {
         seen.set(val, i)
       }

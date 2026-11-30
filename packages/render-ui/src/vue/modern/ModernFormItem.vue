@@ -45,6 +45,7 @@ import ModernNumberKeyboard from './ModernNumberKeyboard.vue'
 import ModernSignaturePad from './ModernSignaturePad.vue'
 import {
   MODERN_KEYBOARD_POLICY_KEY,
+  MODERN_LOCALE_KEY,
   MODERN_READONLY_KEY,
   MODERN_SHELL_SKIN_KEY,
   MODERN_SKINS,
@@ -52,8 +53,10 @@ import {
   formatFintechNumberPreview,
   formatInputDisplayValue,
   getKeyboardMeta,
+  getModernMessages,
   isSensitiveField,
   maskSensitiveValue,
+  normalizeModernLocale,
   resolveModernKeyboardKind,
   runFieldAlgorithmCheck,
   sanitizeByKeyboardKind,
@@ -79,6 +82,10 @@ const injectedSkin = inject(MODERN_SHELL_SKIN_KEY, 'fin-minimal')
 const injectedKeyboardPolicy = inject(MODERN_KEYBOARD_POLICY_KEY, 'auto')
 const injectedReadonly = inject(MODERN_READONLY_KEY, false)
 const injectedTelemetry = inject(MODERN_TELEMETRY_KEY, null)
+const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+
+const locale = computed(() => normalizeModernLocale(unref(injectedLocale)))
+const msg = computed(() => getModernMessages(locale.value))
 
 const skinId = computed<ModernShellSkin>(() => {
   const raw = unref(injectedSkin) as ModernShellSkin | undefined
@@ -157,7 +164,7 @@ const algoError = computed(() => {
   if (props.field?.errMsg || localGuardError.value) return ''
   // 首次输入（未报错态且自定义键盘正展开）不提前打断，失焦后再报；若原本已报错则即时复检早消错
   if (focused.value && customKbVisible.value && !hadErrorOnFocus.value) return ''
-  const res = runFieldAlgorithmCheck(props.item as any, props.field?.value)
+  const res = runFieldAlgorithmCheck(props.item as any, props.field?.value, locale.value)
   return res.valid ? '' : res.reason || ''
 })
 
@@ -214,7 +221,7 @@ watch(
 
 // ─── Input / Keyboard / Display Formatting / Fintech Amount Preview ──
 const keyboardKind = computed(() => resolveModernKeyboardKind(props.item as any))
-const keyboardMeta = computed(() => getKeyboardMeta(keyboardKind.value))
+const keyboardMeta = computed(() => getKeyboardMeta(keyboardKind.value, locale.value))
 const forceNativeKb = ref(false)
 const inputElRef = ref<HTMLInputElement | null>(null)
 const policyAllowsCustomKb = computed(
@@ -376,7 +383,7 @@ function onKbDone() {
 // ─── Task / Signature (Built-in Canvas Signature Pad) ────────────
 const taskCompleted = computed(() => isTaskValueCompleted(props.field))
 const taskStatusText = computed(() =>
-  taskMeta.value ? formatTaskStatusText(taskMeta.value, props.field) : '去办理',
+  taskMeta.value ? formatTaskStatusText(taskMeta.value, props.field, locale.value) : msg.value.taskGoDefault,
 )
 const signaturePadVisible = ref(false)
 const signatureThumbUrl = computed(() => {
@@ -390,7 +397,7 @@ function onConfirmSignature(dataUrl: string) {
   commit(
     {
       code: 'signed',
-      name: '已手写电子签名',
+      name: msg.value.signatureDoneName,
       signatureDataUrl: dataUrl,
     },
     'pickChange',
@@ -631,7 +638,7 @@ async function onPickCascaderOption(opt: { code: string; name: string; child?: a
           return
         }
       } catch {
-        cascaderError.value = '加载下级地区失败，可点击重试'
+        cascaderError.value = msg.value.regionLoadFailed
         return
       } finally {
         cascaderLoading.value = false
@@ -782,12 +789,33 @@ function confirmDate() {
   dateSheetVisible.value = false
 }
 
+const datePlaceholderText = computed(() => {
+  if (props.item.placeholder) return props.item.placeholder
+  if (locale.value === 'en-US') {
+    if (dateConfig.value.granularity === 'year') return msg.value.datePlaceholderYear
+    if (dateConfig.value.granularity === 'month') return msg.value.datePlaceholderMonth
+    return msg.value.datePlaceholderDay
+  }
+  return dateConfig.value.placeholder
+})
+
+function isLongTermToken(v?: string): boolean {
+  return v === '长期' || v === 'long_term' || v === 'Long-term'
+}
+
+function formatDateDisplay(v?: string, fallback = ''): string {
+  if (!v) return fallback
+  if (isLongTermToken(v)) return msg.value.dateLongTerm
+  return v
+}
+
 function pickLongTermDate() {
   if (isDisabled.value) return
+  const token = msg.value.dateLongTermValue
   if (props.item.type === 'dateRange') {
-    commit([dateRangePair.value[0], '长期'], 'pickChange')
+    commit([dateRangePair.value[0], token], 'pickChange')
   } else {
-    commit('长期', 'pickChange')
+    commit(token, 'pickChange')
   }
   dateSheetVisible.value = false
 }
@@ -825,7 +853,10 @@ function onSliderInput(e: Event) {
 const verifyCfg = computed(() => ({
   countdownSeconds: resolveVerifyCountTime(p.value as any),
   maxlength: resolveVerifyMaxlength(p.value as any),
-  buttonText: resolveVerifyText(p.value as any),
+  buttonText:
+    p.value.verifyText || p.value.btnText || p.value.sendText
+      ? resolveVerifyText(p.value as any)
+      : msg.value.verifyCodeButton,
 }))
 const verifyRemain = ref(0)
 let verifyTimer: ReturnType<typeof setInterval> | null = null
@@ -842,10 +873,13 @@ async function onSendCode() {
   if (candidatePhoneKey && allFields[candidatePhoneKey]) {
     const rawPhone = String(allFields[candidatePhoneKey].value ?? '').trim()
     const check = rawPhone
-      ? validateCnMobile(rawPhone, { allowInternational: Boolean(p.value.allowInternational) })
-      : { valid: false, reason: '请先填写有效的手机号再获取验证码' }
+      ? validateCnMobile(rawPhone, {
+          allowInternational: Boolean(p.value.allowInternational || locale.value === 'en-US'),
+          locale: locale.value,
+        })
+      : { valid: false, reason: msg.value.valMobileRequiredBeforeCode }
     if (!check.valid) {
-      localGuardError.value = check.reason || '请先填写有效的手机号再获取验证码'
+      localGuardError.value = check.reason || msg.value.valMobileRequiredBeforeCode
       return
     }
   }
@@ -893,10 +927,10 @@ async function onPickUploadFile(e: Event) {
   localGuardError.value = ''
   const check = validateUploadFile(
     { name: file.name, size: file.size, type: file.type },
-    { maxSizeMB: uploadCfg.value.maxSizeMB, accept: uploadCfg.value.accept },
+    { maxSizeMB: uploadCfg.value.maxSizeMB, accept: uploadCfg.value.accept, locale: locale.value },
   )
   if (!check.valid) {
-    localGuardError.value = check.reason || '文件不符合上传要求'
+    localGuardError.value = check.reason || msg.value.uploadGuardFallback
     return
   }
   let url = URL.createObjectURL(file)
@@ -955,14 +989,14 @@ function onToggleCheckboxChip(opt: { code: string | number; name: string; disabl
   if (cur.includes(code)) {
     const minSel = typeof p.value.minSelect === 'number' ? p.value.minSelect : 0
     if (cur.length - 1 < minSel) {
-      localGuardError.value = `至少需选择 ${minSel} 项`
+      localGuardError.value = msg.value.minSelectError(minSel)
       return
     }
     nextCodes = cur.filter((x) => x !== code)
   } else {
     const maxSel = typeof p.value.maxSelect === 'number' ? p.value.maxSelect : 999
     if (cur.length >= maxSel) {
-      localGuardError.value = `最多只能选择 ${maxSel} 项`
+      localGuardError.value = msg.value.maxSelectError(maxSel)
       return
     }
     nextCodes = [...cur, code]
@@ -1028,7 +1062,7 @@ const canRemoveListRow = computed(
     listRows.value.length > listMinItems.value,
 )
 const listValidation = computed(() =>
-  validateListSubItems(props.item as any, listRows.value),
+  validateListSubItems(props.item as any, listRows.value, locale.value),
 )
 
 function getListSubValue(row: Record<string, any>, sub: any): string {
@@ -1077,7 +1111,7 @@ const reviewRawText = computed(() => {
     return pathDisplay.value
   }
   if (resolved.value.controlId === 'agreement-control') {
-    return agreeChecked.value ? '已阅读并同意' : '未勾选'
+    return agreeChecked.value ? msg.value.agreementChecked : msg.value.agreementUnchecked
   }
   if (resolved.value.controlId === 'slider-control') {
     return String(sliderVal.value)
@@ -1088,7 +1122,7 @@ const reviewRawText = computed(() => {
 
 const reviewDisplayText = computed(() => {
   const txt = reviewRawText.value
-  if (!txt) return '未填写'
+  if (!txt) return msg.value.reviewEmpty
   if (sensitiveField.value && !revealSensitive.value) {
     return maskSensitiveValue(localText.value, props.item as any)
   }
@@ -1125,28 +1159,28 @@ onBeforeUnmount(() => {
           data-testid="review-mask-toggle"
           @click="revealSensitive = !revealSensitive"
         >
-          {{ revealSensitive ? '隐藏脱敏' : '查看原文' }}
+          {{ revealSensitive ? msg.reviewHide : msg.reviewReveal }}
         </button>
       </div>
 
       <div v-if="taskMeta" class="fs-review__val-row">
-        <img v-if="signatureThumbUrl" :src="signatureThumbUrl" class="fs-sig-thumb" alt="已签署签名" />
+        <img v-if="signatureThumbUrl" :src="signatureThumbUrl" class="fs-sig-thumb" :alt="msg.signatureAltSigned" />
         <span class="fs-task-pill" :class="{ 'is-done': taskCompleted }">{{ taskStatusText }}</span>
       </div>
 
       <div v-else-if="resolved.controlId === 'image-upload-control'" class="fs-review__val-row">
         <div v-if="uploadFiles.length" class="fs-upload-grid">
           <div v-for="(img, idx) in uploadFiles" :key="img.url + idx" class="fs-upload-thumb">
-            <img :src="img.url" :alt="img.name || '已上传'" />
+            <img :src="img.url" :alt="img.name || msg.uploadImageAlt" />
           </div>
         </div>
-        <span v-else class="fs-review__empty">未上传</span>
+        <span v-else class="fs-review__empty">{{ msg.reviewNotUploaded }}</span>
       </div>
 
       <div v-else-if="item.type === 'list' || resolved.controlId === 'list-control'" class="fs-review__list">
-        <div v-if="!listRows.length" class="fs-review__empty">暂无条目</div>
+        <div v-if="!listRows.length" class="fs-review__empty">{{ msg.reviewNoItems }}</div>
         <div v-for="(row, rIdx) in listRows" :key="rIdx" class="fs-review__subcard">
-          <div class="fs-review__subhead">第 {{ rIdx + 1 }} 项</div>
+          <div class="fs-review__subhead">{{ msg.listItemTitle(rIdx + 1) }}</div>
           <div v-for="sub in listSubItems" :key="sub.key" class="fs-review__subline">
             <span class="fs-review__subk">{{ sub.label || sub.key }}</span>
             <span class="fs-review__subv">{{ getListSubValue(row, sub) || '—' }}</span>
@@ -1179,7 +1213,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="fs-task-row__right">
-        <img v-if="signatureThumbUrl" :src="signatureThumbUrl" class="fs-sig-thumb" alt="电子签名预览" />
+        <img v-if="signatureThumbUrl" :src="signatureThumbUrl" class="fs-sig-thumb" :alt="msg.signatureAltPreview" />
         <span class="fs-task-pill" :class="{ 'is-done': taskCompleted }">
           {{ taskStatusText }}
           <span v-if="!taskCompleted && !isDisabled" class="fs-chevron">›</span>
@@ -1188,7 +1222,7 @@ onBeforeUnmount(() => {
       <ModernSignaturePad
         v-if="taskMeta.taskType === 'signature'"
         v-model:visible="signaturePadVisible"
-        :title="item.label || '电子手写签名'"
+        :title="item.label || msg.signatureTitle"
         @confirm="onConfirmSignature"
       />
     </div>
@@ -1218,14 +1252,14 @@ onBeforeUnmount(() => {
             class="fs-agree__link"
             @click="activeAgreementDoc = doc"
           >
-            《{{ doc.title }}》
+            {{ locale === 'en-US' ? doc.title : `《${doc.title}》` }}
           </button>
         </div>
       </div>
       <ModernBottomSheet
         v-model:visible="agreeSheetOpen"
-        :title="activeAgreementDoc?.title || '协议详情'"
-        cancel-text="关闭"
+        :title="activeAgreementDoc?.title || msg.agreementDetailTitle"
+        :cancel-text="msg.close"
       >
         <div class="fs-doc-body">
           {{ activeAgreementDoc?.content || activeAgreementDoc?.url || agreementConfig.displayLabel }}
@@ -1247,7 +1281,7 @@ onBeforeUnmount(() => {
               :value="localText"
               class="fs-textarea"
               rows="3"
-              :placeholder="item.placeholder || '请输入'"
+              :placeholder="item.placeholder || msg.inputPlaceholder"
               :disabled="isDisabled"
               :maxlength="maxlength"
               @focus="focused = true"
@@ -1270,7 +1304,7 @@ onBeforeUnmount(() => {
               :readonly="useCustomKeyboard"
               class="fs-input"
               :class="{ 'is-custom-kb': useCustomKeyboard }"
-              :placeholder="item.placeholder || '请输入'"
+              :placeholder="item.placeholder || msg.inputPlaceholder"
               :disabled="isDisabled"
               :maxlength="useCustomKeyboard ? undefined : maxlength"
               :data-keyboard-kind="keyboardKind"
@@ -1283,7 +1317,7 @@ onBeforeUnmount(() => {
               v-if="useCustomKeyboard && keyboardMeta.badge"
               type="button"
               class="fs-kb-tag"
-              :title="`${keyboardMeta.title}（点击可切系统键盘）`"
+              :title="msg.keyboardHintWithSystem(keyboardMeta.title)"
               @click.stop="onSwitchToNativeKb"
             >
               {{ keyboardMeta.badge }}
@@ -1292,16 +1326,16 @@ onBeforeUnmount(() => {
               v-else-if="policyAllowsCustomKb && forceNativeKb"
               type="button"
               class="fs-kb-tag"
-              title="切换回内置安全软键盘"
+              :title="msg.switchToSoftKeyboardTitle"
               @click.stop="onSwitchToCustomKb"
             >
-              切软键盘
+              {{ msg.switchToSoftKeyboard }}
             </button>
             <button
               v-if="clearable && localText && !isDisabled"
               type="button"
               class="fs-clear-btn"
-              aria-label="清除"
+              :aria-label="msg.clear"
               @mousedown.prevent="onClearInput"
               @click.stop="onClearInput"
             >
@@ -1328,20 +1362,20 @@ onBeforeUnmount(() => {
         <template v-else-if="resolved.controlId === 'select-control'">
           <div class="fs-trigger-box" @click="openSelectSheet">
             <span class="fs-trigger-val" :class="{ 'is-placeholder': !selectDisplay }">
-              {{ selectDisplay || item.placeholder || '请选择' }}
+              {{ selectDisplay || item.placeholder || msg.selectPlaceholder }}
             </span>
             <span class="fs-chevron">›</span>
           </div>
           <ModernBottomSheet
             v-model:visible="selectSheetVisible"
-            :title="p.dialogTitle || item.label || '请选择'"
+            :title="p.dialogTitle || item.label || msg.selectPlaceholder"
             :show-confirm="isMultiSelect"
             :searchable="resolvedSelectOptions.length > 6"
             @search="selectSearchQuery = $event"
             @confirm="onConfirmMultiSelect"
           >
-            <div v-if="selectLoading" class="fs-sheet-empty">加载选项中…</div>
-            <div v-else-if="!filteredSelectOptions.length" class="fs-sheet-empty">暂无可选项</div>
+            <div v-if="selectLoading" class="fs-sheet-empty">{{ msg.loadingOptions }}</div>
+            <div v-else-if="!filteredSelectOptions.length" class="fs-sheet-empty">{{ msg.noOptions }}</div>
             <div v-else class="fs-opt-list">
               <button
                 v-for="opt in filteredSelectOptions"
@@ -1369,7 +1403,7 @@ onBeforeUnmount(() => {
               {{
                 pathDisplay ||
                 item.placeholder ||
-                (resolved.controlId === 'address-control' ? '请选择省市区' : '请选择')
+                (resolved.controlId === 'address-control' ? msg.selectAddressPlaceholder : msg.selectPlaceholder)
               }}
             </span>
             <button
@@ -1378,13 +1412,13 @@ onBeforeUnmount(() => {
               class="fs-map-pill"
               @click.stop="onAddressMapTap"
             >
-              地图选点
+              {{ msg.mapPicker }}
             </button>
             <span class="fs-chevron">›</span>
           </div>
           <ModernBottomSheet
             v-model:visible="cascaderVisible"
-            :title="p.dialogTitle || item.label || '请选择地区'"
+            :title="p.dialogTitle || item.label || msg.selectRegionTitle"
           >
             <div class="fs-cascader-tabs">
               <button
@@ -1403,10 +1437,10 @@ onBeforeUnmount(() => {
                 class="fs-ctab is-active"
                 @click="activeCascaderTab = cascaderPath.length"
               >
-                请选择
+                {{ msg.selectPlaceholder }}
               </button>
             </div>
-            <div v-if="cascaderLoading" class="fs-sheet-empty">加载下级地区中…</div>
+            <div v-if="cascaderLoading" class="fs-sheet-empty">{{ msg.loadingRegion }}</div>
             <div v-else-if="cascaderError" class="fs-sheet-empty is-err">{{ cascaderError }}</div>
             <div v-else class="fs-opt-list">
               <button
@@ -1441,7 +1475,7 @@ onBeforeUnmount(() => {
                 :value="localText"
                 type="text"
                 class="fs-input"
-                :placeholder="item.placeholder || '请输入关键词搜索'"
+                :placeholder="item.placeholder || msg.searchInputPlaceholder"
                 :disabled="isDisabled"
                 @focus="focused = true; if (searchOptions.length) searchOpen = true"
                 @input="onSearchInput"
@@ -1457,7 +1491,7 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <div v-if="searchOpen && (searchLoading || searchOptions.length)" class="fs-search-pop">
-              <div v-if="searchLoading" class="fs-search-pop__empty">联想检索中…</div>
+              <div v-if="searchLoading" class="fs-search-pop__empty">{{ msg.searching }}</div>
               <button
                 v-for="opt in searchOptions"
                 :key="opt.code"
@@ -1483,50 +1517,50 @@ onBeforeUnmount(() => {
             data-testid="modern-daterange-control"
           >
             <button type="button" class="fs-daterange__btn" :disabled="isDisabled" @click="openDateSheet('start')">
-              <span :class="{ 'is-placeholder': !dateRangePair[0] }">{{ dateRangePair[0] || '开始日期' }}</span>
+              <span :class="{ 'is-placeholder': !dateRangePair[0] }">{{ formatDateDisplay(dateRangePair[0], msg.dateStart) }}</span>
             </button>
-            <span class="fs-daterange__sep">至</span>
+            <span class="fs-daterange__sep">{{ msg.dateTo }}</span>
             <button type="button" class="fs-daterange__btn" :disabled="isDisabled" @click="openDateSheet('end')">
-              <span :class="{ 'is-placeholder': !dateRangePair[1] }">{{ dateRangePair[1] || '结束日期' }}</span>
+              <span :class="{ 'is-placeholder': !dateRangePair[1] }">{{ formatDateDisplay(dateRangePair[1], msg.dateEnd) }}</span>
             </button>
             <button
               v-if="allowLongTerm && !isDisabled"
               type="button"
               class="fs-longterm-btn"
-              :class="{ 'is-active': dateRangePair[1] === '长期' }"
+              :class="{ 'is-active': isLongTermToken(dateRangePair[1]) }"
               data-testid="modern-date-longterm"
               @click="pickLongTermDate"
             >
-              长期
+              {{ msg.dateLongTerm }}
             </button>
           </div>
           <div v-else class="fs-trigger-box" @click="openDateSheet('single')">
             <span class="fs-trigger-val" :class="{ 'is-placeholder': !field?.value }">
-              {{ (field?.value && String(field.value)) || dateConfig.placeholder }}
+              {{ formatDateDisplay(field?.value ? String(field.value) : '', datePlaceholderText) }}
             </span>
             <button
               v-if="allowLongTerm && !isDisabled"
               type="button"
               class="fs-longterm-btn"
-              :class="{ 'is-active': field?.value === '长期' }"
+              :class="{ 'is-active': isLongTermToken(String(field?.value || '')) }"
               @click.stop="pickLongTermDate"
             >
-              长期
+              {{ msg.dateLongTerm }}
             </button>
             <span class="fs-chevron">›</span>
           </div>
           <ModernBottomSheet
             v-model:visible="dateSheetVisible"
-            :title="item.label || dateConfig.placeholder"
+            :title="item.label || datePlaceholderText"
             :show-confirm="true"
             @confirm="confirmDate"
           >
             <div v-if="minDateStr || maxDateStr" class="fs-date-bounds">
-              可选范围：{{ minDateStr || '不限' }} ～ {{ maxDateStr || '不限' }}
+              {{ msg.dateRangeBounds(minDateStr || msg.dateUnlimited, maxDateStr || msg.dateUnlimited) }}
             </div>
             <div class="fs-date-cols">
               <div class="fs-date-col">
-                <div class="fs-date-col__head">年</div>
+                <div class="fs-date-col__head">{{ msg.dateYearHead }}</div>
                 <div class="fs-date-col__list">
                   <button
                     v-for="y in yearsList"
@@ -1536,12 +1570,12 @@ onBeforeUnmount(() => {
                     :class="{ 'is-active': pickedYear === y }"
                     @click="pickedYear = y"
                   >
-                    {{ y }}年
+                    {{ msg.dateYearOption(y) }}
                   </button>
                 </div>
               </div>
               <div v-if="dateConfig.granularity !== 'year'" class="fs-date-col">
-                <div class="fs-date-col__head">月</div>
+                <div class="fs-date-col__head">{{ msg.dateMonthHead }}</div>
                 <div class="fs-date-col__list">
                   <button
                     v-for="m in monthsList"
@@ -1551,12 +1585,12 @@ onBeforeUnmount(() => {
                     :class="{ 'is-active': pickedMonth === m }"
                     @click="pickedMonth = m"
                   >
-                    {{ m }}月
+                    {{ msg.dateMonthOption(m) }}
                   </button>
                 </div>
               </div>
               <div v-if="dateConfig.granularity === 'day'" class="fs-date-col">
-                <div class="fs-date-col__head">日</div>
+                <div class="fs-date-col__head">{{ msg.dateDayHead }}</div>
                 <div class="fs-date-col__list">
                   <button
                     v-for="d in daysInPickedMonth"
@@ -1566,7 +1600,7 @@ onBeforeUnmount(() => {
                     :class="{ 'is-active': pickedDay === d }"
                     @click="pickedDay = d"
                   >
-                    {{ d }}日
+                    {{ msg.dateDayOption(d) }}
                   </button>
                 </div>
               </div>
@@ -1584,7 +1618,7 @@ onBeforeUnmount(() => {
               :readonly="useCustomKeyboard"
               autocomplete="one-time-code"
               class="fs-input"
-              :placeholder="item.placeholder || '请输入验证码'"
+              :placeholder="item.placeholder || msg.verifyCodePlaceholder"
               :maxlength="verifyCfg.maxlength"
               :disabled="isDisabled"
               @focus="onInputFocus"
@@ -1604,7 +1638,7 @@ onBeforeUnmount(() => {
             v-if="useCustomKeyboard"
             v-model:visible="customKbVisible"
             kind="number"
-            :label="item.label || '短信验证码'"
+            :label="item.label || msg.verifyCodeLabel"
             :display-value="localText"
             :maxlength="verifyCfg.maxlength"
             @key="onKbKey"
@@ -1619,7 +1653,7 @@ onBeforeUnmount(() => {
         <template v-else-if="resolved.controlId === 'image-upload-control'">
           <div class="fs-upload-grid">
             <div v-for="(img, idx) in uploadFiles" :key="img.url + idx" class="fs-upload-thumb">
-              <img :src="img.url" :alt="img.name || '已上传'" @click="lightboxUrl = img.url" />
+              <img :src="img.url" :alt="img.name || msg.uploadImageAlt" @click="lightboxUrl = img.url" />
               <button
                 v-if="!isDisabled"
                 type="button"
@@ -1640,12 +1674,12 @@ onBeforeUnmount(() => {
                 @change="onPickUploadFile"
               />
               <span class="fs-upload-add__plus">+</span>
-              <span class="fs-upload-add__txt">上传资料</span>
+              <span class="fs-upload-add__txt">{{ msg.uploadAddText }}</span>
             </label>
           </div>
           <Teleport to="body">
             <div v-if="lightboxUrl" class="fs-lightbox" @click="lightboxUrl = ''">
-              <img :src="lightboxUrl" alt="图片预览" />
+              <img :src="lightboxUrl" :alt="msg.uploadLightboxAlt" />
             </div>
           </Teleport>
         </template>
@@ -1655,7 +1689,7 @@ onBeforeUnmount(() => {
           <div class="fs-files" data-testid="modern-file-upload">
             <div v-for="(f, idx) in uploadFiles" :key="f.url + idx" class="fs-file-row">
               <span class="fs-file-row__name">📄 {{ f.name || f.url }}</span>
-              <button v-if="!isDisabled" type="button" class="fs-list__del" @click="onRemoveUpload(idx)">删除</button>
+              <button v-if="!isDisabled" type="button" class="fs-list__del" @click="onRemoveUpload(idx)">{{ msg.delete }}</button>
             </div>
             <label v-if="!isDisabled && uploadFiles.length < uploadCfg.maxCount" class="fs-file-add">
               <input
@@ -1664,7 +1698,7 @@ onBeforeUnmount(() => {
                 hidden
                 @change="onPickUploadFile"
               />
-              <span>+ 选择附件（单文件 ≤ {{ uploadCfg.maxSizeMB }}MB）</span>
+              <span>{{ msg.uploadFileAdd(uploadCfg.maxSizeMB) }}</span>
             </label>
           </div>
         </template>
@@ -1684,7 +1718,7 @@ onBeforeUnmount(() => {
               <span class="fs-switch__thumb" />
             </button>
             <span class="fs-switch__txt">
-              {{ switchChecked ? (p.activeText || '已开启') : (p.inactiveText || '未开启') }}
+              {{ switchChecked ? (p.activeText || msg.switchOn) : (p.inactiveText || msg.switchOff) }}
             </span>
           </div>
         </template>
@@ -1772,7 +1806,7 @@ onBeforeUnmount(() => {
         <template v-else-if="item.type === 'list' || resolved.controlId === 'list-control'">
           <div class="fs-list" data-testid="modern-list-control">
             <div v-if="!listRows.length" class="fs-list__empty">
-              暂无条目，点击下方按钮添加
+              {{ msg.listEmpty }}
             </div>
             <div
               v-for="(row, rowIdx) in listRows"
@@ -1781,14 +1815,14 @@ onBeforeUnmount(() => {
               :data-list-index="rowIdx"
             >
               <div class="fs-list__card-head">
-                <span class="fs-list__card-title">第 {{ rowIdx + 1 }} 项</span>
+                <span class="fs-list__card-title">{{ msg.listItemTitle(rowIdx + 1) }}</span>
                 <button
                   v-if="canRemoveListRow"
                   type="button"
                   class="fs-list__del"
                   @click="onRemoveListRow(rowIdx)"
                 >
-                  删除
+                  {{ msg.delete }}
                 </button>
               </div>
               <div class="fs-list__subfields">
@@ -1803,7 +1837,7 @@ onBeforeUnmount(() => {
                     :disabled="isDisabled"
                     @change="onUpdateListCell(rowIdx, sub, ($event.target as HTMLSelectElement).value)"
                   >
-                    <option value="">{{ sub.placeholder || '请选择' }}</option>
+                    <option value="">{{ sub.placeholder || msg.selectPlaceholder }}</option>
                     <option
                       v-for="opt in sub.initOptions"
                       :key="String(opt.code)"
@@ -1850,7 +1884,7 @@ onBeforeUnmount(() => {
                     :type="sub.type === 'phone' ? 'tel' : 'text'"
                     :inputmode="sub.type === 'phone' ? 'numeric' : sub.type === 'number' ? 'decimal' : 'text'"
                     :maxlength="sub.props?.maxlength"
-                    :placeholder="sub.placeholder || '请输入'"
+                    :placeholder="sub.placeholder || msg.inputPlaceholder"
                     :disabled="isDisabled"
                     @input="onUpdateListCell(rowIdx, sub, ($event.target as HTMLInputElement).value)"
                   />
@@ -1871,7 +1905,7 @@ onBeforeUnmount(() => {
               data-testid="modern-list-add-btn"
               @click="onAddListRow"
             >
-              {{ listMeta.addButtonText || '+ 添加一条' }}
+              {{ listMeta.addButtonText || msg.listAddDefault }}
             </button>
           </div>
         </template>
@@ -1880,7 +1914,7 @@ onBeforeUnmount(() => {
         <template v-else>
           <div class="fs-trigger-box">
             <span class="fs-trigger-val is-placeholder">
-              {{ field?.showValue || field?.value || `扩展控件 (${item.type})` }}
+              {{ field?.showValue || field?.value || msg.fallbackControl(item.type) }}
             </span>
           </div>
         </template>
@@ -2748,7 +2782,9 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 .fs-stepper-num {
-  min-width: 42px;
+  min-width: 46px;
+  padding: 0 10px;
+  white-space: nowrap;
   text-align: center;
   font-size: 15px;
   font-weight: 600;

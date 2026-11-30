@@ -1,4 +1,5 @@
 export * from './contracts/modern-theme'
+export * from './contracts/i18n'
 export * from './contracts/input-experience'
 export * from './contracts/validators'
 export * from './contracts/advanced-form'

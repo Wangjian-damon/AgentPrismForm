@@ -1,0 +1,10 @@
+{
+  "skin": "clean-outline",
+  "override": {
+    "brandColor": "#0F52BA"
+  },
+  "formMode": "step",
+  "showProgressBar": true,
+  "locale": "en-US",
+  "submitText": "Submit Application"
+}

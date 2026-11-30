@@ -1,0 +1,10 @@
+{
+  "skin": "fin-minimal",
+  "override": {
+    "brandColor": "#0F52BA"
+  },
+  "formMode": "flat",
+  "showProgressBar": true,
+  "locale": "en-US",
+  "submitText": "Register Now"
+}

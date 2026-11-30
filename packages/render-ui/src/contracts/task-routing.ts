@@ -7,6 +7,8 @@
  * 避免误拦截地址控件。
  */
 
+import { getModernMessages, type ModernLocale } from './i18n'
+
 export interface ResolvedTaskMeta {
   isTask: true
   taskType: string
@@ -123,13 +125,15 @@ export function isTaskValueCompleted(field: { value?: any; showValue?: string } 
 export function formatTaskStatusText(
   meta: ResolvedTaskMeta,
   field: { value?: any; showValue?: string } | null | undefined,
+  locale?: ModernLocale,
 ): string {
+  const m = getModernMessages(locale)
   if (field?.showValue && String(field.showValue).trim()) return String(field.showValue).trim()
   if (field?.value && typeof field.value === 'object' && field.value.name && String(field.value.name).trim()) {
     return String(field.value.name).trim()
   }
-  if (isTaskValueCompleted(field)) return '已完成'
-  if (meta.taskType === 'signature') return '去签名'
-  if (meta.taskType === 'map') return '去选点'
-  return '去办理'
+  if (isTaskValueCompleted(field)) return m.taskCompleted
+  if (meta.taskType === 'signature') return m.taskGoSignature
+  if (meta.taskType === 'map') return m.taskGoMap
+  return m.taskGoDefault
 }

@@ -2,8 +2,9 @@
 /**
  * 零依赖自研 Canvas 电子手写签名板（支持鼠标与触控 Pointer 事件 + Retina 高清绘制）。
  */
-import { nextTick, ref, watch } from 'vue'
+import { computed, inject, nextTick, ref, unref, watch } from 'vue'
 import ModernBottomSheet from './ModernBottomSheet.vue'
+import { MODERN_LOCALE_KEY, getModernMessages, normalizeModernLocale } from './skins'
 
 const props = withDefaults(
   defineProps<{
@@ -11,9 +12,12 @@ const props = withDefaults(
     title?: string
   }>(),
   {
-    title: '电子手写签名',
+    title: '',
   },
 )
+
+const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+const msg = computed(() => getModernMessages(normalizeModernLocale(unref(injectedLocale))))
 
 const emit = defineEmits<{
   (e: 'update:visible', v: boolean): void
@@ -100,14 +104,14 @@ function onConfirm() {
 <template>
   <ModernBottomSheet
     :visible="visible"
-    :title="title"
+    :title="title || msg.signatureTitle"
     :show-confirm="true"
-    confirm-text="确认签署"
+    :confirm-text="msg.signatureConfirm"
     @update:visible="emit('update:visible', $event)"
     @confirm="onConfirm"
   >
     <div class="fs-sig" data-testid="modern-signature-pad">
-      <div class="fs-sig__hint">请在下方签名区内使用手指或鼠标正楷签署本人姓名</div>
+      <div class="fs-sig__hint">{{ msg.signatureHint }}</div>
       <div class="fs-sig__box">
         <canvas
           ref="canvasRef"
@@ -117,11 +121,11 @@ function onConfirm() {
           @pointerup="onPointerUp"
           @pointercancel="onPointerUp"
         />
-        <span v-if="!hasInk" class="fs-sig__watermark">签名区</span>
+        <span v-if="!hasInk" class="fs-sig__watermark">{{ msg.signatureWatermark }}</span>
       </div>
       <div class="fs-sig__actions">
-        <button type="button" class="fs-sig__clear" @click="onClear">重写签名</button>
-        <span class="fs-sig__tip">{{ hasInk ? '已书写，点击右上角「确认签署」回写表单' : '请先书写签名' }}</span>
+        <button type="button" class="fs-sig__clear" @click="onClear">{{ msg.signatureClear }}</button>
+        <span class="fs-sig__tip">{{ hasInk ? msg.signatureReadyTip : msg.signatureEmptyTip }}</span>
       </div>
     </div>
   </ModernBottomSheet>

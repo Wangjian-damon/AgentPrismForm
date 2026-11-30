@@ -13,6 +13,9 @@ export {
   MODERN_KEYBOARD_POLICY_KEY,
   MODERN_READONLY_KEY,
   MODERN_TELEMETRY_KEY,
+  MODERN_LOCALE_KEY,
+  normalizeModernLocale,
+  getModernMessages,
   BRAND_THEME_PRESETS,
   MODERN_SKINS,
   MODERN_SKIN_LIST,
@@ -63,4 +66,6 @@ export type {
   FieldTelemetryStats,
   FormTelemetrySummary,
   AlgorithmCheckResult,
+  ModernLocale,
+  ModernUiMessages,
 } from './skins'

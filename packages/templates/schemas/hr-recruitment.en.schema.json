@@ -1,0 +1,127 @@
+{
+  "version": "1.0.0",
+  "title": "Candidate Job Application",
+  "description": "Add multiple work history entries dynamically and attach your resume.",
+  "storageKey": "apf_hr_recruitment_en",
+  "apis": [],
+  "groups": [
+    {
+      "key": "candidate_basic",
+      "title": "Candidate Profile",
+      "items": [
+        {
+          "key": "candidate_name",
+          "type": "input",
+          "label": "Full Name",
+          "required": true,
+          "placeholder": "Jane Doe",
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter your name"
+            }
+          ]
+        },
+        {
+          "key": "candidate_mobile",
+          "type": "phone",
+          "label": "Phone Number",
+          "required": true,
+          "placeholder": "+14155550192",
+          "props": {
+            "allowInternational": true
+          },
+          "rules": [
+            {
+              "type": "required",
+              "message": "Please enter your phone number"
+            }
+          ]
+        },
+        {
+          "key": "birth_month",
+          "type": "date",
+          "label": "Birth Month",
+          "props": {
+            "dateType": "month",
+            "minDate": "1965-01",
+            "maxDate": "2010-12"
+          }
+        },
+        {
+          "key": "expected_salary",
+          "type": "number",
+          "label": "Expected Salary",
+          "props": {
+            "prefix": "$",
+            "unit": "K/yr",
+            "min": 10,
+            "max": 900,
+            "allowNegative": false
+          }
+        }
+      ]
+    },
+    {
+      "key": "career_history",
+      "title": "Work History & Resume",
+      "items": [
+        {
+          "key": "work_experiences",
+          "type": "list",
+          "label": "Work Experience",
+          "listMeta": {
+            "minItems": 1,
+            "maxItems": 5,
+            "addButtonText": "+ Add Work Experience",
+            "removable": true
+          },
+          "subItems": [
+            {
+              "key": "company",
+              "type": "input",
+              "label": "Company",
+              "required": true,
+              "placeholder": "Company name"
+            },
+            {
+              "key": "role",
+              "type": "input",
+              "label": "Role / Title",
+              "required": true,
+              "placeholder": "e.g. Staff Frontend Engineer"
+            },
+            {
+              "key": "start_date",
+              "type": "date",
+              "label": "Start Date"
+            },
+            {
+              "key": "is_current",
+              "type": "switch",
+              "label": "Current Role",
+              "props": {
+                "activeText": "Current",
+                "inactiveText": "Past"
+              }
+            }
+          ]
+        },
+        {
+          "key": "resume_pdf",
+          "type": "fileUpload",
+          "label": "Resume Attachment",
+          "props": {
+            "maxCount": 1,
+            "maxSizeMB": 10,
+            "accept": [
+              ".pdf",
+              ".doc",
+              ".docx"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
