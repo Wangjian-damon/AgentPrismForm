@@ -7,13 +7,10 @@ on:
         description: 'Run npm publish --dry-run without publishing'
         required: false
         default: 'true'
-  release:
-    types: [published]
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || secrets.NPM_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,9 +20,13 @@ jobs:
       - name: Publish all 9 @agentprismform/* packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
         run: |
           set -euo pipefail
+          if [ "$DRY_RUN" != "true" ] && [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "Missing NPM_TOKEN secret. Add NPM_TOKEN in GitHub Repository Settings -> Secrets -> Actions, or run with dry_run=true."
+            exit 1
+          fi
           ORDER=(core render-task render render-ui render-vue render-web render-miniapp templates agent-plugin)
           for pkg in "${ORDER[@]}"; do
             echo "=== Publishing packages/$pkg ==="
