@@ -3,6 +3,7 @@ import type { LabelPosition } from '@agentprismform/render'
 import FormItem from './FormItem'
 import { isWebFieldFilled, type WebModernSkin } from '../modernSkin'
 import type { WebTelemetryHandler } from '../inputExperience'
+import type { WebCustomControlsMap, WebRenderControlFn } from '../customControls'
 
 interface FormGroupProps {
   group: any
@@ -17,6 +18,8 @@ interface FormGroupProps {
   showTrustBar?: boolean
   readOnly?: boolean
   onTelemetry?: WebTelemetryHandler
+  customControls?: WebCustomControlsMap
+  renderControl?: WebRenderControlFn
 }
 
 export default function FormGroup({
@@ -32,6 +35,8 @@ export default function FormGroup({
   showTrustBar = false,
   readOnly = false,
   onTelemetry,
+  customControls,
+  renderControl,
 }: FormGroupProps) {
   const items = group.items || []
   const isModern = skin !== 'tdesign'
@@ -181,6 +186,8 @@ export default function FormGroup({
                   formCore={formCore}
                   readOnly={readOnly}
                   onTelemetry={onTelemetry}
+                  customControls={customControls}
+                  renderControl={renderControl}
                 />
               )
             })

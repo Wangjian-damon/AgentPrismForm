@@ -74,13 +74,13 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --out-dir ./event-release
 ```
 
-## 宿主接入与零运维自部署示例（[`examples/`](./examples/README.zh-CN.md)）
+## 三档集成梯度与自定义渲染（[`examples/`](./examples/README.zh-CN.md)）
 
-- [`examples/vue3-host-adapter`](./examples/vue3-host-adapter/README.zh-CN.md)：将 `form.bundle.json` 接入现有 Vue 3 / WebView 应用（短信、上传、地图、中英切换、提交接口）。
-- [`examples/react18-host-adapter`](./examples/react18-host-adapter/README.zh-CN.md)：在 React 18 / Next.js 中嵌入 `@agentprismform/render-web`。
-- [`examples/miniapp-host-adapter`](./examples/miniapp-host-adapter/README.zh-CN.md)：原生微信小程序接入（`wx.uploadFile`、`wx.chooseLocation`、`wx.request`）。
-- [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/README.zh-CN.md)：零服务器成本部署 `final.html` + HMAC-SHA256 签名 `/api/submit` 至 Cloudflare Workers。
-- [`examples/self-host-node-docker`](./examples/self-host-node-docker/README.zh-CN.md)：零依赖 Node 20 / Docker 自托管服务（本地幂等 JSONL 收件箱 + 可选签名 Webhook）。
+完全不绑死内置 UI，按团队现状选择最轻的接入档位：
+
+1. **档位 1 · 零代码独立交付**：直接分发导出的 `final.html`，或使用 [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/README.zh-CN.md) / [`examples/self-host-node-docker`](./examples/self-host-node-docker/README.zh-CN.md) 一键自托管。
+2. **档位 2 · 内置 Modern UI + `customControls` 局部换件与扩展**：保留 24 个内置控件与校验联动，在 Vue 3（`:custom-controls` / `MODERN_CUSTOM_CONTROLS_KEY`）或 React 18（`customControls` / `renderControl`）中按 `item.key` 或 `item.type` 3 行代码替换/新增业务控件。参考 [`examples/vue3-host-adapter`](./examples/vue3-host-adapter/README.zh-CN.md)、[`examples/react18-host-adapter`](./examples/react18-host-adapter/README.zh-CN.md) 与 [`examples/miniapp-host-adapter`](./examples/miniapp-host-adapter/README.zh-CN.md)。
+3. **档位 3 · 100% 无头自定义渲染器（BYO-UI）**：只引入零 UI 依赖的 `@agentprismform/core` + `@agentprismform/render`，约 65 行代码即可驱动 Ant Design、Element Plus、Vant、Shadcn/UI、Tailwind 或公司内部组件库——详见 [`examples/custom-renderer-headless`](./examples/custom-renderer-headless/README.zh-CN.md)。
 
 ## Open-Core 开放扩展能力（`SubmissionSinkAdapter`）
 

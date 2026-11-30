@@ -74,13 +74,13 @@ node packages/agent-plugin/bin/form-agent.cjs release-export \
   --out-dir ./event-release
 ```
 
-## Integration Adapters & Zero-Ops Self-Hosting (`examples/`)
+## Integration Tiers — Bring Your Own UI (`examples/`)
 
-- [`examples/vue3-host-adapter`](./examples/vue3-host-adapter/): Wire `form.bundle.json` into an existing Vue 3 / WebView app (SMS, upload, map, `en-US`/`zh-CN` locale, submit API).
-- [`examples/react18-host-adapter`](./examples/react18-host-adapter/): Embed `@agentprismform/render-web` into React 18 / Next.js.
-- [`examples/miniapp-host-adapter`](./examples/miniapp-host-adapter/): Native WeChat Miniapp wiring (`wx.uploadFile`, `wx.chooseLocation`, `wx.request`).
-- [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/): Deploy `final.html` + HMAC-SHA256 signed `/api/submit` on Cloudflare Workers.
-- [`examples/self-host-node-docker`](./examples/self-host-node-docker/): Zero-dependency Node 20 / Docker server with idempotent JSONL inbox + optional Webhook forwarding.
+You are never locked into our built-in UI kit. Pick the integration tier that matches your app:
+
+1. **Tier 1 · Standalone Zero-Code**: Ship exported `final.html` directly, or self-host via [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/) / [`examples/self-host-node-docker`](./examples/self-host-node-docker/).
+2. **Tier 2 · Built-in Modern UI + `customControls` Override/Extend**: Keep 24 built-in controls and swap or register any widget by `item.key` or `item.type` in Vue 3 (`:custom-controls` / `MODERN_CUSTOM_CONTROLS_KEY`) or React 18 (`customControls` / `renderControl`). See [`examples/vue3-host-adapter`](./examples/vue3-host-adapter/), [`examples/react18-host-adapter`](./examples/react18-host-adapter/), and [`examples/miniapp-host-adapter`](./examples/miniapp-host-adapter/).
+3. **Tier 3 · 100% Headless BYO-UI**: Consume only `@agentprismform/core` + `@agentprismform/render` to drive Ant Design, Element Plus, Vant, Shadcn/UI, Tailwind, or your internal design system in ~65 lines — see [`examples/custom-renderer-headless`](./examples/custom-renderer-headless/).
 
 ## Open-Core Extensibility (`SubmissionSinkAdapter`)
 

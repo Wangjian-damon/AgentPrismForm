@@ -3,9 +3,15 @@ import type { ModernShellSkin, ModernThemeOverride } from '../../contracts/moder
 import type { ModernKeyboardPolicy } from '../../contracts/input-experience'
 import type { FormTelemetryHandler } from '../../contracts/telemetry'
 import type { ModernLocale } from '../../contracts/i18n'
+import type { ModernCustomControlsMap } from '../../contracts/custom-controls'
 
 export { normalizeModernLocale, getModernMessages } from '../../contracts/i18n'
 export type { ModernLocale, ModernUiMessages } from '../../contracts/i18n'
+export { resolveCustomControl } from '../../contracts/custom-controls'
+export type {
+  ModernCustomControlProps,
+  ModernCustomControlsMap,
+} from '../../contracts/custom-controls'
 
 export {
   BRAND_THEME_PRESETS,
@@ -103,3 +109,7 @@ export const MODERN_TELEMETRY_KEY: InjectionKey<
 export const MODERN_LOCALE_KEY: InjectionKey<
   ModernLocale | Ref<ModernLocale> | ComputedRef<ModernLocale>
 > = Symbol('formRenderModernLocale')
+
+export const MODERN_CUSTOM_CONTROLS_KEY: InjectionKey<
+  ModernCustomControlsMap | Ref<ModernCustomControlsMap | null> | ComputedRef<ModernCustomControlsMap | null> | null
+> = Symbol('formRenderModernCustomControls')

@@ -21,6 +21,13 @@ import {
 import { resolveLabelPosition, type LabelPosition } from '@agentprismform/render'
 import { resolveWebControlName, type WebControlName } from '../controlMap'
 import { resolveWebTaskMeta } from '../taskRouting'
+import { useFormWebHostHandlers } from '../hostHandlers'
+import {
+  resolveWebCustomControl,
+  type WebCustomControlProps,
+  type WebCustomControlsMap,
+  type WebRenderControlFn,
+} from '../customControls'
 import {
   formatWebReviewValue,
   isWebSensitiveField,
@@ -92,6 +99,10 @@ interface FormItemProps {
   readOnly?: boolean
   /** 零侵入转化埋点回调 */
   onTelemetry?: WebTelemetryHandler
+  /** 宿主自定义控件映射表 */
+  customControls?: WebCustomControlsMap
+  /** 可选 render-prop 钩子 */
+  renderControl?: WebRenderControlFn
 }
 
 function readThemeLabelPosition(): LabelPosition | null {
@@ -113,11 +124,15 @@ export default function FormItem({
   formCore,
   readOnly = false,
   onTelemetry,
+  customControls,
+  renderControl,
 }: FormItemProps) {
   const [revealSensitive, setRevealSensitive] = useState(false)
   const focusStartRef = useRef<number>(0)
   const prevErrRef = useRef<string>('')
+  const hostHandlers = useFormWebHostHandlers()
   const taskMeta = resolveWebTaskMeta(item)
+  const CustomControl = resolveWebCustomControl(customControls, item)
   const Control = taskMeta
     ? COMPONENT_REGISTRY.ExtensionControl
     : COMPONENT_REGISTRY[resolveWebControlName(item.type)]
@@ -253,9 +268,26 @@ export default function FormItem({
     )
   }
 
+  const customCtx: WebCustomControlProps = {
+    item,
+    field,
+    value: field?.value,
+    disabled: isDisabled,
+    readOnly,
+    errMsg: effectiveErrMsg,
+    formCore,
+    hostHandlers: hostHandlers ?? null,
+    onChange: handleChange,
+    onFocus: handleFocus,
+    onBlur: handleBlur,
+  }
+  const renderedByFn = renderControl ? renderControl(customCtx) : undefined
+
   return (
     <div
       data-field-key={item.key}
+      data-has-error={hasError ? '1' : undefined}
+      data-custom-control={renderedByFn !== undefined || CustomControl ? '1' : undefined}
       data-label-position={labelPosition}
       onClick={() => onSelect && onSelect(item.key)}
       style={{
@@ -299,14 +331,20 @@ export default function FormItem({
 
       {/* 控件 */}
       <div style={{ flex: 1, minWidth: 0, width: isTop ? '100%' : undefined }}>
-        <Control
-          item={item}
-          field={field}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          formCore={formCore}
-        />
+        {renderedByFn !== undefined ? (
+          renderedByFn
+        ) : CustomControl ? (
+          <CustomControl {...customCtx} />
+        ) : (
+          <Control
+            item={item}
+            field={field}
+            onChange={handleChange}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            formCore={formCore}
+          />
+        )}
         {hasError && (
           <div style={{ fontSize: 'var(--td-font-size-body-small, 12px)', color: 'var(--td-error-color, var(--fs-color-error, #D54941))', marginTop: 4, lineHeight: '20px' }}>
             {effectiveErrMsg}

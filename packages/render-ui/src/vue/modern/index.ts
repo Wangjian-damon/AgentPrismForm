@@ -14,8 +14,10 @@ export {
   MODERN_READONLY_KEY,
   MODERN_TELEMETRY_KEY,
   MODERN_LOCALE_KEY,
+  MODERN_CUSTOM_CONTROLS_KEY,
   normalizeModernLocale,
   getModernMessages,
+  resolveCustomControl,
   BRAND_THEME_PRESETS,
   MODERN_SKINS,
   MODERN_SKIN_LIST,
@@ -68,4 +70,6 @@ export type {
   AlgorithmCheckResult,
   ModernLocale,
   ModernUiMessages,
+  ModernCustomControlProps,
+  ModernCustomControlsMap,
 } from './skins'

@@ -44,6 +44,7 @@ import ModernBottomSheet from './ModernBottomSheet.vue'
 import ModernNumberKeyboard from './ModernNumberKeyboard.vue'
 import ModernSignaturePad from './ModernSignaturePad.vue'
 import {
+  MODERN_CUSTOM_CONTROLS_KEY,
   MODERN_KEYBOARD_POLICY_KEY,
   MODERN_LOCALE_KEY,
   MODERN_READONLY_KEY,
@@ -57,6 +58,7 @@ import {
   isSensitiveField,
   maskSensitiveValue,
   normalizeModernLocale,
+  resolveCustomControl,
   resolveModernKeyboardKind,
   runFieldAlgorithmCheck,
   sanitizeByKeyboardKind,
@@ -83,9 +85,25 @@ const injectedKeyboardPolicy = inject(MODERN_KEYBOARD_POLICY_KEY, 'auto')
 const injectedReadonly = inject(MODERN_READONLY_KEY, false)
 const injectedTelemetry = inject(MODERN_TELEMETRY_KEY, null)
 const injectedLocale = inject(MODERN_LOCALE_KEY, 'zh-CN')
+const injectedModernCustomControls = inject(MODERN_CUSTOM_CONTROLS_KEY, null)
+const injectedLegacyCustomControls = inject<Record<string, any> | undefined>('customControls', undefined)
 
 const locale = computed(() => normalizeModernLocale(unref(injectedLocale)))
 const msg = computed(() => getModernMessages(locale.value))
+const customControlComp = computed(() => {
+  const legacy = unref(injectedLegacyCustomControls) || {}
+  const modern = unref(injectedModernCustomControls) || {}
+  return resolveCustomControl({ ...legacy, ...modern }, props.item as any)
+})
+function onCustomControlChange(val: any, eventType?: string) {
+  localGuardError.value = ''
+  const recheckNow = status.value === 'error'
+  commit(val, eventType, eventType ? undefined : { skipVerify: !recheckNow })
+}
+function onCustomControlBlur(val?: any) {
+  const next = val !== undefined ? val : props.field?.value
+  commit(next, 'inputBlur')
+}
 
 const skinId = computed<ModernShellSkin>(() => {
   const raw = unref(injectedSkin) as ModernShellSkin | undefined
@@ -1193,8 +1211,8 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- 1. 外跳任务与签名：金融级状态卡片行（支持内置 Canvas 手写签名板） -->
-    <div v-else-if="taskMeta" class="fs-task-row" @click="onLaunchTask">
+    <!-- 1. 外跳任务与签名：金融级状态卡片行（支持内置 Canvas 手写签名板；若宿主通过 customControls 显式覆写则让位） -->
+    <div v-else-if="taskMeta && !customControlComp" class="fs-task-row" @click="onLaunchTask">
       <div class="fs-task-row__left">
         <span class="fs-task-row__icon" :class="{ 'is-done': taskCompleted }">
           <svg v-if="taskCompleted" viewBox="0 0 16 16" fill="none">
@@ -1227,8 +1245,8 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <!-- 2. 协议确认 -->
-    <div v-else-if="resolved.controlId === 'agreement-control'" class="fs-agree">
+    <!-- 2. 协议确认（若宿主通过 customControls 显式覆写则让位） -->
+    <div v-else-if="resolved.controlId === 'agreement-control' && !customControlComp" class="fs-agree">
       <button
         type="button"
         class="fs-agree__check"
@@ -1274,8 +1292,32 @@ onBeforeUnmount(() => {
       </label>
 
       <div class="fs-control-wrap">
+        <!-- 3.0 宿主自定义控件插槽（按 item.key → item.type → item.render 优先匹配） -->
+        <template v-if="customControlComp">
+          <div class="fs-custom-control" data-custom-control="1">
+            <component
+              :is="customControlComp"
+              :item="item"
+              :field="field"
+              :value="field?.value"
+              :model-value="field?.value"
+              :disabled="isDisabled"
+              :readonly="isReadonlyMode"
+              :err-msg="feedbackMsg"
+              :locale="locale"
+              :form-core="formCore"
+              :host-handlers="hostHandlers"
+              :on-change="onCustomControlChange"
+              :on-blur="onCustomControlBlur"
+              @update:model-value="(v: any) => onCustomControlChange(v)"
+              @change="(v: any, ev?: string) => onCustomControlChange(v, ev)"
+              @blur="(v?: any) => onCustomControlBlur(v)"
+            />
+          </div>
+        </template>
+
         <!-- 3a. Textarea -->
-        <template v-if="resolved.controlId === 'input-control' && item.type === 'textarea'">
+        <template v-else-if="resolved.controlId === 'input-control' && item.type === 'textarea'">
           <div class="fs-input-box fs-input-box--area">
             <textarea
               :value="localText"

@@ -20,6 +20,7 @@ import {
   type WebModernThemeOverride,
 } from '../modernSkin'
 import type { WebTelemetryHandler } from '../inputExperience'
+import type { WebCustomControlsMap, WebRenderControlFn } from '../customControls'
 
 interface FormRenderProps {
   schema: { title?: string; description?: string; groups: any[] }
@@ -56,6 +57,10 @@ interface FormRenderProps {
   readOnly?: boolean
   /** 零侵入转化埋点回调（field_focus / field_blur / field_change / field_error / step_change） */
   onTelemetry?: WebTelemetryHandler
+  /** 宿主自定义控件映射表：按 item.key → item.type → item.render 优先覆写或扩展新控件类型 */
+  customControls?: WebCustomControlsMap
+  /** 可选 render-prop 钩子：返回非 undefined 节点时替换该字段控件，返回 undefined 时回退至 customControls/内置控件 */
+  renderControl?: WebRenderControlFn
 }
 
 /**
@@ -82,6 +87,8 @@ export default function FormRender({
   showProgressBar = false,
   readOnly = false,
   onTelemetry,
+  customControls,
+  renderControl,
 }: FormRenderProps) {
   const [activeStep, setActiveStep] = useState(0)
   const changeStep = useCallback(
@@ -316,6 +323,8 @@ export default function FormRender({
                 showTrustBar={showTrustBar && gi === 0}
                 readOnly={readOnly}
                 onTelemetry={onTelemetry}
+                customControls={customControls}
+                renderControl={renderControl}
               />
             ))}
             {isStepMode ? (

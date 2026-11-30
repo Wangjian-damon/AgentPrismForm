@@ -6,6 +6,12 @@ export * from './helpers'
 export * from './theme'
 export { CONTROL_MAP, resolveWebControlName } from './controlMap'
 export type { WebControlName } from './controlMap'
+export { resolveWebCustomControl } from './customControls'
+export type {
+  WebCustomControlProps,
+  WebCustomControlsMap,
+  WebRenderControlFn,
+} from './customControls'
 export {
   FormWebHostHandlersContext,
   useFormWebHostHandlers,
