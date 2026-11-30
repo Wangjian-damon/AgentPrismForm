@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/core",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Framework-agnostic schema-driven dynamic form engine (state, validation, BFS relations, AI questionnaire)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -23,6 +23,15 @@
     "ai-form"
   ],
   "license": "MIT",
+  "homepage": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangjian-damon/AgentPrismForm.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
+  },
   "engines": {
     "node": ">=18"
   }

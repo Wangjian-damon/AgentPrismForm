@@ -20,7 +20,7 @@ We don't rebuild a heavy drag-and-drop studio, and we don't ask LLMs to hallucin
 
 ```mermaid
 flowchart LR
-  U["User Natural Language / PRD"] --> A["AI Agent (Clarify-First Skill + 19 MCP Tools)"]
+  U["User Natural Language / PRD"] --> A["AI Agent (Clarify-First Skill + 20 MCP Tools)"]
   A -->|"schema-init / schema-patch / selftest"| B["Single Source FormSchema + ThemeConfig (EN/ZH)"]
   B --> C["@agentprismform/core (FormCore + Safe Expr + BFS Relations)"]
   C --> D1["Vue 3 Modern H5 (0 UI deps)"]
@@ -33,7 +33,7 @@ flowchart LR
 
 | Capability | AgentPrismForm | Traditional Web Form Libs | Prompt-to-JSX AI Builders |
 |---|---|---|---|
-| **AI Agent MCP + Atomic Patch + Diff Guard** | Built-in (19 zero-dep tools) | None | Full-file overwrite, breaks logic |
+| **AI Agent MCP + Atomic Patch + Diff Guard** | Built-in (20 zero-dep tools) | None | Full-file overwrite, breaks logic |
 | **Headless Runtime Self-Test Gate (`selftest`)** | Real `FormCore` assertions | Manual unit tests | None |
 | **True 3-Platform Parity (Vue / React / Miniapp)** | Native WXML + WebView + H5 | Web-only | Web-only |
 | **Zero Heavy UI Library Lock-in** | 0 third-party UI deps | Often tied to AntD/MUI | Tied to Tailwind/Shadcn |
@@ -52,7 +52,7 @@ flowchart LR
 | `@agentprismform/render-vue` | Vue 3 renderer adapter |
 | `@agentprismform/render-web` | Zero-dependency React 18 Web / WebView renderer |
 | `@agentprismform/render-miniapp` | Native WeChat Miniapp WXML/WXSS renderer (incremental `setData` diffing + 24 controls) |
-| `@agentprismform/agent-plugin` | AI Agent CLI + 19-tool stdio MCP Server + Skill + standalone offline HTML previewer + SSE Live Reload |
+| `@agentprismform/agent-plugin` | AI Agent CLI + 20-tool stdio MCP Server + Skill + standalone offline HTML previewer + SSE Live Reload |
 | `@agentprismform/templates` | 5 decoupled cross-industry bilingual (EN & ZH) starter packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking) |
 
 ## 10-Second Quickstart (AI Agent MCP + Skill)
@@ -109,7 +109,7 @@ You are never locked into our built-in UI kit. Pick the integration tier that ma
 
 ## Open-Core Extensibility (`SubmissionSinkAdapter`)
 
-All core runtime, multi-platform renderers, 19 MCP tools, bilingual i18n, Data Contract derivation, `OutputMapping`, Local JSONL Data Hub, CSV export, and signed `WebhookSink` are **100% MIT licensed**. Custom enterprise connectors (CRM/ERP/OA/SaaS) plug cleanly into the zero-dependency `SubmissionSinkAdapter` interface without modifying the open core.
+All core runtime, multi-platform renderers, 20 MCP tools, bilingual i18n, Data Contract derivation, `OutputMapping`, Local JSONL Data Hub, CSV export, and signed `WebhookSink` are **100% MIT licensed**. Custom enterprise connectors (CRM/ERP/OA/SaaS) plug cleanly into the zero-dependency `SubmissionSinkAdapter` interface without modifying the open core.
 
 ## License
 

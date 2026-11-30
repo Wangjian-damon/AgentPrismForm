@@ -5,10 +5,10 @@
 ## v1.2.0 (2026-11-30)
 
 ### 新增与修复（宿主工程最后一公里闭环）
-- **全渲染包预编译 `dist/` 产物**：`@agentprismform/render-ui`、`@agentprismform/render-vue`、`@agentprismform/render-web` 全部内置预编译 ESM（`dist/index.mjs`）、CJS（`dist/index.cjs`）、`.d.ts` 类型声明、独立样式（`./style.css`）、标准 `exports` 与 `publishConfig`。
+- **全渲染包预编译 `dist/` 产物**：`@agentprismform/render-ui`、`@agentprismform/render-vue`、`@agentprismform/render-web` 全部内置预编译 ESM（`dist/index.mjs`）、CJS（`dist/index.cjs`）、`.d.ts` 类型声明、独立样式（`./style.css`）、标准 `exports` 与 npm 元数据（`repository`、`homepage`、`bugs`）。
 - **第 20 个 MCP 工具 — `form_scaffold_host` / `scaffold-host` CLI**：在 AI Agent 里改完表单后，一键将可挂载的 Vue 3 / React 18 / 微信小程序 / Headless 页面组件 + `form.bundle.json` + `types.d.ts` + `INTEGRATION.md` 脚手架落入目标业务工程。
 - **零断链相对引用门禁**：补齐 `render-ui` 缺失的 `resolve-control.ts` 与品牌中立 `sampleData.ts`，剥离内部旧壳契约文件，并将 `auditRelativeImports` 纳入 `auditOssRelease` 自动门禁。
-- **npm 自动发包流水线与零 404 安装指引**：新增 `.github/workflows/publish-npm.yml`，并在全部文档补充无需等待 npm 发包、克隆仓库即可本地直接安装的命令。
+- **npm 自动发包流水线与零 404 安装指引**：新增 `.github/workflows/publish-npm.yml`（支持 npm `--provenance` 溯源签名），并在全部文档补充无需等待 npm 发包、克隆仓库即可本地直接安装的命令。
 
 ## v1.1.0 (2026-11-30)
 

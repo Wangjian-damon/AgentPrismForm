@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render-miniapp",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Native WeChat Miniapp WXML/WXSS renderer for FormSchema (24 controls, incremental setData diffing, algorithmic validators)",
   "main": "src/index.js",
   "files": [
@@ -12,8 +12,17 @@
     "form-renderer"
   ],
   "license": "MIT",
+  "homepage": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangjian-damon/AgentPrismForm.git",
+    "directory": "packages/render-miniapp"
+  },
+  "bugs": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
+  },
   "peerDependencies": {
-    "@agentprismform/core": "^1.0.0",
-    "@agentprismform/render": "^1.0.0"
+    "@agentprismform/core": "^1.2.0",
+    "@agentprismform/render": "^1.2.0"
   }
 }

@@ -6169,7 +6169,7 @@ async function run() {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "1.0.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "1.2.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {

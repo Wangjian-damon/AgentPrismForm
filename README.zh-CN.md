@@ -20,7 +20,7 @@
 
 ```mermaid
 flowchart LR
-  U["自然语言描述 / PRD 文档"] --> A["AI Agent（先澄清 Skill + 19 个 MCP 工具）"]
+  U["自然语言描述 / PRD 文档"] --> A["AI Agent（先澄清 Skill + 20 个 MCP 工具）"]
   A -->|"schema-init / schema-patch / selftest"| B["单一真相 FormSchema + ThemeConfig（中/英双语）"]
   B --> C["@agentprismform/core（FormCore + 安全表达式 + BFS 联动）"]
   C --> D1["Vue 3 Modern H5（零第三方 UI 依赖）"]
@@ -33,7 +33,7 @@ flowchart LR
 
 | 能力维度 | AgentPrismForm | 传统 Web 表单库 | Prompt 直出 JSX 的 AI 生成器 |
 |---|---|---|---|
-| **AI Agent MCP + 原子 Patch + Diff 守卫** | 原生内置（19 个零依赖工具） | 无 | 全文件覆盖重写，易改坏联动 |
+| **AI Agent MCP + 原子 Patch + Diff 守卫** | 原生内置（20 个零依赖工具） | 无 | 全文件覆盖重写，易改坏联动 |
 | **无头运行时自测门禁（`selftest`）** | 真实 `FormCore` 断言验收 | 需手写单测 | 无 |
 | **真正三端齐平（Vue / React / 小程序）** | 原生 WXML + WebView + H5 | 仅限 Web | 仅限 Web |
 | **零重型 UI 库绑定** | 0 第三方 UI 依赖 | 常绑定 AntD / MUI | 常绑定 Tailwind / Shadcn |
@@ -52,7 +52,7 @@ flowchart LR
 | `@agentprismform/render-vue` | Vue 3 渲染适配器 |
 | `@agentprismform/render-web` | 零依赖 React 18 Web / WebView 渲染器 |
 | `@agentprismform/render-miniapp` | 微信小程序原生 WXML/WXSS 渲染器（增量 `setData` diff + 24 种控件） |
-| `@agentprismform/agent-plugin` | AI Agent CLI + 19 工具 stdio MCP Server + Skill + 离线单文件 HTML 导出 + SSE 热刷新 |
+| `@agentprismform/agent-plugin` | AI Agent CLI + 20 工具 stdio MCP Server + Skill + 离线单文件 HTML 导出 + SSE 热刷新 |
 | `@agentprismform/templates` | 5 套去耦合跨行业中英双语起步模板包（活动报名、SaaS 商家入驻、NPS 调研、HR 招聘、门诊预约） |
 
 ## 10 秒快速开始（接入 AI Agent MCP + Skill）
@@ -109,7 +109,7 @@ npm install @agentprismform/core @agentprismform/render @agentprismform/render-v
 
 ## Open-Core 开放扩展能力（`SubmissionSinkAdapter`）
 
-所有核心运行时、三端渲染器、19 个 MCP 工具、中英双语 i18n、数据契约派生、`OutputMapping`、本地 JSONL Data Hub、中文脱敏 CSV 导出与签名 `WebhookSink` 均采用 **100% MIT 协议开源**。企业私有连接器（CRM / ERP / OA / SaaS）可直接基于零依赖的 `SubmissionSinkAdapter` 接口无侵入扩展。
+所有核心运行时、三端渲染器、20 个 MCP 工具、中英双语 i18n、数据契约派生、`OutputMapping`、本地 JSONL Data Hub、中文脱敏 CSV 导出与签名 `WebhookSink` 均采用 **100% MIT 协议开源**。企业私有连接器（CRM / ERP / OA / SaaS）可直接基于零依赖的 `SubmissionSinkAdapter` 接口无侵入扩展。
 
 ## 开源协议
 

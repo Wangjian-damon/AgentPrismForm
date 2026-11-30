@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Headless multi-platform form render state, group visibility, layout & theme token bridge",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -18,8 +18,17 @@
     "build": "tsc"
   },
   "license": "MIT",
+  "homepage": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangjian-damon/AgentPrismForm.git",
+    "directory": "packages/render"
+  },
+  "bugs": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
+  },
   "peerDependencies": {
-    "@agentprismform/core": "^1.0.0",
-    "@agentprismform/render-task": "^1.0.0"
+    "@agentprismform/core": "^1.2.0",
+    "@agentprismform/render-task": "^1.2.0"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render-task",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Platform-agnostic external task routing contract (signature, map picker, verification, custom tasks)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -18,7 +18,16 @@
     "build": "tsc"
   },
   "license": "MIT",
+  "homepage": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangjian-damon/AgentPrismForm.git",
+    "directory": "packages/render-task"
+  },
+  "bugs": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
+  },
   "peerDependencies": {
-    "@agentprismform/core": "^1.0.0"
+    "@agentprismform/core": "^1.2.0"
   }
 }
