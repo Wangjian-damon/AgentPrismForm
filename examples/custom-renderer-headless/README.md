@@ -17,11 +17,11 @@ Your custom widget automatically inherits single-field blur validation, BFS cond
 Install only the two zero-dependency prebuilt headless packages:
 
 ```bash
-# From local AgentPrismForm clone (works immediately)
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
-
-# Or from npm (once published)
+# Install from npm
 npm install @agentprismform/core @agentprismform/render
+
+# Or offline/local monorepo fallback
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
 ```
 
 See [`HeadlessFormRenderer.tsx`](./HeadlessFormRenderer.tsx) (~65 lines) for a complete, production-ready template wiring `FormCore` + `createFormRenderState` to your own design system.

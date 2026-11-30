@@ -1,6 +1,6 @@
 # AgentPrismForm（与 Agent 共生的跨端表单引擎）
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平: Vue 3 · React 18 · 微信小程序](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
+[![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![三端齐平: Vue 3 · React 18 · 微信小程序](https://img.shields.io/badge/%E4%B8%89%E7%AB%AF%E9%BD%90%E5%B9%B3-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
 
 > **语言**：[English](./README.md) | **简体中文**  
 > **不另起低代码拖拉拽炉灶，与 AI Agent 原生共生：自然语言描述 → 串联澄清（含字段键规范与语言） → 确定性生成与无头自测 → 折射至全端渲染与数据中心。**  
@@ -81,22 +81,24 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
   --out-dir ./my-app/src/forms/event-registration
 ```
 
-### 在你自己的业务工程中安装渲染包（已预编译 `dist/` · 零 404）
+### 在你自己的业务工程中安装渲染包（已上架 npm · 预编译 `dist/`）
 
-所有内核与渲染包（`core` / `render` / `render-task` / `render-ui` / `render-vue` / `render-web`）均已在仓库内附带**预编译好的 ESM/CJS `dist/` + `.d.ts` 类型 + 独立 CSS**：
+全部 9 个包均已正式发布至 npm（[@agentprismform/*](https://www.npmjs.com/org/agentprismform)），自带**预编译 ESM/CJS `dist/` + `.d.ts` 类型声明 + 独立 CSS + Sigstore 溯源签名**：
 
 ```bash
-# 方式 A — 本地克隆直接安装（无需等待发布 npm，当下 100% 可用）
-git clone https://github.com/Wangjian-damon/AgentPrismForm.git
 # 在你的 Vue 3 工程中：
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-task ../AgentPrismForm/packages/render-ui ../AgentPrismForm/packages/render-vue
-# 在你的 React 18 工程中：
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-web
-# 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-task @agentprismform/render-vue @agentprismform/render-ui
 
-# 方式 B — 从 npm 官方源安装（配置 NPM_TOKEN 触发 .github/workflows/publish-npm.yml 发布后）
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-vue @agentprismform/render-ui
+# 在你的 React 18 工程中：
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-web
+
+# 仅无头自绘 UI（Ant Design / Element Plus / Vant / Shadcn / Tailwind）：
+npm install @agentprismform/core @agentprismform/render
+
+# 全局安装 AI Agent 插件（CLI + 20 工具 MCP Server + Skill）：
+npm install -g @agentprismform/agent-plugin
+form-schema-install --host antigravity --scope user --write-mcp
+# 离线 / 本地仓库调试备选：npm install --install-links ../AgentPrismForm/packages/core ...
 ```
 
 ## 三档集成梯度与自定义渲染（[`examples/`](./examples/README.zh-CN.md)）

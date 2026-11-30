@@ -1,6 +1,6 @@
 # AgentPrismForm
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![i18n: EN / 中文](https://img.shields.io/badge/i18n-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![Platforms: Vue 3 · React 18 · Miniapp](https://img.shields.io/badge/Platforms-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
+[![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933.svg) ![MCP Tools: 20](https://img.shields.io/badge/MCP_Tools-20-6366f1.svg) ![i18n: EN / 中文](https://img.shields.io/badge/i18n-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg) ![Platforms: Vue 3 · React 18 · Miniapp](https://img.shields.io/badge/Platforms-Vue%20%7C%20React%20%7C%20Miniapp-0ea5e9.svg)
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
 > **Symbiotic with AI Agents · Zero-Canvas · Write Once, Refract Everywhere.**  
@@ -83,20 +83,22 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
 
 ### Installing the Prebuilt Renderer Packages in Your Own Project
 
-Every runtime and renderer package (`core`, `render`, `render-task`, `render-ui`, `render-vue`, `render-web`) ships **precompiled ESM/CJS `dist/` + TypeScript `.d.ts` + standalone CSS** right inside this repository:
+All 9 packages are live on npm ([@agentprismform/*](https://www.npmjs.com/org/agentprismform)) with **precompiled ESM/CJS `dist/` + TypeScript `.d.ts` + standalone CSS + Sigstore provenance**:
 
 ```bash
-# Option A — Works immediately from a local clone (no npm publish needed)
-git clone https://github.com/Wangjian-damon/AgentPrismForm.git
 # Inside your Vue 3 app:
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-task ../AgentPrismForm/packages/render-ui ../AgentPrismForm/packages/render-vue
-# Inside your React 18 app:
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render ../AgentPrismForm/packages/render-web
-# Inside any Headless / BYO-UI app (AntD, Element Plus, Shadcn, Tailwind):
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-task @agentprismform/render-vue @agentprismform/render-ui
 
-# Option B — From npm registry (once published via .github/workflows/publish-npm.yml)
-npm install @agentprismform/core @agentprismform/render @agentprismform/render-vue @agentprismform/render-ui
+# Inside your React 18 app:
+npm install @agentprismform/core @agentprismform/render @agentprismform/render-web
+
+# Inside any Headless / BYO-UI app (AntD, Element Plus, Shadcn, Tailwind):
+npm install @agentprismform/core @agentprismform/render
+
+# AI Agent Plugin (CLI + 20-tool MCP Server + Skill):
+npm install -g @agentprismform/agent-plugin
+form-schema-install --host antigravity --scope user --write-mcp
+# Offline / monorepo local-clone fallback: npm install --install-links ../AgentPrismForm/packages/core ...
 ```
 
 ## Integration Tiers — Bring Your Own UI (`examples/`)

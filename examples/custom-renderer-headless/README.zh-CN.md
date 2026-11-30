@@ -17,11 +17,11 @@ Vue 3 与 React 18 统一遵循相同匹配优先级：
 只需安装两个零 UI 依赖的预编译无头内核包：
 
 ```bash
-# 从本地克隆直接安装（当下立即可用）
-npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
-
-# 或从 npm 官方源安装（发布后可用）
+# 从 npm 官方源直接安装
 npm install @agentprismform/core @agentprismform/render
+
+# 或离线/本地仓库开发备选
+npm install --install-links ../AgentPrismForm/packages/core ../AgentPrismForm/packages/render
 ```
 
 参考 [`HeadlessFormRenderer.tsx`](./HeadlessFormRenderer.tsx)（约 65 行代码），即可用任意前端框架与自家组件库驱动同一份 `FormSchema`。

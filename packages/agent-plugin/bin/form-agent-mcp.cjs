@@ -16949,7 +16949,7 @@ module.exports = ${JSON.stringify(payload, null, 2)}
       let entryFile = "";
       let mountSnippet = "";
       if (platform === "vue3") {
-        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-vue`, `${scope}/render-ui`];
+        packages = [`${scope}/core`, `${scope}/render`, `${scope}/render-task`, `${scope}/render-vue`, `${scope}/render-ui`];
         entryFile = path2.join(absDir, `${compName}.vue`);
         const vueCode = `<script setup lang="ts">
 import { onMounted, onUnmounted, provide, reactive, ref, watch } from 'vue'
@@ -17383,14 +17383,14 @@ Page({
 
 ## 1. Install Required Packages / \u5B89\u88C5\u4F9D\u8D56\u5305
 
-**Option A \u2014 From local AgentPrismForm clone (works immediately without npm publish / \u65E0\u9700\u53D1 npm \u7ACB\u5373\u53EF\u7528):**
-\`\`\`bash
-${localInstallCmd}
-\`\`\`
-
-**Option B \u2014 From npm registry (after \`@agentprismform/*\` is published):**
+**Option A \u2014 From npm registry / \u4ECE npm \u5B98\u65B9\u6E90\u76F4\u63A5\u5B89\u88C5\uFF08\u63A8\u8350\uFF09:**
 \`\`\`bash
 ${npmInstallCmd}
+\`\`\`
+
+**Option B \u2014 From local AgentPrismForm clone / \u79BB\u7EBF\u6216\u672C\u5730\u4ED3\u5E93\u8C03\u8BD5:**
+\`\`\`bash
+${localInstallCmd}
 \`\`\`
 
 ## 2. Mount in Your App / \u5728\u4E1A\u52A1\u9875\u9762\u6302\u8F7D
