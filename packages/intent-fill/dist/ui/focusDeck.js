@@ -169,8 +169,15 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
         return null;
     const allFields = (state.allGroups || []).flatMap((g) => g.fields || []);
     const byKey = new Map(allFields.map((f) => [f.key, f]));
+    const isEn = !/[\u4e00-\u9fff]/.test(`${state.scene?.title || ''} ${allFields.slice(0, 3).map((f) => f.label).join(' ')}`);
     const nameField = allFields.find((f) => f.tier === 'verified' && /(full_?name|applicant|user_?name|姓名)/i.test(`${f.key} ${f.label}`) && !/(contact|emerg|紧急)/.test(`${f.key} ${f.label}`));
-    const greeting = nameField?.displayValue ? `收到，${nameField.displayValue}` : '已为你同步至凭证';
+    const greeting = nameField?.displayValue
+        ? isEn
+            ? `Got it, ${nameField.displayValue}`
+            : `收到，${nameField.displayValue}`
+        : isEn
+            ? 'Synced to live form'
+            : '已为你同步至凭证';
     // 刚更新的事实或推演摘要
     const justVerified = [...touched]
         .map((k) => byKey.get(k))
@@ -184,7 +191,9 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
             detail: partialField.claimReason,
             prompt: hasHousingFollowup
                 ? '顺着确认这两件小事：补一下具体小区/街道门牌，并告诉我这套房的居住性质'
-                : `顺着补充「${activeChapter.title}」，答完自动切到下一组`,
+                : isEn
+                    ? `Complete ${activeChapter.title} to continue`
+                    : `顺着补充「${activeChapter.title}」，答完自动切到下一组`,
         };
     }
     if (justHyp) {
@@ -194,11 +203,19 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
         return {
             headline: greeting,
             detail: hypVal
-                ? `已帮你把「${justHyp.label}」补齐为「${hypVal}」，凭证已实时同步`
-                : `已为你生成「${justHyp.label}」推演结果，请核对`,
+                ? isEn
+                    ? `Suggested "${hypVal}" for ${justHyp.label} — review or confirm below.`
+                    : `已帮你把「${justHyp.label}」补齐为「${hypVal}」，凭证已实时同步`
+                : isEn
+                    ? `Generated suggestion for ${justHyp.label} — please review.`
+                    : `已为你生成「${justHyp.label}」推演结果，请核对`,
             prompt: otherPending.length > 0
-                ? `确认下方推演，再顺手选一下「${otherPending.join('、')}」即可自动切下一组`
-                : '核对下方推演无误点一下确认，立刻进入下一步',
+                ? isEn
+                    ? `Confirm below and pick ${otherPending.join(', ')} to continue`
+                    : `确认下方推演，再顺手选一下「${otherPending.join('、')}」即可自动切下一组`
+                : isEn
+                    ? 'Confirm below to advance'
+                    : '核对下方推演无误点一下确认，立刻进入下一步',
         };
     }
     if (justVerified.length > 0) {

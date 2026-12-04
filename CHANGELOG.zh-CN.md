@@ -2,6 +2,18 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.4.0 (2026-12-04)
+
+### 新增（Wave 0→Wave 1 渐进流式更新 · 四级置信度分级 UI · BYO 大模型直连）
+- **端侧传输层与无头控制器全面接通渐进流式更新（`@agentprismform/intent-fill/ui`）**：
+  - `createLocalCognitiveTransport` 完整实现 `ingestStream(args, onFrame)`，实时透传 `wave0`（规则抢填）→ `llm_field`（逐字段流式点亮）→ `wave1`（推演收尾）→ `wave2`（外部实体反查）全链路帧；
+  - `createIntakeController` 快照新增 `progressStage` / `lastStreamFieldKey` / `waveTimings`；`MountCognitiveIntakeOptions` 新增 `onProgressFrame`；
+  - `createOpenAICompatibleIntentAdapter` 升级支持真实 SSE 逐字段流式抽取与 `confidenceTiering`（`{ patch, inferred, quotes }`）分级输出，并导出至浏览器包 `ui.browser.js`。
+- **全视图四级置信度分级可视化**：
+  - 在聚焦卡片、言笺活文档、全量清单与对话填表 4 大视图统一呈现 **已核验（绿）**、**强/中关联推演（靛紫·附人话理由与一键确认）**、**低置信弱建议（虚线可选胶囊·不预选不卡提交）**、**跨源冲突（琥珀二选一）** 与 **主权红线（人工专属）**。
+- **Playground 接入 BYO Model 引擎与真实自由口语分级体验**：
+  - 默认演示语句升级为自然散乱口语，零后端一键即可同屏体验四级置信度与条件联动；支持浏览器直连 OpenAI 兼容 API / 本地 Ollama / `prism-inference`，密钥仅留存在本地 `sessionStorage`。
+
 ## v2.3.0 (2026-12-04)
 
 ### 新增与移动端体验升级（输入框吸底 · 聚焦零缩放 · 5 种交互范式全可体验）

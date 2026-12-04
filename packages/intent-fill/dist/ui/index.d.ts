@@ -11,4 +11,5 @@ export * from './focusDeck';
 export * from './proseComposer';
 export * from './surfaceCatalog';
 export * from './mountCognitiveIntake';
+export { createOllamaIntentAdapter, createOpenAICompatibleIntentAdapter, createHttpIntentAdapter, createOnDeviceBridgeAdapter, type OllamaAdapterOptions, type OpenAICompatibleAdapterOptions, type OnDeviceBridgeOptions, } from '../adapters';
 export { createPrismSpeechProvider, createPrismOcrProvider, extractPrismHotwordsFromSchema, type PrismSpeechProvider, type PrismSpeechProviderOptions, type PrismOcrProviderOptions, } from '../providers/prism';

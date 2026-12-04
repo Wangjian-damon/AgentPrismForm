@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui.ts
 import { FormCore } from "@agentprismform/core";
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -482,7 +482,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/fastPath.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/fastPath.ts
 var CN_DIGITS = {
   \u96F6: 0,
   "\u3007": 0,
@@ -535,7 +535,7 @@ function parseSimpleNumber(raw) {
   return null;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/slicer.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -676,8 +676,122 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     forbiddenFields
   };
 }
+function formatFieldLine(f, locale) {
+  const isEn = locale === "en-US";
+  const valType = f.type === "number" || f.type === "stepper" || f.type === "slider" ? isEn ? "number" : "\u6570\u5B57" : f.type === "switch" ? isEn ? "boolean" : "\u5E03\u5C14" : f.type === "checkboxGroup" ? isEn ? "string[]" : "\u5B57\u7B26\u4E32\u6570\u7EC4" : isEn ? "string" : "\u5B57\u7B26\u4E32";
+  const optsStr = f.options ? (isEn ? " Options: " : " \u53EF\u9009\u4EE3\u7801\uFF1A") + f.options.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ", " : "\u3001") : "";
+  const rangeStr = f.min !== void 0 || f.max !== void 0 ? isEn ? ` Range:[${f.min ?? ""},${f.max ?? ""}]` : ` \u8303\u56F4:[${f.min ?? ""},${f.max ?? ""}]` : "";
+  const hintStr = f.help ? isEn ? ` Note: ${f.help}` : ` \u8BF4\u660E\uFF1A${f.help}` : "";
+  const condStr = f.triggerHint ? isEn ? ` (Only if ${f.triggerHint})` : `\uFF08\u4EC5\u5F53 ${f.triggerHint} \u6EE1\u8DB3\u65F6\u8F93\u51FA\uFF09` : "";
+  return `- ${f.key} (${f.label}, ${valType}${f.required ? isEn ? ", required" : ", \u5FC5\u586B" : ""})${optsStr}${rangeStr}${hintStr}${condStr}`;
+}
+function compileIntentPrompt(slice) {
+  const isEn = slice.locale === "en-US";
+  const lines = [
+    ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale)),
+    ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale))
+  ];
+  const mentionLines = slice.mentionFields.map(
+    (f) => isEn ? `- ${f.key}_raw (${f.label}, verbatim string only; NEVER invent codes)` : `- ${f.key}_raw\uFF08${f.label}\uFF0C\u4EC5\u4FDD\u7559\u7528\u6237\u539F\u8BDD\u6587\u672C\uFF0C\u7981\u6B62\u7F16\u9020\u4EE3\u7801\uFF09`
+  );
+  const forbiddenKeys = slice.forbiddenFields.map((f) => f.key);
+  if (isEn) {
+    return [
+      `Convert the user's utterance for "${slice.schemaTitle}" into a SPARSE JSON patch object (not the full form).`,
+      "Only include keys explicitly stated by the user. Omit unmentioned keys completely. Never output null or empty strings.",
+      "Available fields:",
+      ...lines.length ? lines : ["- (none)"],
+      ...mentionLines.length ? ["Verbatim mention fields (use <key>_raw only, never guess option/area codes):", ...mentionLines] : [],
+      ...forbiddenKeys.length ? [`Forbidden keys (NEVER output): ${forbiddenKeys.join(", ")}`] : [],
+      "Rules:",
+      '- For option fields, output ONLY the exact option code string listed above (e.g., "team" not "Team").',
+      '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
+      "- For boolean switch fields, output true or false.",
+      "- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted."
+    ].join("\n");
+  }
+  return [
+    `\u628A\u672C\u8F6E\u7528\u6237\u9488\u5BF9\u300C${slice.schemaTitle}\u300D\u7684\u8F93\u5165\u8F6C\u6362\u4E3A\u7A00\u758F JSON \u5B57\u6BB5\u8865\u4E01\uFF0C\u4E0D\u662F\u5B8C\u6574\u8868\u5355\u3002`,
+    "\u4EC5\u8FD4\u56DE\u7528\u6237\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF1B\u6CA1\u8BF4\u7684 key \u7EDD\u5BF9\u4E0D\u8981\u51FA\u73B0\uFF0C\u7981\u6B62\u7528 null\u3001\u7A7A\u5B57\u7B26\u4E32\u6216\u731C\u6D4B\u503C\u8865\u9F50\u3002",
+    "\u5F53\u524D\u53EF\u63D0\u53D6\u5B57\u6BB5\u4E0E\u53D6\u503C\uFF1A",
+    ...lines.length ? lines : ["- \uFF08\u6682\u65E0\u53EF\u63D0\u53D6\u5B57\u6BB5\uFF09"],
+    ...mentionLines.length ? ["\u539F\u8BDD\u6682\u5B58\u5B57\u6BB5\uFF08\u4EC5\u8F93\u51FA <key>_raw \u4FDD\u7559\u539F\u8BDD\uFF0C\u4E25\u7981\u7F16\u9020\u884C\u653F\u533A\u7801\u6216\u5B57\u5178\u4EE3\u7801\uFF09\uFF1A", ...mentionLines] : [],
+    ...forbiddenKeys.length ? [`\u4E25\u7981\u8F93\u51FA\u7684\u9AD8\u5371\u5B57\u6BB5\uFF08\u5FC5\u987B\u7528\u6237\u672C\u4EBA\u64CD\u4F5C\uFF09\uFF1A${forbiddenKeys.join("\u3001")}`] : [],
+    "\u6267\u884C\u89C4\u5219\uFF1A",
+    '- \u9009\u9879\u5B57\u6BB5\u53EA\u8F93\u51FA\u4E0A\u65B9\u5217\u51FA\u7684\u7CBE\u786E\u4EE3\u7801\u5B57\u7B26\u4E32\uFF08\u4F8B\u5982\u8F93\u51FA "team" \u800C\u975E "\u7EC4\u961F\u53C2\u8D5B"\uFF09\u3002',
+    "- \u6570\u5B57 / \u6B65\u8FDB\u5668 / \u6ED1\u5757\u5B57\u6BB5\u8F93\u51FA JSON \u6570\u5B57\uFF08\u5C06\u4E2D\u6587\u53E3\u8BED\u6570\u5B57\u8F6C\u4E3A\u963F\u62C9\u4F2F\u6570\u5B57\uFF0C\u5982\u201C\u4E09\u201D\u21923\u3001\u201C\u516B\u5343\u201D\u21928000\u3001\u201C\u4E8C\u5341\u56DB\u4E07\u201D\u2192240000\uFF09\u3002",
+    "- \u5F00\u5173\uFF08switch\uFF09\u5B57\u6BB5\u8F93\u51FA\u5E03\u5C14\u503C true \u6216 false\u3002",
+    "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
+    "- \u53EA\u8FD4\u56DE\u4E00\u4E2A\u7D27\u51D1 JSON \u5BF9\u8C61\uFF0C\u4E0D\u89E3\u91CA\u3001\u4E0D\u8FFD\u95EE\u3001\u4E0D\u8F93\u51FA Markdown \u4EE3\u7801\u5757\uFF1B\u65E0\u53EF\u586B\u4FE1\u606F\u8FD4\u56DE {}\u3002"
+  ].join("\n");
+}
+function compileCompactIntentPrompt(slice) {
+  const isEn = slice.locale === "en-US";
+  const fmtCompact = (f) => {
+    const typeTag = f.type === "number" || f.type === "stepper" || f.type === "slider" ? ":num" : f.type === "switch" ? ":bool" : f.type === "checkboxGroup" ? ":arr" : "";
+    const opts = f.options?.length ? ":" + f.options.map((o) => `${o.code}=${o.name}`).join(",") : "";
+    return `${f.key}(${f.label}${typeTag}${opts})`;
+  };
+  const fields = [
+    ...slice.extractableFields.map(fmtCompact),
+    ...slice.conditionalFields.map(fmtCompact),
+    ...slice.mentionFields.map((m) => `${m.key}_raw(${m.label})`)
+  ];
+  if (isEn) {
+    return [
+      `Extract ONLY explicitly stated fields for "${slice.schemaTitle}". Output ONE single-line minified JSON object (no spaces/newlines, no null/empty). Options: code only. Return {} if none.`,
+      fields.join("|") || "(none)"
+    ].join("\n");
+  }
+  return [
+    `\u8868\u5355\u300C${slice.schemaTitle}\u300D\u62BD\u69FD\u3002\u4EC5\u63D0\u53D6\u539F\u6587\u660E\u786E\u63D0\u53CA\u7684\u5B57\u6BB5\uFF0C\u672A\u63D0\u53CA\u7684\u5B57\u6BB5\u4E25\u7981\u731C\u6D4B\uFF08\u5168\u672A\u63D0\u53CA\u76F4\u63A5\u8F93\u51FA{}\uFF09\u3002\u8FD4\u56DE\u7D27\u51D1\u5355\u884CJSON\uFF08\u65E0\u6362\u884C\u65E0\u7A7A\u4E32\uFF09\uFF0C\u9009\u9879\u4EC5\u8F93code\u3002`,
+    fields.join("|") || "\u65E0"
+  ].join("\n");
+}
+function buildSliceJsonSchema(slice) {
+  const properties = {};
+  const addExtractable = (f) => {
+    if (f.type === "number" || f.type === "stepper" || f.type === "slider") {
+      properties[f.key] = {
+        type: "number",
+        ...f.min !== void 0 ? { minimum: f.min } : {},
+        ...f.max !== void 0 ? { maximum: f.max } : {}
+      };
+      return;
+    }
+    if (f.type === "switch") {
+      properties[f.key] = { type: "boolean" };
+      return;
+    }
+    if (f.type === "checkboxGroup") {
+      properties[f.key] = {
+        type: "array",
+        items: f.options && f.options.length ? { type: "string", enum: f.options.map((o) => o.code) } : { type: "string" }
+      };
+      return;
+    }
+    if (f.options && f.options.length) {
+      properties[f.key] = {
+        type: "string",
+        enum: f.options.map((o) => o.code)
+      };
+      return;
+    }
+    properties[f.key] = { type: "string" };
+  };
+  for (const f of slice.extractableFields) addExtractable(f);
+  for (const f of slice.conditionalFields) addExtractable(f);
+  for (const m of slice.mentionFields) {
+    properties[`${m.key}_raw`] = { type: "string" };
+  }
+  return {
+    type: "object",
+    additionalProperties: false,
+    properties
+  };
+}
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/profileVault.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -967,7 +1081,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/derivations.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -2212,7 +2326,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/enrichment.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -2387,7 +2501,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/planner.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -2408,7 +2522,7 @@ function maskSensitiveValue(item, display) {
   return { isPii: false, masked: raw };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/session.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 function genId(prefix) {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -3251,8 +3365,9 @@ var CognitiveIntakeSession = class {
     for (const [k, v] of deferred) tryApply(k, v, false);
     await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
     await this.refreshShadowVisibility();
+    const deferredInferred = [];
     for (const [k, inf] of Object.entries(extractedInferred)) {
-      this.applyDerivationProposal(
+      const ok = this.applyDerivationProposal(
         {
           key: k,
           value: inf.value,
@@ -3265,6 +3380,9 @@ var CognitiveIntakeSession = class {
         },
         ev
       );
+      if (!ok && !this.shadowVisibleKeys.has(k)) {
+        deferredInferred.push([k, inf]);
+      }
     }
     for (const g of demotedModelGuesses) {
       if (!this.facts.has(g.key) && !this.hypotheses.has(g.key)) {
@@ -3284,6 +3402,23 @@ var CognitiveIntakeSession = class {
       }
     }
     await this.refreshShadowVisibility();
+    for (const [k, inf] of deferredInferred) {
+      if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
+        this.applyDerivationProposal(
+          {
+            key: k,
+            value: inf.value,
+            tier: "DERIVED_HYPOTHESIS",
+            derivationKind: "semantic_inference",
+            sourceEvidenceIds: [ev.evidenceId],
+            sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+            reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+            confidenceBand: inf.confidence || "medium"
+          },
+          ev
+        );
+      }
+    }
     for (const [k, v] of deferred) {
       if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
         tryApply(k, v, false);
@@ -3331,6 +3466,23 @@ var CognitiveIntakeSession = class {
               if (!revealedSet.has(k)) continue;
               tryApply(k, v, false);
               pass2Applied = true;
+            }
+            for (const [k, inf] of Object.entries(res2.inferred || {})) {
+              if (!revealedSet.has(k)) continue;
+              const applied = this.applyDerivationProposal(
+                {
+                  key: k,
+                  value: inf.value,
+                  tier: "DERIVED_HYPOTHESIS",
+                  derivationKind: "semantic_inference",
+                  sourceEvidenceIds: [ev.evidenceId],
+                  sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                  reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+                  confidenceBand: inf.confidence || "medium"
+                },
+                ev
+              );
+              if (applied) pass2Applied = true;
             }
             if (pass2Applied) {
               await this.refreshShadowVisibility();
@@ -3894,7 +4046,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/adapters.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -4031,7 +4183,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/prism.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/prism.ts
 function inferAudioMimeType(audioBase64, explicitMimeType) {
   const direct = String(explicitMimeType || "").trim();
   if (direct) return direct;
@@ -4179,7 +4331,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/stateProjection.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -4349,7 +4501,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localTransport.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -4375,6 +4527,65 @@ function randomId(prefix) {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}_${Date.now().toString(36)}_${rand}`;
 }
+function resolveRelativeDateIso(raw) {
+  const now = /* @__PURE__ */ new Date();
+  const addDays = (delta) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  const zhNextWeek = raw.match(/下周([一二三四五六日天])/);
+  if (zhNextWeek) {
+    const map = { \u4E00: 1, \u4E8C: 2, \u4E09: 3, \u56DB: 4, \u4E94: 5, \u516D: 6, \u65E5: 7, \u5929: 7 };
+    const targetDow = map[zhNextWeek[1]] || 1;
+    const curDow = now.getDay() === 0 ? 7 : now.getDay();
+    const delta = 7 - curDow + targetDow;
+    return { iso: addDays(delta), cue: zhNextWeek[0] };
+  }
+  const enNextWeek = raw.match(/\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+  if (enNextWeek) {
+    const map = {
+      monday: 1,
+      tuesday: 2,
+      wednesday: 3,
+      thursday: 4,
+      friday: 5,
+      saturday: 6,
+      sunday: 7
+    };
+    const targetDow = map[enNextWeek[1].toLowerCase()] || 1;
+    const curDow = now.getDay() === 0 ? 7 : now.getDay();
+    const delta = 7 - curDow + targetDow;
+    return { iso: addDays(delta), cue: enNextWeek[0] };
+  }
+  if (/后天/.test(raw)) return { iso: addDays(2), cue: "\u540E\u5929" };
+  if (/明天/.test(raw)) return { iso: addDays(1), cue: "\u660E\u5929" };
+  if (/\btomorrow\b/i.test(raw)) return { iso: addDays(1), cue: "tomorrow" };
+  return null;
+}
+function parseZhSmallInt(tok) {
+  if (/^\d+$/.test(tok)) return Number(tok);
+  const map = { \u4E00: 1, \u4E8C: 2, \u4E24: 2, \u4FE9: 2, \u4E09: 3, \u4EE8: 3, \u56DB: 4, \u4E94: 5, \u516D: 6, \u4E03: 7, \u516B: 8, \u4E5D: 9, \u5341: 10 };
+  return map[tok] ?? null;
+}
+var FREE_EMAIL_DOMAINS = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "icloud.com",
+  "yahoo.com",
+  "qq.com",
+  "163.com",
+  "126.com",
+  "sina.com",
+  "foxmail.com",
+  "proton.me",
+  "protonmail.com"
+]);
 function createDeterministicLocalAdapter() {
   const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
   const URL_RE = /https?:\/\/[^\s,，。；;)]+/i;
@@ -4389,10 +4600,16 @@ function createDeterministicLocalAdapter() {
     async extract(text, slice) {
       const t0 = Date.now();
       const patch = {};
+      const inferred = {};
       const raw = String(text || "").trim();
       if (!raw) return { patch, mentions: {}, elapsedMs: 0 };
       const lowerRaw = raw.toLowerCase();
-      const candidates = [...slice.extractableFields || [], ...slice.conditionalFields || []];
+      const isEn = slice.locale === "en-US";
+      const candidates = [
+        ...slice.extractableFields || [],
+        ...slice.conditionalFields || [],
+        ...slice.mentionFields || []
+      ];
       for (const f of candidates) {
         if (f.type === "agreement" || f.type === "signature") continue;
         const labelStr = String(f.label || f.key);
@@ -4453,6 +4670,46 @@ function createDeterministicLocalAdapter() {
             patch[f.key] = hit.code;
             continue;
           }
+          if (/transport|交通/i.test(`${f.key} ${labelStr}`)) {
+            const flyCue = raw.match(/(?:飞去|飞往|飞[\u4e00-\u9fa5]{2}|坐航班|搭航班|\bfly(?:ing)?\s+to\b)/i);
+            const driveCue = raw.match(/(?:开车去|自己开车|\bdriv(?:e|ing)\b)/i);
+            if (flyCue) {
+              const opt = f.options.find((o) => /飞机|flight|air|plane/i.test(`${o.name} ${o.code}`));
+              if (opt) {
+                inferred[f.key] = {
+                  value: opt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${flyCue[0]}"` : `\u7531\u53E3\u8BED\u201C${flyCue[0]}\u201D\u63A8\u6D4B\u4E3A${opt.name}`
+                };
+                continue;
+              }
+            }
+            if (driveCue) {
+              const opt = f.options.find((o) => /自驾|car|drive/i.test(`${o.name} ${o.code}`));
+              if (opt) {
+                inferred[f.key] = {
+                  value: opt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${driveCue[0]}"` : `\u7531\u53E3\u8BED\u201C${driveCue[0]}\u201D\u63A8\u6D4B\u4E3A${opt.name}`
+                };
+                continue;
+              }
+            }
+          }
+          if (/hotel|酒店|住宿/i.test(`${f.key} ${labelStr}`)) {
+            const hotelCue = raw.match(/(?:帮订个?酒店|订个?酒店|代订酒店|住[\u4e00-\u9fa5]{2,4}边?|\bbook\s+(?:a\s+)?hotel\b|\bneed\s+(?:a\s+)?hotel\b)/i);
+            if (hotelCue) {
+              const yesOpt = f.options.find((o) => /yes|需要|代订|true/i.test(`${o.code} ${o.name}`));
+              if (yesOpt) {
+                inferred[f.key] = {
+                  value: yesOpt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${hotelCue[0]}"` : `\u7531\u201C${hotelCue[0]}\u201D\u63A8\u6D4B\u9700\u8981\u9152\u5E97\u4EE3\u8BA2`
+                };
+                continue;
+              }
+            }
+          }
         }
         if (/email|mail/i.test(f.key) || /邮箱|email/i.test(labelStr)) {
           const em = raw.match(EMAIL_RE);
@@ -4474,8 +4731,17 @@ function createDeterministicLocalAdapter() {
             patch[f.key] = dm[1];
             continue;
           }
+          const rel = resolveRelativeDateIso(raw);
+          if (rel) {
+            inferred[f.key] = {
+              value: rel.iso,
+              confidence: "medium",
+              reason: isEn ? `Calculated from "${rel.cue}"` : `\u7531\u76F8\u5BF9\u65F6\u95F4\u201C${rel.cue}\u201D\u6362\u7B97\u4E3A ${rel.iso}`
+            };
+            continue;
+          }
         }
-        if (f.type === "phone" || /(mobile|phone|tel)/i.test(f.key)) {
+        if (f.type === "phone" || /(?:^|_)(?:mobile|phone|tel)(?:_|$)|(?:mobile|phone)/i.test(f.key) && !/hotel/i.test(f.key)) {
           const pm = raw.match(PHONE_RE);
           if (pm) {
             patch[f.key] = pm[0].replace(/[\s-]/g, "");
@@ -4492,12 +4758,59 @@ function createDeterministicLocalAdapter() {
               patch[f.key] = true;
               continue;
             }
+            const receiptCue = raw.match(/(?:要报销|公司报销|需要报销|\bfor\s+reimbursement\b|\bexpens(?:e|ing)\s+it\b|\bneed\s+(?:a\s+)?receipt\b)/i);
+            if (receiptCue) {
+              inferred[f.key] = {
+                value: true,
+                confidence: "medium",
+                reason: isEn ? `Inferred from "${receiptCue[0]}"` : `\u7531\u201C${receiptCue[0]}\u201D\u63A8\u6D4B\u9700\u8981\u5F00\u7968`
+              };
+              continue;
+            }
           }
         }
         if (f.type === "stepper" || f.type === "number") {
-          const numCue = raw.match(/\b(\d{1,4})\s*(?:guests?|attendees?|people|seats?|members?|tickets?|users?)\b/i) || raw.match(/(?:team\s+(?:of|size)\s*|同行|共|人数)(\d{1,4})\s*[人位名]?/i) || raw.match(/(\d{1,3})\s*[人位名]/);
-          if (numCue && numCue[1] && /(count|size|guest|attendee|team|num|人数|规模|数量)/i.test(`${f.key} ${labelStr}`)) {
-            patch[f.key] = Number(numCue[1]);
+          if (/(count|size|guest|attendee|team|num|人数|规模|数量)/i.test(`${f.key} ${labelStr}`)) {
+            const companionZh = raw.match(/(?:带|和|跟)([一二两俩三仨四五六七八九十\d]+)[个位名]?(?:同事|研发|朋友|伙伴)/);
+            const companionEn = raw.match(/\b(?:me\s+and|with)\s+(\d{1,2})\s+(?:colleagues?|teammates?|engineers?|devs?|coworkers?)\b/i);
+            if (companionZh && companionZh[1]) {
+              const extra = parseZhSmallInt(companionZh[1]);
+              if (extra && extra > 0) {
+                inferred[f.key] = {
+                  value: extra + 1,
+                  confidence: "medium",
+                  reason: `\u7531\u201C${companionZh[0]}\u201D\uFF08\u542B\u672C\u4EBA\uFF09\u63A8\u7B97\u5171 ${extra + 1} \u4EBA`
+                };
+                continue;
+              }
+            }
+            if (companionEn && companionEn[1]) {
+              const extra = Number(companionEn[1]);
+              if (Number.isFinite(extra) && extra > 0) {
+                inferred[f.key] = {
+                  value: extra + 1,
+                  confidence: "medium",
+                  reason: `Inferred ${extra + 1} total (including yourself) from "${companionEn[0]}"`
+                };
+                continue;
+              }
+            }
+            const numCue = raw.match(/\b(\d{1,4})\s*(?:guests?|attendees?|people|seats?|members?|tickets?|users?)\b/i) || raw.match(/(?:team\s+(?:of|size)\s*|同行|共|人数)(\d{1,4})\s*[人位名]?/i) || raw.match(/(\d{1,3})\s*[人位名]/);
+            if (numCue && numCue[1]) {
+              patch[f.key] = Number(numCue[1]);
+              continue;
+            }
+          }
+        }
+        if (/(dest_?city|destination)/i.test(f.key) || /目的地/i.test(labelStr)) {
+          const cityCue = raw.match(/(?:飞往?|去|到)([\u4e00-\u9fa5]{2,4}?)(?:市)?(?:出差|开会|见客户|考察|旅游|拜访|办事|[，,。；;\s]|$)/);
+          if (cityCue && cityCue[1] && !/酒店|公司|机场/.test(cityCue[1])) {
+            const cityName = cityCue[1].endsWith("\u5E02") ? cityCue[1] : `${cityCue[1]}\u5E02`;
+            inferred[f.key] = {
+              value: cityName,
+              confidence: "medium",
+              reason: `\u7531\u53E3\u8BED\u201C${cityCue[0].trim()}\u201D\u63D0\u53D6\u76EE\u7684\u5730`
+            };
             continue;
           }
         }
@@ -4516,7 +4829,45 @@ function createDeterministicLocalAdapter() {
           }
         }
       }
-      return { patch, mentions: {}, elapsedMs: Date.now() - t0 };
+      const emailMatch = raw.match(EMAIL_RE);
+      if (emailMatch) {
+        const domain = emailMatch[0].split("@")[1]?.toLowerCase() || "";
+        if (domain && !FREE_EMAIL_DOMAINS.has(domain)) {
+          for (const f of candidates) {
+            if (patch[f.key] !== void 0 || inferred[f.key] !== void 0) continue;
+            if (/url|website|site|link/i.test(f.key) || /网址|网站|官网|website/i.test(String(f.label || ""))) {
+              inferred[f.key] = {
+                value: `https://${domain}`,
+                confidence: "low",
+                reason: isEn ? `Optional suggestion from work email @${domain}` : `\u6839\u636E\u5DE5\u4F5C\u90AE\u7BB1\u57DF\u540D @${domain} \u5F31\u63A8\u8350\uFF0C\u53EF\u70B9\u4E00\u4E0B\u91C7\u7EB3`
+              };
+            }
+          }
+        }
+      }
+      const spokenDestMatch = raw.match(
+        /(?:飞往?|去|到)([\u4e00-\u9fa5]{2,4}?)(?:市)?(?:出差|开会|见客户|考察|旅游|拜访|办事|[，,。；;\s]|$)/
+      );
+      const spokenDestCity = spokenDestMatch && spokenDestMatch[1] && !/酒店|公司|机场/.test(spokenDestMatch[1]) ? spokenDestMatch[1].endsWith("\u5E02") ? spokenDestMatch[1] : `${spokenDestMatch[1]}\u5E02` : "";
+      const destVal = String(patch.dest_city || inferred.dest_city?.value || spokenDestCity).trim();
+      if (destVal) {
+        for (const f of candidates) {
+          if (patch[f.key] !== void 0 || inferred[f.key] !== void 0) continue;
+          if (/hotel_?city/i.test(f.key) || /入住城市/i.test(String(f.label || ""))) {
+            inferred[f.key] = {
+              value: destVal,
+              confidence: "low",
+              reason: isEn ? `Optional suggestion matching destination ${destVal}` : `\u6309\u76EE\u7684\u5730\u300C${destVal}\u300D\u5F31\u63A8\u8350\u5165\u4F4F\u57CE\u5E02\uFF0C\u53EF\u4E00\u952E\u91C7\u7EB3\u6216\u6539\u586B`
+            };
+          }
+        }
+      }
+      return {
+        patch,
+        mentions: {},
+        ...Object.keys(inferred).length > 0 ? { inferred } : {},
+        elapsedMs: Date.now() - t0
+      };
     }
   };
 }
@@ -4583,10 +4934,13 @@ function createLocalCognitiveTransport(options) {
         return c;
       };
       const core = await bootCore();
+      const enProbe = `${spec.meta?.title || spec.schema.title || ""} ${(spec.schema.groups?.[0]?.items || []).slice(0, 3).map((i) => i.label || "").join(" ")}`;
+      const detectedLocale = enProbe.trim().length > 0 && !/[\u4e00-\u9fff]/.test(enProbe) ? "en-US" : "zh-CN";
       const session = new CognitiveIntakeSession({
         core,
         createShadowCore: bootCore,
         schema: spec.schema,
+        locale: detectedLocale,
         dictionaryBundle: spec.meta?.dictionaryBundle,
         adapter: effectiveAdapter,
         profileVault,
@@ -4640,6 +4994,51 @@ function createLocalCognitiveTransport(options) {
         fastWave0: !isImg
       });
       return project(rec, { timings: { ingestMs: Date.now() - t0 } });
+    },
+    async ingestStream(args, onFrame) {
+      const rec = getRec(args.sessionId);
+      const t0 = Date.now();
+      const isImg = args.kind === "image" && Boolean(args.imageBase64);
+      let latest = null;
+      await rec.session.ingestEvidence({
+        kind: isImg ? "image" : args.kind || "utterance",
+        text: args.text || void 0,
+        imageBase64: args.imageBase64 || void 0,
+        imageOptions: isImg ? { mimeType: args.mimeType || "image/png" } : void 0,
+        attachmentRef: isImg ? {
+          mimeType: args.mimeType || "image/png",
+          fileName: args.fileName || "\u4E0A\u4F20\u6750\u6599.png",
+          uri: `local://evidence/${encodeURIComponent(args.fileName || "artifact.png")}`
+        } : void 0,
+        summary: args.summary || (isImg ? args.fileName || "\u4E0A\u4F20\u56FE\u7247" : "\u53E3\u8FF0/\u6587\u672C"),
+        runEntityEnrichmentInline: false,
+        fastWave0: !isImg,
+        onProgress: (ev) => {
+          const st = project(rec, {
+            timings: { ingestMs: ev.elapsedMs }
+          });
+          latest = st;
+          onFrame({
+            stage: ev.stage,
+            fieldKey: ev.fieldKey,
+            elapsedMs: ev.elapsedMs,
+            state: st
+          });
+        }
+      });
+      const ingestMs = Date.now() - t0;
+      if (!latest) {
+        latest = project(rec, { timings: { ingestMs } });
+        onFrame({ stage: "wave1", elapsedMs: ingestMs, state: latest });
+      }
+      if (rec.session.computeSurfaceDirective().enrichmentRequests.length > 0) {
+        const tEnrich = Date.now();
+        await rec.session.runAsyncEnrichment();
+        const enrichMs = Date.now() - tEnrich;
+        latest = project(rec, { timings: { ingestMs, enrichMs } });
+        onFrame({ stage: "wave2", elapsedMs: enrichMs, state: latest });
+      }
+      return latest;
     },
     async enrich(sessionId) {
       const rec = getRec(sessionId);
@@ -4762,7 +5161,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/transport.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -4852,7 +5251,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/theme.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -5139,7 +5538,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/interaction.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -5171,7 +5570,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/focusDeck.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -5313,10 +5712,11 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   if (!activeChapter) return null;
   const allFields = (state.allGroups || []).flatMap((g) => g.fields || []);
   const byKey = new Map(allFields.map((f) => [f.key, f]));
+  const isEn = !/[\u4e00-\u9fff]/.test(`${state.scene?.title || ""} ${allFields.slice(0, 3).map((f) => f.label).join(" ")}`);
   const nameField = allFields.find(
     (f) => f.tier === "verified" && /(full_?name|applicant|user_?name|姓名)/i.test(`${f.key} ${f.label}`) && !/(contact|emerg|紧急)/.test(`${f.key} ${f.label}`)
   );
-  const greeting = nameField?.displayValue ? `\u6536\u5230\uFF0C${nameField.displayValue}` : "\u5DF2\u4E3A\u4F60\u540C\u6B65\u81F3\u51ED\u8BC1";
+  const greeting = nameField?.displayValue ? isEn ? `Got it, ${nameField.displayValue}` : `\u6536\u5230\uFF0C${nameField.displayValue}` : isEn ? "Synced to live form" : "\u5DF2\u4E3A\u4F60\u540C\u6B65\u81F3\u51ED\u8BC1";
   const justVerified = [...touched].map((k) => byKey.get(k)).filter((f) => Boolean(f && f.tier === "verified" && f.displayValue));
   const justHyp = activeChapter.hypFields[0];
   const partialField = activeChapter.pendingFields.find((f) => f.tier === "empty" && f.claimReason);
@@ -5325,7 +5725,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
     return {
       headline: greeting,
       detail: partialField.claimReason,
-      prompt: hasHousingFollowup ? "\u987A\u7740\u786E\u8BA4\u8FD9\u4E24\u4EF6\u5C0F\u4E8B\uFF1A\u8865\u4E00\u4E0B\u5177\u4F53\u5C0F\u533A/\u8857\u9053\u95E8\u724C\uFF0C\u5E76\u544A\u8BC9\u6211\u8FD9\u5957\u623F\u7684\u5C45\u4F4F\u6027\u8D28" : `\u987A\u7740\u8865\u5145\u300C${activeChapter.title}\u300D\uFF0C\u7B54\u5B8C\u81EA\u52A8\u5207\u5230\u4E0B\u4E00\u7EC4`
+      prompt: hasHousingFollowup ? "\u987A\u7740\u786E\u8BA4\u8FD9\u4E24\u4EF6\u5C0F\u4E8B\uFF1A\u8865\u4E00\u4E0B\u5177\u4F53\u5C0F\u533A/\u8857\u9053\u95E8\u724C\uFF0C\u5E76\u544A\u8BC9\u6211\u8FD9\u5957\u623F\u7684\u5C45\u4F4F\u6027\u8D28" : isEn ? `Complete ${activeChapter.title} to continue` : `\u987A\u7740\u8865\u5145\u300C${activeChapter.title}\u300D\uFF0C\u7B54\u5B8C\u81EA\u52A8\u5207\u5230\u4E0B\u4E00\u7EC4`
     };
   }
   if (justHyp) {
@@ -5334,8 +5734,8 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
     const otherPending = activeChapter.pendingFields.map((f) => f.label);
     return {
       headline: greeting,
-      detail: hypVal ? `\u5DF2\u5E2E\u4F60\u628A\u300C${justHyp.label}\u300D\u8865\u9F50\u4E3A\u300C${hypVal}\u300D\uFF0C\u51ED\u8BC1\u5DF2\u5B9E\u65F6\u540C\u6B65` : `\u5DF2\u4E3A\u4F60\u751F\u6210\u300C${justHyp.label}\u300D\u63A8\u6F14\u7ED3\u679C\uFF0C\u8BF7\u6838\u5BF9`,
-      prompt: otherPending.length > 0 ? `\u786E\u8BA4\u4E0B\u65B9\u63A8\u6F14\uFF0C\u518D\u987A\u624B\u9009\u4E00\u4E0B\u300C${otherPending.join("\u3001")}\u300D\u5373\u53EF\u81EA\u52A8\u5207\u4E0B\u4E00\u7EC4` : "\u6838\u5BF9\u4E0B\u65B9\u63A8\u6F14\u65E0\u8BEF\u70B9\u4E00\u4E0B\u786E\u8BA4\uFF0C\u7ACB\u523B\u8FDB\u5165\u4E0B\u4E00\u6B65"
+      detail: hypVal ? isEn ? `Suggested "${hypVal}" for ${justHyp.label} \u2014 review or confirm below.` : `\u5DF2\u5E2E\u4F60\u628A\u300C${justHyp.label}\u300D\u8865\u9F50\u4E3A\u300C${hypVal}\u300D\uFF0C\u51ED\u8BC1\u5DF2\u5B9E\u65F6\u540C\u6B65` : isEn ? `Generated suggestion for ${justHyp.label} \u2014 please review.` : `\u5DF2\u4E3A\u4F60\u751F\u6210\u300C${justHyp.label}\u300D\u63A8\u6F14\u7ED3\u679C\uFF0C\u8BF7\u6838\u5BF9`,
+      prompt: otherPending.length > 0 ? isEn ? `Confirm below and pick ${otherPending.join(", ")} to continue` : `\u786E\u8BA4\u4E0B\u65B9\u63A8\u6F14\uFF0C\u518D\u987A\u624B\u9009\u4E00\u4E0B\u300C${otherPending.join("\u3001")}\u300D\u5373\u53EF\u81EA\u52A8\u5207\u4E0B\u4E00\u7EC4` : isEn ? "Confirm below to advance" : "\u6838\u5BF9\u4E0B\u65B9\u63A8\u6F14\u65E0\u8BEF\u70B9\u4E00\u4E0B\u786E\u8BA4\uFF0C\u7ACB\u523B\u8FDB\u5165\u4E0B\u4E00\u6B65"
     };
   }
   if (justVerified.length > 0) {
@@ -5360,7 +5760,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localVault.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -5540,7 +5940,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/proseComposer.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -5891,7 +6291,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/controller.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -5915,6 +6315,14 @@ function createIntakeController(options) {
   let vaultSelection = /* @__PURE__ */ new Map();
   let lastNotifiedSubmittedAt = null;
   let destroyed = false;
+  let progressStage = "idle";
+  let lastStreamFieldKey = null;
+  let waveTimings = {
+    wave0Ms: null,
+    wave1Ms: null,
+    wave2Ms: null,
+    streamedFields: 0
+  };
   const listeners = /* @__PURE__ */ new Set();
   function computeSnapshot() {
     const focusPlan = state ? buildFocusDeckPlan(state, { selectedChapterId, recentTouchedKeys, lastUtterance }) : null;
@@ -5941,7 +6349,10 @@ function createIntakeController(options) {
       selectedChapterId,
       activeTrayKey,
       interaction: policy,
-      vaultSelection: selObj
+      vaultSelection: selObj,
+      progressStage,
+      lastStreamFieldKey,
+      waveTimings: { ...waveTimings }
     };
   }
   function emit() {
@@ -6020,13 +6431,47 @@ function createIntakeController(options) {
       if (!state || !text.trim()) return state;
       const wasReady = isStateReadyForSignoff(state);
       lastUtterance = text.trim();
+      progressStage = "wave0";
+      lastStreamFieldKey = null;
+      waveTimings = { wave0Ms: null, wave1Ms: null, wave2Ms: null, streamedFields: 0 };
       return runBusy("\u6B63\u5728\u6574\u7406\u4FE1\u606F\u2026", async () => {
-        state = await effectiveTransport.ingest({
-          sessionId: state.sessionId,
-          kind: "utterance",
-          text: text.trim(),
-          summary
-        });
+        if (effectiveTransport.ingestStream) {
+          const finalState = await effectiveTransport.ingestStream(
+            {
+              sessionId: state.sessionId,
+              kind: "utterance",
+              text: text.trim(),
+              summary
+            },
+            (frame) => {
+              if (frame.state) state = frame.state;
+              if (frame.stage === "wave0") {
+                progressStage = "wave0";
+                waveTimings.wave0Ms = frame.elapsedMs ?? 0;
+              } else if (frame.stage === "llm_field") {
+                progressStage = "llm_field";
+                lastStreamFieldKey = frame.fieldKey || null;
+                waveTimings.streamedFields++;
+              } else if (frame.stage === "wave1") {
+                progressStage = "wave1";
+                waveTimings.wave1Ms = frame.elapsedMs ?? null;
+              } else if (frame.stage === "wave2") {
+                progressStage = "wave2";
+                waveTimings.wave2Ms = frame.elapsedMs ?? null;
+              }
+              emit();
+            }
+          );
+          if (finalState) state = finalState;
+        } else {
+          state = await effectiveTransport.ingest({
+            sessionId: state.sessionId,
+            kind: "utterance",
+            text: text.trim(),
+            summary
+          });
+        }
+        progressStage = "idle";
         await syncAutoTransition(wasReady);
         return state;
       });
@@ -6169,7 +6614,7 @@ function createIntakeController(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/styles.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/styles.ts
 var CIP_UI_STYLES = `
 :root {
   --bg: #f7f6f2;
@@ -8090,6 +8535,83 @@ var CIP_UI_STYLES = `
 .apf-cip-host.theme-dark .step-val {
   color: var(--ink);
 }
+
+/* ==================== Confidence-Tier Badges, Hypothesis Banner & Weak Suggestions ==================== */
+.apf-tier-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  white-space: nowrap; vertical-align: middle;
+}
+.apf-tier-badge.verified {
+  background: var(--green-bg, #ecf7f2); color: var(--green-ink, #0d6e52);
+  border: 1px solid var(--green-line, rgba(13, 110, 82, 0.24));
+}
+.apf-tier-badge.hyp {
+  background: var(--indigo-bg, #eef2ff); color: var(--indigo-ink, #4338ca);
+  border: 1px solid var(--indigo-line, #c7d2fe);
+}
+.apf-tier-badge.weak {
+  background: transparent; color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+.apf-tier-badge.conflict {
+  background: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+}
+.apf-emb-hyp-card {
+  border-radius: var(--radius-md); padding: 11px 12px;
+  background: var(--indigo-bg, #eef2ff); border: 1px solid var(--indigo-line, #c7d2fe);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.apf-emb-hyp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 700; color: var(--indigo-ink, #4338ca);
+}
+.apf-emb-hyp-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 7px; border-top: 1px solid rgba(99, 102, 241, 0.16);
+}
+.apf-emb-hyp-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.apf-emb-hyp-main { font-size: 12.5px; color: var(--ink); line-height: 1.4; }
+.apf-emb-hyp-reason { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.apf-emb-hyp-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+.apf-weak-strip {
+  border-radius: var(--radius-md); padding: 10px 12px;
+  background: var(--surface-soft); border: 1px dashed var(--line-strong);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.apf-weak-title { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.apf-weak-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.apf-weak-pill {
+  display: inline-flex; align-items: center; max-width: 100%;
+  border-radius: 999px; border: 1px dashed var(--line-strong);
+  background: var(--surface); overflow: hidden;
+}
+.apf-weak-accept {
+  border: 0; background: transparent; color: var(--ink);
+  font-size: 12px; padding: 5px 8px 5px 10px; cursor: pointer;
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.apf-weak-dismiss {
+  border: 0; border-left: 1px dashed var(--line); background: transparent;
+  color: var(--muted); font-size: 13px; padding: 5px 8px; cursor: pointer;
+}
+.apf-cip-host.theme-dark .apf-tier-badge.hyp {
+  background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35);
+}
+.apf-cip-host.theme-dark .apf-tier-badge.conflict {
+  background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35);
+}
+.apf-cip-host.theme-dark .apf-emb-hyp-card {
+  background: rgba(99, 102, 241, 0.1); border-color: rgba(129, 140, 248, 0.32);
+}
+.apf-cip-host.theme-dark .apf-emb-hyp-head { color: #a5b4fc; }
+.apf-cip-host.theme-dark .apf-weak-strip {
+  background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.18);
+}
+.apf-cip-host.theme-dark .apf-weak-pill {
+  background: var(--surface); border-color: rgba(255, 255, 255, 0.22);
+}
 .apf-cip-host.theme-dark .apf-embedded-wrap {
   background: var(--bg);
 }
@@ -8306,7 +8828,7 @@ function ensureCipStyles(doc) {
   targetDoc.head.appendChild(style);
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/icons.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/icons.ts
 var PATHS = {
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
@@ -8340,7 +8862,7 @@ function uiIcon(name, opts = {}) {
   return `<svg class="apf-ico${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -8373,7 +8895,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
 function esc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -8855,15 +9377,16 @@ function mountCognitiveIntake(container, options) {
       }
       return `<span class="pipe-step">\u25CB ${label}</span>`;
     };
+    const isEn = isEnglishScene(state);
     const parts = [];
     if (pipeline.fromVoice) {
-      parts.push(stepHtml("\u8BED\u97F3\u8F6C\u5199", pipeline.asrState, pipeline.asrMs));
+      parts.push(stepHtml(isEn ? "ASR" : "\u8BED\u97F3\u8F6C\u5199", pipeline.asrState, pipeline.asrMs));
       parts.push('<span class="pipe-arrow">\u2192</span>');
     }
-    parts.push(stepHtml("\u6574\u7406\u4FE1\u606F", pipeline.ingestState, pipeline.ingestMs));
+    parts.push(stepHtml(isEn ? "Wave 0/1 Extract" : "\u5206\u6CE2\u62BD\u53D6", pipeline.ingestState, pipeline.ingestMs));
     if (pipeline.enrichState !== "idle") {
       parts.push('<span class="pipe-arrow">\u2192</span>');
-      parts.push(stepHtml("\u5173\u8054\u8865\u5168", pipeline.enrichState, pipeline.enrichMs));
+      parts.push(stepHtml(isEn ? "Enrich" : "\u5173\u8054\u8865\u5168", pipeline.enrichState, pipeline.enrichMs));
     }
     return `<div class="pipeline-strip" data-el="pipelineStrip"><div class="pipeline-steps">${parts.join("")}</div>` + (pipeline.transcript ? `<div class="pipe-quote">\u201C${esc(pipeline.transcript.slice(0, 120))}${pipeline.transcript.length > 120 ? "\u2026" : ""}\u201D</div>` : "") + "</div>";
   }
@@ -8947,6 +9470,7 @@ function mountCognitiveIntake(container, options) {
               captureStateDiff(prevFrameSnap, state, { resetChapter: true });
               captureStateDiff(baseSnap, state, { resetChapter: false });
             }
+            options.onProgressFrame?.(frame);
             if (frame.stage === "wave0") {
               microDrawerOpen = false;
               busyLabel = "";
@@ -10335,6 +10859,36 @@ function mountCognitiveIntake(container, options) {
     const proseLabel = policy.copy.proseToggleLabel || (isEn ? "Prose Review" : "\u8A00\u7B3A\u6838\u5BF9");
     const flowLabel = policy.copy.flowToggleLabel || (isEn ? "Focus Flow" : "\u805A\u7126\u586B\u5199");
     const topBar = `<div class="apf-emb-bar"><div class="apf-emb-segs">${segs}</div><span class="vn-dossier-ratio" style="font-size:11.5px;padding:2px 8px;">${plan.settledCount}/${plan.totalTracked}</span>` + (classicNow ? `<span class="source-tag">${isEn ? "Classic List" : "\u5168\u91CF\u6E05\u5355"}</span>` : d.mode !== "sovereign_signoff" ? canSwitchProse ? `<button type="button" class="ghost-btn" data-action="set-ui-mode" data-ui="${proseNow ? "flow" : "prose"}" data-el="embToggleViewBtn" style="padding:4px 10px;font-size:12px;">${uiIcon(proseNow ? "layers" : "doc", { size: 13 })} ${esc(proseNow ? flowLabel : proseLabel)}</button>` : "" : `<span class="source-tag">${isEn ? "Final Review" : "\u7EC8\u5BA1\u6838\u5BF9"}</span>`) + "</div>";
+    const renderEmbeddedConfidenceBadge = (f) => {
+      if (f.tier === "conflict") {
+        return `<span class="apf-tier-badge conflict">${isEn ? "\u26A0 Conflict" : "\u26A0 \u51B2\u7A81\u5F85\u88C1"}</span>`;
+      }
+      if (f.tier === "hypothesis") {
+        return `<span class="apf-tier-badge hyp">${isEn ? "\u2726 Inferred" : "\u2726 \u63A8\u6F14\u5F85\u6838"}</span>`;
+      }
+      if (f.tier === "weak") {
+        return `<span class="apf-tier-badge weak">${isEn ? "\u25CB Weak hint" : "\u25CB \u5F31\u5EFA\u8BAE"}</span>`;
+      }
+      if (f.tier === "verified" && f.displayValue) {
+        return `<span class="apf-tier-badge verified">${isEn ? "\u2713 Verified" : "\u2713 \u5DF2\u6838\u9A8C"}</span>`;
+      }
+      return f.sourceTag ? `<span class="micro-src">${esc(f.sourceTag)}</span>` : "";
+    };
+    const renderEmbeddedHypothesesBanner = () => {
+      const hyps = d.pendingHypotheses || [];
+      if (hyps.length === 0) return "";
+      return `<div class="apf-emb-hyp-card" data-el="embHypBanner"><div class="apf-emb-hyp-head"><span>${isEn ? `\u2726 Inferred (${hyps.length}) \xB7 Confirm or edit` : `\u2726 \u5173\u8054\u63A8\u6F14\uFF08${hyps.length} \u9879\uFF09\xB7 \u8BF7\u6838\u5BF9`}</span><button type="button" class="vn-confirm-btn" data-action="confirm-all-hyps" style="min-height:28px;padding:3px 10px;font-size:11.5px;">${isEn ? "\u2713 Confirm All" : "\u2713 \u5168\u90E8\u786E\u8BA4"}</button></div>` + hyps.map((h) => {
+        const bandLabel = h.confidenceBand === "high" ? isEn ? "High" : "\u9AD8\u7F6E\u4FE1" : isEn ? "Medium" : "\u4E2D\u7F6E\u4FE1";
+        return `<div class="apf-emb-hyp-row"><div class="apf-emb-hyp-info"><div class="apf-emb-hyp-main"><strong>${esc(h.label)}</strong>: <span>${esc(h.displayValue)}</span> <span class="apf-tier-badge hyp">${bandLabel}</span></div>` + (h.reason ? `<div class="apf-emb-hyp-reason">${esc(h.reason)}</div>` : "") + `</div><div class="apf-emb-hyp-acts"><button type="button" class="vn-confirm-btn" data-action="confirm-one-hyp" data-key="${esc(h.key)}" style="min-height:28px;padding:3px 9px;font-size:11.5px;">\u2713</button><button type="button" class="m-touch-mini" data-action="reject-hyp" data-key="${esc(h.key)}" style="min-height:28px;padding:3px 8px;">\xD7</button></div></div>`;
+      }).join("") + "</div>";
+    };
+    const renderEmbeddedWeakSuggestions = () => {
+      const weaks = d.weakSuggestions || [];
+      if (weaks.length === 0) return "";
+      return `<div class="apf-weak-strip" data-el="embWeakStrip"><div class="apf-weak-title">${isEn ? "\u25CB Optional weak suggestions (low confidence \xB7 tap to adopt)" : "\u25CB \u53EF\u9009\u5F31\u5EFA\u8BAE\uFF08\u4F4E\u7F6E\u4FE1 \xB7 \u4E0D\u9884\u9009\uFF0C\u8F7B\u70B9\u91C7\u7EB3\uFF09"}</div><div class="apf-weak-pills">` + weaks.map(
+        (w) => `<span class="apf-weak-pill"><button type="button" class="apf-weak-accept" data-action="confirm-one-hyp" data-key="${esc(w.key)}" title="${esc(w.reason || "")}">+ ${esc(w.label)}\uFF1A<strong>${esc(w.displayValue)}</strong></button><button type="button" class="apf-weak-dismiss" data-action="reject-hyp" data-key="${esc(w.key)}" aria-label="${isEn ? "Dismiss" : "\u5FFD\u7565"}">\xD7</button></span>`
+      ).join("") + "</div></div>";
+    };
     let mainBlock = "";
     if (classicNow) {
       const nonSovGroups = state.allGroups.map((g) => ({ ...g, fields: g.fields.filter((f) => !f.isSovereign && f.visible) })).filter((g) => g.fields.length > 0);
@@ -10342,7 +10896,7 @@ function mountCognitiveIntake(container, options) {
       const sigFields = state.sovereignFields.filter((f) => f.type === "signature");
       const groupsHtml = nonSovGroups.map(
         (g) => `<div class="card apf-classic-group" style="padding:var(--card-pad, 15px);box-shadow:none;"><div class="vn-focus-head" style="margin-bottom:10px;"><h3 class="vn-focus-title" style="font-size:14.5px;">${esc(g.title)}</h3><span style="font-size:11.5px;color:var(--muted);">${g.fields.length} ${isEn ? "fields" : "\u9879"}</span></div><div class="field-stack" style="gap:var(--field-gap, 12px);">` + g.fields.map(
-          (f) => `<div class="field-block"><div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ""}${f.sourceTag ? ` <span class="micro-src">${esc(f.sourceTag)}</span>` : ""}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ""}</div>` + renderControlHtml(f) + "</div>"
+          (f) => `<div class="field-block"><div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ""} ${renderEmbeddedConfidenceBadge(f)}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ""}</div>` + renderControlHtml(f) + "</div>"
         ).join("") + "</div></div>"
       ).join("");
       const sovBlock = agreeFields.length > 0 || sigFields.length > 0 ? `<div class="card" style="padding:var(--card-pad, 15px);box-shadow:none;display:flex;flex-direction:column;gap:10px;"><div style="font-size:12px;font-weight:700;color:var(--muted);">${isEn ? "Sovereign Red Line \xB7 Human Confirmation Only" : "\u4E3B\u6743\u7EA2\u7EBF \xB7 \u4EC5\u9650\u672C\u4EBA\u624B\u52A8\u786E\u8BA4"}</div>` + agreeFields.map((af) => {
@@ -10351,11 +10905,11 @@ function mountCognitiveIntake(container, options) {
       }).join("") + sigFields.map(
         (sf) => `<div class="sig-box"><div class="sig-head"><span>${esc(sf.label)} *</span><button type="button" class="ghost-btn subtle" data-action="clear-sig" data-key="${esc(sf.key)}" style="padding:2px 8px;">${isEn ? "Clear" : "\u91CD\u5199"}</button></div><canvas class="sig-canvas" id="sig_${esc(sf.key)}" data-sig-key="${esc(sf.key)}" style="height:108px;"></canvas></div>`
       ).join("") + `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button></div>` : `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button>`;
-      mainBlock = renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + '<div class="apf-classic-stack" data-el="classicFormRoot" style="display:flex;flex-direction:column;gap:12px;">' + groupsHtml + sovBlock + "</div>";
+      mainBlock = renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + renderEmbeddedHypothesesBanner() + renderEmbeddedWeakSuggestions() + '<div class="apf-classic-stack" data-el="classicFormRoot" style="display:flex;flex-direction:column;gap:12px;">' + groupsHtml + sovBlock + "</div>";
     } else if (proseNow) {
-      mainBlock = '<div class="lp-stationery" style="padding:18px 18px 20px;box-shadow:none;">' + renderActiveHandoffsBar() + renderProseParagraphsHtml(doc) + renderProseSignoffHtml(false) + "</div>";
+      mainBlock = renderConflictCard(d.conflicts) + renderEmbeddedHypothesesBanner() + renderEmbeddedWeakSuggestions() + '<div class="lp-stationery" style="padding:18px 18px 20px;box-shadow:none;">' + renderActiveHandoffsBar() + renderProseParagraphsHtml(doc) + renderProseSignoffHtml(false) + "</div>";
     } else if (d.mode === "sovereign_signoff") {
-      mainBlock = '<div class="card" style="padding:var(--card-pad, 16px);box-shadow:none;">' + renderProseSignoffHtml(false) + "</div>";
+      mainBlock = renderEmbeddedWeakSuggestions() + '<div class="card" style="padding:var(--card-pad, 16px);box-shadow:none;">' + renderProseSignoffHtml(false) + "</div>";
     } else {
       const activeChap = plan.activeChapter;
       const chapTabs = '<div class="m-vn-chap-scroll" style="padding:0;">' + plan.chapters.map((c) => {
@@ -10370,7 +10924,7 @@ function mountCognitiveIntake(container, options) {
         (sf) => `<div class="fact-chip" style="background:var(--surface-soft);border-color:var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--muted);">${esc(sf.label)}</span><span style="font-size:13px;font-weight:600;color:var(--ink);text-align:right;">${esc(sf.maskedValue || sf.displayValue)}</span></div>`
       ).join("") + "</div>" : "") + (canSwitchProse ? `<button type="button" class="ghost-btn full" data-action="set-ui-mode" data-ui="prose" style="margin-top:4px;">${isEn ? "Open Living Prose Review \u2192" : "\u5207\u6362\u5230\u8A00\u7B3A\u5168\u6587\u6838\u5BF9 \u2192"}</button>` : "") + renderProseSignoffHtml(false) + "</div>";
       const chapExtraFields = activeChap && activeChap.pendingFields.length === 0 && activeChap.hypFields.length === 0 ? activeChap.fields : [];
-      mainBlock = chapTabs + renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + (activeChap ? `<div class="m-focus-card" style="box-shadow:none;" data-el="focusCard"><div class="vn-focus-head" style="margin-bottom:0;"><h3 class="vn-focus-title" style="font-size:15px;">${esc(activeChap.title)}</h3><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11.5px;color:var(--muted);">${isEn ? `${activeChap.pendingFields.length + activeChap.hypFields.length} left` : `\u5269 ${activeChap.pendingFields.length + activeChap.hypFields.length} \u9879`}</span>` + (policy.capabilities.relay && transport.createHandoff && activeChap.pendingFields.length > 0 && isChapterDelegatable(activeChap) ? `<button type="button" class="ghost-btn" data-action="open-para-relay" data-keys="${esc(activeChap.pendingFields.map((f) => f.key).join(","))}" data-role="${isEn ? "Teammate" : "\u534F\u4F5C\u540C\u4E8B"}" data-el="embRelayBtn" style="padding:4px 9px;font-size:11.5px;">${uiIcon("relay", { size: 12 })} ${isEn ? "Delegate" : "\u7529\u7ED9 TA"}</button>` : "") + "</div></div>" + (echo && hasLiveContext ? `<div class="vn-echo${activeChap.hypFields.length > 0 || activeChap.hasPartialHint ? " cobalt" : ""}" style="padding:9px 11px;margin-bottom:0;"><div class="vn-echo-head" style="font-size:12.5px;">${esc(echo.headline)}</div>` + (echo.detail ? `<div class="vn-echo-detail" style="font-size:12px;">${esc(echo.detail)}</div>` : "") + "</div>" : "") + activeChap.hypFields.map((hf) => {
+      mainBlock = chapTabs + renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + renderEmbeddedWeakSuggestions() + (activeChap ? `<div class="m-focus-card" style="box-shadow:none;" data-el="focusCard"><div class="vn-focus-head" style="margin-bottom:0;"><h3 class="vn-focus-title" style="font-size:15px;">${esc(activeChap.title)}</h3><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11.5px;color:var(--muted);">${isEn ? `${activeChap.pendingFields.length + activeChap.hypFields.length} left` : `\u5269 ${activeChap.pendingFields.length + activeChap.hypFields.length} \u9879`}</span>` + (policy.capabilities.relay && transport.createHandoff && activeChap.pendingFields.length > 0 && isChapterDelegatable(activeChap) ? `<button type="button" class="ghost-btn" data-action="open-para-relay" data-keys="${esc(activeChap.pendingFields.map((f) => f.key).join(","))}" data-role="${isEn ? "Teammate" : "\u534F\u4F5C\u540C\u4E8B"}" data-el="embRelayBtn" style="padding:4px 9px;font-size:11.5px;">${uiIcon("relay", { size: 12 })} ${isEn ? "Delegate" : "\u7529\u7ED9 TA"}</button>` : "") + "</div></div>" + (echo && hasLiveContext ? `<div class="vn-echo${activeChap.hypFields.length > 0 || activeChap.hasPartialHint ? " cobalt" : ""}" style="padding:9px 11px;margin-bottom:0;"><div class="vn-echo-head" style="font-size:12.5px;">${esc(echo.headline)}</div>` + (echo.detail ? `<div class="vn-echo-detail" style="font-size:12px;">${esc(echo.detail)}</div>` : "") + "</div>" : "") + activeChap.hypFields.map((hf) => {
         const hypObj = (d.pendingHypotheses || []).find((h) => h.key === hf.key);
         const disp = hypObj?.displayValue || hf.displayValue || String(hypObj?.value ?? hf.value ?? "");
         const reason = hypObj?.reason || hf.claimReason || (isEn ? "Inferred" : "\u5173\u8054\u63A8\u6F14");
@@ -11783,7 +12337,635 @@ function mountCognitiveIntake(container, options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/adapters.ts
+function normalizeBase64Image(input, fallbackMime = "image/png") {
+  const raw = String(input || "").trim();
+  if (!raw) {
+    throw new Error("\u56FE\u7247\u5185\u5BB9\u4E3A\u7A7A\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u56FE\u7247\u3002");
+  }
+  const m = raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/i);
+  if (m) {
+    const clean2 = m[2].replace(/\s+/g, "");
+    if (!clean2) throw new Error("\u56FE\u7247\u6570\u636E\u65E0\u6548\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u56FE\u7247\u3002");
+    return { mimeType: m[1].toLowerCase(), base64: clean2 };
+  }
+  const clean = raw.replace(/\s+/g, "");
+  return { mimeType: fallbackMime, base64: clean };
+}
+function buildVisionUserInstruction(locale, hintText) {
+  const base = locale === "en-US" ? "Extract ONLY fields explicitly visible in this image following the system schema rules. Never guess, invent, or output fields that do not appear in the image." : "\u8BF7\u4E25\u683C\u6309\u89C4\u5219\u53EA\u63D0\u53D6\u8FD9\u5F20\u56FE\u7247\u4E2D\u660E\u786E\u51FA\u73B0\u7684\u5B57\u6BB5\uFF1B\u56FE\u7247\u672A\u51FA\u73B0\u7684\u4FE1\u606F\u7EDD\u4E0D\u8981\u731C\u6D4B\u3001\u7F16\u9020\u6216\u8F93\u51FA\u3002";
+  const extra = String(hintText || "").trim();
+  if (!extra) return base;
+  return locale === "en-US" ? `${base}
+Additional user note: ${extra}` : `${base}
+\u7528\u6237\u8865\u5145\u8BF4\u660E\uFF1A${extra}`;
+}
+function getGlobalFetch(custom) {
+  const fn = custom || globalThis.fetch;
+  if (typeof fn !== "function") {
+    throw new Error("\u5F53\u524D\u8FD0\u884C\u65F6\u7F3A\u5C11 fetch \u5B9E\u73B0\uFF0C\u8BF7\u901A\u8FC7 fetchImpl \u6CE8\u5165\u3002");
+  }
+  return fn;
+}
+function parseJsonFromModelText(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return {};
+  const stripped = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  let parsed;
+  try {
+    parsed = JSON.parse(stripped);
+  } catch {
+    const start = stripped.indexOf("{");
+    const end = stripped.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      parsed = JSON.parse(stripped.slice(start, end + 1));
+    } else {
+      throw new Error("\u6A21\u578B\u672A\u8FD4\u56DE\u6709\u6548 JSON \u5BF9\u8C61\uFF0C\u8BF7\u91CD\u8BD5\u3002");
+    }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("\u6A21\u578B\u8FD4\u56DE\u7ED3\u679C\u4E0D\u662F JSON \u5BF9\u8C61\uFF0C\u8BF7\u91CD\u8BD5\u3002");
+  }
+  return parsed;
+}
+function sanitizeRawExtraction(rawObj, slice) {
+  const mentionMap = /* @__PURE__ */ new Map();
+  for (const m of slice.mentionFields) {
+    mentionMap.set(`${m.key}_raw`, m.key);
+  }
+  const patch = {};
+  const mentions = {};
+  const inferred = {};
+  const quotes = {};
+  const omittedEmptyFields = [];
+  const sourceFields = rawObj.patch && typeof rawObj.patch === "object" && !Array.isArray(rawObj.patch) ? rawObj.patch : rawObj;
+  const rawInferred = rawObj.inferred || rawObj._inferred;
+  if (rawInferred && typeof rawInferred === "object" && !Array.isArray(rawInferred)) {
+    for (const [k, v] of Object.entries(rawInferred)) {
+      if (v === null || v === void 0) continue;
+      if (typeof v === "object" && !Array.isArray(v) && "value" in v) {
+        if (v.value === null || v.value === void 0 || typeof v.value === "string" && !v.value.trim()) continue;
+        inferred[k] = {
+          value: v.value,
+          reason: typeof v.reason === "string" ? v.reason.trim() : void 0,
+          confidence: v.confidence === "high" || v.confidence === "medium" || v.confidence === "low" ? v.confidence : "medium"
+        };
+      } else if (!(typeof v === "string" && !v.trim())) {
+        inferred[k] = { value: v, confidence: "medium" };
+      }
+    }
+  }
+  const rawQuotes = rawObj.quotes || rawObj._quotes;
+  if (rawQuotes && typeof rawQuotes === "object" && !Array.isArray(rawQuotes)) {
+    for (const [k, v] of Object.entries(rawQuotes)) {
+      if (typeof v === "string" && v.trim()) quotes[k] = v.trim().slice(0, 60);
+    }
+  }
+  for (const [key, value] of Object.entries(sourceFields)) {
+    if (key === "inferred" || key === "_inferred" || key === "quotes" || key === "_quotes") continue;
+    if (value === null || value === void 0 || typeof value === "string" && !value.trim()) {
+      omittedEmptyFields.push(key);
+      continue;
+    }
+    if (mentionMap.has(key)) {
+      mentions[mentionMap.get(key)] = String(value).trim();
+      continue;
+    }
+    patch[key] = value;
+  }
+  return {
+    patch,
+    mentions,
+    ...Object.keys(inferred).length > 0 ? { inferred } : {},
+    ...Object.keys(quotes).length > 0 ? { quotes } : {},
+    omittedEmptyFields
+  };
+}
+function scanCompletedTopLevelJsonFields(partial, alreadyEmitted, onField) {
+  const startObj = partial.indexOf("{");
+  if (startObj < 0) return;
+  let i = startObj + 1;
+  const n = partial.length;
+  const skipWs = () => {
+    while (i < n && (partial[i] === " " || partial[i] === "\n" || partial[i] === "\r" || partial[i] === "	")) i++;
+  };
+  const readJsonString = () => {
+    if (i >= n || partial[i] !== '"') return null;
+    const start = i;
+    i++;
+    let escaped = false;
+    while (i < n) {
+      const ch = partial[i];
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        const raw = partial.slice(start, i + 1);
+        i++;
+        try {
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+      i++;
+    }
+    return null;
+  };
+  while (i < n) {
+    skipWs();
+    if (i >= n || partial[i] === "}") break;
+    if (partial[i] === ",") {
+      i++;
+      continue;
+    }
+    const key = readJsonString();
+    if (key === null) break;
+    skipWs();
+    if (i >= n || partial[i] !== ":") break;
+    i++;
+    skipWs();
+    if (i >= n) break;
+    const valStart = i;
+    let valEnd = -1;
+    const ch = partial[i];
+    if (ch === '"') {
+      const parsed = readJsonString();
+      if (parsed === null) break;
+      valEnd = i;
+      if (!alreadyEmitted.has(key) && parsed.trim() !== "") {
+        alreadyEmitted.add(key);
+        onField(key, parsed);
+      }
+      continue;
+    } else if (ch === "[" || ch === "{") {
+      const openCh = ch;
+      const closeCh = ch === "[" ? "]" : "}";
+      let depth = 0;
+      let inStr = false;
+      let esc2 = false;
+      while (i < n) {
+        const c = partial[i];
+        if (inStr) {
+          if (esc2) esc2 = false;
+          else if (c === "\\") esc2 = true;
+          else if (c === '"') inStr = false;
+        } else {
+          if (c === '"') inStr = true;
+          else if (c === openCh) depth++;
+          else if (c === closeCh) {
+            depth--;
+            if (depth === 0) {
+              valEnd = i + 1;
+              i++;
+              break;
+            }
+          }
+        }
+        i++;
+      }
+      if (valEnd < 0) break;
+    } else {
+      while (i < n && partial[i] !== "," && partial[i] !== "}" && partial[i] !== "\n" && partial[i] !== " ") i++;
+      if (i >= n) break;
+      valEnd = i;
+    }
+    if (valEnd > valStart && !alreadyEmitted.has(key)) {
+      try {
+        const parsedVal = JSON.parse(partial.slice(valStart, valEnd).trim());
+        if (parsedVal !== null && parsedVal !== void 0 && parsedVal !== "") {
+          alreadyEmitted.add(key);
+          onField(key, parsedVal);
+        }
+      } catch {
+      }
+    }
+  }
+}
+function createOllamaIntentAdapter(options = {}) {
+  const baseUrl = String(options.baseUrl || "http://127.0.0.1:11434").replace(/\/+$/, "");
+  const model = options.model || "qwen3.5:4b-q4_K_M";
+  const visionModel = options.visionModel || model;
+  const think = options.think ?? false;
+  const compactPrompt = options.compactPrompt ?? false;
+  const structuredOutput = options.structuredOutput ?? false;
+  const temperature = options.temperature ?? 0;
+  const numCtx = options.numCtx ?? 4096;
+  const numPredict = options.numPredict ?? 384;
+  const keepAlive = options.keepAlive ?? "5m";
+  const fetchImpl = options.fetchImpl;
+  async function runChat(targetModel, messages, slice, signal, onPartialField) {
+    const started = Date.now();
+    const format = structuredOutput ? buildSliceJsonSchema(slice) : "json";
+    const wantStream = typeof onPartialField === "function";
+    const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/api/chat`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        model: targetModel,
+        stream: wantStream,
+        think,
+        keep_alive: keepAlive,
+        format,
+        options: {
+          temperature,
+          num_ctx: numCtx,
+          num_predict: numPredict
+        },
+        messages
+      }),
+      signal
+    });
+    if (!res.ok) {
+      throw new Error(`\u672C\u5730 Ollama \u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}\uFF09`);
+    }
+    let fullContent = "";
+    if (wantStream && res.body && typeof res.body.getReader === "function") {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let lineBuf = "";
+      const emitted = /* @__PURE__ */ new Set();
+      const mentionMap = new Map(slice.mentionFields.map((m) => [`${m.key}_raw`, m.key]));
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        lineBuf += decoder.decode(value, { stream: true });
+        let nl = lineBuf.indexOf("\n");
+        while (nl >= 0) {
+          const line = lineBuf.slice(0, nl).trim();
+          lineBuf = lineBuf.slice(nl + 1);
+          if (line) {
+            try {
+              const chunk = JSON.parse(line);
+              const delta = chunk?.message?.content;
+              if (typeof delta === "string" && delta) {
+                fullContent += delta;
+                scanCompletedTopLevelJsonFields(fullContent, emitted, (k, v) => {
+                  if (k === "inferred" || k === "_inferred" || k === "quotes" || k === "_quotes" || k === "patch") return;
+                  const mappedKey = mentionMap.get(k) || k;
+                  onPartialField(mappedKey, v);
+                });
+              }
+            } catch {
+            }
+          }
+          nl = lineBuf.indexOf("\n");
+        }
+      }
+      if (lineBuf.trim()) {
+        try {
+          const chunk = JSON.parse(lineBuf.trim());
+          if (typeof chunk?.message?.content === "string") fullContent += chunk.message.content;
+        } catch {
+        }
+      }
+    } else {
+      const data = await res.json();
+      if (data?.done === false || data?.done_reason === "length" || typeof data?.message?.content !== "string") {
+        throw new Error("\u6A21\u578B\u8F93\u51FA\u672A\u5B8C\u6574\u7ED3\u675F\uFF0C\u8BF7\u91CD\u8BD5\u3002");
+      }
+      fullContent = data.message.content;
+    }
+    const rawObj = parseJsonFromModelText(fullContent);
+    const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+    return {
+      patch,
+      mentions,
+      ...inferred ? { inferred } : {},
+      ...quotes ? { quotes } : {},
+      rawText: fullContent,
+      model: targetModel,
+      elapsedMs: Date.now() - started,
+      omittedEmptyFields
+    };
+  }
+  return {
+    name: `ollama:${model}`,
+    async health() {
+      try {
+        const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/api/tags`);
+        if (!res.ok) return { ready: false, model, message: `Ollama HTTP ${res.status}` };
+        const data = await res.json();
+        const names = Array.isArray(data?.models) ? data.models.map((m) => String(m.name || "")) : [];
+        const ready = names.includes(model);
+        return {
+          ready,
+          model,
+          message: ready ? `Ollama ready (${model})` : `Model ${model} not found in local Ollama`
+        };
+      } catch (err) {
+        return { ready: false, model, message: err?.message || "Ollama unavailable" };
+      }
+    },
+    async extract(text, slice, opts) {
+      const systemPrompt = compactPrompt ? compileCompactIntentPrompt(slice) : compileIntentPrompt(slice);
+      return runChat(
+        model,
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: text }
+        ],
+        slice,
+        opts?.signal,
+        opts?.onPartialField
+      );
+    },
+    async extractFromImage(imageBase64, slice, opts) {
+      const { base64 } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
+      const systemPrompt = compileIntentPrompt(slice);
+      const userPrompt = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText);
+      return runChat(
+        visionModel,
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt, images: [base64] }
+        ],
+        slice,
+        opts?.signal
+      );
+    }
+  };
+}
+function createOpenAICompatibleIntentAdapter(options) {
+  const rawBase = String(options.baseUrl || "").replace(/\/+$/, "");
+  const chatEndpoint = rawBase.endsWith("/chat/completions") ? rawBase : /\/v\d+(?:[a-z0-9_-]*)?(?:\/openai)?$/i.test(rawBase) ? `${rawBase}/chat/completions` : `${rawBase}/v1/chat/completions`;
+  const model = options.model;
+  const visionModel = options.visionModel || model;
+  const fetchImpl = options.fetchImpl;
+  function buildSystemPrompt(slice) {
+    const base = compileIntentPrompt(slice);
+    if (!options.confidenceTiering) return base;
+    const isEn = slice.locale === "en-US";
+    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...explicitly stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated facts in "patch"; put implied/calculated values (like relative dates, implied counts, implied options) in "inferred" with confidence "medium" (or "low" for weak guesses). Never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u7528\u6237\u660E\u786E\u8BF4\u51FA\u7684\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u539F\u8BDD\u76F4\u8FF0\u5199\u5165 patch\uFF1B\u7531\u53E3\u8BED\u63A8\u5BFC\u6216\u6362\u7B97\u7684\u503C\uFF08\u5982\u201C\u4E0B\u5468\u4E94\u201D\u3001\u5E26\u540C\u4E8B\u542B\u672C\u4EBA\u603B\u4EBA\u6570\u3001\u201C\u98DE\u676D\u5DDE\u201D\u63A8\u98DE\u673A\u7B49\uFF09\u5199\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+    return `${base}${tierHint}`;
+  }
+  async function runOpenAiChat(targetModel, messages, slice, opts) {
+    const started = Date.now();
+    const headers = { "content-type": "application/json" };
+    if (options.apiKey) headers.authorization = `Bearer ${options.apiKey}`;
+    const wantStream = typeof opts?.onPartialField === "function";
+    const res = await getGlobalFetch(fetchImpl)(chatEndpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: targetModel,
+        temperature: options.temperature ?? 0,
+        max_tokens: options.maxTokens ?? 512,
+        response_format: { type: "json_object" },
+        ...wantStream ? { stream: true } : {},
+        messages
+      }),
+      signal: opts?.signal
+    });
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const errTxt = typeof res.text === "function" ? await res.text() : "";
+        if (errTxt) detail = ` - ${errTxt.slice(0, 140)}`;
+      } catch {
+      }
+      throw new Error(`\u6A21\u578B\u63A5\u53E3\u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}${detail}\uFF09`);
+    }
+    let content = "";
+    const ctype = String(res.headers?.get?.("content-type") || "").toLowerCase();
+    if (wantStream && res.body && typeof res.body.getReader === "function" && ctype.includes("text/event-stream")) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      const emitted = /* @__PURE__ */ new Set();
+      const emitPatchPartial = (k, v) => {
+        if (k === "patch" && v && typeof v === "object" && !Array.isArray(v)) {
+          for (const [pk, pv] of Object.entries(v)) {
+            if (!emitted.has(`p:${pk}`)) {
+              emitted.add(`p:${pk}`);
+              opts?.onPartialField?.(pk, pv);
+            }
+          }
+          return;
+        }
+        if (k === "inferred" || k === "_inferred" || k === "quotes" || k === "_quotes") return;
+        if (!emitted.has(`p:${k}`)) {
+          emitted.add(`p:${k}`);
+          opts?.onPartialField?.(k, v);
+        }
+      };
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl = buf.indexOf("\n");
+        while (nl >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line.startsWith("data:")) {
+            const payload = line.slice(5).trim();
+            if (payload && payload !== "[DONE]") {
+              try {
+                const chunk = JSON.parse(payload);
+                const delta = chunk?.choices?.[0]?.delta?.content;
+                if (typeof delta === "string" && delta) {
+                  content += delta;
+                  scanCompletedTopLevelJsonFields(content, emitted, emitPatchPartial);
+                  const patchStart = content.indexOf('"patch"');
+                  if (patchStart >= 0) {
+                    const braceIdx = content.indexOf("{", patchStart);
+                    if (braceIdx >= 0) {
+                      scanCompletedTopLevelJsonFields(content.slice(braceIdx), emitted, emitPatchPartial);
+                    }
+                  }
+                }
+              } catch {
+              }
+            }
+          }
+          nl = buf.indexOf("\n");
+        }
+      }
+    } else {
+      const data = await res.json();
+      content = data?.choices?.[0]?.message?.content;
+    }
+    if (typeof content !== "string" || !content.trim()) {
+      throw new Error("\u6A21\u578B\u54CD\u5E94\u7F3A\u5C11\u6709\u6548\u6587\u672C\u5185\u5BB9\u3002");
+    }
+    const rawObj = parseJsonFromModelText(content);
+    const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+    return {
+      patch,
+      mentions,
+      ...inferred ? { inferred } : {},
+      ...quotes ? { quotes } : {},
+      rawText: content,
+      model: targetModel,
+      elapsedMs: Date.now() - started,
+      omittedEmptyFields
+    };
+  }
+  return {
+    name: `openai-compat:${model}`,
+    async extract(text, slice, opts) {
+      const systemPrompt = buildSystemPrompt(slice);
+      return runOpenAiChat(
+        model,
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: text }
+        ],
+        slice,
+        { signal: opts?.signal, onPartialField: opts?.onPartialField }
+      );
+    },
+    async extractFromImage(imageBase64, slice, opts) {
+      const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
+      const systemPrompt = buildSystemPrompt(slice);
+      const userPrompt = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText);
+      return runOpenAiChat(
+        visionModel,
+        [
+          { role: "system", content: systemPrompt },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: userPrompt },
+              { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } }
+            ]
+          }
+        ],
+        slice,
+        { signal: opts?.signal }
+      );
+    }
+  };
+}
+function createHttpIntentAdapter(options) {
+  const endpoint = options.endpoint;
+  const imageEndpoint = options.imageEndpoint || endpoint;
+  const fetchImpl = options.fetchImpl;
+  return {
+    name: `http:${endpoint}`,
+    async extract(text, slice, opts) {
+      const started = Date.now();
+      const res = await getGlobalFetch(fetchImpl)(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text, slice }),
+        signal: opts?.signal
+      });
+      if (!res.ok) {
+        throw new Error(`\u667A\u586B\u4EE3\u7406\u8BF7\u6C42\u5931\u8D25\uFF08HTTP ${res.status}\uFF09`);
+      }
+      const data = await res.json();
+      return {
+        patch: data?.patch || {},
+        mentions: data?.mentions || {},
+        rawText: data?.rawText,
+        model: data?.model,
+        elapsedMs: typeof data?.elapsedMs === "number" ? data.elapsedMs : Date.now() - started,
+        omittedEmptyFields: Array.isArray(data?.omittedEmptyFields) ? data.omittedEmptyFields : []
+      };
+    },
+    async extractFromImage(imageBase64, slice, opts) {
+      const started = Date.now();
+      const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
+      const res = await getGlobalFetch(fetchImpl)(imageEndpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ imageBase64: base64, mimeType, hintText: opts?.hintText, slice }),
+        signal: opts?.signal
+      });
+      if (!res.ok) {
+        throw new Error(`\u56FE\u7247\u8BC6\u522B\u4EE3\u7406\u8BF7\u6C42\u5931\u8D25\uFF08HTTP ${res.status}\uFF09`);
+      }
+      const data = await res.json();
+      return {
+        patch: data?.patch || {},
+        mentions: data?.mentions || {},
+        rawText: data?.rawText,
+        model: data?.model,
+        elapsedMs: typeof data?.elapsedMs === "number" ? data.elapsedMs : Date.now() - started,
+        omittedEmptyFields: Array.isArray(data?.omittedEmptyFields) ? data.omittedEmptyFields : []
+      };
+    }
+  };
+}
+function createOnDeviceBridgeAdapter(options) {
+  const engineName = options.engineName || "on-device-slm";
+  const modelName = options.modelName || engineName;
+  const maxTokens = options.maxTokens ?? 256;
+  const temperature = options.temperature ?? 0;
+  return {
+    name: `${engineName}:${modelName}`,
+    async health() {
+      try {
+        const ready = options.isReady ? await options.isReady() : true;
+        return {
+          ready: Boolean(ready),
+          model: modelName,
+          message: ready ? `On-device SLM ready (${modelName})` : `On-device SLM not loaded (${modelName})`
+        };
+      } catch (err) {
+        return { ready: false, model: modelName, message: err?.message || "On-device SLM unavailable" };
+      }
+    },
+    async extract(text, slice, opts) {
+      const started = Date.now();
+      const systemPrompt = compileIntentPrompt(slice);
+      const jsonSchema = buildSliceJsonSchema(slice);
+      const out = await options.invoke({
+        systemPrompt,
+        userText: text,
+        jsonSchema,
+        maxTokens,
+        temperature,
+        signal: opts?.signal
+      });
+      const rawText = typeof out === "string" ? out : JSON.stringify(out);
+      const rawObj = typeof out === "string" ? parseJsonFromModelText(out) : out;
+      const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+      return {
+        patch,
+        mentions,
+        rawText,
+        model: modelName,
+        elapsedMs: Date.now() - started,
+        omittedEmptyFields
+      };
+    },
+    ...options.invokeVision ? {
+      async extractFromImage(imageBase64, slice, opts) {
+        const started = Date.now();
+        const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
+        const systemPrompt = compileIntentPrompt(slice);
+        const jsonSchema = buildSliceJsonSchema(slice);
+        const userText = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText);
+        const out = await options.invokeVision({
+          systemPrompt,
+          userText,
+          imageBase64: base64,
+          mimeType,
+          jsonSchema,
+          maxTokens,
+          temperature,
+          signal: opts?.signal
+        });
+        const rawText = typeof out === "string" ? out : JSON.stringify(out);
+        const rawObj = typeof out === "string" ? parseJsonFromModelText(out) : out;
+        const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+        return {
+          patch,
+          mentions,
+          rawText,
+          model: modelName,
+          elapsedMs: Date.now() - started,
+          omittedEmptyFields
+        };
+      }
+    } : {}
+  };
+}
+
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BUILT_IN_SKIN_PRESETS,
@@ -11796,8 +12978,12 @@ export {
   buildWorkbenchStateFromSession,
   clearBrowserVault,
   createHttpCognitiveTransport,
+  createHttpIntentAdapter,
   createIntakeController,
   createLocalCognitiveTransport,
+  createOllamaIntentAdapter,
+  createOnDeviceBridgeAdapter,
+  createOpenAICompatibleIntentAdapter,
   createPrismOcrProvider,
   createPrismSpeechProvider,
   ensureCipStyles,

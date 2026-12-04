@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "[Internal Runtime] Headless multi-platform render state, theme token bridge & createFetchHostHandlers — installed automatically by @agentprismform/render-*",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -30,7 +30,7 @@
     "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
   },
   "dependencies": {
-    "@agentprismform/core": "^2.3.0",
-    "@agentprismform/render-task": "^2.3.0"
+    "@agentprismform/core": "^2.4.0",
+    "@agentprismform/render-task": "^2.4.0"
   }
 }

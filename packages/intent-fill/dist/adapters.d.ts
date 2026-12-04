@@ -54,10 +54,13 @@ export interface OpenAICompatibleAdapterOptions {
     apiKey?: string;
     temperature?: number;
     maxTokens?: number;
+    /** 开启后引导模型按置信度分级输出 { patch, inferred: { key: { value, reason, confidence } } } */
+    confidenceTiering?: boolean;
     fetchImpl?: FetchLike;
 }
 /**
- * 标准 OpenAI-compatible 推理接口适配器（适配 vLLM / llama.cpp server / LM Studio / 本地推理网关；支持文本与图片多模态抽槽）。
+ * 标准 OpenAI-compatible 推理接口适配器（适配 OpenAI / DeepSeek / Qwen / Gemini OpenAI-compat / vLLM / llama.cpp / prism-inference；
+ * 支持文本 SSE 逐字段流式抽槽、置信度分级 inferred 输出与图片多模态抽槽）。
  */
 export declare function createOpenAICompatibleIntentAdapter(options: OpenAICompatibleAdapterOptions): IntentModelAdapter;
 /**

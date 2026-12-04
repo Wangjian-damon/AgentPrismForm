@@ -1030,8 +1030,9 @@ class CognitiveIntakeSession {
         await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision);
         await this.refreshShadowVisibility();
         // 落地模型显式标注的 inferred + 被原文门禁降级的模型猜测（仅当精准语义关联尚未占坑时作为兜底推演）
+        const deferredInferred = [];
         for (const [k, inf] of Object.entries(extractedInferred)) {
-            this.applyDerivationProposal({
+            const ok = this.applyDerivationProposal({
                 key: k,
                 value: inf.value,
                 tier: 'DERIVED_HYPOTHESIS',
@@ -1041,6 +1042,9 @@ class CognitiveIntakeSession {
                 reason: inf.reason || '根据口述语境推测，请确认',
                 confidenceBand: inf.confidence || 'medium',
             }, ev);
+            if (!ok && !this.shadowVisibleKeys.has(k)) {
+                deferredInferred.push([k, inf]);
+            }
         }
         for (const g of demotedModelGuesses) {
             if (!this.facts.has(g.key) && !this.hypotheses.has(g.key)) {
@@ -1057,6 +1061,21 @@ class CognitiveIntakeSession {
             }
         }
         await this.refreshShadowVisibility();
+        // 同轮影子联动解锁的新条件推演项（如 need_hotel='yes' 解锁 hotel_city 弱建议）立即二次补落，无需多跑一轮 LLM
+        for (const [k, inf] of deferredInferred) {
+            if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
+                this.applyDerivationProposal({
+                    key: k,
+                    value: inf.value,
+                    tier: 'DERIVED_HYPOTHESIS',
+                    derivationKind: 'semantic_inference',
+                    sourceEvidenceIds: [ev.evidenceId],
+                    sourceSummary: '语境推演',
+                    reason: inf.reason || '根据口述语境推测，请确认',
+                    confidenceBand: inf.confidence || 'medium',
+                }, ev);
+            }
+        }
         for (const [k, v] of deferred) {
             if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
                 tryApply(k, v, false);
@@ -1114,6 +1133,22 @@ class CognitiveIntakeSession {
                                 continue;
                             tryApply(k, v, false);
                             pass2Applied = true;
+                        }
+                        for (const [k, inf] of Object.entries(res2.inferred || {})) {
+                            if (!revealedSet.has(k))
+                                continue;
+                            const applied = this.applyDerivationProposal({
+                                key: k,
+                                value: inf.value,
+                                tier: 'DERIVED_HYPOTHESIS',
+                                derivationKind: 'semantic_inference',
+                                sourceEvidenceIds: [ev.evidenceId],
+                                sourceSummary: '语境推演',
+                                reason: inf.reason || '根据口述语境推测，请确认',
+                                confidenceBand: inf.confidence || 'medium',
+                            }, ev);
+                            if (applied)
+                                pass2Applied = true;
                         }
                         if (pass2Applied) {
                             await this.refreshShadowVisibility();

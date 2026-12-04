@@ -6,7 +6,7 @@ import { type IntakeInteractionConfig, type IntakeSlotRenderers } from './intera
 import type { SceneProjectionMeta } from './stateProjection';
 import { type IntakeSurfaceId, type IntakeViewId } from './surfaceCatalog';
 import { type IntakeThemeConfig, type ThemeConfigJsonLike } from './theme';
-import type { CognitiveIntakeTransport, CognitiveWorkbenchState } from './transport';
+import type { CognitiveIntakeTransport, CognitiveWorkbenchState, IngestStreamFrame } from './transport';
 export interface CognitiveDemoExtras {
     /** 允许在无真实资料时提供清晰标注的演示资料袋 */
     enableDemoVault?: boolean;
@@ -53,6 +53,8 @@ export interface MountCognitiveIntakeOptions {
     onComplete?: (result: NonNullable<CognitiveWorkbenchState['finalized']>) => void | Promise<void>;
     /** 视图切换回调（供宿主导航栏同步当前体验模式：flow | prose | classic） */
     onViewChange?: (view: IntakeViewId) => void;
+    /** 流式渐进帧回调（Wave 0 规则首帧 -> LLM 逐字段 -> Wave 1 推演 -> Wave 2 外部补全） */
+    onProgressFrame?: (frame: IngestStreamFrame) => void;
     /** 若传入 handoffId（或 URL 含 ?handoff=xxx），自动进入受限协作人补填视图 */
     handoffId?: string;
     /** 可选：协作链接基址（默认取当前 location.origin + location.pathname） */

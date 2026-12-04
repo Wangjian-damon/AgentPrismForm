@@ -452,54 +452,143 @@ export interface OpenAICompatibleAdapterOptions {
   apiKey?: string
   temperature?: number
   maxTokens?: number
+  /** 开启后引导模型按置信度分级输出 { patch, inferred: { key: { value, reason, confidence } } } */
+  confidenceTiering?: boolean
   fetchImpl?: FetchLike
 }
 
 /**
- * 标准 OpenAI-compatible 推理接口适配器（适配 vLLM / llama.cpp server / LM Studio / 本地推理网关；支持文本与图片多模态抽槽）。
+ * 标准 OpenAI-compatible 推理接口适配器（适配 OpenAI / DeepSeek / Qwen / Gemini OpenAI-compat / vLLM / llama.cpp / prism-inference；
+ * 支持文本 SSE 逐字段流式抽槽、置信度分级 inferred 输出与图片多模态抽槽）。
  */
 export function createOpenAICompatibleIntentAdapter(
   options: OpenAICompatibleAdapterOptions,
 ): IntentModelAdapter {
-  const baseUrl = String(options.baseUrl || '').replace(/\/+$/, '')
+  const rawBase = String(options.baseUrl || '').replace(/\/+$/, '')
+  const chatEndpoint = rawBase.endsWith('/chat/completions')
+    ? rawBase
+    : /\/v\d+(?:[a-z0-9_-]*)?(?:\/openai)?$/i.test(rawBase)
+      ? `${rawBase}/chat/completions`
+      : `${rawBase}/v1/chat/completions`
   const model = options.model
   const visionModel = options.visionModel || model
   const fetchImpl = options.fetchImpl
+
+  function buildSystemPrompt(slice: ActiveContextSlice): string {
+    const base = compileIntentPrompt(slice)
+    if (!options.confidenceTiering) return base
+    const isEn = slice.locale === 'en-US'
+    const tierHint = isEn
+      ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...explicitly stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated facts in "patch"; put implied/calculated values (like relative dates, implied counts, implied options) in "inferred" with confidence "medium" (or "low" for weak guesses). Never output agreement/signature fields.'
+      : '\n置信度分级输出规范：请返回 JSON 对象 {"patch": { ...用户明确说出的事实... }, "inferred": { "<字段key>": { "value": ..., "reason": "一句人话推理理由", "confidence": "high"|"medium"|"low" } }}。原话直述写入 patch；由口语推导或换算的值（如“下周五”、带同事含本人总人数、“飞杭州”推飞机等）写入 inferred 并标明 medium/low 置信度。严禁输出协议勾选与签名字段。'
+    return `${base}${tierHint}`
+  }
 
   async function runOpenAiChat(
     targetModel: string,
     messages: Array<Record<string, unknown>>,
     slice: ActiveContextSlice,
-    signal?: { aborted: boolean; addEventListener?: (...args: any[]) => void },
+    opts?: {
+      signal?: { aborted: boolean; addEventListener?: (...args: any[]) => void }
+      onPartialField?: (key: string, value: unknown) => void
+    },
   ): Promise<RawExtractionResponse> {
     const started = Date.now()
     const headers: Record<string, string> = { 'content-type': 'application/json' }
     if (options.apiKey) headers.authorization = `Bearer ${options.apiKey}`
-    const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/v1/chat/completions`, {
+    const wantStream = typeof opts?.onPartialField === 'function'
+    const res: any = await getGlobalFetch(fetchImpl)(chatEndpoint, {
       method: 'POST',
       headers,
       body: JSON.stringify({
         model: targetModel,
         temperature: options.temperature ?? 0,
-        max_tokens: options.maxTokens ?? 384,
+        max_tokens: options.maxTokens ?? 512,
         response_format: { type: 'json_object' },
+        ...(wantStream ? { stream: true } : {}),
         messages,
       }),
-      signal,
+      signal: opts?.signal,
     })
     if (!res.ok) {
-      throw new Error(`模型接口调用失败（HTTP ${res.status}）`)
+      let detail = ''
+      try {
+        const errTxt = typeof res.text === 'function' ? await res.text() : ''
+        if (errTxt) detail = ` - ${errTxt.slice(0, 140)}`
+      } catch {}
+      throw new Error(`模型接口调用失败（HTTP ${res.status}${detail}）`)
     }
-    const data = await res.json()
-    const content = data?.choices?.[0]?.message?.content
-    if (typeof content !== 'string') {
+
+    let content = ''
+    const ctype = String(res.headers?.get?.('content-type') || '').toLowerCase()
+    if (wantStream && res.body && typeof res.body.getReader === 'function' && ctype.includes('text/event-stream')) {
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buf = ''
+      const emitted = new Set<string>()
+      const emitPatchPartial = (k: string, v: unknown) => {
+        if (k === 'patch' && v && typeof v === 'object' && !Array.isArray(v)) {
+          for (const [pk, pv] of Object.entries(v as Record<string, unknown>)) {
+            if (!emitted.has(`p:${pk}`)) {
+              emitted.add(`p:${pk}`)
+              opts?.onPartialField?.(pk, pv)
+            }
+          }
+          return
+        }
+        if (k === 'inferred' || k === '_inferred' || k === 'quotes' || k === '_quotes') return
+        if (!emitted.has(`p:${k}`)) {
+          emitted.add(`p:${k}`)
+          opts?.onPartialField?.(k, v)
+        }
+      }
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        buf += decoder.decode(value, { stream: true })
+        let nl = buf.indexOf('\n')
+        while (nl >= 0) {
+          const line = buf.slice(0, nl).trim()
+          buf = buf.slice(nl + 1)
+          if (line.startsWith('data:')) {
+            const payload = line.slice(5).trim()
+            if (payload && payload !== '[DONE]') {
+              try {
+                const chunk = JSON.parse(payload)
+                const delta = chunk?.choices?.[0]?.delta?.content
+                if (typeof delta === 'string' && delta) {
+                  content += delta
+                  scanCompletedTopLevelJsonFields(content, emitted, emitPatchPartial)
+                  // Also stream fields inside nested "patch": { ... } when confidenceTiering is active
+                  const patchStart = content.indexOf('"patch"')
+                  if (patchStart >= 0) {
+                    const braceIdx = content.indexOf('{', patchStart)
+                    if (braceIdx >= 0) {
+                      scanCompletedTopLevelJsonFields(content.slice(braceIdx), emitted, emitPatchPartial)
+                    }
+                  }
+                }
+              } catch {}
+            }
+          }
+          nl = buf.indexOf('\n')
+        }
+      }
+    } else {
+      const data = await res.json()
+      content = data?.choices?.[0]?.message?.content
+    }
+
+    if (typeof content !== 'string' || !content.trim()) {
       throw new Error('模型响应缺少有效文本内容。')
     }
     const rawObj = parseJsonFromModelText(content)
-    const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice)
+    const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice)
     return {
       patch,
       mentions,
+      ...(inferred ? { inferred } : {}),
+      ...(quotes ? { quotes } : {}),
       rawText: content,
       model: targetModel,
       elapsedMs: Date.now() - started,
@@ -510,7 +599,7 @@ export function createOpenAICompatibleIntentAdapter(
   return {
     name: `openai-compat:${model}`,
     async extract(text, slice, opts) {
-      const systemPrompt = compileIntentPrompt(slice)
+      const systemPrompt = buildSystemPrompt(slice)
       return runOpenAiChat(
         model,
         [
@@ -518,12 +607,12 @@ export function createOpenAICompatibleIntentAdapter(
           { role: 'user', content: text },
         ],
         slice,
-        opts?.signal,
+        { signal: opts?.signal, onPartialField: opts?.onPartialField },
       )
     },
     async extractFromImage(imageBase64: string, slice: ActiveContextSlice, opts?: ImageExtractionOptions) {
       const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || 'image/png')
-      const systemPrompt = compileIntentPrompt(slice)
+      const systemPrompt = buildSystemPrompt(slice)
       const userPrompt = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText)
       return runOpenAiChat(
         visionModel,
@@ -538,7 +627,7 @@ export function createOpenAICompatibleIntentAdapter(
           },
         ],
         slice,
-        opts?.signal,
+        { signal: opts?.signal },
       )
     },
   }

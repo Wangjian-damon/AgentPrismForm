@@ -2,6 +2,18 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.4.0 (2026-12-04)
+
+### Added (Progressive Wave Streaming + 4-Tier Confidence UI + BYO Streaming LLM)
+- **Progressive Wave Streaming on Local Transport & Headless Controller (`@agentprismform/intent-fill/ui`)**:
+  - Implemented `ingestStream(args, onFrame)` on `createLocalCognitiveTransport` emitting live `wave0` → `llm_field` → `wave1` → `wave2` frames directly from `CognitiveIntakeSession`.
+  - Upgraded `createIntakeController` snapshot with `progressStage`, `lastStreamFieldKey`, and `waveTimings` so Headless & Chat UIs stream field updates progressively.
+  - Added `onProgressFrame` callback to `MountCognitiveIntakeOptions` and upgraded `createOpenAICompatibleIntentAdapter` with true SSE `stream: true` field-by-field streaming + `confidenceTiering` (`{ patch, inferred, quotes }`) support; re-exported all model adapters from `@agentprismform/intent-fill/ui` and `ui.browser.js`.
+- **Full 4-Tier Confidence UI Across All Embedded Views**:
+  - Surfaced **Verified** (`✓`), **Inferred High/Medium Hypotheses** (`✦` with human reason + 1-tap Confirm/Edit/Reject), **Optional Low-Confidence Weak Suggestions** (`○` dashed non-blocking pills), **Conflicts** (`⚠` 2-choice resolver), and **Sovereign Red Lines** across Focus Flow, Living Prose, Classic Form, and Chat Intake.
+- **Playground BYO Model Engine**:
+  - Upgraded Playground defaults to realistic freeform natural speech demonstrating all 4 confidence tiers immediately with zero backend, plus a clean **BYO LLM** panel supporting OpenAI-compatible APIs (OpenAI / DeepSeek / Qwen / Gemini / `prism-inference`) and local Ollama with browser-only `sessionStorage` keys and live Wave 0 → Wave 1 streaming telemetry.
+
 ## v2.3.0 (2026-12-04)
 
 ### Added & Fixed (Mobile Ergonomics + All 5 Selectable Interaction Paradigms)

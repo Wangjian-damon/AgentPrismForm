@@ -48,6 +48,14 @@ export interface IntakeControllerSnapshot {
     activeTrayKey: string | null;
     interaction: ResolvedInteractionConfig;
     vaultSelection: Record<string, boolean>;
+    progressStage: 'idle' | 'wave0' | 'llm_field' | 'wave1' | 'wave2';
+    lastStreamFieldKey: string | null;
+    waveTimings: {
+        wave0Ms: number | null;
+        wave1Ms: number | null;
+        wave2Ms: number | null;
+        streamedFields: number;
+    };
 }
 export interface IntakeController {
     getSnapshot(): IntakeControllerSnapshot;

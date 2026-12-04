@@ -4,17 +4,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/types.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/types.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/types.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/types.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -31,9 +31,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/safeV1.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = tokenize;
@@ -460,9 +460,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/index.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/expression/index.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -620,9 +620,9 @@ var require_expression = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/utils.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/utils.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -721,9 +721,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/validate.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/validate.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -919,9 +919,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/relations.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/relations.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1020,9 +1020,9 @@ var require_relations = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/FormCore.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/FormCore.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2226,9 +2226,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/questionnaire.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/questionnaire.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2283,9 +2283,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/jsonSchemaAdapter.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2776,9 +2776,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/index.js
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "../../../../private/tmp/apf-stage-2.3.0/packages/core/dist/index.js"(exports2) {
+  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -13717,7 +13717,7 @@ data: ${JSON.stringify({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/agent-plugin/.oss-cli-entry.cjs
+// ../../../../private/tmp/apf-stage-2.4.0/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
@@ -13778,7 +13778,7 @@ async function run() {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "2.3.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "2.4.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {

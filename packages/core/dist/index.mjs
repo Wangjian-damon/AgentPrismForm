@@ -1,4 +1,4 @@
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/expression/types.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/expression/types.ts
 var ExpressionError = class extends Error {
   constructor(code, message) {
     super(message);
@@ -9,7 +9,7 @@ var ExpressionError = class extends Error {
 var DEFAULT_MAX_LENGTH = 512;
 var DEFAULT_MAX_DEPTH = 32;
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/expression/safeV1.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/expression/safeV1.ts
 var BLOCKED_IDENTS = /* @__PURE__ */ new Set([
   "globalThis",
   "window",
@@ -417,7 +417,7 @@ function isSafeV1Expression(expression, options) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/expression/index.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/expression/index.ts
 function evalLegacyTrusted(expression, context) {
   const trimmed = String(expression).trim();
   const body = trimmed.startsWith("return") ? trimmed : `return ${trimmed}`;
@@ -543,7 +543,7 @@ function looksLikeExpr(value) {
   return /[!=<>]|&&|\|\||\?|:|return\s|function\s|\(/.test(value);
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/utils.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/utils.ts
 function generateFunctionFromStr(args, body) {
   try {
     const trimmed = body.trim();
@@ -618,7 +618,7 @@ function findNodePath(data, targetCode) {
   return [];
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/validate.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/validate.ts
 function isEmptyValue(value) {
   return value === void 0 || value === null || typeof value === "string" && value === "" || Array.isArray(value) && value.length === 0;
 }
@@ -786,7 +786,7 @@ function checkRule(rule, value, formValues, expressionOptions) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/relations.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/relations.ts
 function resolveRelations(input) {
   const { sourceKey, value, formSnapshot, relations, expressionOptions } = input;
   const results = [];
@@ -875,7 +875,7 @@ function resolveRelationChain(sourceKey, value, allRelations, formSnapshot, expr
   return allEffects;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/FormCore.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/FormCore.ts
 var noopStorage = {
   get: () => ({}),
   set: () => {
@@ -2059,7 +2059,7 @@ var FormCore = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/questionnaire.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/questionnaire.ts
 function buildValidation(rules) {
   const isSensitiveWordRule = (r) => {
     if (r.type !== "regex" || !r.regex) return false;
@@ -2107,7 +2107,7 @@ function schemaToQuestionnaire(schema) {
   return groups;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/core/src/jsonSchemaAdapter.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/core/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",

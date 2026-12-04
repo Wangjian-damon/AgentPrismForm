@@ -1925,6 +1925,83 @@ exports.CIP_UI_STYLES = `
 .apf-cip-host.theme-dark .step-val {
   color: var(--ink);
 }
+
+/* ==================== Confidence-Tier Badges, Hypothesis Banner & Weak Suggestions ==================== */
+.apf-tier-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  white-space: nowrap; vertical-align: middle;
+}
+.apf-tier-badge.verified {
+  background: var(--green-bg, #ecf7f2); color: var(--green-ink, #0d6e52);
+  border: 1px solid var(--green-line, rgba(13, 110, 82, 0.24));
+}
+.apf-tier-badge.hyp {
+  background: var(--indigo-bg, #eef2ff); color: var(--indigo-ink, #4338ca);
+  border: 1px solid var(--indigo-line, #c7d2fe);
+}
+.apf-tier-badge.weak {
+  background: transparent; color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+.apf-tier-badge.conflict {
+  background: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+}
+.apf-emb-hyp-card {
+  border-radius: var(--radius-md); padding: 11px 12px;
+  background: var(--indigo-bg, #eef2ff); border: 1px solid var(--indigo-line, #c7d2fe);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.apf-emb-hyp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 700; color: var(--indigo-ink, #4338ca);
+}
+.apf-emb-hyp-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 7px; border-top: 1px solid rgba(99, 102, 241, 0.16);
+}
+.apf-emb-hyp-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.apf-emb-hyp-main { font-size: 12.5px; color: var(--ink); line-height: 1.4; }
+.apf-emb-hyp-reason { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.apf-emb-hyp-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+.apf-weak-strip {
+  border-radius: var(--radius-md); padding: 10px 12px;
+  background: var(--surface-soft); border: 1px dashed var(--line-strong);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.apf-weak-title { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.apf-weak-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.apf-weak-pill {
+  display: inline-flex; align-items: center; max-width: 100%;
+  border-radius: 999px; border: 1px dashed var(--line-strong);
+  background: var(--surface); overflow: hidden;
+}
+.apf-weak-accept {
+  border: 0; background: transparent; color: var(--ink);
+  font-size: 12px; padding: 5px 8px 5px 10px; cursor: pointer;
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.apf-weak-dismiss {
+  border: 0; border-left: 1px dashed var(--line); background: transparent;
+  color: var(--muted); font-size: 13px; padding: 5px 8px; cursor: pointer;
+}
+.apf-cip-host.theme-dark .apf-tier-badge.hyp {
+  background: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35);
+}
+.apf-cip-host.theme-dark .apf-tier-badge.conflict {
+  background: rgba(245, 158, 11, 0.14); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35);
+}
+.apf-cip-host.theme-dark .apf-emb-hyp-card {
+  background: rgba(99, 102, 241, 0.1); border-color: rgba(129, 140, 248, 0.32);
+}
+.apf-cip-host.theme-dark .apf-emb-hyp-head { color: #a5b4fc; }
+.apf-cip-host.theme-dark .apf-weak-strip {
+  background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.18);
+}
+.apf-cip-host.theme-dark .apf-weak-pill {
+  background: var(--surface); border-color: rgba(255, 255, 255, 0.22);
+}
 .apf-cip-host.theme-dark .apf-embedded-wrap {
   background: var(--bg);
 }

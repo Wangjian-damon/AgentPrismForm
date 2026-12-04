@@ -5,7 +5,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -479,7 +479,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/slicer.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -735,7 +735,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/dictionaries.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/dictionaries.ts
 function createEpochId() {
   const gCrypto = globalThis.crypto;
   if (gCrypto && typeof gCrypto.randomUUID === "function") {
@@ -871,7 +871,7 @@ var DictionaryMatcher = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/adapters.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -1222,39 +1222,114 @@ function createOllamaIntentAdapter(options = {}) {
   };
 }
 function createOpenAICompatibleIntentAdapter(options) {
-  const baseUrl = String(options.baseUrl || "").replace(/\/+$/, "");
+  const rawBase = String(options.baseUrl || "").replace(/\/+$/, "");
+  const chatEndpoint = rawBase.endsWith("/chat/completions") ? rawBase : /\/v\d+(?:[a-z0-9_-]*)?(?:\/openai)?$/i.test(rawBase) ? `${rawBase}/chat/completions` : `${rawBase}/v1/chat/completions`;
   const model = options.model;
   const visionModel = options.visionModel || model;
   const fetchImpl = options.fetchImpl;
-  async function runOpenAiChat(targetModel, messages, slice, signal) {
+  function buildSystemPrompt(slice) {
+    const base = compileIntentPrompt(slice);
+    if (!options.confidenceTiering) return base;
+    const isEn = slice.locale === "en-US";
+    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...explicitly stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated facts in "patch"; put implied/calculated values (like relative dates, implied counts, implied options) in "inferred" with confidence "medium" (or "low" for weak guesses). Never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u7528\u6237\u660E\u786E\u8BF4\u51FA\u7684\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u539F\u8BDD\u76F4\u8FF0\u5199\u5165 patch\uFF1B\u7531\u53E3\u8BED\u63A8\u5BFC\u6216\u6362\u7B97\u7684\u503C\uFF08\u5982\u201C\u4E0B\u5468\u4E94\u201D\u3001\u5E26\u540C\u4E8B\u542B\u672C\u4EBA\u603B\u4EBA\u6570\u3001\u201C\u98DE\u676D\u5DDE\u201D\u63A8\u98DE\u673A\u7B49\uFF09\u5199\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+    return `${base}${tierHint}`;
+  }
+  async function runOpenAiChat(targetModel, messages, slice, opts) {
     const started = Date.now();
     const headers = { "content-type": "application/json" };
     if (options.apiKey) headers.authorization = `Bearer ${options.apiKey}`;
-    const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/v1/chat/completions`, {
+    const wantStream = typeof opts?.onPartialField === "function";
+    const res = await getGlobalFetch(fetchImpl)(chatEndpoint, {
       method: "POST",
       headers,
       body: JSON.stringify({
         model: targetModel,
         temperature: options.temperature ?? 0,
-        max_tokens: options.maxTokens ?? 384,
+        max_tokens: options.maxTokens ?? 512,
         response_format: { type: "json_object" },
+        ...wantStream ? { stream: true } : {},
         messages
       }),
-      signal
+      signal: opts?.signal
     });
     if (!res.ok) {
-      throw new Error(`\u6A21\u578B\u63A5\u53E3\u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}\uFF09`);
+      let detail = "";
+      try {
+        const errTxt = typeof res.text === "function" ? await res.text() : "";
+        if (errTxt) detail = ` - ${errTxt.slice(0, 140)}`;
+      } catch {
+      }
+      throw new Error(`\u6A21\u578B\u63A5\u53E3\u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}${detail}\uFF09`);
     }
-    const data = await res.json();
-    const content = data?.choices?.[0]?.message?.content;
-    if (typeof content !== "string") {
+    let content = "";
+    const ctype = String(res.headers?.get?.("content-type") || "").toLowerCase();
+    if (wantStream && res.body && typeof res.body.getReader === "function" && ctype.includes("text/event-stream")) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      const emitted = /* @__PURE__ */ new Set();
+      const emitPatchPartial = (k, v) => {
+        if (k === "patch" && v && typeof v === "object" && !Array.isArray(v)) {
+          for (const [pk, pv] of Object.entries(v)) {
+            if (!emitted.has(`p:${pk}`)) {
+              emitted.add(`p:${pk}`);
+              opts?.onPartialField?.(pk, pv);
+            }
+          }
+          return;
+        }
+        if (k === "inferred" || k === "_inferred" || k === "quotes" || k === "_quotes") return;
+        if (!emitted.has(`p:${k}`)) {
+          emitted.add(`p:${k}`);
+          opts?.onPartialField?.(k, v);
+        }
+      };
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl = buf.indexOf("\n");
+        while (nl >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line.startsWith("data:")) {
+            const payload = line.slice(5).trim();
+            if (payload && payload !== "[DONE]") {
+              try {
+                const chunk = JSON.parse(payload);
+                const delta = chunk?.choices?.[0]?.delta?.content;
+                if (typeof delta === "string" && delta) {
+                  content += delta;
+                  scanCompletedTopLevelJsonFields(content, emitted, emitPatchPartial);
+                  const patchStart = content.indexOf('"patch"');
+                  if (patchStart >= 0) {
+                    const braceIdx = content.indexOf("{", patchStart);
+                    if (braceIdx >= 0) {
+                      scanCompletedTopLevelJsonFields(content.slice(braceIdx), emitted, emitPatchPartial);
+                    }
+                  }
+                }
+              } catch {
+              }
+            }
+          }
+          nl = buf.indexOf("\n");
+        }
+      }
+    } else {
+      const data = await res.json();
+      content = data?.choices?.[0]?.message?.content;
+    }
+    if (typeof content !== "string" || !content.trim()) {
       throw new Error("\u6A21\u578B\u54CD\u5E94\u7F3A\u5C11\u6709\u6548\u6587\u672C\u5185\u5BB9\u3002");
     }
     const rawObj = parseJsonFromModelText(content);
-    const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+    const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
     return {
       patch,
       mentions,
+      ...inferred ? { inferred } : {},
+      ...quotes ? { quotes } : {},
       rawText: content,
       model: targetModel,
       elapsedMs: Date.now() - started,
@@ -1264,7 +1339,7 @@ function createOpenAICompatibleIntentAdapter(options) {
   return {
     name: `openai-compat:${model}`,
     async extract(text, slice, opts) {
-      const systemPrompt = compileIntentPrompt(slice);
+      const systemPrompt = buildSystemPrompt(slice);
       return runOpenAiChat(
         model,
         [
@@ -1272,12 +1347,12 @@ function createOpenAICompatibleIntentAdapter(options) {
           { role: "user", content: text }
         ],
         slice,
-        opts?.signal
+        { signal: opts?.signal, onPartialField: opts?.onPartialField }
       );
     },
     async extractFromImage(imageBase64, slice, opts) {
       const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
-      const systemPrompt = compileIntentPrompt(slice);
+      const systemPrompt = buildSystemPrompt(slice);
       const userPrompt = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText);
       return runOpenAiChat(
         visionModel,
@@ -1292,7 +1367,7 @@ function createOpenAICompatibleIntentAdapter(options) {
           }
         ],
         slice,
-        opts?.signal
+        { signal: opts?.signal }
       );
     }
   };
@@ -1424,7 +1499,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/planner.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -1750,7 +1825,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/fastPath.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/fastPath.ts
 var MULTI_CLAUSE_RE = /[，,。；;、\n]|(?:改一下|换成|并且|而且|还有|以及|同时|我叫|我是)/;
 var YES_RE = /^(是|是的|对|需要|要|开的|开|开启|打开|有|yes|y|true)$/i;
 var NO_RE = /^(否|不是|不需要|不要|不用|不开|关闭|无|没有|no|n|false)$/i;
@@ -1888,7 +1963,7 @@ function tryFastPathExtract(text, activeBeat, slice) {
   return { matched: false, patch: {}, mentions: {} };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/session.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/session.ts
 function formatDisplayValue(item, value, locale) {
   if (isEmptyFieldValue(value)) return locale === "en-US" ? "Empty" : "\u672A\u586B\u5199";
   if (typeof value === "boolean") {
@@ -2533,7 +2608,7 @@ var IntentFillSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/profileVault.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -2823,7 +2898,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/speedFill.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/speedFill.ts
 function isFieldFilled(item, value) {
   if (item.type === "agreement") return value === true || value === 1 || value === "1";
   return !isEmptyFieldValue(value);
@@ -3073,7 +3148,7 @@ function createSpeedFillController(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/derivations.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -4318,7 +4393,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/enrichment.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -4493,7 +4568,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/session.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 function genId(prefix) {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -5336,8 +5411,9 @@ var CognitiveIntakeSession = class {
     for (const [k, v] of deferred) tryApply(k, v, false);
     await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
     await this.refreshShadowVisibility();
+    const deferredInferred = [];
     for (const [k, inf] of Object.entries(extractedInferred)) {
-      this.applyDerivationProposal(
+      const ok = this.applyDerivationProposal(
         {
           key: k,
           value: inf.value,
@@ -5350,6 +5426,9 @@ var CognitiveIntakeSession = class {
         },
         ev
       );
+      if (!ok && !this.shadowVisibleKeys.has(k)) {
+        deferredInferred.push([k, inf]);
+      }
     }
     for (const g of demotedModelGuesses) {
       if (!this.facts.has(g.key) && !this.hypotheses.has(g.key)) {
@@ -5369,6 +5448,23 @@ var CognitiveIntakeSession = class {
       }
     }
     await this.refreshShadowVisibility();
+    for (const [k, inf] of deferredInferred) {
+      if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
+        this.applyDerivationProposal(
+          {
+            key: k,
+            value: inf.value,
+            tier: "DERIVED_HYPOTHESIS",
+            derivationKind: "semantic_inference",
+            sourceEvidenceIds: [ev.evidenceId],
+            sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+            reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+            confidenceBand: inf.confidence || "medium"
+          },
+          ev
+        );
+      }
+    }
     for (const [k, v] of deferred) {
       if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
         tryApply(k, v, false);
@@ -5416,6 +5512,23 @@ var CognitiveIntakeSession = class {
               if (!revealedSet.has(k)) continue;
               tryApply(k, v, false);
               pass2Applied = true;
+            }
+            for (const [k, inf] of Object.entries(res2.inferred || {})) {
+              if (!revealedSet.has(k)) continue;
+              const applied = this.applyDerivationProposal(
+                {
+                  key: k,
+                  value: inf.value,
+                  tier: "DERIVED_HYPOTHESIS",
+                  derivationKind: "semantic_inference",
+                  sourceEvidenceIds: [ev.evidenceId],
+                  sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                  reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+                  confidenceBand: inf.confidence || "medium"
+                },
+                ev
+              );
+              if (applied) pass2Applied = true;
             }
             if (pass2Applied) {
               await this.refreshShadowVisibility();
@@ -5979,7 +6092,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/adapters.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -6116,7 +6229,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/prism.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/prism.ts
 function inferAudioMimeType(audioBase64, explicitMimeType) {
   const direct = String(explicitMimeType || "").trim();
   if (direct) return direct;
@@ -6264,7 +6377,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/transport.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -6354,7 +6467,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/stateProjection.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -6524,7 +6637,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localTransport.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -6550,6 +6663,65 @@ function randomId(prefix) {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}_${Date.now().toString(36)}_${rand}`;
 }
+function resolveRelativeDateIso(raw) {
+  const now = /* @__PURE__ */ new Date();
+  const addDays = (delta) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + delta);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  const zhNextWeek = raw.match(/下周([一二三四五六日天])/);
+  if (zhNextWeek) {
+    const map = { \u4E00: 1, \u4E8C: 2, \u4E09: 3, \u56DB: 4, \u4E94: 5, \u516D: 6, \u65E5: 7, \u5929: 7 };
+    const targetDow = map[zhNextWeek[1]] || 1;
+    const curDow = now.getDay() === 0 ? 7 : now.getDay();
+    const delta = 7 - curDow + targetDow;
+    return { iso: addDays(delta), cue: zhNextWeek[0] };
+  }
+  const enNextWeek = raw.match(/\bnext\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+  if (enNextWeek) {
+    const map = {
+      monday: 1,
+      tuesday: 2,
+      wednesday: 3,
+      thursday: 4,
+      friday: 5,
+      saturday: 6,
+      sunday: 7
+    };
+    const targetDow = map[enNextWeek[1].toLowerCase()] || 1;
+    const curDow = now.getDay() === 0 ? 7 : now.getDay();
+    const delta = 7 - curDow + targetDow;
+    return { iso: addDays(delta), cue: enNextWeek[0] };
+  }
+  if (/后天/.test(raw)) return { iso: addDays(2), cue: "\u540E\u5929" };
+  if (/明天/.test(raw)) return { iso: addDays(1), cue: "\u660E\u5929" };
+  if (/\btomorrow\b/i.test(raw)) return { iso: addDays(1), cue: "tomorrow" };
+  return null;
+}
+function parseZhSmallInt(tok) {
+  if (/^\d+$/.test(tok)) return Number(tok);
+  const map = { \u4E00: 1, \u4E8C: 2, \u4E24: 2, \u4FE9: 2, \u4E09: 3, \u4EE8: 3, \u56DB: 4, \u4E94: 5, \u516D: 6, \u4E03: 7, \u516B: 8, \u4E5D: 9, \u5341: 10 };
+  return map[tok] ?? null;
+}
+var FREE_EMAIL_DOMAINS = /* @__PURE__ */ new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "icloud.com",
+  "yahoo.com",
+  "qq.com",
+  "163.com",
+  "126.com",
+  "sina.com",
+  "foxmail.com",
+  "proton.me",
+  "protonmail.com"
+]);
 function createDeterministicLocalAdapter() {
   const EMAIL_RE2 = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
   const URL_RE = /https?:\/\/[^\s,，。；;)]+/i;
@@ -6564,10 +6736,16 @@ function createDeterministicLocalAdapter() {
     async extract(text, slice) {
       const t0 = Date.now();
       const patch = {};
+      const inferred = {};
       const raw = String(text || "").trim();
       if (!raw) return { patch, mentions: {}, elapsedMs: 0 };
       const lowerRaw = raw.toLowerCase();
-      const candidates = [...slice.extractableFields || [], ...slice.conditionalFields || []];
+      const isEn = slice.locale === "en-US";
+      const candidates = [
+        ...slice.extractableFields || [],
+        ...slice.conditionalFields || [],
+        ...slice.mentionFields || []
+      ];
       for (const f of candidates) {
         if (f.type === "agreement" || f.type === "signature") continue;
         const labelStr = String(f.label || f.key);
@@ -6628,6 +6806,46 @@ function createDeterministicLocalAdapter() {
             patch[f.key] = hit.code;
             continue;
           }
+          if (/transport|交通/i.test(`${f.key} ${labelStr}`)) {
+            const flyCue = raw.match(/(?:飞去|飞往|飞[\u4e00-\u9fa5]{2}|坐航班|搭航班|\bfly(?:ing)?\s+to\b)/i);
+            const driveCue = raw.match(/(?:开车去|自己开车|\bdriv(?:e|ing)\b)/i);
+            if (flyCue) {
+              const opt = f.options.find((o) => /飞机|flight|air|plane/i.test(`${o.name} ${o.code}`));
+              if (opt) {
+                inferred[f.key] = {
+                  value: opt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${flyCue[0]}"` : `\u7531\u53E3\u8BED\u201C${flyCue[0]}\u201D\u63A8\u6D4B\u4E3A${opt.name}`
+                };
+                continue;
+              }
+            }
+            if (driveCue) {
+              const opt = f.options.find((o) => /自驾|car|drive/i.test(`${o.name} ${o.code}`));
+              if (opt) {
+                inferred[f.key] = {
+                  value: opt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${driveCue[0]}"` : `\u7531\u53E3\u8BED\u201C${driveCue[0]}\u201D\u63A8\u6D4B\u4E3A${opt.name}`
+                };
+                continue;
+              }
+            }
+          }
+          if (/hotel|酒店|住宿/i.test(`${f.key} ${labelStr}`)) {
+            const hotelCue = raw.match(/(?:帮订个?酒店|订个?酒店|代订酒店|住[\u4e00-\u9fa5]{2,4}边?|\bbook\s+(?:a\s+)?hotel\b|\bneed\s+(?:a\s+)?hotel\b)/i);
+            if (hotelCue) {
+              const yesOpt = f.options.find((o) => /yes|需要|代订|true/i.test(`${o.code} ${o.name}`));
+              if (yesOpt) {
+                inferred[f.key] = {
+                  value: yesOpt.code,
+                  confidence: "medium",
+                  reason: isEn ? `Inferred from "${hotelCue[0]}"` : `\u7531\u201C${hotelCue[0]}\u201D\u63A8\u6D4B\u9700\u8981\u9152\u5E97\u4EE3\u8BA2`
+                };
+                continue;
+              }
+            }
+          }
         }
         if (/email|mail/i.test(f.key) || /邮箱|email/i.test(labelStr)) {
           const em = raw.match(EMAIL_RE2);
@@ -6649,8 +6867,17 @@ function createDeterministicLocalAdapter() {
             patch[f.key] = dm[1];
             continue;
           }
+          const rel = resolveRelativeDateIso(raw);
+          if (rel) {
+            inferred[f.key] = {
+              value: rel.iso,
+              confidence: "medium",
+              reason: isEn ? `Calculated from "${rel.cue}"` : `\u7531\u76F8\u5BF9\u65F6\u95F4\u201C${rel.cue}\u201D\u6362\u7B97\u4E3A ${rel.iso}`
+            };
+            continue;
+          }
         }
-        if (f.type === "phone" || /(mobile|phone|tel)/i.test(f.key)) {
+        if (f.type === "phone" || /(?:^|_)(?:mobile|phone|tel)(?:_|$)|(?:mobile|phone)/i.test(f.key) && !/hotel/i.test(f.key)) {
           const pm = raw.match(PHONE_RE);
           if (pm) {
             patch[f.key] = pm[0].replace(/[\s-]/g, "");
@@ -6667,12 +6894,59 @@ function createDeterministicLocalAdapter() {
               patch[f.key] = true;
               continue;
             }
+            const receiptCue = raw.match(/(?:要报销|公司报销|需要报销|\bfor\s+reimbursement\b|\bexpens(?:e|ing)\s+it\b|\bneed\s+(?:a\s+)?receipt\b)/i);
+            if (receiptCue) {
+              inferred[f.key] = {
+                value: true,
+                confidence: "medium",
+                reason: isEn ? `Inferred from "${receiptCue[0]}"` : `\u7531\u201C${receiptCue[0]}\u201D\u63A8\u6D4B\u9700\u8981\u5F00\u7968`
+              };
+              continue;
+            }
           }
         }
         if (f.type === "stepper" || f.type === "number") {
-          const numCue = raw.match(/\b(\d{1,4})\s*(?:guests?|attendees?|people|seats?|members?|tickets?|users?)\b/i) || raw.match(/(?:team\s+(?:of|size)\s*|同行|共|人数)(\d{1,4})\s*[人位名]?/i) || raw.match(/(\d{1,3})\s*[人位名]/);
-          if (numCue && numCue[1] && /(count|size|guest|attendee|team|num|人数|规模|数量)/i.test(`${f.key} ${labelStr}`)) {
-            patch[f.key] = Number(numCue[1]);
+          if (/(count|size|guest|attendee|team|num|人数|规模|数量)/i.test(`${f.key} ${labelStr}`)) {
+            const companionZh = raw.match(/(?:带|和|跟)([一二两俩三仨四五六七八九十\d]+)[个位名]?(?:同事|研发|朋友|伙伴)/);
+            const companionEn = raw.match(/\b(?:me\s+and|with)\s+(\d{1,2})\s+(?:colleagues?|teammates?|engineers?|devs?|coworkers?)\b/i);
+            if (companionZh && companionZh[1]) {
+              const extra = parseZhSmallInt(companionZh[1]);
+              if (extra && extra > 0) {
+                inferred[f.key] = {
+                  value: extra + 1,
+                  confidence: "medium",
+                  reason: `\u7531\u201C${companionZh[0]}\u201D\uFF08\u542B\u672C\u4EBA\uFF09\u63A8\u7B97\u5171 ${extra + 1} \u4EBA`
+                };
+                continue;
+              }
+            }
+            if (companionEn && companionEn[1]) {
+              const extra = Number(companionEn[1]);
+              if (Number.isFinite(extra) && extra > 0) {
+                inferred[f.key] = {
+                  value: extra + 1,
+                  confidence: "medium",
+                  reason: `Inferred ${extra + 1} total (including yourself) from "${companionEn[0]}"`
+                };
+                continue;
+              }
+            }
+            const numCue = raw.match(/\b(\d{1,4})\s*(?:guests?|attendees?|people|seats?|members?|tickets?|users?)\b/i) || raw.match(/(?:team\s+(?:of|size)\s*|同行|共|人数)(\d{1,4})\s*[人位名]?/i) || raw.match(/(\d{1,3})\s*[人位名]/);
+            if (numCue && numCue[1]) {
+              patch[f.key] = Number(numCue[1]);
+              continue;
+            }
+          }
+        }
+        if (/(dest_?city|destination)/i.test(f.key) || /目的地/i.test(labelStr)) {
+          const cityCue = raw.match(/(?:飞往?|去|到)([\u4e00-\u9fa5]{2,4}?)(?:市)?(?:出差|开会|见客户|考察|旅游|拜访|办事|[，,。；;\s]|$)/);
+          if (cityCue && cityCue[1] && !/酒店|公司|机场/.test(cityCue[1])) {
+            const cityName = cityCue[1].endsWith("\u5E02") ? cityCue[1] : `${cityCue[1]}\u5E02`;
+            inferred[f.key] = {
+              value: cityName,
+              confidence: "medium",
+              reason: `\u7531\u53E3\u8BED\u201C${cityCue[0].trim()}\u201D\u63D0\u53D6\u76EE\u7684\u5730`
+            };
             continue;
           }
         }
@@ -6691,7 +6965,45 @@ function createDeterministicLocalAdapter() {
           }
         }
       }
-      return { patch, mentions: {}, elapsedMs: Date.now() - t0 };
+      const emailMatch = raw.match(EMAIL_RE2);
+      if (emailMatch) {
+        const domain = emailMatch[0].split("@")[1]?.toLowerCase() || "";
+        if (domain && !FREE_EMAIL_DOMAINS.has(domain)) {
+          for (const f of candidates) {
+            if (patch[f.key] !== void 0 || inferred[f.key] !== void 0) continue;
+            if (/url|website|site|link/i.test(f.key) || /网址|网站|官网|website/i.test(String(f.label || ""))) {
+              inferred[f.key] = {
+                value: `https://${domain}`,
+                confidence: "low",
+                reason: isEn ? `Optional suggestion from work email @${domain}` : `\u6839\u636E\u5DE5\u4F5C\u90AE\u7BB1\u57DF\u540D @${domain} \u5F31\u63A8\u8350\uFF0C\u53EF\u70B9\u4E00\u4E0B\u91C7\u7EB3`
+              };
+            }
+          }
+        }
+      }
+      const spokenDestMatch = raw.match(
+        /(?:飞往?|去|到)([\u4e00-\u9fa5]{2,4}?)(?:市)?(?:出差|开会|见客户|考察|旅游|拜访|办事|[，,。；;\s]|$)/
+      );
+      const spokenDestCity = spokenDestMatch && spokenDestMatch[1] && !/酒店|公司|机场/.test(spokenDestMatch[1]) ? spokenDestMatch[1].endsWith("\u5E02") ? spokenDestMatch[1] : `${spokenDestMatch[1]}\u5E02` : "";
+      const destVal = String(patch.dest_city || inferred.dest_city?.value || spokenDestCity).trim();
+      if (destVal) {
+        for (const f of candidates) {
+          if (patch[f.key] !== void 0 || inferred[f.key] !== void 0) continue;
+          if (/hotel_?city/i.test(f.key) || /入住城市/i.test(String(f.label || ""))) {
+            inferred[f.key] = {
+              value: destVal,
+              confidence: "low",
+              reason: isEn ? `Optional suggestion matching destination ${destVal}` : `\u6309\u76EE\u7684\u5730\u300C${destVal}\u300D\u5F31\u63A8\u8350\u5165\u4F4F\u57CE\u5E02\uFF0C\u53EF\u4E00\u952E\u91C7\u7EB3\u6216\u6539\u586B`
+            };
+          }
+        }
+      }
+      return {
+        patch,
+        mentions: {},
+        ...Object.keys(inferred).length > 0 ? { inferred } : {},
+        elapsedMs: Date.now() - t0
+      };
     }
   };
 }
@@ -6758,10 +7070,13 @@ function createLocalCognitiveTransport(options) {
         return c;
       };
       const core = await bootCore();
+      const enProbe = `${spec.meta?.title || spec.schema.title || ""} ${(spec.schema.groups?.[0]?.items || []).slice(0, 3).map((i) => i.label || "").join(" ")}`;
+      const detectedLocale = enProbe.trim().length > 0 && !/[\u4e00-\u9fff]/.test(enProbe) ? "en-US" : "zh-CN";
       const session = new CognitiveIntakeSession({
         core,
         createShadowCore: bootCore,
         schema: spec.schema,
+        locale: detectedLocale,
         dictionaryBundle: spec.meta?.dictionaryBundle,
         adapter: effectiveAdapter,
         profileVault,
@@ -6815,6 +7130,51 @@ function createLocalCognitiveTransport(options) {
         fastWave0: !isImg
       });
       return project(rec, { timings: { ingestMs: Date.now() - t0 } });
+    },
+    async ingestStream(args, onFrame) {
+      const rec = getRec(args.sessionId);
+      const t0 = Date.now();
+      const isImg = args.kind === "image" && Boolean(args.imageBase64);
+      let latest = null;
+      await rec.session.ingestEvidence({
+        kind: isImg ? "image" : args.kind || "utterance",
+        text: args.text || void 0,
+        imageBase64: args.imageBase64 || void 0,
+        imageOptions: isImg ? { mimeType: args.mimeType || "image/png" } : void 0,
+        attachmentRef: isImg ? {
+          mimeType: args.mimeType || "image/png",
+          fileName: args.fileName || "\u4E0A\u4F20\u6750\u6599.png",
+          uri: `local://evidence/${encodeURIComponent(args.fileName || "artifact.png")}`
+        } : void 0,
+        summary: args.summary || (isImg ? args.fileName || "\u4E0A\u4F20\u56FE\u7247" : "\u53E3\u8FF0/\u6587\u672C"),
+        runEntityEnrichmentInline: false,
+        fastWave0: !isImg,
+        onProgress: (ev) => {
+          const st = project(rec, {
+            timings: { ingestMs: ev.elapsedMs }
+          });
+          latest = st;
+          onFrame({
+            stage: ev.stage,
+            fieldKey: ev.fieldKey,
+            elapsedMs: ev.elapsedMs,
+            state: st
+          });
+        }
+      });
+      const ingestMs = Date.now() - t0;
+      if (!latest) {
+        latest = project(rec, { timings: { ingestMs } });
+        onFrame({ stage: "wave1", elapsedMs: ingestMs, state: latest });
+      }
+      if (rec.session.computeSurfaceDirective().enrichmentRequests.length > 0) {
+        const tEnrich = Date.now();
+        await rec.session.runAsyncEnrichment();
+        const enrichMs = Date.now() - tEnrich;
+        latest = project(rec, { timings: { ingestMs, enrichMs } });
+        onFrame({ stage: "wave2", elapsedMs: enrichMs, state: latest });
+      }
+      return latest;
     },
     async enrich(sessionId) {
       const rec = getRec(sessionId);
@@ -6937,7 +7297,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/theme.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -7224,7 +7584,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/interaction.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -7256,7 +7616,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/focusDeck.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -7398,10 +7758,11 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   if (!activeChapter) return null;
   const allFields = (state.allGroups || []).flatMap((g) => g.fields || []);
   const byKey = new Map(allFields.map((f) => [f.key, f]));
+  const isEn = !/[\u4e00-\u9fff]/.test(`${state.scene?.title || ""} ${allFields.slice(0, 3).map((f) => f.label).join(" ")}`);
   const nameField = allFields.find(
     (f) => f.tier === "verified" && /(full_?name|applicant|user_?name|姓名)/i.test(`${f.key} ${f.label}`) && !/(contact|emerg|紧急)/.test(`${f.key} ${f.label}`)
   );
-  const greeting = nameField?.displayValue ? `\u6536\u5230\uFF0C${nameField.displayValue}` : "\u5DF2\u4E3A\u4F60\u540C\u6B65\u81F3\u51ED\u8BC1";
+  const greeting = nameField?.displayValue ? isEn ? `Got it, ${nameField.displayValue}` : `\u6536\u5230\uFF0C${nameField.displayValue}` : isEn ? "Synced to live form" : "\u5DF2\u4E3A\u4F60\u540C\u6B65\u81F3\u51ED\u8BC1";
   const justVerified = [...touched].map((k) => byKey.get(k)).filter((f) => Boolean(f && f.tier === "verified" && f.displayValue));
   const justHyp = activeChapter.hypFields[0];
   const partialField = activeChapter.pendingFields.find((f) => f.tier === "empty" && f.claimReason);
@@ -7410,7 +7771,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
     return {
       headline: greeting,
       detail: partialField.claimReason,
-      prompt: hasHousingFollowup ? "\u987A\u7740\u786E\u8BA4\u8FD9\u4E24\u4EF6\u5C0F\u4E8B\uFF1A\u8865\u4E00\u4E0B\u5177\u4F53\u5C0F\u533A/\u8857\u9053\u95E8\u724C\uFF0C\u5E76\u544A\u8BC9\u6211\u8FD9\u5957\u623F\u7684\u5C45\u4F4F\u6027\u8D28" : `\u987A\u7740\u8865\u5145\u300C${activeChapter.title}\u300D\uFF0C\u7B54\u5B8C\u81EA\u52A8\u5207\u5230\u4E0B\u4E00\u7EC4`
+      prompt: hasHousingFollowup ? "\u987A\u7740\u786E\u8BA4\u8FD9\u4E24\u4EF6\u5C0F\u4E8B\uFF1A\u8865\u4E00\u4E0B\u5177\u4F53\u5C0F\u533A/\u8857\u9053\u95E8\u724C\uFF0C\u5E76\u544A\u8BC9\u6211\u8FD9\u5957\u623F\u7684\u5C45\u4F4F\u6027\u8D28" : isEn ? `Complete ${activeChapter.title} to continue` : `\u987A\u7740\u8865\u5145\u300C${activeChapter.title}\u300D\uFF0C\u7B54\u5B8C\u81EA\u52A8\u5207\u5230\u4E0B\u4E00\u7EC4`
     };
   }
   if (justHyp) {
@@ -7419,8 +7780,8 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
     const otherPending = activeChapter.pendingFields.map((f) => f.label);
     return {
       headline: greeting,
-      detail: hypVal ? `\u5DF2\u5E2E\u4F60\u628A\u300C${justHyp.label}\u300D\u8865\u9F50\u4E3A\u300C${hypVal}\u300D\uFF0C\u51ED\u8BC1\u5DF2\u5B9E\u65F6\u540C\u6B65` : `\u5DF2\u4E3A\u4F60\u751F\u6210\u300C${justHyp.label}\u300D\u63A8\u6F14\u7ED3\u679C\uFF0C\u8BF7\u6838\u5BF9`,
-      prompt: otherPending.length > 0 ? `\u786E\u8BA4\u4E0B\u65B9\u63A8\u6F14\uFF0C\u518D\u987A\u624B\u9009\u4E00\u4E0B\u300C${otherPending.join("\u3001")}\u300D\u5373\u53EF\u81EA\u52A8\u5207\u4E0B\u4E00\u7EC4` : "\u6838\u5BF9\u4E0B\u65B9\u63A8\u6F14\u65E0\u8BEF\u70B9\u4E00\u4E0B\u786E\u8BA4\uFF0C\u7ACB\u523B\u8FDB\u5165\u4E0B\u4E00\u6B65"
+      detail: hypVal ? isEn ? `Suggested "${hypVal}" for ${justHyp.label} \u2014 review or confirm below.` : `\u5DF2\u5E2E\u4F60\u628A\u300C${justHyp.label}\u300D\u8865\u9F50\u4E3A\u300C${hypVal}\u300D\uFF0C\u51ED\u8BC1\u5DF2\u5B9E\u65F6\u540C\u6B65` : isEn ? `Generated suggestion for ${justHyp.label} \u2014 please review.` : `\u5DF2\u4E3A\u4F60\u751F\u6210\u300C${justHyp.label}\u300D\u63A8\u6F14\u7ED3\u679C\uFF0C\u8BF7\u6838\u5BF9`,
+      prompt: otherPending.length > 0 ? isEn ? `Confirm below and pick ${otherPending.join(", ")} to continue` : `\u786E\u8BA4\u4E0B\u65B9\u63A8\u6F14\uFF0C\u518D\u987A\u624B\u9009\u4E00\u4E0B\u300C${otherPending.join("\u3001")}\u300D\u5373\u53EF\u81EA\u52A8\u5207\u4E0B\u4E00\u7EC4` : isEn ? "Confirm below to advance" : "\u6838\u5BF9\u4E0B\u65B9\u63A8\u6F14\u65E0\u8BEF\u70B9\u4E00\u4E0B\u786E\u8BA4\uFF0C\u7ACB\u523B\u8FDB\u5165\u4E0B\u4E00\u6B65"
     };
   }
   if (justVerified.length > 0) {
@@ -7445,7 +7806,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/proseComposer.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -7796,7 +8157,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localVault.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -7976,7 +8337,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -8009,7 +8370,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/controller.ts
+// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -8033,6 +8394,14 @@ function createIntakeController(options) {
   let vaultSelection = /* @__PURE__ */ new Map();
   let lastNotifiedSubmittedAt = null;
   let destroyed = false;
+  let progressStage = "idle";
+  let lastStreamFieldKey = null;
+  let waveTimings = {
+    wave0Ms: null,
+    wave1Ms: null,
+    wave2Ms: null,
+    streamedFields: 0
+  };
   const listeners = /* @__PURE__ */ new Set();
   function computeSnapshot() {
     const focusPlan = state ? buildFocusDeckPlan(state, { selectedChapterId, recentTouchedKeys, lastUtterance }) : null;
@@ -8059,7 +8428,10 @@ function createIntakeController(options) {
       selectedChapterId,
       activeTrayKey,
       interaction: policy,
-      vaultSelection: selObj
+      vaultSelection: selObj,
+      progressStage,
+      lastStreamFieldKey,
+      waveTimings: { ...waveTimings }
     };
   }
   function emit() {
@@ -8138,13 +8510,47 @@ function createIntakeController(options) {
       if (!state || !text.trim()) return state;
       const wasReady = isStateReadyForSignoff(state);
       lastUtterance = text.trim();
+      progressStage = "wave0";
+      lastStreamFieldKey = null;
+      waveTimings = { wave0Ms: null, wave1Ms: null, wave2Ms: null, streamedFields: 0 };
       return runBusy("\u6B63\u5728\u6574\u7406\u4FE1\u606F\u2026", async () => {
-        state = await effectiveTransport.ingest({
-          sessionId: state.sessionId,
-          kind: "utterance",
-          text: text.trim(),
-          summary
-        });
+        if (effectiveTransport.ingestStream) {
+          const finalState = await effectiveTransport.ingestStream(
+            {
+              sessionId: state.sessionId,
+              kind: "utterance",
+              text: text.trim(),
+              summary
+            },
+            (frame) => {
+              if (frame.state) state = frame.state;
+              if (frame.stage === "wave0") {
+                progressStage = "wave0";
+                waveTimings.wave0Ms = frame.elapsedMs ?? 0;
+              } else if (frame.stage === "llm_field") {
+                progressStage = "llm_field";
+                lastStreamFieldKey = frame.fieldKey || null;
+                waveTimings.streamedFields++;
+              } else if (frame.stage === "wave1") {
+                progressStage = "wave1";
+                waveTimings.wave1Ms = frame.elapsedMs ?? null;
+              } else if (frame.stage === "wave2") {
+                progressStage = "wave2";
+                waveTimings.wave2Ms = frame.elapsedMs ?? null;
+              }
+              emit();
+            }
+          );
+          if (finalState) state = finalState;
+        } else {
+          state = await effectiveTransport.ingest({
+            sessionId: state.sessionId,
+            kind: "utterance",
+            text: text.trim(),
+            summary
+          });
+        }
+        progressStage = "idle";
         await syncAutoTransition(wasReady);
         return state;
       });

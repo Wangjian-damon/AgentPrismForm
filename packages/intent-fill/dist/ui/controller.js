@@ -35,6 +35,14 @@ function createIntakeController(options) {
     let vaultSelection = new Map();
     let lastNotifiedSubmittedAt = null;
     let destroyed = false;
+    let progressStage = 'idle';
+    let lastStreamFieldKey = null;
+    let waveTimings = {
+        wave0Ms: null,
+        wave1Ms: null,
+        wave2Ms: null,
+        streamedFields: 0,
+    };
     const listeners = new Set();
     function computeSnapshot() {
         const focusPlan = state
@@ -67,6 +75,9 @@ function createIntakeController(options) {
             activeTrayKey,
             interaction: policy,
             vaultSelection: selObj,
+            progressStage,
+            lastStreamFieldKey,
+            waveTimings: { ...waveTimings },
         };
     }
     function emit() {
@@ -159,13 +170,50 @@ function createIntakeController(options) {
                 return state;
             const wasReady = isStateReadyForSignoff(state);
             lastUtterance = text.trim();
+            progressStage = 'wave0';
+            lastStreamFieldKey = null;
+            waveTimings = { wave0Ms: null, wave1Ms: null, wave2Ms: null, streamedFields: 0 };
             return runBusy('正在整理信息…', async () => {
-                state = await effectiveTransport.ingest({
-                    sessionId: state.sessionId,
-                    kind: 'utterance',
-                    text: text.trim(),
-                    summary,
-                });
+                if (effectiveTransport.ingestStream) {
+                    const finalState = await effectiveTransport.ingestStream({
+                        sessionId: state.sessionId,
+                        kind: 'utterance',
+                        text: text.trim(),
+                        summary,
+                    }, (frame) => {
+                        if (frame.state)
+                            state = frame.state;
+                        if (frame.stage === 'wave0') {
+                            progressStage = 'wave0';
+                            waveTimings.wave0Ms = frame.elapsedMs ?? 0;
+                        }
+                        else if (frame.stage === 'llm_field') {
+                            progressStage = 'llm_field';
+                            lastStreamFieldKey = frame.fieldKey || null;
+                            waveTimings.streamedFields++;
+                        }
+                        else if (frame.stage === 'wave1') {
+                            progressStage = 'wave1';
+                            waveTimings.wave1Ms = frame.elapsedMs ?? null;
+                        }
+                        else if (frame.stage === 'wave2') {
+                            progressStage = 'wave2';
+                            waveTimings.wave2Ms = frame.elapsedMs ?? null;
+                        }
+                        emit();
+                    });
+                    if (finalState)
+                        state = finalState;
+                }
+                else {
+                    state = await effectiveTransport.ingest({
+                        sessionId: state.sessionId,
+                        kind: 'utterance',
+                        text: text.trim(),
+                        summary,
+                    });
+                }
+                progressStage = 'idle';
                 await syncAutoTransition(wasReady);
                 return state;
             });

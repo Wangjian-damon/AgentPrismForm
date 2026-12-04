@@ -406,6 +406,111 @@
       background: var(--pg-surface);
       border: 1px solid var(--pg-line);
     }
+    .engine-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--pg-radius-md);
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+    }
+    .engine-panel.open { display: flex; }
+    .engine-field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .engine-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--pg-line-strong);
+      background: var(--pg-bg);
+      color: var(--pg-ink);
+      font-size: 12px;
+      outline: none;
+    }
+    .engine-input:focus { border-color: var(--pg-accent); }
+    .engine-note {
+      font-size: 11px;
+      color: var(--pg-muted);
+      line-height: 1.45;
+    }
+    .engine-pill-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--pg-radius-md);
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      font-size: 12px;
+      color: var(--pg-ink-2);
+    }
+    .engine-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--pg-emerald);
+      margin-right: 6px;
+    }
+    .engine-dot.byo { background: var(--pg-accent); }
+    .chat-hyp-card {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-hyp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5b4fc;
+    }
+    .chat-hyp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(129, 140, 248, 0.18);
+      font-size: 12.5px;
+    }
+    .chat-weak-box {
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .chat-weak-btn {
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .chat-wave-bar {
+      font-size: 11.5px;
+      color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
     .quick-skin-label {
       font-size: 12.5px;
       color: var(--pg-ink-2);
@@ -1431,6 +1536,29 @@
           <div class="skin-dots" id="quick-skin-dots"></div>
           <button type="button" class="link-subtle" id="btn-jump-customize">Customize →</button>
         </div>
+
+        <div class="engine-pill-row">
+          <span id="desk-engine-status"><span class="engine-dot"></span>Wave 0 Rules + Inference (0ms)</span>
+          <button type="button" class="link-subtle" id="btn-toggle-engine">BYO LLM ▾</button>
+        </div>
+        <div class="engine-panel" id="desk-engine-panel">
+          <div class="seg-bar">
+            <button type="button" class="seg-opt active" data-engine="local" id="eng-local">Local (0ms)</button>
+            <button type="button" class="seg-opt" data-engine="openai" id="eng-openai">OpenAI / API</button>
+            <button type="button" class="seg-opt" data-engine="ollama" id="eng-ollama">Ollama</button>
+          </div>
+          <div id="desk-engine-fields" style="display:none;flex-direction:column;gap:8px;">
+            <div class="engine-field-grid">
+              <input type="url" class="engine-input" id="eng-base-url" placeholder="https://api.openai.com/v1" />
+              <input type="text" class="engine-input" id="eng-model" placeholder="gpt-4o-mini / qwen3:4b" />
+            </div>
+            <input type="password" class="engine-input" id="eng-api-key" placeholder="API Key (optional for local Ollama / prism-inference)" autocomplete="off" />
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="engine-note" id="t-engine-note">Wave 0 captures explicit facts in 1ms; remaining ambiguous fields stream directly from your browser to your endpoint. Key stays in sessionStorage only.</span>
+              <button type="button" class="btn-ghost" id="btn-apply-engine" style="height:34px;padding:0 12px;font-size:12px;flex-shrink:0;">Apply</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- ACT 2: Skins, Tokens & 100% Headless -->
@@ -1592,6 +1720,20 @@
         </div>
         <div class="skin-cards" id="mob-skin-cards"></div>
         <div class="accent-row" id="mob-accent-row"></div>
+        <div style="border-top:1px solid var(--pg-line);padding-top:12px;display:flex;flex-direction:column;gap:9px;">
+          <div class="card-label"><span id="t-mob-engine">AI Engine (Wave 0 + BYO LLM)</span></div>
+          <div class="seg-bar">
+            <button type="button" class="seg-opt active" data-mob-engine="local" id="meng-local">Local</button>
+            <button type="button" class="seg-opt" data-mob-engine="openai" id="meng-openai">API</button>
+            <button type="button" class="seg-opt" data-mob-engine="ollama" id="meng-ollama">Ollama</button>
+          </div>
+          <div id="mob-engine-fields" style="display:none;flex-direction:column;gap:8px;">
+            <input type="url" class="engine-input" id="mob-eng-base-url" placeholder="https://api.openai.com/v1" />
+            <input type="text" class="engine-input" id="mob-eng-model" placeholder="gpt-4o-mini / qwen3:4b" />
+            <input type="password" class="engine-input" id="mob-eng-api-key" placeholder="API Key (sessionStorage only)" autocomplete="off" />
+            <button type="button" class="btn-primary" id="mob-btn-apply-engine" style="height:38px;">Apply Engine</button>
+          </div>
+        </div>
       </div>
 
       <div class="sheet-pane" data-spane="schema">
@@ -1616,7 +1758,7 @@
     (function () {
       var SDK = window.AgentPrismIntake;
       var SCOPE = "@agentprismform";
-      var PRESETS = {"jsonschema_saas_en":{"id":"jsonschema_saas_en","kind":"jsonschema","lang":"en","shortEn":"SaaS · JSON Schema","shortZh":"SaaS 入驻 (EN)","labelEn":"JSON Schema · SaaS Onboarding","labelZh":"JSON Schema · SaaS 团队入驻 (EN)","descEn":"Draft 2020-12 / Zod v4 · $defs, enum, if/then invoice reveal","descZh":"标准 JSON Schema · 条件联动 + 主权红线协议","sampleEn":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","sampleZh":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://agentprismform.dev/schemas/saas-onboarding.json","title":"SaaS Workspace Onboarding","description":"Standard JSON Schema (Draft 2020-12 / Zod v4) compiled live to FormCore","type":"object","$defs":{"PlanTier":{"type":"string","title":"Plan Tier","oneOf":[{"const":"starter","title":"Starter Free"},{"const":"pro","title":"Pro Team"},{"const":"enterprise","title":"Enterprise"}]}},"required":["full_name","email","plan","team_size"],"properties":{"full_name":{"type":"string","title":"Full Name","minLength":2,"examples":["Marcus Lin"]},"email":{"type":"string","format":"email","title":"Work Email","examples":["marcus@novacloud.io"]},"mobile":{"type":"string","format":"tel","title":"Mobile Phone"},"plan":{"$ref":"#/$defs/PlanTier"},"team_size":{"type":"integer","title":"Team Seats","minimum":1,"maximum":20,"default":2},"launch_date":{"type":"string","format":"date","title":"Target Launch Date"},"modules":{"type":"array","title":"Modules Needed","maxItems":3,"items":{"type":"string","enum":["AI Intake","Webhooks","SSO","Audit Logs"]}},"need_invoice":{"type":"boolean","title":"Need Company Invoice","default":false},"company_name":{"type":"string","title":"Company Name"},"website":{"type":"string","format":"uri","title":"Company Website"},"agree_terms":{"type":"boolean","title":"Accept Terms & Privacy Policy (Sovereign Red Line — Human Only)","x-prism-type":"agreement"}},"if":{"properties":{"need_invoice":{"const":true}}},"then":{"required":["company_name"]}}},"jsonschema_travel_zh":{"id":"jsonschema_travel_zh","kind":"jsonschema","lang":"zh","shortEn":"Trip · JSON Schema","shortZh":"企业差旅申请","labelEn":"JSON Schema · Business Trip (中文)","labelZh":"JSON Schema · 企业差旅与住宿","descEn":"Chinese JSON Schema · conditional hotel booking & compliance","descZh":"标准 JSON Schema · 高铁/酒店条件联动 + 合规红线","sampleEn":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","sampleZh":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"企业差旅与住宿申请表","description":"标准 JSON Schema 自动识别中文语境并编译为 FormCore 动态表单","type":"object","required":["applicant_name","mobile","dest_city","transport"],"properties":{"applicant_name":{"type":"string","title":"出差人姓名","examples":["陈远航"]},"mobile":{"type":"string","format":"tel","title":"联系电话"},"dest_city":{"type":"string","title":"目的地城市","examples":["上海市"]},"depart_date":{"type":"string","format":"date","title":"出发日期"},"traveler_count":{"type":"integer","title":"同行人数","minimum":1,"maximum":10,"default":1},"transport":{"type":"string","title":"交通方式","oneOf":[{"const":"rail","title":"高铁"},{"const":"flight","title":"飞机"},{"const":"car","title":"自驾"}]},"need_hotel":{"type":"string","title":"是否需要酒店代订","oneOf":[{"const":"yes","title":"需要酒店代订"},{"const":"no","title":"自行安排"}]},"hotel_city":{"type":"string","title":"入住城市"},"agree_policy":{"type":"boolean","title":"承诺遵守差旅合规与报销制度（主权红线·仅限人工勾选）","x-prism-type":"agreement"}},"if":{"properties":{"need_hotel":{"const":"yes"}}},"then":{"required":["hotel_city"]}}},"formschema_conf_zh":{"id":"formschema_conf_zh","kind":"formschema","lang":"zh","shortEn":"Dev Conf (ZH)","shortZh":"开发者大会报名","labelEn":"FormSchema · Dev Conference (中文)","labelZh":"FormSchema · 开发者大会报名","descEn":"Native FormSchema · ticket tiers, multi-track & invoice reveal","descZh":"原生 FormSchema · 票种/分论坛多选 + 电子发票联动","sampleEn":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","sampleZh":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","schema":{"version":"1.0.0","title":"开发者大会参会报名表","description":"填写基础参会信息并选择分论坛，支持开票联动与人数微调。","storageKey":"apf_event_registration","apis":[],"groups":[{"key":"attendee_info","title":"参会人信息","items":[{"key":"full_name","type":"input","label":"姓名","required":true,"placeholder":"请输入真实姓名","rules":[{"type":"required","message":"请输入姓名"}]},{"key":"mobile","type":"phone","label":"联系手机号","required":true,"placeholder":"请输入11位手机号","rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"sms_code","type":"verifyCode","label":"短信验证码","required":true,"props":{"mobileKey":"mobile","countTime":60},"rules":[{"type":"required","message":"请输入验证码"}]},{"key":"attendee_count","type":"stepper","label":"同行人数","props":{"min":1,"max":10,"step":1,"unit":"人"}}]},{"key":"session_prefs","title":"场次与服务偏好","items":[{"key":"ticket_tier","type":"radioGroup","label":"票种选择","required":true,"rules":[{"type":"required","message":"请选择票种"}],"initOptions":[{"code":"standard","name":"标准票"},{"code":"vip","name":"VIP 贵宾票"},{"code":"student","name":"学生优惠票"}]},{"key":"tracks","type":"checkboxGroup","label":"感兴趣的分论坛（最多2项）","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent 工程"},{"code":"cross_platform","name":"多端跨平台架构"},{"code":"design_system","name":"设计系统与体验"},{"code":"open_source","name":"开源商业化"}]},{"key":"need_invoice","type":"switch","label":"是否需要电子发票","props":{"activeText":"需要开票","inactiveText":"暂不需要"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"发票抬头","required":true,"visible":false,"placeholder":"请输入企业或个人抬头","rules":[{"type":"required","message":"请输入发票抬头"}]}]}]}},"formschema_conf_en":{"id":"formschema_conf_en","kind":"formschema","lang":"en","shortEn":"Dev Conf · FormSchema","shortZh":"开发者大会 (EN)","labelEn":"FormSchema · Dev Conference","labelZh":"FormSchema · 开发者大会 (EN)","descEn":"Native FormSchema · English registration + invoice conditional","descZh":"原生 FormSchema · 英文大会报名与条件联动","sampleEn":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","sampleZh":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","schema":{"version":"1.0.0","title":"Developer Conference Registration","description":"Register your seat, pick breakout tracks, and toggle conditional invoicing.","storageKey":"apf_event_registration_en","apis":[],"groups":[{"key":"attendee_info","title":"Attendee Details","items":[{"key":"full_name","type":"input","label":"Full Name","required":true,"placeholder":"Enter your full name","rules":[{"type":"required","message":"Please enter your full name"}]},{"key":"mobile","type":"phone","label":"Mobile Number","required":true,"placeholder":"e.g. +14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a mobile number"},{"type":"regex","regex":"^(\\+?\\d{7,15}|1[3-9]\\d{9})$","message":"Please enter a valid mobile number (e.g. +14155550192)"}]},{"key":"sms_code","type":"verifyCode","label":"SMS Code","required":true,"placeholder":"Enter 6-digit code","props":{"mobileKey":"mobile","countTime":60,"allowInternational":true},"rules":[{"type":"required","message":"Please enter the verification code"}]},{"key":"attendee_count","type":"stepper","label":"Party Size","props":{"min":1,"max":10,"step":1,"unit":"guests"}}]},{"key":"session_prefs","title":"Ticket & Track Preferences","items":[{"key":"ticket_tier","type":"radioGroup","label":"Ticket Tier","required":true,"rules":[{"type":"required","message":"Please select a ticket tier"}],"initOptions":[{"code":"standard","name":"Standard Pass"},{"code":"vip","name":"VIP All-Access"},{"code":"student","name":"Student Pass"}]},{"key":"tracks","type":"checkboxGroup","label":"Breakout Tracks (up to 2)","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent Engineering"},{"code":"cross_platform","name":"Cross-Platform UI"},{"code":"design_system","name":"Design Systems"},{"code":"open_source","name":"Open-Core Strategy"}]},{"key":"need_invoice","type":"switch","label":"Need Tax Invoice","props":{"activeText":"Required","inactiveText":"Not needed"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"Billing Entity","required":true,"visible":false,"placeholder":"Company or individual billing name","rules":[{"type":"required","message":"Please enter your billing entity"}]}]}]}}};
+      var PRESETS = {"jsonschema_saas_en":{"id":"jsonschema_saas_en","kind":"jsonschema","lang":"en","shortEn":"SaaS · JSON Schema","shortZh":"SaaS 入驻 (EN)","labelEn":"JSON Schema · SaaS Onboarding","labelZh":"JSON Schema · SaaS 团队入驻 (EN)","descEn":"Draft 2020-12 / Zod v4 · $defs, enum, if/then invoice reveal","descZh":"标准 JSON Schema · 条件联动 + 主权红线协议","sampleEn":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, me and 5 teammates launching next Friday, AI Intake, Webhooks, for reimbursement, Company Name: NovaCloud Inc.","sampleZh":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, me and 5 teammates launching next Friday, AI Intake, Webhooks, for reimbursement, Company Name: NovaCloud Inc.","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://agentprismform.dev/schemas/saas-onboarding.json","title":"SaaS Workspace Onboarding","description":"Standard JSON Schema (Draft 2020-12 / Zod v4) compiled live to FormCore","type":"object","$defs":{"PlanTier":{"type":"string","title":"Plan Tier","oneOf":[{"const":"starter","title":"Starter Free"},{"const":"pro","title":"Pro Team"},{"const":"enterprise","title":"Enterprise"}]}},"required":["full_name","email","plan","team_size"],"properties":{"full_name":{"type":"string","title":"Full Name","minLength":2,"examples":["Marcus Lin"]},"email":{"type":"string","format":"email","title":"Work Email","examples":["marcus@novacloud.io"]},"mobile":{"type":"string","format":"tel","title":"Mobile Phone"},"plan":{"$ref":"#/$defs/PlanTier"},"team_size":{"type":"integer","title":"Team Seats","minimum":1,"maximum":20,"default":2},"launch_date":{"type":"string","format":"date","title":"Target Launch Date"},"modules":{"type":"array","title":"Modules Needed","maxItems":3,"items":{"type":"string","enum":["AI Intake","Webhooks","SSO","Audit Logs"]}},"need_invoice":{"type":"boolean","title":"Need Company Invoice","default":false},"company_name":{"type":"string","title":"Company Name"},"website":{"type":"string","format":"uri","title":"Company Website"},"agree_terms":{"type":"boolean","title":"Accept Terms & Privacy Policy (Sovereign Red Line — Human Only)","x-prism-type":"agreement"}},"if":{"properties":{"need_invoice":{"const":true}}},"then":{"required":["company_name"]}}},"jsonschema_travel_zh":{"id":"jsonschema_travel_zh","kind":"jsonschema","lang":"zh","shortEn":"Trip · JSON Schema","shortZh":"企业差旅申请","labelEn":"JSON Schema · Business Trip (中文)","labelZh":"JSON Schema · 企业差旅与住宿","descEn":"Chinese JSON Schema · conditional hotel booking & compliance","descZh":"标准 JSON Schema · 高铁/酒店条件联动 + 合规红线","sampleEn":"我叫陈远航，手机13900139000，下周五带俩同事飞杭州出差，顺便帮订个酒店","sampleZh":"我叫陈远航，手机13900139000，下周五带俩同事飞杭州出差，顺便帮订个酒店","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"企业差旅与住宿申请表","description":"标准 JSON Schema 自动识别中文语境并编译为 FormCore 动态表单","type":"object","required":["applicant_name","mobile","dest_city","transport"],"properties":{"applicant_name":{"type":"string","title":"出差人姓名","examples":["陈远航"]},"mobile":{"type":"string","format":"tel","title":"联系电话"},"dest_city":{"type":"string","title":"目的地城市","examples":["上海市"]},"depart_date":{"type":"string","format":"date","title":"出发日期"},"traveler_count":{"type":"integer","title":"同行人数","minimum":1,"maximum":10,"default":1},"transport":{"type":"string","title":"交通方式","oneOf":[{"const":"rail","title":"高铁"},{"const":"flight","title":"飞机"},{"const":"car","title":"自驾"}]},"need_hotel":{"type":"string","title":"是否需要酒店代订","oneOf":[{"const":"yes","title":"需要酒店代订"},{"const":"no","title":"自行安排"}]},"hotel_city":{"type":"string","title":"入住城市"},"agree_policy":{"type":"boolean","title":"承诺遵守差旅合规与报销制度（主权红线·仅限人工勾选）","x-prism-type":"agreement"}},"if":{"properties":{"need_hotel":{"const":"yes"}}},"then":{"required":["hotel_city"]}}},"formschema_conf_zh":{"id":"formschema_conf_zh","kind":"formschema","lang":"zh","shortEn":"Dev Conf (ZH)","shortZh":"开发者大会报名","labelEn":"FormSchema · Dev Conference (中文)","labelZh":"FormSchema · 开发者大会报名","descEn":"Native FormSchema · ticket tiers, multi-track & invoice reveal","descZh":"原生 FormSchema · 票种/分论坛多选 + 电子发票联动","sampleEn":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","sampleZh":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","schema":{"version":"1.0.0","title":"开发者大会参会报名表","description":"填写基础参会信息并选择分论坛，支持开票联动与人数微调。","storageKey":"apf_event_registration","apis":[],"groups":[{"key":"attendee_info","title":"参会人信息","items":[{"key":"full_name","type":"input","label":"姓名","required":true,"placeholder":"请输入真实姓名","rules":[{"type":"required","message":"请输入姓名"}]},{"key":"mobile","type":"phone","label":"联系手机号","required":true,"placeholder":"请输入11位手机号","rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"sms_code","type":"verifyCode","label":"短信验证码","required":true,"props":{"mobileKey":"mobile","countTime":60},"rules":[{"type":"required","message":"请输入验证码"}]},{"key":"attendee_count","type":"stepper","label":"同行人数","props":{"min":1,"max":10,"step":1,"unit":"人"}}]},{"key":"session_prefs","title":"场次与服务偏好","items":[{"key":"ticket_tier","type":"radioGroup","label":"票种选择","required":true,"rules":[{"type":"required","message":"请选择票种"}],"initOptions":[{"code":"standard","name":"标准票"},{"code":"vip","name":"VIP 贵宾票"},{"code":"student","name":"学生优惠票"}]},{"key":"tracks","type":"checkboxGroup","label":"感兴趣的分论坛（最多2项）","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent 工程"},{"code":"cross_platform","name":"多端跨平台架构"},{"code":"design_system","name":"设计系统与体验"},{"code":"open_source","name":"开源商业化"}]},{"key":"need_invoice","type":"switch","label":"是否需要电子发票","props":{"activeText":"需要开票","inactiveText":"暂不需要"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"发票抬头","required":true,"visible":false,"placeholder":"请输入企业或个人抬头","rules":[{"type":"required","message":"请输入发票抬头"}]}]}]}},"formschema_conf_en":{"id":"formschema_conf_en","kind":"formschema","lang":"en","shortEn":"Dev Conf · FormSchema","shortZh":"开发者大会 (EN)","labelEn":"FormSchema · Dev Conference","labelZh":"FormSchema · 开发者大会 (EN)","descEn":"Native FormSchema · English registration + invoice conditional","descZh":"原生 FormSchema · 英文大会报名与条件联动","sampleEn":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","sampleZh":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","schema":{"version":"1.0.0","title":"Developer Conference Registration","description":"Register your seat, pick breakout tracks, and toggle conditional invoicing.","storageKey":"apf_event_registration_en","apis":[],"groups":[{"key":"attendee_info","title":"Attendee Details","items":[{"key":"full_name","type":"input","label":"Full Name","required":true,"placeholder":"Enter your full name","rules":[{"type":"required","message":"Please enter your full name"}]},{"key":"mobile","type":"phone","label":"Mobile Number","required":true,"placeholder":"e.g. +14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a mobile number"},{"type":"regex","regex":"^(\\+?\\d{7,15}|1[3-9]\\d{9})$","message":"Please enter a valid mobile number (e.g. +14155550192)"}]},{"key":"sms_code","type":"verifyCode","label":"SMS Code","required":true,"placeholder":"Enter 6-digit code","props":{"mobileKey":"mobile","countTime":60,"allowInternational":true},"rules":[{"type":"required","message":"Please enter the verification code"}]},{"key":"attendee_count","type":"stepper","label":"Party Size","props":{"min":1,"max":10,"step":1,"unit":"guests"}}]},{"key":"session_prefs","title":"Ticket & Track Preferences","items":[{"key":"ticket_tier","type":"radioGroup","label":"Ticket Tier","required":true,"rules":[{"type":"required","message":"Please select a ticket tier"}],"initOptions":[{"code":"standard","name":"Standard Pass"},{"code":"vip","name":"VIP All-Access"},{"code":"student","name":"Student Pass"}]},{"key":"tracks","type":"checkboxGroup","label":"Breakout Tracks (up to 2)","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent Engineering"},{"code":"cross_platform","name":"Cross-Platform UI"},{"code":"design_system","name":"Design Systems"},{"code":"open_source","name":"Open-Core Strategy"}]},{"key":"need_invoice","type":"switch","label":"Need Tax Invoice","props":{"activeText":"Required","inactiveText":"Not needed"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"Billing Entity","required":true,"visible":false,"placeholder":"Company or individual billing name","rules":[{"type":"required","message":"Please enter your billing entity"}]}]}]}}};
 
       var MODES = [
         {
@@ -1704,6 +1846,124 @@
       var activeViewport = 'mobile';
       var activeTier = 'skinned'; // 'skinned' | 'slot' | 'headless'
       var caps = { voice: true, scan: true, textAssist: true, vault: true, relay: true, piiToggle: true };
+
+      // BYO Model Engine state (Wave 0 fast-path ALWAYS runs first; BYO LLM streams remaining narrow slice!)
+      var engineConfig = {
+        mode: 'local', // 'local' | 'openai' | 'ollama'
+        baseUrl: 'https://api.openai.com/v1',
+        model: 'gpt-4o-mini',
+        apiKey: ''
+      };
+      try {
+        var savedEng = window.sessionStorage.getItem('apf_byo_engine_v1');
+        if (savedEng) {
+          var parsedEng = JSON.parse(savedEng);
+          if (parsedEng && parsedEng.mode) Object.assign(engineConfig, parsedEng);
+        }
+      } catch (e) {}
+
+      function buildExtractionAdapter() {
+        if (engineConfig.mode === 'openai' && engineConfig.baseUrl && engineConfig.model) {
+          return SDK.createOpenAICompatibleIntentAdapter({
+            baseUrl: engineConfig.baseUrl.trim(),
+            model: engineConfig.model.trim(),
+            apiKey: engineConfig.apiKey ? engineConfig.apiKey.trim() : undefined,
+            confidenceTiering: true
+          });
+        }
+        if (engineConfig.mode === 'ollama' && engineConfig.baseUrl && engineConfig.model) {
+          return SDK.createOllamaIntentAdapter({
+            baseUrl: engineConfig.baseUrl.trim(),
+            model: engineConfig.model.trim(),
+            compactPrompt: true,
+            structuredOutput: true
+          });
+        }
+        return undefined;
+      }
+
+      function saveEngineConfig() {
+        try {
+          window.sessionStorage.setItem('apf_byo_engine_v1', JSON.stringify(engineConfig));
+        } catch (e) {}
+      }
+
+      function syncEngineUi() {
+        var isZh = currentLang === 'zh';
+        document.querySelectorAll('[data-engine]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.engine === engineConfig.mode);
+        });
+        document.querySelectorAll('[data-mob-engine]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.mobEngine === engineConfig.mode);
+        });
+        var showFields = engineConfig.mode !== 'local';
+        document.getElementById('desk-engine-fields').style.display = showFields ? 'flex' : 'none';
+        document.getElementById('mob-engine-fields').style.display = showFields ? 'flex' : 'none';
+        document.getElementById('eng-base-url').value = engineConfig.baseUrl || '';
+        document.getElementById('mob-eng-base-url').value = engineConfig.baseUrl || '';
+        document.getElementById('eng-model').value = engineConfig.model || '';
+        document.getElementById('mob-eng-model').value = engineConfig.model || '';
+        document.getElementById('eng-api-key').value = engineConfig.apiKey || '';
+        document.getElementById('mob-eng-api-key').value = engineConfig.apiKey || '';
+
+        var statusEl = document.getElementById('desk-engine-status');
+        if (engineConfig.mode === 'local') {
+          statusEl.innerHTML = '<span class="engine-dot"></span>' + (isZh ? 'Wave 0 规则 + 分级推演（0ms 零后端）' : 'Wave 0 Rules + Tiered Inference (0ms)');
+        } else {
+          statusEl.innerHTML = '<span class="engine-dot byo"></span>' + (isZh
+            ? ('Wave 0 规则 → ' + escHtml(engineConfig.model) + ' 流式窄切片')
+            : ('Wave 0 → ' + escHtml(engineConfig.model) + ' Streaming'));
+        }
+      }
+
+      function summarizeConfidenceTiers(st) {
+        if (!st || !st.directive) return { verified: 0, hyp: 0, weak: 0, conflict: 0, sovereign: 0 };
+        var d = st.directive;
+        return {
+          verified: (d.verifiedClaims || []).length,
+          hyp: (d.pendingHypotheses || []).length,
+          weak: (d.weakSuggestions || []).length,
+          conflict: (d.conflicts || []).length,
+          sovereign: (st.sovereignFields || []).length
+        };
+      }
+
+      function renderLiveWaveProgress(frame) {
+        if (!frame) return;
+        var bar = document.getElementById('metric-bar');
+        var mobBar = document.getElementById('mob-guide-bar');
+        var mobLabel = document.getElementById('mob-guide-label');
+        var isZh = currentLang === 'zh';
+        var t = summarizeConfidenceTiers(frame.state);
+        if (frame.stage === 'wave0') {
+          var ms0 = typeof frame.elapsedMs === 'number' ? frame.elapsedMs.toFixed(0) : '1';
+          var txt0 = engineConfig.mode === 'local'
+            ? (isZh ? ('Wave 0 确定直填 ' + t.verified + ' 项 (' + ms0 + 'ms) → 正在推演…') : ('Wave 0: ' + t.verified + ' verified (' + ms0 + 'ms) → inferring…'))
+            : (isZh ? ('Wave 0 规则抢填 ' + t.verified + ' 项 (' + ms0 + 'ms) → LLM 窄切片流式补齐中…') : ('Wave 0: ' + t.verified + ' verified (' + ms0 + 'ms) → streaming LLM…'));
+          bar.textContent = txt0;
+          bar.classList.add('show');
+          mobBar.classList.add('filled');
+          mobLabel.textContent = txt0;
+        } else if (frame.stage === 'llm_field') {
+          var txtL = isZh
+            ? ('⚡ 流式补齐中：已点亮 ' + (frame.fieldKey || '') + ' · 核验 ' + t.verified + ' / 推演 ' + t.hyp)
+            : ('⚡ Streaming field: ' + (frame.fieldKey || '') + ' · ' + t.verified + ' verified / ' + t.hyp + ' inferred');
+          bar.textContent = txtL;
+          bar.classList.add('show');
+          mobLabel.textContent = txtL;
+        } else if (frame.stage === 'wave1' || frame.stage === 'wave2') {
+          var ms1 = typeof frame.elapsedMs === 'number' ? Math.max(0.5, frame.elapsedMs).toFixed(1) : '1.0';
+          var parts = isZh
+            ? ['核验 ' + t.verified, '推演 ' + t.hyp, t.weak ? ('弱建议 ' + t.weak) : '', t.conflict ? ('冲突 ' + t.conflict) : '', '红线 ' + t.sovereign].filter(Boolean)
+            : [t.verified + ' verified', t.hyp + ' inferred', t.weak ? (t.weak + ' weak') : '', t.conflict ? (t.conflict + ' conflict') : '', t.sovereign + ' red-line'].filter(Boolean);
+          var txt1 = (isZh ? ('Wave 0→1 (' + ms1 + 'ms) · ') : ('Wave 0→1 (' + ms1 + 'ms) · ')) + parts.join(' · ');
+          bar.textContent = txt1;
+          bar.classList.add('show');
+          mobBar.classList.add('filled');
+          mobLabel.textContent = txt1;
+          if (frame.state) updatePayload(frame.state, parts.slice(0, 2).join(' · ') + ' · ' + ms1 + 'ms');
+        }
+      }
 
       var mounted = null;
       var headlessCtrl = null;
@@ -1984,6 +2244,50 @@
           }
         });
 
+        // Live progressive wave streaming status inside Chat
+        if (snap.progressStage && snap.progressStage !== 'idle') {
+          html += '<div class="chat-wave-bar">'
+            + (snap.progressStage === 'wave0'
+                ? (isEn ? '⚡ Wave 0 rules applied — inferring remaining fields…' : '⚡ Wave 0 规则已抢填，正在递进推演剩余字段…')
+                : snap.progressStage === 'llm_field'
+                  ? (isEn ? ('⚡ Streaming field: ' + escHtml(snap.lastStreamFieldKey || '') + '…') : ('⚡ 流式逐项点亮：' + escHtml(snap.lastStreamFieldKey || '') + '…'))
+                  : (isEn ? '✓ Wave 1 inference complete' : '✓ Wave 1 分级推演完成'))
+            + '</div>';
+        }
+
+        // Confidence Tier 2: Pending Medium/High Hypotheses inside Chat (Confirm or Reject!)
+        var chatHyps = (st.directive && st.directive.pendingHypotheses) || [];
+        if (!st.finalized && chatHyps.length > 0) {
+          html += '<div class="chat-hyp-card" data-el="chatHypCard">'
+            + '<div class="chat-hyp-head">'
+            + '<span>' + (isEn ? ('✦ Inferred (' + chatHyps.length + ') · Confirm or edit') : ('✦ 关联推演（' + chatHyps.length + ' 项）· 请核对')) + '</span>'
+            + '<button type="button" class="chat-quick-btn" id="chat-confirm-all-hyps" style="padding:3px 9px;font-size:11px;">' + (isEn ? '✓ Confirm All' : '✓ 全部确认') + '</button>'
+            + '</div>';
+          chatHyps.forEach(function (h) {
+            html += '<div class="chat-hyp-row">'
+              + '<div style="min-width:0;flex:1;"><div><strong>' + escHtml(h.label) + '</strong>: ' + escHtml(h.displayValue) + '</div>'
+              + (h.reason ? '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + escHtml(h.reason) + '</div>' : '')
+              + '</div>'
+              + '<div style="display:flex;gap:5px;flex-shrink:0;">'
+              + '<button type="button" class="chat-quick-btn" data-chat-confirm-hyp="' + escHtml(h.key) + '" style="padding:4px 9px;">✓</button>'
+              + '<button type="button" class="chat-quick-btn" data-chat-reject-hyp="' + escHtml(h.key) + '" style="padding:4px 8px;border-color:rgba(255,255,255,0.18);background:transparent;color:#94a3b8;">×</button>'
+              + '</div></div>';
+          });
+          html += '</div>';
+        }
+
+        // Confidence Tier 3: Optional Low-Confidence Weak Suggestions inside Chat
+        var chatWeaks = (st.directive && st.directive.weakSuggestions) || [];
+        if (!st.finalized && chatWeaks.length > 0) {
+          html += '<div class="chat-weak-box" data-el="chatWeakBox">'
+            + '<div style="font-size:11px;color:#94a3b8;">' + (isEn ? '○ Optional weak suggestions (tap to adopt):' : '○ 可选弱建议（低置信 · 轻点采纳）：') + '</div>'
+            + '<div class="chat-quick-row">'
+            + chatWeaks.map(function (w) {
+                return '<button type="button" class="chat-weak-btn" data-chat-confirm-hyp="' + escHtml(w.key) + '" title="' + escHtml(w.reason || '') + '">+ ' + escHtml(w.label) + ': <strong>' + escHtml(w.displayValue) + '</strong></button>';
+              }).join('')
+            + '</div></div>';
+        }
+
         // Live next-field prompt + clickable quick-reply chips (if not finalized)
         if (!st.finalized && info.nextField) {
           var nf = info.nextField;
@@ -2120,6 +2424,14 @@
             await chatCtrl.actions.resolveConflict(k, v);
           };
         });
+        var cAllHyp = container.querySelector('#chat-confirm-all-hyps');
+        if (cAllHyp) cAllHyp.onclick = function () { chatCtrl.actions.confirmHypotheses(); };
+        container.querySelectorAll('[data-chat-confirm-hyp]').forEach(function (b) {
+          b.onclick = function () { chatCtrl.actions.confirmHypotheses([b.dataset.chatConfirmHyp]); };
+        });
+        container.querySelectorAll('[data-chat-reject-hyp]').forEach(function (b) {
+          b.onclick = function () { chatCtrl.actions.rejectHypotheses([b.dataset.chatRejectHyp]); };
+        });
         container.querySelectorAll('[data-chat-agree]').forEach(function (chk) {
           chk.onchange = function () {
             chatCtrl.actions.editField(chk.dataset.chatAgree, Boolean(chk.checked));
@@ -2234,10 +2546,13 @@
         var mountEl = document.getElementById('intake-mount');
         var compiled = SDK.ensureFormSchema(activeSchemaObj);
 
+        var adapter = buildExtractionAdapter();
+
         if (activeMode === 'chat') {
           chatMessages = [];
           chatCtrl = SDK.createIntakeController({
             schema: compiled,
+            extractionAdapter: adapter,
             interaction: getInteractionConfig(),
             onComplete: function () {
               updatePayload(chatCtrl.getSnapshot().state, 'Submitted');
@@ -2255,6 +2570,7 @@
         if (activeMode === 'headless') {
           headlessCtrl = SDK.createIntakeController({
             schema: compiled,
+            extractionAdapter: adapter,
             interaction: getInteractionConfig(),
             onComplete: function () {
               updatePayload(headlessCtrl.getSnapshot().state, 'Submitted');
@@ -2288,10 +2604,14 @@
           chrome: 'embedded',
           uiMode: activeMode,
           viewport: window.innerWidth <= 820 ? 'mobile' : activeViewport,
+          extractionAdapter: adapter,
           theme: getThemeConfig(),
           interaction: getInteractionConfig(),
           renderers: slotRenderers,
           demoExtras: { enableDemoSnapCard: true },
+          onProgressFrame: function (frame) {
+            renderLiveWaveProgress(frame);
+          },
           onViewChange: function (nextView) {
             activeMode = nextView;
             renderModeStrip();
@@ -2415,21 +2735,20 @@
         if (!st) return;
 
         var ms = Math.max(0.4, performance.now() - t0).toFixed(1);
-        var filled = Object.keys(extractVisibleValues(st)).length;
+        var tiers = summarizeConfidenceTiers(st);
+        var parts = currentLang === 'zh'
+          ? ['核验 ' + tiers.verified, '推演 ' + tiers.hyp, tiers.weak ? ('弱建议 ' + tiers.weak) : '', tiers.conflict ? ('冲突 ' + tiers.conflict) : '', '红线 ' + tiers.sovereign].filter(Boolean)
+          : [tiers.verified + ' verified', tiers.hyp + ' inferred', tiers.weak ? (tiers.weak + ' weak') : '', tiers.conflict ? (tiers.conflict + ' conflict') : '', tiers.sovereign + ' red-line'].filter(Boolean);
 
-        var msg = currentLang === 'zh'
-          ? (filled + ' 个字段已填充 · ' + ms + ' ms · 零后端 · 条件联动已触发')
-          : (filled + ' fields filled · ' + ms + ' ms · 0 backend calls · if/then unlocked');
+        var msg = 'Wave 0→1 (' + ms + ' ms) · ' + parts.join(' · ');
         var bar = document.getElementById('metric-bar');
         bar.textContent = msg;
         bar.classList.add('show');
 
         var mobBar = document.getElementById('mob-guide-bar');
         mobBar.classList.add('filled');
-        document.getElementById('mob-guide-label').textContent = currentLang === 'zh'
-          ? ('已填充 ' + filled + ' 项 · ' + ms + ' ms')
-          : (filled + ' fields filled · ' + ms + ' ms');
-        updatePayload(st, filled + ' filled · ' + ms + 'ms');
+        document.getElementById('mob-guide-label').textContent = msg;
+        updatePayload(st, parts.slice(0, 2).join(' · ') + ' · ' + ms + 'ms');
       }
 
       function compileSchemaFrom(sourceElId, errElId, closeSheet) {
@@ -2677,6 +2996,7 @@
         renderModeStrip();
         renderSkinSelectors();
         renderPresetSelectors();
+        syncEngineUi();
         updateStageChrome();
       }
 
@@ -2754,6 +3074,47 @@
         var wrap = document.getElementById('inspect-wrap');
         var isOpen = wrap.classList.toggle('open');
         this.setAttribute('aria-expanded', String(isOpen));
+      };
+
+      // BYO Model Engine controls (Desktop + Mobile Sheet)
+      document.getElementById('btn-toggle-engine').onclick = function () {
+        document.getElementById('desk-engine-panel').classList.toggle('open');
+      };
+      function pickEngineMode(mode) {
+        engineConfig.mode = mode;
+        if (mode === 'ollama' && (!engineConfig.baseUrl || engineConfig.baseUrl.indexOf('openai.com') >= 0)) {
+          engineConfig.baseUrl = 'http://127.0.0.1:11434';
+          if (!engineConfig.model || engineConfig.model === 'gpt-4o-mini') engineConfig.model = 'qwen3:4b';
+        } else if (mode === 'openai' && (!engineConfig.baseUrl || engineConfig.baseUrl.indexOf('11434') >= 0)) {
+          engineConfig.baseUrl = 'https://api.openai.com/v1';
+          if (!engineConfig.model || engineConfig.model === 'qwen3:4b') engineConfig.model = 'gpt-4o-mini';
+        }
+        saveEngineConfig();
+        syncEngineUi();
+        if (mode === 'local') mountCurrent(extractVisibleValues(getCurrentLiveState()));
+      }
+      document.querySelectorAll('[data-engine]').forEach(function (b) {
+        b.onclick = function () { pickEngineMode(b.dataset.engine); };
+      });
+      document.querySelectorAll('[data-mob-engine]').forEach(function (b) {
+        b.onclick = function () { pickEngineMode(b.dataset.mobEngine); };
+      });
+      document.getElementById('btn-apply-engine').onclick = function () {
+        engineConfig.baseUrl = document.getElementById('eng-base-url').value.trim();
+        engineConfig.model = document.getElementById('eng-model').value.trim();
+        engineConfig.apiKey = document.getElementById('eng-api-key').value.trim();
+        saveEngineConfig();
+        syncEngineUi();
+        mountCurrent(extractVisibleValues(getCurrentLiveState()));
+      };
+      document.getElementById('mob-btn-apply-engine').onclick = function () {
+        engineConfig.baseUrl = document.getElementById('mob-eng-base-url').value.trim();
+        engineConfig.model = document.getElementById('mob-eng-model').value.trim();
+        engineConfig.apiKey = document.getElementById('mob-eng-api-key').value.trim();
+        saveEngineConfig();
+        syncEngineUi();
+        mountCurrent(extractVisibleValues(getCurrentLiveState()));
+        toggleSheet(false);
       };
 
       document.querySelectorAll('[data-stab]').forEach(function (btn) {

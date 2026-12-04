@@ -40,7 +40,7 @@ import {
   type ResolvedIntakeTheme,
   type ThemeConfigJsonLike,
 } from './theme'
-import type { CognitiveIntakeTransport, CognitiveWorkbenchState, UiFieldView } from './transport'
+import type { CognitiveIntakeTransport, CognitiveWorkbenchState, IngestStreamFrame, UiFieldView } from './transport'
 
 export interface CognitiveDemoExtras {
   /** 允许在无真实资料时提供清晰标注的演示资料袋 */
@@ -89,6 +89,8 @@ export interface MountCognitiveIntakeOptions {
   onComplete?: (result: NonNullable<CognitiveWorkbenchState['finalized']>) => void | Promise<void>
   /** 视图切换回调（供宿主导航栏同步当前体验模式：flow | prose | classic） */
   onViewChange?: (view: IntakeViewId) => void
+  /** 流式渐进帧回调（Wave 0 规则首帧 -> LLM 逐字段 -> Wave 1 推演 -> Wave 2 外部补全） */
+  onProgressFrame?: (frame: IngestStreamFrame) => void
   /** 若传入 handoffId（或 URL 含 ?handoff=xxx），自动进入受限协作人补填视图 */
   handoffId?: string
   /** 可选：协作链接基址（默认取当前 location.origin + location.pathname） */
@@ -709,15 +711,16 @@ export function mountCognitiveIntake(
       }
       return `<span class="pipe-step">○ ${label}</span>`
     }
+    const isEn = isEnglishScene(state)
     const parts: string[] = []
     if (pipeline.fromVoice) {
-      parts.push(stepHtml('语音转写', pipeline.asrState, pipeline.asrMs))
+      parts.push(stepHtml(isEn ? 'ASR' : '语音转写', pipeline.asrState, pipeline.asrMs))
       parts.push('<span class="pipe-arrow">→</span>')
     }
-    parts.push(stepHtml('整理信息', pipeline.ingestState, pipeline.ingestMs))
+    parts.push(stepHtml(isEn ? 'Wave 0/1 Extract' : '分波抽取', pipeline.ingestState, pipeline.ingestMs))
     if (pipeline.enrichState !== 'idle') {
       parts.push('<span class="pipe-arrow">→</span>')
-      parts.push(stepHtml('关联补全', pipeline.enrichState, pipeline.enrichMs))
+      parts.push(stepHtml(isEn ? 'Enrich' : '关联补全', pipeline.enrichState, pipeline.enrichMs))
     }
     return (
       '<div class="pipeline-strip" data-el="pipelineStrip">' +
@@ -814,6 +817,7 @@ export function mountCognitiveIntake(
               captureStateDiff(prevFrameSnap, state, { resetChapter: true })
               captureStateDiff(baseSnap, state, { resetChapter: false })
             }
+            options.onProgressFrame?.(frame)
             if (frame.stage === 'wave0') {
               microDrawerOpen = false
               busyLabel = ''
@@ -3184,6 +3188,71 @@ export function mountCognitiveIntake(
           : `<span class="source-tag">${isEn ? 'Final Review' : '终审核对'}</span>`) +
       '</div>'
 
+    const renderEmbeddedConfidenceBadge = (f: UiFieldView): string => {
+      if (f.tier === 'conflict') {
+        return `<span class="apf-tier-badge conflict">${isEn ? '⚠ Conflict' : '⚠ 冲突待裁'}</span>`
+      }
+      if (f.tier === 'hypothesis') {
+        return `<span class="apf-tier-badge hyp">${isEn ? '✦ Inferred' : '✦ 推演待核'}</span>`
+      }
+      if (f.tier === 'weak') {
+        return `<span class="apf-tier-badge weak">${isEn ? '○ Weak hint' : '○ 弱建议'}</span>`
+      }
+      if (f.tier === 'verified' && f.displayValue) {
+        return `<span class="apf-tier-badge verified">${isEn ? '✓ Verified' : '✓ 已核验'}</span>`
+      }
+      return f.sourceTag ? `<span class="micro-src">${esc(f.sourceTag)}</span>` : ''
+    }
+
+    const renderEmbeddedHypothesesBanner = (): string => {
+      const hyps = d.pendingHypotheses || []
+      if (hyps.length === 0) return ''
+      return (
+        '<div class="apf-emb-hyp-card" data-el="embHypBanner">' +
+        '<div class="apf-emb-hyp-head">' +
+        `<span>${isEn ? `✦ Inferred (${hyps.length}) · Confirm or edit` : `✦ 关联推演（${hyps.length} 项）· 请核对`}</span>` +
+        `<button type="button" class="vn-confirm-btn" data-action="confirm-all-hyps" style="min-height:28px;padding:3px 10px;font-size:11.5px;">${isEn ? '✓ Confirm All' : '✓ 全部确认'}</button>` +
+        '</div>' +
+        hyps
+          .map((h) => {
+            const bandLabel = h.confidenceBand === 'high' ? (isEn ? 'High' : '高置信') : (isEn ? 'Medium' : '中置信')
+            return (
+              '<div class="apf-emb-hyp-row">' +
+              '<div class="apf-emb-hyp-info">' +
+              `<div class="apf-emb-hyp-main"><strong>${esc(h.label)}</strong>: <span>${esc(h.displayValue)}</span> <span class="apf-tier-badge hyp">${bandLabel}</span></div>` +
+              (h.reason ? `<div class="apf-emb-hyp-reason">${esc(h.reason)}</div>` : '') +
+              '</div>' +
+              '<div class="apf-emb-hyp-acts">' +
+              `<button type="button" class="vn-confirm-btn" data-action="confirm-one-hyp" data-key="${esc(h.key)}" style="min-height:28px;padding:3px 9px;font-size:11.5px;">✓</button>` +
+              `<button type="button" class="m-touch-mini" data-action="reject-hyp" data-key="${esc(h.key)}" style="min-height:28px;padding:3px 8px;">×</button>` +
+              '</div></div>'
+            )
+          })
+          .join('') +
+        '</div>'
+      )
+    }
+
+    const renderEmbeddedWeakSuggestions = (): string => {
+      const weaks = d.weakSuggestions || []
+      if (weaks.length === 0) return ''
+      return (
+        '<div class="apf-weak-strip" data-el="embWeakStrip">' +
+        `<div class="apf-weak-title">${isEn ? '○ Optional weak suggestions (low confidence · tap to adopt)' : '○ 可选弱建议（低置信 · 不预选，轻点采纳）'}</div>` +
+        '<div class="apf-weak-pills">' +
+        weaks
+          .map(
+            (w) =>
+              '<span class="apf-weak-pill">' +
+              `<button type="button" class="apf-weak-accept" data-action="confirm-one-hyp" data-key="${esc(w.key)}" title="${esc(w.reason || '')}">+ ${esc(w.label)}：<strong>${esc(w.displayValue)}</strong></button>` +
+              `<button type="button" class="apf-weak-dismiss" data-action="reject-hyp" data-key="${esc(w.key)}" aria-label="${isEn ? 'Dismiss' : '忽略'}">×</button>` +
+              '</span>',
+          )
+          .join('') +
+        '</div></div>'
+      )
+    }
+
     let mainBlock = ''
     if (classicNow) {
       const nonSovGroups = state.allGroups
@@ -3201,7 +3270,7 @@ export function mountCognitiveIntake(
               .map(
                 (f) =>
                   '<div class="field-block">' +
-                  `<div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ''}${f.sourceTag ? ` <span class="micro-src">${esc(f.sourceTag)}</span>` : ''}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ''}</div>` +
+                  `<div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ''} ${renderEmbeddedConfidenceBadge(f)}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ''}</div>` +
                   renderControlHtml(f) +
                   '</div>',
               )
@@ -3231,12 +3300,17 @@ export function mountCognitiveIntake(
       mainBlock =
         renderActiveHandoffsBar() +
         renderConflictCard(d.conflicts) +
+        renderEmbeddedHypothesesBanner() +
+        renderEmbeddedWeakSuggestions() +
         '<div class="apf-classic-stack" data-el="classicFormRoot" style="display:flex;flex-direction:column;gap:12px;">' +
         groupsHtml +
         sovBlock +
         '</div>'
     } else if (proseNow) {
       mainBlock =
+        renderConflictCard(d.conflicts) +
+        renderEmbeddedHypothesesBanner() +
+        renderEmbeddedWeakSuggestions() +
         '<div class="lp-stationery" style="padding:18px 18px 20px;box-shadow:none;">' +
         renderActiveHandoffsBar() +
         renderProseParagraphsHtml(doc) +
@@ -3245,6 +3319,7 @@ export function mountCognitiveIntake(
     } else if (d.mode === 'sovereign_signoff') {
       // 当宿主禁用了 autoProseOnReady 或仅允许 flow 视图时，仍提供原生无壳终审落款卡
       mainBlock =
+        renderEmbeddedWeakSuggestions() +
         '<div class="card" style="padding:var(--card-pad, 16px);box-shadow:none;">' +
         renderProseSignoffHtml(false) +
         '</div>'
@@ -3295,6 +3370,7 @@ export function mountCognitiveIntake(
         chapTabs +
         renderActiveHandoffsBar() +
         renderConflictCard(d.conflicts) +
+        renderEmbeddedWeakSuggestions() +
         (activeChap
           ? '<div class="m-focus-card" style="box-shadow:none;" data-el="focusCard">' +
             '<div class="vn-focus-head" style="margin-bottom:0;">' +
