@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AgentPrismForm · Interactive AI Intake, 6-Skin Customizer & JSON Schema Sandbox</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg-page: #f4f2ec;
+      --surface: #ffffff;
+      --surface-soft: #faf8f4;
+      --ink: #181613;
+      --ink-muted: #656058;
+      --line: #e2ddd2;
+      --accent: #0f52ba;
+      --accent-soft: rgba(15, 82, 186, 0.1);
+      --green: #0d6e52;
+      --green-bg: #eefaf4;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      min-height: 56px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .nav-pills { display: inline-flex; background: #edeae2; border-radius: 999px; padding: 3px; gap: 2px; }
+    .nav-pill {
+      font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+      text-decoration: none; color: #57534e; transition: all 0.14s ease;
+    }
+    .nav-pill.active { background: #181613; color: #faf6ee; }
+    .nav-pill:hover:not(.active) { color: #181613; }
+
+    .controls-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .seg { display: inline-flex; background: #edeae2; padding: 3px; border-radius: 9px; gap: 2px; }
+    .seg-btn {
+      border: 0; background: transparent; color: #57534e; font-size: 12px; font-weight: 600;
+      padding: 5px 10px; border-radius: 7px; cursor: pointer; transition: all 0.14s ease;
+    }
+    .seg-btn.active { background: #181613; color: #fff; }
+    .gh-btn {
+      text-decoration: none; font-size: 12px; font-weight: 600; color: var(--ink);
+      border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 6px 11px;
+    }
+    .gh-btn:hover { border-color: #181613; }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+      display: grid;
+      grid-template-columns: 372px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 12px 40px; }
+    }
+
+    .rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(24, 22, 19, 0.03);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .pill-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: #f2efe7; color: #57534e;
+    }
+    .pill-tag.green { background: var(--green-bg); color: var(--green); }
+
+    .utterance-box {
+      font-size: 12.5px; line-height: 1.55; color: #292524;
+      background: #f8f6f0; border: 1px solid #e6e0d4; border-radius: 11px;
+      padding: 10px 11px; margin: 0;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1; border: 0; border-radius: 10px; padding: 9px 12px;
+      background: #181613; color: #faf6ee; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-secondary {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: #181613; }
+
+    .metrics-strip {
+      font-size: 12px; color: var(--green); background: var(--green-bg);
+      border: 1px solid rgba(13, 110, 82, 0.22); border-radius: 10px;
+      padding: 8px 10px; display: none; line-height: 1.45;
+    }
+    .metrics-strip.show { display: block; }
+
+    .skin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .skin-btn {
+      border: 1.5px solid #e4dfd4; background: var(--surface-soft); border-radius: 10px;
+      padding: 7px 9px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; color: #292524; transition: all 0.14s ease;
+    }
+    .skin-btn.active { border-color: #181613; background: #181613; color: #faf6ee; }
+    .skin-dot { width: 13px; height: 13px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.18); flex-shrink: 0; }
+
+    .inline-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .swatch-row { display: flex; align-items: center; gap: 7px; }
+    .swatch {
+      width: 22px; height: 22px; border-radius: 999px; border: 2px solid transparent; cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    }
+    .swatch.active { border-color: #181613; transform: scale(1.12); }
+
+    .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+    .cap-chk {
+      display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: #44403c;
+      background: #f6f4ee; padding: 5px 7px; border-radius: 7px; cursor: pointer;
+    }
+    .cap-chk input { accent-color: #181613; margin: 0; }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .preset-btn {
+      border: 1px solid #dfd9cd; background: var(--surface-soft); border-radius: 9px;
+      padding: 7px 9px; text-align: left; font-size: 11.5px; font-weight: 600;
+      color: #292524; cursor: pointer; line-height: 1.35;
+    }
+    .preset-btn.active { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+
+    .schema-editor {
+      width: 100%; height: 152px; border: 1px solid #dbd5c8; border-radius: 10px;
+      padding: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; line-height: 1.48; background: #fbfaf7; color: #1c1917; resize: vertical;
+    }
+    .schema-err { font-size: 11.5px; color: #b91c1c; display: none; }
+    .schema-err.show { display: block; }
+
+    /* Right Live Stage */
+    .stage-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .stage-shell {
+      background: #eae7df;
+      border: 1px solid #dad4c8;
+      border-radius: 22px;
+      padding: 18px;
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .stage-shell.dark-stage { background: #0c0e13; border-color: #262a34; }
+    .stage-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .stage-shell.dark-stage .stage-meta { color: #94a3b8; }
+    .stage-badge {
+      font-weight: 700; color: var(--ink); background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(24, 22, 19, 0.1); padding: 4px 10px; border-radius: 999px;
+    }
+    .stage-shell.dark-stage .stage-badge {
+      color: #f8fafc; background: rgba(30, 41, 59, 0.85); border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    .device-frame {
+      width: 100%;
+      transition: max-width 0.22s ease, border-radius 0.22s ease;
+    }
+    .device-frame.mobile {
+      max-width: 396px;
+      border-radius: 34px;
+      border: 8px solid #18181b;
+      box-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.36);
+      overflow: hidden;
+      background: #f8f7f3;
+    }
+    .stage-shell.dark-stage .device-frame.mobile {
+      border-color: #2e3340;
+      background: #121316;
+    }
+    .device-frame.desktop {
+      max-width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(24, 22, 19, 0.08);
+      overflow: hidden;
+      box-shadow: 0 18px 42px -24px rgba(24, 22, 19, 0.2);
+    }
+    .device-notch {
+      display: none;
+      height: 24px;
+      background: #18181b;
+      align-items: center;
+      justify-content: center;
+    }
+    .device-frame.mobile .device-notch { display: flex; }
+    .device-pill { width: 84px; height: 14px; border-radius: 999px; background: #09090b; }
+
+    #intake-mount {
+      width: 100%;
+      min-height: 680px;
+    }
+    .device-frame.mobile #intake-mount {
+      height: 736px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Slot Override demo widget */
+    .apf-custom-stepper {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent-soft, rgba(15, 82, 186, 0.1));
+      border: 1.5px solid var(--primary, #0f52ba);
+      border-radius: 999px; padding: 4px 10px;
+    }
+    .apf-custom-stepper button {
+      width: 28px; height: 28px; border-radius: 999px; border: 0;
+      background: var(--primary, #0f52ba); color: var(--primary-ink, #fff);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .apf-custom-stepper span { min-width: 48px; text-align: center; font-weight: 700; font-size: 14px; color: var(--ink, #181613); }
+
+    /* 100% Headless custom UI (zero SDK CSS used) */
+    .hl-hud {
+      background: #0b1120; color: #e2e8f0; border-radius: 16px; padding: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .hl-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .hl-tag { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .hl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .hl-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hl-cell { background: #111c33; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .hl-cell label { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; gap: 6px; }
+    .hl-input { width: 100%; background: #020617; border: 1px solid #334155; border-radius: 7px; padding: 7px 9px; color: #f8fafc; font-size: 12.5px; font-family: inherit; }
+    .hl-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hl-opt { border: 1px solid #334155; background: #020617; color: #cbd5e1; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-family: inherit; }
+    .hl-opt.on { background: #38bdf8; border-color: #38bdf8; color: #020617; font-weight: 700; }
+    .hl-foot { display: flex; gap: 8px; }
+    .hl-submit { border: 0; border-radius: 8px; padding: 8px 14px; background: #10b981; color: #022c22; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+    .payload-card {
+      background: #0f172a; color: #bae6fd; border-radius: 14px; padding: 12px 14px;
+      border: 1px solid #1e293b;
+    }
+    .payload-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: #94a3b8; }
+    .payload-pre { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5; max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand">◇ AgentPrismForm</span>
+      <nav class="nav-pills" aria-label="Showcase Modes">
+        <a id="nav-intake" class="nav-pill active" href="./intake.html">✨ AI Intake &amp; 6-Skin Sandbox</a>
+        <a id="nav-render" class="nav-pill" href="./index.html">◇ Multi-Platform Render</a>
+      </nav>
+    </div>
+    <div class="controls-group">
+      <div class="seg" title="Language">
+        <button type="button" id="lang-en" class="seg-btn">EN</button>
+        <button type="button" id="lang-zh" class="seg-btn">中文</button>
+      </div>
+      <div class="seg" title="Viewport">
+        <button type="button" id="vp-mobile" class="seg-btn active">Mobile 390px</button>
+        <button type="button" id="vp-desktop" class="seg-btn">Desktop</button>
+      </div>
+      <div class="seg" title="Customization Tier">
+        <button type="button" id="tier-skinned" class="seg-btn active">6 Skins</button>
+        <button type="button" id="tier-slot" class="seg-btn">Slot Override</button>
+        <button type="button" id="tier-headless" class="seg-btn">100% Headless</button>
+      </div>
+      <a class="gh-btn" href="https://github.com/Wangjian-damon/AgentPrismForm" target="_blank" rel="noreferrer">GitHub ★</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="rail">
+      <!-- 1. 1-Click Magic Intent Fill -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title" id="t-magic-title">⚡ 1-Click Simulated Voice / Text Fill</span>
+          <span class="pill-tag green" id="t-zero-be">Zero Backend</span>
+        </div>
+        <p class="utterance-box" id="utterance-preview"></p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="btn-magic-fill">Run 1ms Intent-Fill ⚡</button>
+          <button type="button" class="btn-secondary" id="btn-reset">Reset</button>
+        </div>
+        <div class="metrics-strip" id="metrics-strip"></div>
+      </section>
+
+      <!-- 2. 6-Skin & Brand Token Customizer -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title" id="t-skin-title">🎨 6 Skins &amp; Brand Tokens</span>
+          <span class="pill-tag" id="t-skin-tag">ThemeConfigJson</span>
+        </div>
+        <div class="skin-grid" id="skin-grid"></div>
+        <div class="inline-row">
+          <div class="swatch-row" id="swatch-row"></div>
+          <div class="seg">
+            <button type="button" id="den-comfortable" class="seg-btn active">Comfortable</button>
+            <button type="button" id="den-compact" class="seg-btn">Compact</button>
+          </div>
+        </div>
+        <div class="cap-grid" id="cap-grid">
+          <label class="cap-chk"><input type="checkbox" data-cap="voice" checked /> <span id="t-cap-voice">Voice</span></label>
+          <label class="cap-chk"><input type="checkbox" data-cap="scan" checked /> <span id="t-cap-scan">Scan</span></label>
+          <label class="cap-chk"><input type="checkbox" data-cap="textAssist" checked /> <span id="t-cap-assist">Assist</span></label>
+          <label class="cap-chk"><input type="checkbox" data-cap="vault" checked /> <span id="t-cap-vault">Vault</span></label>
+          <label class="cap-chk"><input type="checkbox" data-cap="relay" checked /> <span id="t-cap-relay">Relay</span></label>
+          <label class="cap-chk"><input type="checkbox" data-cap="piiToggle" checked /> <span id="t-cap-pii">PII Mask</span></label>
+        </div>
+      </section>
+
+      <!-- 3. Standard JSON Schema / Zod v4 Live Compiler -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title" id="t-schema-title">{ } Standard JSON Schema / Zod v4</span>
+          <span class="pill-tag" id="schema-kind-pill">Draft 2020-12</span>
+        </div>
+        <div class="preset-grid" id="preset-grid"></div>
+        <textarea id="schema-editor" class="schema-editor" spellcheck="false"></textarea>
+        <div id="schema-err" class="schema-err"></div>
+        <button type="button" class="btn-primary" id="btn-compile">Compile JSON Schema → Mount Live</button>
+      </section>
+    </aside>
+
+    <main class="stage-col">
+      <div class="stage-shell" id="stage-shell">
+        <div class="stage-meta">
+          <span class="stage-badge" id="stage-badge">Mobile 390px · Warm Paper · Standard JSON Schema</span>
+          <span id="stage-hint">Agreements &amp; signatures stay protected by Sovereign Red Lines (human-only)</span>
+        </div>
+        <div class="device-frame mobile" id="device-frame">
+          <div class="device-notch"><div class="device-pill"></div></div>
+          <div id="intake-mount"></div>
+        </div>
+      </div>
+
+      <section class="payload-card">
+        <div class="payload-head">
+          <span id="t-payload-title">Live Structured FormCore State (JSON Output)</span>
+          <span id="payload-status">Ready</span>
+        </div>
+        <pre id="payload-pre" class="payload-pre">{}</pre>
+      </section>
+    </main>
+  </div>
+
+  <script src="./assets/agent-prism-intake.browser.js"></script>
+  <script>
+    (function () {
+      var SDK = window.AgentPrismIntake;
+      var PRESETS = {"jsonschema_saas_en":{"id":"jsonschema_saas_en","kind":"jsonschema","lang":"en","labelEn":"JSON Schema · SaaS Onboarding","labelZh":"JSON Schema · SaaS 团队入驻 (EN)","sampleEn":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","sampleZh":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://agentprismform.dev/schemas/saas-onboarding.json","title":"SaaS Workspace Onboarding","description":"Standard JSON Schema (Draft 2020-12 / Zod v4) compiled live to FormCore","type":"object","$defs":{"PlanTier":{"type":"string","title":"Plan Tier","oneOf":[{"const":"starter","title":"Starter Free"},{"const":"pro","title":"Pro Team"},{"const":"enterprise","title":"Enterprise"}]}},"required":["full_name","email","plan","team_size"],"properties":{"full_name":{"type":"string","title":"Full Name","minLength":2,"examples":["Marcus Lin"]},"email":{"type":"string","format":"email","title":"Work Email","examples":["marcus@novacloud.io"]},"mobile":{"type":"string","format":"tel","title":"Mobile Phone"},"plan":{"$ref":"#/$defs/PlanTier"},"team_size":{"type":"integer","title":"Team Seats","minimum":1,"maximum":20,"default":2},"launch_date":{"type":"string","format":"date","title":"Target Launch Date"},"modules":{"type":"array","title":"Modules Needed","maxItems":3,"items":{"type":"string","enum":["AI Intake","Webhooks","SSO","Audit Logs"]}},"need_invoice":{"type":"boolean","title":"Need Company Invoice","default":false},"company_name":{"type":"string","title":"Company Name"},"website":{"type":"string","format":"uri","title":"Company Website"},"agree_terms":{"type":"boolean","title":"Accept Terms & Privacy Policy (Sovereign Red Line — Human Only)","x-prism-type":"agreement"}},"if":{"properties":{"need_invoice":{"const":true}}},"then":{"required":["company_name"]}}},"formschema_conf_en":{"id":"formschema_conf_en","kind":"formschema","lang":"en","labelEn":"FormSchema · Dev Conference","labelZh":"FormSchema · 开发者大会 (EN)","sampleEn":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","sampleZh":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","schema":{"version":"1.0.0","title":"Developer Conference Registration","description":"Register your seat, pick breakout tracks, and toggle conditional invoicing.","storageKey":"apf_event_registration_en","apis":[],"groups":[{"key":"attendee_info","title":"Attendee Details","items":[{"key":"full_name","type":"input","label":"Full Name","required":true,"placeholder":"Enter your full name","rules":[{"type":"required","message":"Please enter your full name"}]},{"key":"mobile","type":"phone","label":"Mobile Number","required":true,"placeholder":"e.g. +14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a mobile number"},{"type":"regex","regex":"^(\\+?\\d{7,15}|1[3-9]\\d{9})$","message":"Please enter a valid mobile number (e.g. +14155550192)"}]},{"key":"sms_code","type":"verifyCode","label":"SMS Code","required":true,"placeholder":"Enter 6-digit code","props":{"mobileKey":"mobile","countTime":60,"allowInternational":true},"rules":[{"type":"required","message":"Please enter the verification code"}]},{"key":"attendee_count","type":"stepper","label":"Party Size","props":{"min":1,"max":10,"step":1,"unit":"guests"}}]},{"key":"session_prefs","title":"Ticket & Track Preferences","items":[{"key":"ticket_tier","type":"radioGroup","label":"Ticket Tier","required":true,"rules":[{"type":"required","message":"Please select a ticket tier"}],"initOptions":[{"code":"standard","name":"Standard Pass"},{"code":"vip","name":"VIP All-Access"},{"code":"student","name":"Student Pass"}]},{"key":"tracks","type":"checkboxGroup","label":"Breakout Tracks (up to 2)","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent Engineering"},{"code":"cross_platform","name":"Cross-Platform UI"},{"code":"design_system","name":"Design Systems"},{"code":"open_source","name":"Open-Core Strategy"}]},{"key":"need_invoice","type":"switch","label":"Need Tax Invoice","props":{"activeText":"Required","inactiveText":"Not needed"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"Billing Entity","required":true,"visible":false,"placeholder":"Company or individual billing name","rules":[{"type":"required","message":"Please enter your billing entity"}]}]}]}},"formschema_conf_zh":{"id":"formschema_conf_zh","kind":"formschema","lang":"zh","labelEn":"FormSchema · Conf (中文)","labelZh":"FormSchema · 开发者大会报名","sampleEn":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","sampleZh":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","schema":{"version":"1.0.0","title":"开发者大会参会报名表","description":"填写基础参会信息并选择分论坛，支持开票联动与人数微调。","storageKey":"apf_event_registration","apis":[],"groups":[{"key":"attendee_info","title":"参会人信息","items":[{"key":"full_name","type":"input","label":"姓名","required":true,"placeholder":"请输入真实姓名","rules":[{"type":"required","message":"请输入姓名"}]},{"key":"mobile","type":"phone","label":"联系手机号","required":true,"placeholder":"请输入11位手机号","rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"sms_code","type":"verifyCode","label":"短信验证码","required":true,"props":{"mobileKey":"mobile","countTime":60},"rules":[{"type":"required","message":"请输入验证码"}]},{"key":"attendee_count","type":"stepper","label":"同行人数","props":{"min":1,"max":10,"step":1,"unit":"人"}}]},{"key":"session_prefs","title":"场次与服务偏好","items":[{"key":"ticket_tier","type":"radioGroup","label":"票种选择","required":true,"rules":[{"type":"required","message":"请选择票种"}],"initOptions":[{"code":"standard","name":"标准票"},{"code":"vip","name":"VIP 贵宾票"},{"code":"student","name":"学生优惠票"}]},{"key":"tracks","type":"checkboxGroup","label":"感兴趣的分论坛（最多2项）","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent 工程"},{"code":"cross_platform","name":"多端跨平台架构"},{"code":"design_system","name":"设计系统与体验"},{"code":"open_source","name":"开源商业化"}]},{"key":"need_invoice","type":"switch","label":"是否需要电子发票","props":{"activeText":"需要开票","inactiveText":"暂不需要"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"发票抬头","required":true,"visible":false,"placeholder":"请输入企业或个人抬头","rules":[{"type":"required","message":"请输入发票抬头"}]}]}]}},"jsonschema_travel_zh":{"id":"jsonschema_travel_zh","kind":"jsonschema","lang":"zh","labelEn":"JSON Schema · Business Trip (中文)","labelZh":"JSON Schema · 企业差旅申请","sampleEn":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","sampleZh":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"企业差旅与住宿申请表","description":"标准 JSON Schema 自动识别中文语境并编译为 FormCore 动态表单","type":"object","required":["applicant_name","mobile","dest_city","transport"],"properties":{"applicant_name":{"type":"string","title":"出差人姓名","examples":["陈远航"]},"mobile":{"type":"string","format":"tel","title":"联系电话"},"dest_city":{"type":"string","title":"目的地城市","examples":["上海市"]},"depart_date":{"type":"string","format":"date","title":"出发日期"},"traveler_count":{"type":"integer","title":"同行人数","minimum":1,"maximum":10,"default":1},"transport":{"type":"string","title":"交通方式","oneOf":[{"const":"rail","title":"高铁"},{"const":"flight","title":"飞机"},{"const":"car","title":"自驾"}]},"need_hotel":{"type":"string","title":"是否需要酒店代订","oneOf":[{"const":"yes","title":"需要酒店代订"},{"const":"no","title":"自行安排"}]},"hotel_city":{"type":"string","title":"入住城市"},"agree_policy":{"type":"boolean","title":"承诺遵守差旅合规与报销制度（主权红线·仅限人工勾选）","x-prism-type":"agreement"}},"if":{"properties":{"need_hotel":{"const":"yes"}}},"then":{"required":["hotel_city"]}}}};
+      var SKINS = [
+        { id: 'warm-paper', en: 'Warm Paper', zh: '暖纸言笺', dot: '#f5efe2' },
+        { id: 'tdesign', en: 'TDesign Blue', zh: 'TDesign 蓝', dot: '#0052d9' },
+        { id: 'bank-navy', en: 'Bank Navy', zh: '金融深蓝', dot: '#13315c' },
+        { id: 'fin-minimal', en: 'Fin Minimal', zh: '轻盈现代', dot: '#0f52ba' },
+        { id: 'clean-outline', en: 'Clean Outline', zh: '极简线条', dot: '#18181b' },
+        { id: 'dark-obsidian', en: 'Obsidian Dark', zh: '暗黑极客', dot: '#121316' }
+      ];
+      var SWATCHES = ['', '#0F52BA', '#0D6E52', '#B45309', '#7C3AED', '#E11D48'];
+
+      function detectLang() {
+        var sp = new URLSearchParams(window.location.search);
+        var q = (sp.get('lang') || '').toLowerCase();
+        if (q.indexOf('zh') === 0) return 'zh';
+        if (q.indexOf('en') === 0) return 'en';
+        try {
+          var saved = window.localStorage.getItem('apf_showcase_lang');
+          if (saved === 'zh' || saved === 'en') return saved;
+        } catch (e) {}
+        return 'en';
+      }
+
+      var currentLang = detectLang();
+      var activePresetId = currentLang === 'zh' ? 'formschema_conf_zh' : 'jsonschema_saas_en';
+      var activeSkin = 'warm-paper';
+      var activePrimary = '';
+      var activeDensity = 'comfortable';
+      var activeViewport = 'mobile';
+      var activeTier = 'skinned'; // 'skinned' | 'slot' | 'headless'
+      var caps = { voice: true, scan: true, textAssist: true, vault: true, relay: true, piiToggle: true };
+
+      var mounted = null;
+      var headlessCtrl = null;
+      var activeSchemaObj = null;
+      var activeSchemaIsJsonSchema = true;
+
+      var I18N = {
+        en: {
+          navIntake: '✨ AI Intake & 6-Skin Sandbox',
+          navRender: '◇ Multi-Platform Render',
+          vpMobile: 'Mobile 390px',
+          vpDesktop: 'Desktop',
+          tierSkinned: '6 Skins',
+          tierSlot: 'Slot Override',
+          tierHeadless: '100% Headless',
+          magicTitle: '⚡ 1-Click Simulated Voice / Text Fill',
+          zeroBe: 'Zero Backend · In-Browser',
+          magicBtn: 'Run 1ms Intent-Fill ⚡',
+          resetBtn: 'Reset',
+          skinTitle: '🎨 6 Skins & Brand Tokens',
+          denComfortable: 'Comfortable',
+          denCompact: 'Compact',
+          schemaTitle: '{ } Standard JSON Schema / Zod v4',
+          compileBtn: 'Compile Schema → Mount Live',
+          stageHint: 'Agreements & signatures stay protected by Sovereign Red Lines (human-only)',
+          payloadTitle: 'Live Structured FormCore State (JSON Output)',
+          capVoice: 'Voice', capScan: 'Scan', capAssist: 'Assist', capVault: 'Vault', capRelay: 'Relay', capPii: 'PII Mask',
+        },
+        zh: {
+          navIntake: '✨ 交互式智能填表 & 6 皮肤沙盒',
+          navRender: '◇ 多端纯渲染折射展台',
+          vpMobile: '手机 390px',
+          vpDesktop: '桌面宽屏',
+          tierSkinned: '6 套皮肤',
+          tierSlot: '局部控件插槽',
+          tierHeadless: '100% 无头自绘',
+          magicTitle: '⚡ 一键模拟口述 / 文本极速填表',
+          zeroBe: '零后端 · 纯浏览器运行',
+          magicBtn: '一键运行 1ms 智能填表 ⚡',
+          resetBtn: '重置',
+          skinTitle: '🎨 6 套官方皮肤 & 品牌令牌',
+          denComfortable: '舒展',
+          denCompact: '紧凑',
+          schemaTitle: '{ } 标准 JSON Schema / Zod 实时编译',
+          compileBtn: '编译 Schema 并即时挂载 →',
+          stageHint: '协议勾选与手写签名受「主权红线」保护，永不自动代勾，仅限本人操作',
+          payloadTitle: 'FormCore 实时结构化输出（Live JSON Payload）',
+          capVoice: '语音', capScan: '拍图', capAssist: '底栏', capVault: '资料袋', capRelay: '接力', capPii: '脱敏',
+        }
+      };
+
+      function getThemeConfig() {
+        var cfg = { skin: activeSkin, density: activeDensity };
+        if (activePrimary) cfg.primaryColor = activePrimary;
+        return cfg;
+      }
+
+      function getInteractionConfig() {
+        return {
+          defaultView: 'flow',
+          allowedViews: ['flow', 'prose'],
+          capabilities: Object.assign({}, caps)
+        };
+      }
+
+      function updatePayloadBox(state, statusText) {
+        var pre = document.getElementById('payload-pre');
+        var stEl = document.getElementById('payload-status');
+        if (statusText) stEl.textContent = statusText;
+        if (!state) return;
+        var data = {};
+        (state.allGroups || []).forEach(function (g) {
+          (g.fields || []).forEach(function (f) {
+            if (f.visible && f.value !== '' && f.value !== undefined && f.value !== null && !(Array.isArray(f.value) && f.value.length === 0)) {
+              data[f.key] = f.value;
+            }
+          });
+        });
+        pre.textContent = JSON.stringify({
+          schemaKind: activeSchemaIsJsonSchema ? 'Standard JSON Schema -> FormSchema' : 'Native FormSchema',
+          filledFields: Object.keys(data).length,
+          finalized: Boolean(state.finalized),
+          values: data
+        }, null, 2);
+      }
+
+      function updateStageChrome() {
+        var shell = document.getElementById('stage-shell');
+        var frame = document.getElementById('device-frame');
+        var badge = document.getElementById('stage-badge');
+        var isDark = activeSkin === 'dark-obsidian' || activeTier === 'headless';
+        shell.classList.toggle('dark-stage', isDark);
+        frame.classList.toggle('mobile', activeViewport === 'mobile');
+        frame.classList.toggle('desktop', activeViewport === 'desktop');
+
+        var skinObj = SKINS.find(function (s) { return s.id === activeSkin; }) || SKINS[0];
+        var skinLabel = currentLang === 'zh' ? skinObj.zh : skinObj.en;
+        var tierLabel = activeTier === 'headless'
+          ? (currentLang === 'zh' ? '100% 无头自绘 (createIntakeController)' : '100% Headless (createIntakeController)')
+          : activeTier === 'slot'
+            ? (currentLang === 'zh' ? skinLabel + ' + 自定义步进器插槽' : skinLabel + ' + Custom Slot Override')
+            : skinLabel;
+        var kindLabel = activeSchemaIsJsonSchema ? 'Standard JSON Schema → FormCore' : 'FormSchema → FormCore';
+        badge.textContent = (activeViewport === 'mobile' ? 'Mobile 390px' : 'Desktop') + ' · ' + tierLabel + ' · ' + kindLabel;
+      }
+
+      function renderHeadlessHud(container, snap) {
+        if (!snap || !snap.state) return;
+        var fields = (snap.state.allGroups || []).reduce(function (acc, g) {
+          return acc.concat((g.fields || []).filter(function (f) { return f.visible; }));
+        }, []);
+        var html = '<div class="hl-hud">'
+          + '<div class="hl-top"><strong>' + (snap.state.scene.title || 'Headless Intake') + '</strong>'
+          + '<span class="hl-tag">createIntakeController() · 0 Built-in CSS</span></div>'
+          + '<div class="hl-grid">';
+        fields.forEach(function (f) {
+          var val = f.value === undefined || f.value === null ? '' : f.value;
+          html += '<div class="hl-cell"><label><span>' + f.label + (f.required ? ' *' : '') + '</span><span>' + f.type + '</span></label>';
+          if (f.options && f.options.length > 0 && f.type !== 'checkboxGroup') {
+            html += '<div class="hl-opts">';
+            f.options.forEach(function (o) {
+              var on = String(val) === String(o.code);
+              html += '<button type="button" class="hl-opt' + (on ? ' on' : '') + '" data-hl-key="' + f.key + '" data-hl-val="' + o.code + '">' + o.name + '</button>';
+            });
+            html += '</div>';
+          } else if (f.type === 'switch' || f.type === 'agreement') {
+            var checked = Boolean(val);
+            html += '<button type="button" class="hl-opt' + (checked ? ' on' : '') + '" data-hl-bool="' + f.key + '" data-hl-next="' + (!checked) + '">' + (checked ? '✓ Checked / True' : '☐ Unchecked / False') + '</button>';
+          } else {
+            var displayVal = Array.isArray(val) ? val.join(', ') : String(val);
+            html += '<input class="hl-input" data-hl-input="' + f.key + '" value="' + displayVal.replace(/"/g, '&quot;') + '" placeholder="' + (f.placeholder || '') + '" />';
+          }
+          html += '</div>';
+        });
+        html += '</div><div class="hl-foot"><button type="button" class="hl-submit" id="hl-finalize-btn">'
+          + (currentLang === 'zh' ? '提交结构化数据（Headless）' : 'Finalize Structured Payload (Headless)')
+          + '</button></div></div>';
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-hl-key]').forEach(function (btn) {
+          btn.onclick = function () { headlessCtrl.actions.editField(btn.dataset.hlKey, btn.dataset.hlVal); };
+        });
+        container.querySelectorAll('[data-hl-bool]').forEach(function (btn) {
+          btn.onclick = function () { headlessCtrl.actions.editField(btn.dataset.hlBool, btn.dataset.hlNext === 'true'); };
+        });
+        container.querySelectorAll('[data-hl-input]').forEach(function (inp) {
+          inp.onchange = function () { headlessCtrl.actions.editField(inp.dataset.hlInput, inp.value); };
+        });
+        var finBtn = container.querySelector('#hl-finalize-btn');
+        if (finBtn) {
+          finBtn.onclick = function () { headlessCtrl.actions.finalize(true); };
+        }
+        updatePayloadBox(snap.state, snap.state.finalized ? 'Finalized ✓' : 'Headless Live');
+      }
+
+      function unmountAll() {
+        if (mounted) { try { mounted.destroy(); } catch (e) {} mounted = null; }
+        if (headlessCtrl) { try { headlessCtrl.destroy(); } catch (e) {} headlessCtrl = null; }
+        document.getElementById('intake-mount').innerHTML = '';
+      }
+
+      function mountCurrent() {
+        unmountAll();
+        updateStageChrome();
+        var mountEl = document.getElementById('intake-mount');
+        var compiled = SDK.ensureFormSchema(activeSchemaObj);
+
+        if (activeTier === 'headless') {
+          headlessCtrl = SDK.createIntakeController({
+            schema: compiled,
+            interaction: getInteractionConfig(),
+            onComplete: function () {
+              updatePayloadBox(headlessCtrl.getSnapshot().state, 'Submitted ✓');
+            }
+          });
+          headlessCtrl.subscribe(function (snap) {
+            renderHeadlessHud(mountEl, snap);
+          });
+          headlessCtrl.actions.start();
+          return;
+        }
+
+        var slotRenderers = activeTier === 'slot'
+          ? {
+              renderFieldControl: function (field) {
+                if (field.type !== 'stepper' && field.type !== 'number') return null;
+                var cur = Number(field.value || 1);
+                return '<div class="apf-custom-stepper">'
+                  + '<button type="button" data-action="edit-option" data-key="' + field.key + '" data-value="' + Math.max(1, cur - 1) + '">−</button>'
+                  + '<span>' + cur + '</span>'
+                  + '<button type="button" data-action="edit-option" data-key="' + field.key + '" data-value="' + (cur + 1) + '">+</button>'
+                  + '</div>';
+              }
+            }
+          : undefined;
+
+        mounted = SDK.mountCognitiveIntake(mountEl, {
+          schema: compiled,
+          chrome: 'embedded',
+          viewport: activeViewport,
+          theme: getThemeConfig(),
+          interaction: getInteractionConfig(),
+          renderers: slotRenderers,
+          onComplete: function () {
+            if (mounted) updatePayloadBox(mounted.getState(), 'Submitted ✓');
+          }
+        });
+
+        setTimeout(function () {
+          if (mounted) updatePayloadBox(mounted.getState(), 'Mounted');
+        }, 80);
+      }
+
+      function loadPreset(presetId) {
+        activePresetId = presetId;
+        var p = PRESETS[presetId];
+        activeSchemaObj = p.schema;
+        activeSchemaIsJsonSchema = SDK.isJsonSchema(p.schema);
+        document.getElementById('schema-editor').value = JSON.stringify(p.schema, null, 2);
+        document.getElementById('utterance-preview').textContent = '“' + (currentLang === 'zh' ? p.sampleZh : p.sampleEn) + '”';
+        document.getElementById('schema-kind-pill').textContent = activeSchemaIsJsonSchema ? 'JSON Schema Draft 2020-12' : 'Native FormSchema';
+        document.getElementById('metrics-strip').classList.remove('show');
+        document.getElementById('schema-err').classList.remove('show');
+        renderPresets();
+        mountCurrent();
+      }
+
+      function renderSkins() {
+        var grid = document.getElementById('skin-grid');
+        grid.innerHTML = '';
+        SKINS.forEach(function (s) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'skin-btn' + (s.id === activeSkin ? ' active' : '');
+          b.innerHTML = '<span class="skin-dot" style="background:' + s.dot + '"></span><span>' + (currentLang === 'zh' ? s.zh : s.en) + '</span>';
+          b.onclick = function () {
+            activeSkin = s.id;
+            renderSkins();
+            updateStageChrome();
+            if (mounted) mounted.setTheme(getThemeConfig());
+          };
+          grid.appendChild(b);
+        });
+      }
+
+      function renderSwatches() {
+        var row = document.getElementById('swatch-row');
+        row.innerHTML = '';
+        SWATCHES.forEach(function (hex) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch' + (hex === activePrimary ? ' active' : '');
+          b.title = hex || 'Skin Default';
+          b.style.background = hex || 'conic-gradient(#0f52ba, #0d6e52, #b45309, #181613, #0f52ba)';
+          b.onclick = function () {
+            activePrimary = hex;
+            renderSwatches();
+            if (mounted) mounted.setTheme(getThemeConfig());
+          };
+          row.appendChild(b);
+        });
+      }
+
+      function renderPresets() {
+        var grid = document.getElementById('preset-grid');
+        grid.innerHTML = '';
+        Object.keys(PRESETS).forEach(function (id) {
+          var p = PRESETS[id];
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'preset-btn' + (id === activePresetId ? ' active' : '');
+          b.textContent = currentLang === 'zh' ? p.labelZh : p.labelEn;
+          b.onclick = function () { loadPreset(id); };
+          grid.appendChild(b);
+        });
+      }
+
+      function applyI18n() {
+        var d = I18N[currentLang];
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        document.getElementById('nav-intake').textContent = d.navIntake;
+        document.getElementById('nav-render').textContent = d.navRender;
+        document.getElementById('nav-render').href = './index.html?lang=' + currentLang;
+        document.getElementById('nav-intake').href = './intake.html?lang=' + currentLang;
+        document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+        document.getElementById('lang-zh').classList.toggle('active', currentLang === 'zh');
+        document.getElementById('vp-mobile').textContent = d.vpMobile;
+        document.getElementById('vp-desktop').textContent = d.vpDesktop;
+        document.getElementById('tier-skinned').textContent = d.tierSkinned;
+        document.getElementById('tier-slot').textContent = d.tierSlot;
+        document.getElementById('tier-headless').textContent = d.tierHeadless;
+        document.getElementById('t-magic-title').textContent = d.magicTitle;
+        document.getElementById('t-zero-be').textContent = d.zeroBe;
+        document.getElementById('btn-magic-fill').textContent = d.magicBtn;
+        document.getElementById('btn-reset').textContent = d.resetBtn;
+        document.getElementById('t-skin-title').textContent = d.skinTitle;
+        document.getElementById('den-comfortable').textContent = d.denComfortable;
+        document.getElementById('den-compact').textContent = d.denCompact;
+        document.getElementById('t-schema-title').textContent = d.schemaTitle;
+        document.getElementById('btn-compile').textContent = d.compileBtn;
+        document.getElementById('stage-hint').textContent = d.stageHint;
+        document.getElementById('t-payload-title').textContent = d.payloadTitle;
+        document.getElementById('t-cap-voice').textContent = d.capVoice;
+        document.getElementById('t-cap-scan').textContent = d.capScan;
+        document.getElementById('t-cap-assist').textContent = d.capAssist;
+        document.getElementById('t-cap-vault').textContent = d.capVault;
+        document.getElementById('t-cap-relay').textContent = d.capRelay;
+        document.getElementById('t-cap-pii').textContent = d.capPii;
+        renderSkins();
+        renderPresets();
+        updateStageChrome();
+      }
+
+      document.getElementById('lang-en').onclick = function () {
+        currentLang = 'en';
+        try { window.localStorage.setItem('apf_showcase_lang', 'en'); } catch (e) {}
+        applyI18n();
+        loadPreset('jsonschema_saas_en');
+      };
+      document.getElementById('lang-zh').onclick = function () {
+        currentLang = 'zh';
+        try { window.localStorage.setItem('apf_showcase_lang', 'zh'); } catch (e) {}
+        applyI18n();
+        loadPreset('formschema_conf_zh');
+      };
+
+      document.getElementById('vp-mobile').onclick = function () {
+        activeViewport = 'mobile';
+        document.getElementById('vp-mobile').classList.add('active');
+        document.getElementById('vp-desktop').classList.remove('active');
+        mountCurrent();
+      };
+      document.getElementById('vp-desktop').onclick = function () {
+        activeViewport = 'desktop';
+        document.getElementById('vp-desktop').classList.add('active');
+        document.getElementById('vp-mobile').classList.remove('active');
+        mountCurrent();
+      };
+
+      ['skinned', 'slot', 'headless'].forEach(function (t) {
+        document.getElementById('tier-' + t).onclick = function () {
+          activeTier = t;
+          ['skinned', 'slot', 'headless'].forEach(function (x) {
+            document.getElementById('tier-' + x).classList.toggle('active', x === t);
+          });
+          mountCurrent();
+        };
+      });
+
+      document.getElementById('den-comfortable').onclick = function () {
+        activeDensity = 'comfortable';
+        document.getElementById('den-comfortable').classList.add('active');
+        document.getElementById('den-compact').classList.remove('active');
+        if (mounted) mounted.setTheme(getThemeConfig());
+      };
+      document.getElementById('den-compact').onclick = function () {
+        activeDensity = 'compact';
+        document.getElementById('den-compact').classList.add('active');
+        document.getElementById('den-comfortable').classList.remove('active');
+        if (mounted) mounted.setTheme(getThemeConfig());
+      };
+
+      document.querySelectorAll('[data-cap]').forEach(function (chk) {
+        chk.onchange = function () {
+          caps[chk.dataset.cap] = chk.checked;
+          if (mounted) mounted.setInteraction(getInteractionConfig());
+        };
+      });
+
+      document.getElementById('btn-magic-fill').onclick = async function () {
+        var p = PRESETS[activePresetId];
+        var utterance = currentLang === 'zh' ? p.sampleZh : p.sampleEn;
+        var t0 = performance.now();
+        if (activeTier === 'headless' && headlessCtrl) {
+          await headlessCtrl.actions.ingestText(utterance, '1-Click Voice/Text Demo');
+          var msH = Math.max(0.4, performance.now() - t0).toFixed(1);
+          var snap = headlessCtrl.getSnapshot();
+          var filledH = (snap.state.allGroups || []).reduce(function (n, g) {
+            return n + (g.fields || []).filter(function (f) { return f.visible && f.value !== '' && f.value !== undefined && f.value !== null && !(Array.isArray(f.value) && f.value.length === 0); }).length;
+          }, 0);
+          var stripH = document.getElementById('metrics-strip');
+          stripH.textContent = currentLang === 'zh'
+            ? ('⚡ ' + msH + 'ms 零后端解析完成：已自动填充 ' + filledH + ' 个字段（含条件联动显隐，协议项保持主权红线未自动勾选）')
+            : ('⚡ Extracted ' + filledH + ' fields in ' + msH + 'ms (Zero Backend · Conditional fields revealed · Agreements untouched)');
+          stripH.classList.add('show');
+          updatePayloadBox(snap.state, 'Filled in ' + msH + 'ms');
+          return;
+        }
+        if (mounted) {
+          await mounted.ingestText(utterance, currentLang === 'zh' ? '模拟口述输入' : 'Simulated Voice Input');
+          var ms = Math.max(0.4, performance.now() - t0).toFixed(1);
+          var st = mounted.getState();
+          var filled = (st.allGroups || []).reduce(function (n, g) {
+            return n + (g.fields || []).filter(function (f) { return f.visible && f.value !== '' && f.value !== undefined && f.value !== null && !(Array.isArray(f.value) && f.value.length === 0); }).length;
+          }, 0);
+          var strip = document.getElementById('metrics-strip');
+          strip.textContent = currentLang === 'zh'
+            ? ('⚡ ' + ms + 'ms 零后端解析完成：已自动填充 ' + filled + ' 个字段（含条件联动显隐，协议项保持主权红线未自动勾选）')
+            : ('⚡ Extracted ' + filled + ' fields in ' + ms + 'ms (Zero Backend · Conditional fields revealed · Agreements untouched)');
+          strip.classList.add('show');
+          updatePayloadBox(st, 'Filled in ' + ms + 'ms');
+        }
+      };
+
+      document.getElementById('btn-reset').onclick = function () {
+        document.getElementById('metrics-strip').classList.remove('show');
+        mountCurrent();
+      };
+
+      document.getElementById('btn-compile').onclick = function () {
+        var errEl = document.getElementById('schema-err');
+        errEl.classList.remove('show');
+        try {
+          var parsed = JSON.parse(document.getElementById('schema-editor').value);
+          var t0 = performance.now();
+          var isJs = SDK.isJsonSchema(parsed);
+          var compiled = SDK.ensureFormSchema(parsed);
+          var ms = (performance.now() - t0).toFixed(2);
+          activeSchemaObj = parsed;
+          activeSchemaIsJsonSchema = isJs;
+          document.getElementById('schema-kind-pill').textContent = isJs ? 'JSON Schema Draft 2020-12' : 'Native FormSchema';
+          mountCurrent();
+          var itemCount = (compiled.groups || []).reduce(function (n, g) { return n + (g.items || []).length; }, 0);
+          var strip = document.getElementById('metrics-strip');
+          strip.textContent = currentLang === 'zh'
+            ? ('✓ ' + ms + 'ms 编译成功：' + (isJs ? '标准 JSON Schema' : 'FormSchema') + ' → ' + compiled.groups.length + ' 分组 / ' + itemCount + ' 字段已挂载')
+            : ('✓ Compiled ' + (isJs ? 'Standard JSON Schema' : 'FormSchema') + ' (' + compiled.groups.length + ' groups, ' + itemCount + ' fields) in ' + ms + 'ms');
+          strip.classList.add('show');
+        } catch (err) {
+          errEl.textContent = 'Invalid JSON / Schema: ' + (err && err.message ? err.message : String(err));
+          errEl.classList.add('show');
+        }
+      };
+
+      renderSwatches();
+      applyI18n();
+      loadPreset(activePresetId);
+    })();
+  </script>
+</body>
+</html>

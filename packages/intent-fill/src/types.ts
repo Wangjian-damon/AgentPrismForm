@@ -40,9 +40,19 @@ export interface ActiveContextSlice {
   forbiddenFields: Array<{ key: string; label: string; type: string; required: boolean; visible: boolean }>
 }
 
+export interface RawInferredEntry {
+  value: unknown
+  reason?: string
+  confidence?: 'high' | 'medium' | 'low'
+}
+
 export interface RawExtractionResponse {
   patch: Record<string, unknown>
   mentions: Record<string, string>
+  /** 可选：模型明确区分出的间接推测项（自动进入 DERIVED_HYPOTHESIS，绝不混入 VERIFIED_FACT） */
+  inferred?: Record<string, RawInferredEntry>
+  /** 可选：对应栏位在用户原文中的原话引用（用于证据溯源展示） */
+  quotes?: Record<string, string>
   rawText?: string
   model?: string
   elapsedMs: number
@@ -61,7 +71,11 @@ export interface IntentModelAdapter {
   extract(
     text: string,
     slice: ActiveContextSlice,
-    options?: { signal?: { aborted: boolean; addEventListener?: (...args: any[]) => void }; locale?: FillLocale },
+    options?: {
+      signal?: { aborted: boolean; addEventListener?: (...args: any[]) => void }
+      locale?: FillLocale
+      onPartialField?: (key: string, value: unknown) => void
+    },
   ): Promise<RawExtractionResponse>
   extractFromImage?(
     imageBase64: string,
@@ -77,7 +91,7 @@ export interface ExtractionTicket {
   readonly text: string
 }
 
-export type ProposalReason = 'PREVIEW_MODE' | 'CRITICAL_FIELD' | 'OVERWRITE_EXISTING'
+export type ProposalReason = 'PREVIEW_MODE' | 'CRITICAL_FIELD' | 'OVERWRITE_EXISTING' | 'EXTERNAL_ENRICHMENT'
 
 export interface FieldProposalItem {
   key: string
@@ -87,6 +101,8 @@ export interface FieldProposalItem {
   previousValue: unknown
   risk: FieldRiskLevel
   reason: ProposalReason
+  sourceSummary?: string
+  explanation?: string
 }
 
 export interface AppliedFieldItem {

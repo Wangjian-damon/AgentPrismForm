@@ -7,4 +7,6 @@ export { FormCore } from './FormCore';
 export type { StorageAdapter, FormCoreEvent, RelationTrace, RelationTraceEffect, ValidateFailDetail, FieldExplanation, } from './FormCore';
 export { schemaToQuestionnaire } from './questionnaire';
 export type { QuestionnaireGroup, QuestionnaireField } from './questionnaire';
+export { fromJsonSchema, isJsonSchema, ensureFormSchema } from './jsonSchemaAdapter';
+export type { StandardJsonSchema, FromJsonSchemaOptions } from './jsonSchemaAdapter';
 export * from './expression';

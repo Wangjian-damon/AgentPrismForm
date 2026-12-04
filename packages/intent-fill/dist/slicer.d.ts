@@ -20,6 +20,12 @@ export declare function buildActiveContextSlice(schema: FormSchema, runtimeField
  * 为任意 FormSchema 动态编译适合 1.5B–7B 本地小模型的稀疏 JSON 补丁提示词。
  */
 export declare function compileIntentPrompt(slice: ActiveContextSlice): string;
+/**
+ * 极简高吞吐提示词（专为本地 2B–4B 端侧小模型提速设计）：
+ * - 较标准提示词减少 ~55% prompt tokens，并强制单行紧凑 JSON 输出（消除换行缩进 token 浪费），
+ * - 端侧首字与总延迟可降低 2x 以上。
+ */
+export declare function compileCompactIntentPrompt(slice: ActiveContextSlice): string;
 export interface SliceJsonSchema {
     type: 'object';
     additionalProperties: false;

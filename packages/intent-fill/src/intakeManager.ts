@@ -2,11 +2,30 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { FormSchema } from '@agentprismform/core'
+import type { FormItem, FormSchema } from '@agentprismform/core'
 import { createOllamaIntentAdapter } from './adapters'
-import { buildFillPlan } from './planner'
+import {
+  buildEnrichmentRequests,
+  createDeterministicDerivationProvider,
+  createExternalEnrichmentProvider,
+  createLocalEntityEnrichmentProvider,
+  type DerivationContext,
+  type EnrichmentRequest,
+  type FieldClaim,
+  type ScopedHandoffFieldView,
+  type ScopedHandoffGrant,
+  type ScopedHandoffView,
+} from './cognitive'
+import { createConfiguredEnrichmentLookup } from './mcpEnrichmentClient'
 import { IntentFillSession } from './session'
-import { buildActiveContextSlice, collectSchemaItems, isEmptyFieldValue } from './slicer'
+import {
+  buildActiveContextSlice,
+  classifyFieldPolicy,
+  classifyFieldRisk,
+  collectSchemaItems,
+  extractStaticOptions,
+  isEmptyFieldValue,
+} from './slicer'
 import type {
   AppliedFieldItem,
   DictionaryBundle,
@@ -34,6 +53,15 @@ function resolveFormCoreCtor(): new (schema: any, storage: any) => FormCoreLike 
   return mod.FormCore
 }
 
+export interface IntakeEnrichmentLogEntry {
+  key: string
+  value: unknown
+  sourceSummary: string
+  reason: string
+  confirmed: boolean
+  appliedAt: string
+}
+
 export interface PersistedIntakeSession {
   version: 1
   sessionId: string
@@ -52,6 +80,9 @@ export interface PersistedIntakeSession {
   dictionaryRawMentions: Record<string, string>
   dictionaryChoices: Record<string, string>
   revision: number
+  enrichmentLog?: IntakeEnrichmentLogEntry[]
+  handoffs?: ScopedHandoffGrant[]
+  rawUtterances?: string[]
   finalSubmission?: {
     submissionId: string
     submittedAt: string
@@ -59,6 +90,50 @@ export interface PersistedIntakeSession {
     schemaVersion: string
     data: Record<string, unknown>
   } | null
+}
+
+export interface IntakeEnrichInput {
+  sessionId: string
+  /** 模式 A：宿主 Agent 回填从外部检索 MCP（高德/百度地图、企查查、Tavily 等）查得的结构化字段 */
+  patch?: Record<string, unknown>
+  /** 来源标识（例如 "高德地图 MCP" / "企查查 MCP" / "本地确定性推导"） */
+  sourceSummary?: string
+  /** 补全/推演理由说明 */
+  reason?: string
+  /** 默认 false（作为待确认建议等待用户/Agent 确认）；设为 true 时仅对非主权、非高危 PII 字段直接写入 */
+  confirmImmediately?: boolean
+  /** 模式 B：自动执行 0 密钥离线推导（身份证/银行卡 BIN/USCC）+ 本地实体库 + 可选外部检索 */
+  autoLookup?: boolean
+  /** 仅当 autoLookup=true 且显式为 true 时才允许调用外部配置的 MCP / 高德 / 公开检索（默认 false，零静默外网请求） */
+  allowExternalLookup?: boolean
+  dataDir?: string
+}
+
+export interface IntakeHandoffInput {
+  sessionId: string
+  action: 'create' | 'get' | 'submit' | 'revoke'
+  /** create：允许协作者补填的字段 key 白名单（自动剥离协议/签名等主权红线字段） */
+  allowedKeys?: string[]
+  /** create：协作者称呼（如 "财务同事" / "HR"） */
+  assigneeHint?: string
+  /** create：附言备注 */
+  note?: string
+  /** create：链接有效期（分钟，默认 1440） */
+  ttlMinutes?: number
+  /** get / submit / revoke：目标授权码 grantId */
+  grantId?: string
+  /** submit：协作者提交的字段值（越权字段将被拒绝并列入 rejectedKeys） */
+  values?: Record<string, unknown>
+  /** submit：提交人称呼 */
+  actorLabel?: string
+  dataDir?: string
+}
+
+export interface CognitiveBridgeMeta {
+  enrichmentRequests: EnrichmentRequest[]
+  activeHandoffs: ScopedHandoffGrant[]
+  enrichmentLogCount: number
+  nextEnrichmentHint: string | null
 }
 
 export interface IntakeStartInput {
@@ -295,6 +370,218 @@ const NOOP_ADAPTER: IntentModelAdapter = {
   },
 }
 
+function formatDisplayForIntake(item: FormItem, value: unknown, locale: FillLocale): string {
+  if (isEmptyFieldValue(value)) return locale === 'en-US' ? 'Empty' : '未填写'
+  if (typeof value === 'boolean') return value ? (locale === 'en-US' ? 'Yes' : '是') : locale === 'en-US' ? 'No' : '否'
+  const opts = extractStaticOptions(item)
+  if (opts) {
+    if (Array.isArray(value)) {
+      return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join('、')
+    }
+    const hit = opts.find((o) => o.code === String(value))
+    if (hit) return hit.name
+  }
+  return Array.isArray(value) ? value.join(', ') : String(value)
+}
+
+function coerceValueForIntake(
+  item: FormItem,
+  rawValue: unknown,
+): { ok: true; value: unknown } | { ok: false; code: RejectedFieldItem['code']; message: string } {
+  const opts = extractStaticOptions(item)
+  if (item.type === 'number' || item.type === 'stepper' || item.type === 'slider') {
+    const num = typeof rawValue === 'number' ? rawValue : typeof rawValue === 'string' ? Number(rawValue.trim()) : NaN
+    if (!Number.isFinite(num)) {
+      return { ok: false, code: 'INVALID_TYPE', message: `${item.label || item.key} 需要有效数字。` }
+    }
+    return { ok: true, value: num }
+  }
+  if (item.type === 'switch') {
+    if (typeof rawValue === 'boolean') return { ok: true, value: rawValue }
+    if (rawValue === 'true' || rawValue === 'Y' || rawValue === 1) return { ok: true, value: true }
+    if (rawValue === 'false' || rawValue === 'N' || rawValue === 0) return { ok: true, value: false }
+    return { ok: false, code: 'INVALID_TYPE', message: `${item.label || item.key} 需要布尔值。` }
+  }
+  if (item.type === 'select' || item.type === 'radioGroup') {
+    const str = String(rawValue ?? '').trim()
+    if (!str) return { ok: false, code: 'INVALID_TYPE', message: `${item.label || item.key} 不能为空。` }
+    if (opts) {
+      const hit =
+        opts.find((o) => o.code === str) ||
+        opts.find((o) => o.name === str) ||
+        opts.find((o) => o.name.includes(str) || str.includes(o.name))
+      if (!hit) {
+        return { ok: false, code: 'INVALID_OPTION', message: `${item.label || item.key} 选项「${str}」不在合法枚举内。` }
+      }
+      return { ok: true, value: hit.code }
+    }
+    return { ok: true, value: str }
+  }
+  if (item.type === 'checkboxGroup') {
+    const arr = Array.isArray(rawValue) ? rawValue.map(String) : typeof rawValue === 'string' ? [rawValue] : null
+    if (!arr || arr.length === 0) {
+      return { ok: false, code: 'INVALID_TYPE', message: `${item.label || item.key} 需要选项数组。` }
+    }
+    if (opts) {
+      const mapped = arr.map((v) => opts.find((o) => o.code === v || o.name === v)?.code || '')
+      if (mapped.some((m) => !m)) {
+        return { ok: false, code: 'INVALID_OPTION', message: `${item.label || item.key} 包含无效选项代码。` }
+      }
+      return { ok: true, value: [...new Set(mapped)] }
+    }
+    return { ok: true, value: arr }
+  }
+  const str = typeof rawValue === 'string' ? rawValue.trim() : typeof rawValue === 'number' ? String(rawValue) : ''
+  if (!str) return { ok: false, code: 'INVALID_TYPE', message: `${item.label || item.key} 需要有效值。` }
+  return { ok: true, value: str }
+}
+
+function buildDerivationContextForIntake(
+  record: PersistedIntakeSession,
+  core: FormCoreLike,
+  session: IntentFillSession,
+  rawText?: string,
+): DerivationContext {
+  const facts = new Map<string, FieldClaim>()
+  const activeHypotheses = new Map<string, FieldClaim>()
+  const now = new Date().toISOString()
+
+  for (const item of collectSchemaItems(record.schema)) {
+    const f = core.fields[item.key]
+    if (f && !isEmptyFieldValue(f.value)) {
+      const disp = formatDisplayForIntake(item, f.value, record.locale)
+      facts.set(item.key, {
+        claimId: `clm_${item.key}`,
+        key: item.key,
+        label: item.label || item.key,
+        value: f.value,
+        displayValue: disp,
+        maskedDisplayValue: disp,
+        isPii: classifyFieldRisk(item) === 'CRITICAL',
+        tier: 'VERIFIED_FACT',
+        derivationKind: 'agent_patch',
+        sourceEvidenceIds: [],
+        sourceSummary: '会话事实',
+        reason: '当前会话已确认值',
+        confidenceBand: 'high',
+        status: 'confirmed',
+        updatedAt: now,
+      })
+    }
+  }
+  for (const prop of session.getPendingProposals()) {
+    if (!facts.has(prop.key)) {
+      activeHypotheses.set(prop.key, {
+        claimId: `hyp_${prop.key}`,
+        key: prop.key,
+        label: prop.label,
+        value: prop.value,
+        displayValue: prop.displayValue,
+        maskedDisplayValue: prop.displayValue,
+        isPii: prop.risk === 'CRITICAL',
+        tier: 'DERIVED_HYPOTHESIS',
+        derivationKind: 'entity_enrichment',
+        sourceEvidenceIds: [],
+        sourceSummary: prop.sourceSummary || '待确认建议',
+        reason: prop.explanation || prop.reason,
+        confidenceBand: 'medium',
+        status: 'active',
+        updatedAt: now,
+      })
+    }
+  }
+
+  return {
+    schema: record.schema,
+    activeSlice: buildActiveContextSlice(record.schema, core.fields, { locale: record.locale }),
+    facts,
+    activeHypotheses,
+    evidenceList: [],
+    rawText: rawText || (record.rawUtterances || []).join('\n'),
+    depth: 0,
+    locale: record.locale,
+  }
+}
+
+function buildCognitiveBridgeMeta(
+  record: PersistedIntakeSession,
+  core: FormCoreLike,
+  session: IntentFillSession,
+): CognitiveBridgeMeta {
+  const ctx = buildDerivationContextForIntake(record, core, session)
+  const enrichmentRequests = buildEnrichmentRequests(ctx)
+  const activeHandoffs = (record.handoffs || []).map((g) => ({ ...g }))
+  const nextEnrichmentHint =
+    enrichmentRequests.length > 0
+      ? record.locale === 'en-US'
+        ? `External retrieval suggested for "${enrichmentRequests[0].queryEntity}" (${enrichmentRequests.map((r) => r.capability).join(', ')}) -> target keys [${enrichmentRequests.flatMap((r) => r.targetKeys).join(', ')}]. Call your installed map/company MCP, then pass results back via form_intake_enrich.`
+        : `可按已脱敏实体「${enrichmentRequests[0].queryEntity}」调用高德/百度地图或企查查等检索 MCP（${enrichmentRequests.map((r) => r.capability).join(' / ')}），补全字段 [${enrichmentRequests.flatMap((r) => r.targetKeys).join(', ')}] 后通过 form_intake_enrich 回填。`
+      : null
+  return {
+    enrichmentRequests,
+    activeHandoffs,
+    enrichmentLogCount: (record.enrichmentLog || []).length,
+    nextEnrichmentHint,
+  }
+}
+
+function runDeterministicOfflineDerivationsOnCore(
+  record: PersistedIntakeSession,
+  core: FormCoreLike,
+  session: IntentFillSession,
+  rawText?: string,
+): { applied: AppliedFieldItem[]; proposed: FieldProposalItem[] } {
+  const provider = createDeterministicDerivationProvider()
+  const ctx = buildDerivationContextForIntake(record, core, session, rawText)
+  const proposals = provider.derive(ctx)
+  const itemsByKey = new Map(collectSchemaItems(record.schema).map((i) => [i.key, i]))
+  const applied: AppliedFieldItem[] = []
+  const proposed: FieldProposalItem[] = []
+  const items = Array.isArray(proposals) ? proposals : []
+
+  for (const prop of items) {
+    const item = itemsByKey.get(prop.key)
+    const field = core.fields[prop.key]
+    if (!item || !field || field.visible === false || !isEmptyFieldValue(field.value)) continue
+    if (classifyFieldPolicy(item) === 'forbidden') continue
+    if (session.getPendingProposals().some((p) => p.key === prop.key)) continue
+
+    const coerced = coerceValueForIntake(item, prop.value)
+    if (!coerced.ok) continue
+
+    if (prop.tier === 'VERIFIED_FACT') {
+      try {
+        core.setControlData(prop.key, coerced.value)
+        ;(session as any).touchedKeys.add(prop.key)
+        applied.push({
+          key: prop.key,
+          label: item.label || prop.key,
+          value: coerced.value,
+          displayValue: formatDisplayForIntake(item, coerced.value, record.locale),
+          previousValue: null,
+        })
+      } catch {
+        // fail-open
+      }
+    } else {
+      const proposal: FieldProposalItem = {
+        key: prop.key,
+        label: item.label || prop.key,
+        value: coerced.value,
+        displayValue: formatDisplayForIntake(item, coerced.value, record.locale),
+        previousValue: null,
+        risk: classifyFieldRisk(item),
+        reason: 'EXTERNAL_ENRICHMENT',
+        sourceSummary: prop.sourceSummary || '确定性离线推导',
+        explanation: prop.reason,
+      }
+      ;(session as any).pendingMap.set(prop.key, proposal)
+      proposed.push(proposal)
+    }
+  }
+  return { applied, proposed }
+}
+
 function loadPersistedRecord(sessionId: string, dataDir?: string): PersistedIntakeSession {
   const fp = sessionFilePath(sessionId, dataDir)
   if (!fs.existsSync(fp)) {
@@ -354,6 +641,7 @@ export async function intakeStart(input: IntakeStartInput) {
     activeContextSlice: slice,
     plan,
     readiness,
+    cognitive: buildCognitiveBridgeMeta(saved, core, session),
     nextQuestionForUser: buildAgentQuestion(plan, readiness, locale),
     handoffRecommended:
       readiness.missingRequired.length === 0 &&
@@ -433,11 +721,27 @@ export async function intakeSubmitTurn(input: IntakeTurnInput) {
           hintText: hasText ? String(input.text).trim() : undefined,
         })
       : await session.extractFromText(turnText)
-  const saved = snapshotRecordFromRuntime(record, core, session)
+
+  const nextUtterances = hasText
+    ? [...(record.rawUtterances || []), String(input.text).trim()].slice(-20)
+    : record.rawUtterances || []
+
+  // 自动执行 0 密钥离线确定性推导（身份证出生/性别/籍贯、银行卡 BIN 发卡行、统一社会信用代码注册地/性质）
+  const deterministic = runDeterministicOfflineDerivationsOnCore(
+    { ...record, rawUtterances: nextUtterances },
+    core,
+    session,
+    hasText ? String(input.text).trim() : undefined,
+  )
+
+  const saved = snapshotRecordFromRuntime(record, core, session, {
+    rawUtterances: nextUtterances,
+  })
   writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
 
-  const plan = turn.plan
-  const readiness = turn.readiness
+  const plan = deterministic.applied.length > 0 || deterministic.proposed.length > 0 ? session.getFillPlan() : turn.plan
+  const readiness =
+    deterministic.applied.length > 0 || deterministic.proposed.length > 0 ? session.inspectReadiness() : turn.readiness
   const handoffRecommended =
     readiness.missingRequired.length === 0 &&
     readiness.pendingConfirmations.length === 0 &&
@@ -450,12 +754,14 @@ export async function intakeSubmitTurn(input: IntakeTurnInput) {
     sessionStatus: saved.status,
     revision: saved.revision,
     route: hasDirectPatch ? 'agent-patch' : turn.route,
-    applied: turn.applied as AppliedFieldItem[],
-    pendingConfirm: turn.pendingConfirm as FieldProposalItem[],
+    applied: [...(turn.applied as AppliedFieldItem[]), ...deterministic.applied],
+    pendingConfirm: session.getPendingProposals(),
     mentions: turn.mentions as DictionaryFieldState[],
     rejected: turn.rejected as RejectedFieldItem[],
+    deterministicDerived: deterministic.applied,
     readiness,
     plan,
+    cognitive: buildCognitiveBridgeMeta(saved, core, session),
     activeContextSlice: session.getActiveSlice(),
     nextQuestionForUser: buildAgentQuestion(plan, readiness, record.locale),
     handoffRecommended,
@@ -495,6 +801,9 @@ export async function intakeConfirm(input: IntakeConfirmInput) {
       ? session.confirmPending(input.confirmKeys)
       : []
 
+  // 高危证件/银行卡确认落位后，立即触发 0 密钥离线确定性推导
+  const deterministic = runDeterministicOfflineDerivationsOnCore(record, core, session)
+
   const saved = snapshotRecordFromRuntime(record, core, session, { dictionaryBundle: nextDictBundle })
   writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
 
@@ -511,11 +820,12 @@ export async function intakeConfirm(input: IntakeConfirmInput) {
     sessionId: record.sessionId,
     sessionStatus: saved.status,
     revision: saved.revision,
-    confirmed,
+    confirmed: [...confirmed, ...deterministic.applied],
     resolvedDictionaries,
     pendingConfirm: session.getPendingProposals(),
     readiness,
     plan,
+    cognitive: buildCognitiveBridgeMeta(saved, core, session),
     nextQuestionForUser: buildAgentQuestion(plan, readiness, record.locale),
     handoffRecommended,
   }
@@ -526,7 +836,7 @@ export async function intakeConfirm(input: IntakeConfirmInput) {
  */
 export async function intakeStatus(input: { sessionId: string; maskPii?: boolean; dataDir?: string }) {
   const record = loadPersistedRecord(input.sessionId, input.dataDir)
-  const { session } = await hydrateRuntime(record, NOOP_ADAPTER)
+  const { core, session } = await hydrateRuntime(record, NOOP_ADAPTER)
   const plan = session.getFillPlan()
   const readiness = session.inspectReadiness()
   const mask = input.maskPii !== false
@@ -546,12 +856,450 @@ export async function intakeStatus(input: { sessionId: string; maskPii?: boolean
     collectedSummary,
     pendingConfirm: session.getPendingProposals(),
     dictionaries: session.dictionaries.allStates(),
+    enrichmentLog: record.enrichmentLog || [],
     readiness,
     plan,
+    cognitive: buildCognitiveBridgeMeta(record, core, session),
     activeContextSlice: buildActiveContextSlice(record.schema, session.core.fields, { locale: record.locale }),
     nextQuestionForUser: buildAgentQuestion(plan, readiness, record.locale),
     finalSubmission: record.finalSubmission || null,
   }
+}
+
+/**
+ * 5) form_intake_enrich — CIP 2.0 双向外部检索与知识补全通道：
+ * - 模式 A（宿主回填）：宿主 Agent 调用已装的高德/百度地图、企查查、天眼查或 Tavily MCP 后，将结果作为 patch 回填入会话；
+ * - 模式 B（autoLookup）：触发内置 0 密钥离线推导（身份证/银行卡 BIN/USCC）+ 本地实体库 +（可选）配置好的外部检索器；
+ * 严格遵守主权红线（agreement/signature 等禁止自动写入）与默认待确认防幻觉护栏。
+ */
+export async function intakeEnrich(input: IntakeEnrichInput) {
+  const record = loadPersistedRecord(input.sessionId, input.dataDir)
+  if (record.status === 'finalized') {
+    throw Object.assign(new Error('该 Intake 会话已完成最终提交，不可继续补全。'), { code: 'INVALID_STATE' })
+  }
+  const hasPatch = Boolean(input.patch && typeof input.patch === 'object' && Object.keys(input.patch).length > 0)
+  if (!hasPatch && !input.autoLookup) {
+    throw Object.assign(new Error('请提供 patch（宿主外部检索结果）或将 autoLookup 设为 true。'), {
+      code: 'INVALID_ARGUMENT',
+    })
+  }
+
+  const { core, session } = await hydrateRuntime(record, NOOP_ADAPTER)
+  const itemsByKey = new Map(collectSchemaItems(record.schema).map((i) => [i.key, i]))
+  const applied: AppliedFieldItem[] = []
+  const proposed: FieldProposalItem[] = []
+  const rejected: RejectedFieldItem[] = []
+  const nextLog: IntakeEnrichmentLogEntry[] = [...(record.enrichmentLog || [])]
+  const now = new Date().toISOString()
+
+  interface CandidateEnrichment {
+    key: string
+    value: unknown
+    sourceSummary: string
+    reason: string
+    forceConfirmImmediately?: boolean
+  }
+  const candidates: CandidateEnrichment[] = []
+
+  if (hasPatch && input.patch) {
+    const src = String(input.sourceSummary || '外部检索 MCP').trim()
+    const why = String(input.reason || `由「${src}」补全建议，请确认`).trim()
+    for (const [key, value] of Object.entries(input.patch)) {
+      candidates.push({ key, value, sourceSummary: src, reason: why })
+    }
+  }
+
+  if (input.autoLookup) {
+    const providers = [createDeterministicDerivationProvider(), createLocalEntityEnrichmentProvider()]
+    if (input.allowExternalLookup) {
+      providers.push(
+        createExternalEnrichmentProvider({
+          lookup: createConfiguredEnrichmentLookup({ allowPublicLookup: true }),
+          timeoutMs: 3000,
+        }),
+      )
+    }
+    const ctx = buildDerivationContextForIntake(record, core, session)
+    for (const provider of providers) {
+      try {
+        const res = await Promise.resolve(provider.derive(ctx))
+        for (const p of res || []) {
+          if (candidates.some((c) => c.key === p.key)) continue
+          candidates.push({
+            key: p.key,
+            value: p.value,
+            sourceSummary: p.sourceSummary || provider.id,
+            reason: p.reason,
+            forceConfirmImmediately: p.tier === 'VERIFIED_FACT',
+          })
+        }
+      } catch {
+        // external/optional lookup strictly fail-open
+      }
+    }
+  }
+
+  for (const cand of candidates) {
+    const item = itemsByKey.get(cand.key)
+    if (!item) {
+      rejected.push({ key: cand.key, value: cand.value, code: 'UNKNOWN_FIELD', message: `字段「${cand.key}」不在当前表单中。` })
+      continue
+    }
+    const policy = classifyFieldPolicy(item)
+    if (policy === 'forbidden') {
+      rejected.push({
+        key: cand.key,
+        value: cand.value,
+        code: 'FORBIDDEN_FIELD',
+        message: `「${item.label || cand.key}」属于本人主权红线字段，严禁外部检索自动补全。`,
+      })
+      continue
+    }
+    const field = core.fields[cand.key]
+    if (!field || field.visible === false) {
+      rejected.push({
+        key: cand.key,
+        value: cand.value,
+        code: 'FIELD_NOT_WRITABLE',
+        message: `字段「${item.label || cand.key}」当前不可见或不可写。`,
+      })
+      continue
+    }
+    const coerced = coerceValueForIntake(item, cand.value)
+    if (!coerced.ok) {
+      rejected.push({ key: cand.key, value: cand.value, code: coerced.code, message: coerced.message })
+      continue
+    }
+
+    const shouldApplyNow = Boolean(
+      (input.confirmImmediately || cand.forceConfirmImmediately) &&
+        policy === 'extractable' &&
+        classifyFieldRisk(item) !== 'CRITICAL',
+    )
+    const prevVal = field.value
+    const displayValue = formatDisplayForIntake(item, coerced.value, record.locale)
+
+    if (shouldApplyNow) {
+      try {
+        core.setControlData(cand.key, coerced.value)
+        ;(session as any).touchedKeys.add(cand.key)
+        ;(session as any).pendingMap.delete(cand.key)
+        applied.push({
+          key: cand.key,
+          label: item.label || cand.key,
+          value: coerced.value,
+          displayValue,
+          previousValue: isEmptyFieldValue(prevVal) ? null : prevVal,
+        })
+        nextLog.push({
+          key: cand.key,
+          value: coerced.value,
+          sourceSummary: cand.sourceSummary,
+          reason: cand.reason,
+          confirmed: true,
+          appliedAt: now,
+        })
+      } catch (err: any) {
+        rejected.push({
+          key: cand.key,
+          value: coerced.value,
+          code: 'VALIDATION_FAILED',
+          message: err?.message || `字段「${item.label || cand.key}」写入校验失败。`,
+        })
+      }
+    } else {
+      const proposal: FieldProposalItem = {
+        key: cand.key,
+        label: item.label || cand.key,
+        value: coerced.value,
+        displayValue,
+        previousValue: isEmptyFieldValue(prevVal) ? null : prevVal,
+        risk: classifyFieldRisk(item),
+        reason: 'EXTERNAL_ENRICHMENT',
+        sourceSummary: cand.sourceSummary,
+        explanation: cand.reason,
+      }
+      ;(session as any).pendingMap.set(cand.key, proposal)
+      proposed.push(proposal)
+      nextLog.push({
+        key: cand.key,
+        value: coerced.value,
+        sourceSummary: cand.sourceSummary,
+        reason: cand.reason,
+        confirmed: false,
+        appliedAt: now,
+      })
+    }
+  }
+
+  session.revision += 1
+  const saved = snapshotRecordFromRuntime(record, core, session, {
+    enrichmentLog: nextLog.slice(-100),
+  })
+  writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
+
+  const plan = session.getFillPlan()
+  const readiness = session.inspectReadiness()
+  const handoffRecommended =
+    readiness.missingRequired.length === 0 &&
+    readiness.pendingConfirmations.length === 0 &&
+    readiness.invalidFields.length === 0 &&
+    readiness.manualOnlyPending.length > 0
+
+  return {
+    status: 'enriched',
+    sessionId: record.sessionId,
+    sessionStatus: saved.status,
+    revision: saved.revision,
+    applied,
+    proposed,
+    pendingConfirm: session.getPendingProposals(),
+    rejected,
+    enrichmentLog: saved.enrichmentLog || [],
+    readiness,
+    plan,
+    cognitive: buildCognitiveBridgeMeta(saved, core, session),
+    nextQuestionForUser: buildAgentQuestion(plan, readiness, record.locale),
+    handoffRecommended,
+  }
+}
+
+/**
+ * 6) form_intake_handoff — CIP 2.0 最小权限多人协作移交（ScopedHandoffGrant）：
+ * - create：签发仅暴露指定非主权字段的协作授权码（自动剥离协议/签名）；
+ * - get：返回物理隐私隔离的协作者视图（绝不泄露主会话其他字段或 PII）；
+ * - submit：仅写入白名单内字段，越权篡改字段记入 rejectedKeys 并回流主会话；
+ * - revoke：撤销未完成的协作授权码。
+ */
+export async function intakeHandoff(input: IntakeHandoffInput) {
+  const record = loadPersistedRecord(input.sessionId, input.dataDir)
+  const { core, session } = await hydrateRuntime(record, NOOP_ADAPTER)
+  const itemsByKey = new Map(collectSchemaItems(record.schema).map((i) => [i.key, i]))
+  const handoffs: ScopedHandoffGrant[] = [...(record.handoffs || [])]
+
+  const buildScopedView = (grant: ScopedHandoffGrant): ScopedHandoffView => {
+    const fields: ScopedHandoffFieldView[] = []
+    for (const k of grant.allowedKeys) {
+      const item = itemsByKey.get(k)
+      if (!item) continue
+      const cur = core.fields[k]?.value
+      fields.push({
+        key: item.key,
+        label: item.label || item.key,
+        type: item.type,
+        required: Boolean(item.required),
+        placeholder: (item as any).placeholder,
+        options: extractStaticOptions(item) || null,
+        props: (item as any).props ? { ...(item as any).props } : undefined,
+        currentValue: isEmptyFieldValue(cur) ? undefined : cur,
+      })
+    }
+    return {
+      grant,
+      formTitle: record.schema.title || '',
+      fields,
+    }
+  }
+
+  if (input.action === 'create') {
+    if (record.status === 'finalized') {
+      throw Object.assign(new Error('该 Intake 会话已完成最终提交，无法签发协作移交。'), { code: 'INVALID_STATE' })
+    }
+    const requested = Array.isArray(input.allowedKeys) ? input.allowedKeys : []
+    const allowedKeys: string[] = []
+    const strippedForbiddenKeys: string[] = []
+    for (const rawKey of requested) {
+      const k = String(rawKey || '').trim()
+      if (!k || allowedKeys.includes(k)) continue
+      const item = itemsByKey.get(k)
+      if (!item) continue
+      if (classifyFieldPolicy(item) === 'forbidden') {
+        strippedForbiddenKeys.push(k)
+        continue
+      }
+      allowedKeys.push(k)
+    }
+    if (allowedKeys.length === 0) {
+      throw Object.assign(new Error('未提供可委派的非主权字段（协议与签名等主权红线字段不可转交）。'), {
+        code: 'INVALID_ARGUMENT',
+      })
+    }
+    const nowMs = Date.now()
+    const ttlMs = Math.max(5, Number(input.ttlMinutes || 1440)) * 60 * 1000
+    const grant: ScopedHandoffGrant = {
+      grantId: `hnd_${nowMs.toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
+      sessionId: record.sessionId,
+      allowedKeys,
+      assigneeHint: input.assigneeHint ? String(input.assigneeHint).trim() : undefined,
+      note: input.note ? String(input.note).trim() : undefined,
+      createdBy: 'initiator',
+      createdAt: new Date(nowMs).toISOString(),
+      expiresAt: new Date(nowMs + ttlMs).toISOString(),
+      status: 'open',
+    }
+    handoffs.push(grant)
+    const saved = snapshotRecordFromRuntime(record, core, session, { handoffs })
+    writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
+    return {
+      status: 'created',
+      sessionId: record.sessionId,
+      grant,
+      strippedForbiddenKeys,
+      view: buildScopedView(grant),
+      cognitive: buildCognitiveBridgeMeta(saved, core, session),
+    }
+  }
+
+  const grantId = String(input.grantId || '').trim()
+  const idx = handoffs.findIndex((g) => g.grantId === grantId)
+  if (idx === -1) {
+    throw Object.assign(new Error(`未找到协作授权码：${grantId}`), { code: 'NOT_FOUND' })
+  }
+  const grant = handoffs[idx]
+
+  if (input.action === 'get') {
+    return {
+      status: 'fetched',
+      sessionId: record.sessionId,
+      view: buildScopedView(grant),
+    }
+  }
+
+  if (input.action === 'revoke') {
+    const revoked: ScopedHandoffGrant = { ...grant, status: 'revoked' }
+    handoffs[idx] = revoked
+    const saved = snapshotRecordFromRuntime(record, core, session, { handoffs })
+    writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
+    return {
+      status: 'revoked',
+      sessionId: record.sessionId,
+      grant: revoked,
+      cognitive: buildCognitiveBridgeMeta(saved, core, session),
+    }
+  }
+
+  if (input.action === 'submit') {
+    if (record.status === 'finalized') {
+      throw Object.assign(new Error('该 Intake 会话已完成最终提交，不可再接收协作补填。'), { code: 'INVALID_STATE' })
+    }
+    if (grant.status !== 'open') {
+      return {
+        status: 'rejected',
+        ok: false,
+        sessionId: record.sessionId,
+        reason: grant.status === 'completed' ? '该协作链接已完成补填，不可重复提交。' : '该协作链接已被撤销。',
+        grant,
+        appliedKeys: [],
+        rejectedKeys: Object.keys(input.values || {}),
+      }
+    }
+    if (Date.parse(grant.expiresAt) < Date.now()) {
+      return {
+        status: 'rejected',
+        ok: false,
+        sessionId: record.sessionId,
+        reason: '该协作链接已过期。',
+        grant,
+        appliedKeys: [],
+        rejectedKeys: Object.keys(input.values || {}),
+      }
+    }
+    const allowedSet = new Set(grant.allowedKeys)
+    const values = input.values && typeof input.values === 'object' ? input.values : {}
+    const appliedKeys: string[] = []
+    const rejectedKeys: string[] = []
+    const actor = String(input.actorLabel || grant.assigneeHint || '协作者').trim()
+
+    // 两趟落位（兼容条件联动字段），严格拒绝白名单外任何越权字段
+    const validEntries: Array<[string, unknown]> = []
+    for (const [k, rawVal] of Object.entries(values)) {
+      if (!allowedSet.has(k)) {
+        rejectedKeys.push(k)
+        continue
+      }
+      const item = itemsByKey.get(k)
+      if (!item || classifyFieldPolicy(item) === 'forbidden') {
+        rejectedKeys.push(k)
+        continue
+      }
+      const coerced = coerceValueForIntake(item, rawVal)
+      if (!coerced.ok) {
+        rejectedKeys.push(k)
+        continue
+      }
+      validEntries.push([k, coerced.value])
+    }
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (const [k, val] of validEntries) {
+        if (appliedKeys.includes(k)) continue
+        const f = core.fields[k]
+        if (f && (pass === 0 || f.visible !== false)) {
+          try {
+            core.setControlData(k, val)
+            ;(session as any).touchedKeys.add(k)
+            ;(session as any).pendingMap.delete(k)
+            appliedKeys.push(k)
+          } catch {
+            if (pass === 1) rejectedKeys.push(k)
+          }
+        }
+      }
+    }
+
+    const now = new Date().toISOString()
+    const completedGrant: ScopedHandoffGrant = {
+      ...grant,
+      status: 'completed',
+      completedBy: actor,
+      completedAt: now,
+      submittedKeys: appliedKeys,
+    }
+    handoffs[idx] = completedGrant
+    session.revision += 1
+    const nextLog: IntakeEnrichmentLogEntry[] = [
+      ...(record.enrichmentLog || []),
+      ...appliedKeys.map((k) => ({
+        key: k,
+        value: core.fields[k]?.value,
+        sourceSummary: `协作补填（${actor}）`,
+        reason: `由受限协作授权 ${grant.grantId} 回流`,
+        confirmed: true,
+        appliedAt: now,
+      })),
+    ].slice(-100)
+
+    const saved = snapshotRecordFromRuntime(record, core, session, { handoffs, enrichmentLog: nextLog })
+    writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
+
+    const plan = session.getFillPlan()
+    const readiness = session.inspectReadiness()
+    const handoffRecommended =
+      readiness.missingRequired.length === 0 &&
+      readiness.pendingConfirmations.length === 0 &&
+      readiness.invalidFields.length === 0 &&
+      readiness.manualOnlyPending.length > 0
+
+    return {
+      status: 'submitted',
+      ok: true,
+      sessionId: record.sessionId,
+      sessionStatus: saved.status,
+      revision: saved.revision,
+      grant: completedGrant,
+      appliedKeys,
+      rejectedKeys,
+      readiness,
+      plan,
+      cognitive: buildCognitiveBridgeMeta(saved, core, session),
+      nextQuestionForUser: buildAgentQuestion(plan, readiness, record.locale),
+      handoffRecommended,
+    }
+  }
+
+  throw Object.assign(new Error(`不支持的 handoff action：${String((input as any).action)}`), {
+    code: 'INVALID_ARGUMENT',
+  })
 }
 
 /**

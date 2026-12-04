@@ -44,6 +44,7 @@
       <div class="brand">
         <span>◇ AgentPrismForm</span>
         <span id="brand-badge" class="badge">Pure Prism Canvas · Zero Web Chat · Zero Studio</span>
+        <a id="link-intake-sandbox" class="cta-btn primary" href="./intake.html" style="padding:4px 10px;font-size:11.5px;">✨ AI Intake &amp; 6-Skin Sandbox</a>
       </div>
       <div class="top-actions">
         <div class="vp-seg" title="Switch Language / 切换语言">
@@ -201,6 +202,11 @@
         document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
         document.title = d.pageTitle;
         document.getElementById('brand-badge').textContent = d.badge;
+        var intakeLink = document.getElementById('link-intake-sandbox');
+        if (intakeLink) {
+          intakeLink.href = './intake.html?lang=' + currentLang;
+          intakeLink.textContent = currentLang === 'en' ? '✨ AI Intake & 6-Skin Sandbox' : '✨ 交互式智能填表 & 6 皮肤沙盒';
+        }
         document.getElementById('mode-seg').title = d.modeTitle;
         document.getElementById('mode-draft').textContent = d.modeDraft;
         document.getElementById('mode-final').textContent = d.modeFinal;

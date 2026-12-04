@@ -270,7 +270,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
                 const req = Boolean(f?.required ?? item.required);
                 const val = f?.value;
                 const isUntouchedDefault = !touched.has(item.key) &&
-                    triggerTargets.has(item.key) &&
+                    (triggerTargets.has(item.key) || triggeredBy.has(item.key)) &&
                     item.defaultValue !== undefined &&
                     JSON.stringify(val) === JSON.stringify(item.defaultValue);
                 if (isUntouchedDefault)
@@ -279,8 +279,8 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
             });
             const pendingForBeat = pendingList.filter((p) => chunk.some((i) => i.key === p.key));
             const beatDone = missingItems.length === 0 && pendingForBeat.length === 0;
-            // 仅对“当前待处理字段 + 门控选项字段”生成快捷芯片，保持焦点清爽
-            const chipCandidates = chunk.filter((item) => missingItems.some((m) => m.key === item.key) || triggerTargets.has(item.key));
+            // 仅对“当前尚未完成/待处理的字段”生成快捷芯片，已选定字段立刻退场，绝不卡在旧选项上
+            const chipCandidates = chunk.filter((item) => missingItems.some((m) => m.key === item.key));
             beats.push({
                 id: `beat_${grp.key || gi}_${chunkIdx}`,
                 title,
@@ -290,7 +290,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
                 missingKeys: missingItems.map((i) => i.key),
                 guidance: buildBeatGuidance(title, isBranchOnly ? 'branch' : 'collect', missingItems, pendingForBeat, locale),
                 spokenExample: synthesizeSpokenExample(missingItems.length ? missingItems : chunk, locale),
-                quickChips: buildQuickChipsForItems(chipCandidates.length ? chipCandidates : chunk, runtimeFields, locale),
+                quickChips: buildQuickChipsForItems(chipCandidates, runtimeFields, locale),
                 isBranchGate: chunk.some((i) => triggerTargets.has(i.key)),
             });
         }

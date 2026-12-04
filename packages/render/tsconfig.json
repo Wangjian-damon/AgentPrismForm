@@ -4,7 +4,8 @@
     "module": "commonjs",
     "lib": [
       "ES2020",
-      "DOM"
+      "DOM",
+      "DOM.Iterable"
     ],
     "outDir": "./dist",
     "rootDir": "./src",

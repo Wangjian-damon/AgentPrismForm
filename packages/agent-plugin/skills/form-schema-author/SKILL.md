@@ -13,7 +13,7 @@ metadata:
 
 ## 本地接点
 
-优先调用已接入的 MCP 工具（`form_schema_init` / `form_schema_patch` / `form_schema_selftest` / `form_scaffold_host` / `form_intake_start` 等共 25 个工具），或通过当前技能目录内的 `node <技能绝对路径>/scripts/form-agent.cjs <命令>` 执行，零外部运行依赖。
+优先调用已接入的 MCP 工具（`form_schema_init` / `form_schema_patch` / `form_schema_selftest` / `form_scaffold_host` / `form_intake_start` / `form_intake_enrich` / `form_intake_handoff` 等共 27 个工具），或通过当前技能目录内的 `node <技能绝对路径>/scripts/form-agent.cjs <命令>` 执行，零外部运行依赖。
 
 ## V2 通用 FormSchema 直出与多端实时预览链路（推荐主路径）
 
@@ -86,14 +86,16 @@ metadata:
      - 检测到微信小程序工程 → 自动生成原生 `index.wxml/js/json` + `@agentprismform/render-miniapp` 单包接入；
      - 无前端框架仓库（运营/产品/后端/空目录）→ 自动降级为 `standalone`，直接产出零依赖可部署的 `index.html`（如用户提供了接收接口或 Webhook，传入 `submitUrl` 即可直接 POST JSON 上线收数据）。
 
-## 实时对话/多模态收数闭环（5 个 `form_intake_*` MCP 工具）
+## 实时对话/多模态收数闭环（7 个 `form_intake_*` MCP 工具）
 
 当 Agent 需要在实时对话中替用户收齐符合 `FormSchema` 的强约束数据时，使用确定性 Intake 会话（与 C 端可视化签收卡片共享同一会话存储）：
 1. `form_intake_start`：载入 `FormSchema`，返回当前可见字段切片、分岔规划与首句自然追问；
-2. `form_intake_turn`：支持三种零摩擦输入——① Agent 理解对话后直接传 `patch`/`mentions`（0ms 经 `FormCore` 校验与 BFS 联动）；② 传 `text` 走 1ms 快通道或本地 SLM 抽槽；③ 传名片/截图 `imagePath`/`imageBase64` 走本地多模态视觉抽槽；自动拦截 `agreement`/`signature` 等主权红线字段；
-3. `form_intake_confirm`：经用户确认后落位高危 PII/覆写项或加载版本化字典；
-4. `form_intake_status`：只读查看脱敏汇总、剩余缺口与 `handoffRecommended`；
-5. `form_intake_finalize`：执行 `FormCore` 终局门禁校验（fail-closed），通过后封箱产出标准 `SubmissionEnvelope`。
+2. `form_intake_turn`：支持三种零摩擦输入——① Agent 理解对话后直接传 `patch`/`mentions`（0ms 经 `FormCore` 校验、BFS 联动与 0 密钥离线推导）；② 传 `text` 走 1ms 快通道或本地 SLM 抽槽；③ 传名片/截图 `imagePath`/`imageBase64` 走本地多模态视觉抽槽；自动拦截 `agreement`/`signature` 等主权红线字段，并附带经 PII 脱敏的 `cognitive.enrichmentRequests`；
+3. `form_intake_enrich`：双向外部知识补全通道——宿主 Agent 可将高德/百度地图、企查查、Tavily 等外部 MCP 查得结果回填为待确认建议，或设 `autoLookup: true` 触发离线推导与实体补全；
+4. `form_intake_handoff`：最小权限多人协作移交（`create | get | submit | revoke`），物理剥离协议/签名与主会话隐私，仅暴露指定字段白名单给协作者补填；
+5. `form_intake_confirm`：经用户确认后落位高危 PII/覆写/外部补全建议项或加载版本化字典；
+6. `form_intake_status`：只读查看脱敏汇总、剩余缺口、检索建议与 `handoffRecommended`；
+7. `form_intake_finalize`：执行 `FormCore` 终局门禁校验（fail-closed），通过后封箱产出标准 `SubmissionEnvelope`。
 
 ## 精确 JSON 契约速查（避免首次调用踩坑）
 

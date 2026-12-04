@@ -1,0 +1,494 @@
+<view class="cip-root">
+  <!-- 顶部轻导航（场景切换抽屉 + 模式逃生门） -->
+  <view class="cip-nav">
+    <view class="cip-scene-btn" bindtap="onOpenSheet" data-sheet="scene">
+      <view class="cip-brand-dot">智</view>
+      <text class="cip-scene-name">{{scene.title || '认知信息工作台'}}</text>
+      <text class="cip-caret">▾</text>
+    </view>
+    <view wx:if="{{!finalized && directive.mode === 'evidence_canvas'}}" class="cip-nav-link" bindtap="onToggleAll" data-force="true">逐项手填</view>
+    <view wx:elif="{{!finalized && forceAllFieldsView && scene.category === 'evidence'}}" class="cip-nav-link" bindtap="onToggleAll" data-force="false">← 聚焦</view>
+    <view wx:elif="{{!finalized && (directive.mode === 'review_and_exceptions' || directive.mode === 'sovereign_signoff')}}" class="cip-nav-link" bindtap="onToggleAll" data-force="true">明细</view>
+  </view>
+
+  <!-- 主滚动区 -->
+  <scroll-view class="cip-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <!-- 已提交签发凭证 -->
+    <block wx:if="{{finalized}}">
+      <view class="cip-card cip-receipt-card">
+        <view class="cip-receipt-hero">
+          <view class="cip-receipt-check">✓</view>
+          <view class="cip-h1">{{scene.issuedTitle || '资料已提交归档'}}</view>
+          <view class="cip-sub">全部必填项与本人签字已核验封箱</view>
+        </view>
+        <view class="cip-list">
+          <view wx:for="{{dossierFields}}" wx:key="key" class="cip-list-row">
+            <text class="cip-list-k">{{item.label}}</text>
+            <view class="cip-list-r">
+              <text class="cip-list-v">{{showFullPii ? item.displayValue : item.maskedValue}}</text>
+              <text wx:if="{{item.sourceTag}}" class="cip-micro-src">{{item.sourceTag}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="cip-ghost-btn cip-full-btn" bindtap="onToggleLedger">
+        {{ledgerExpanded ? '收起信息来源记录 ▴' : '查看完整信息来源记录 (' + finalizedLedgerCount + '项) ▾'}}
+      </view>
+      <view wx:if="{{ledgerExpanded}}" class="cip-card">
+        <view wx:for="{{finalizedLedger}}" wx:key="key" class="cip-ledger-row">
+          <view class="cip-ledger-top">
+            <text class="cip-list-k">{{item.label}}</text>
+            <text class="cip-list-v">{{item.displayVal}}</text>
+          </view>
+          <view class="cip-ledger-sub">{{item.sourceSummary}} · {{item.reason}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- Mode 2：有方向感的移动证据投递台（首屏零空白输入框、不弹软键盘） -->
+    <block wx:elif="{{directive.mode === 'evidence_canvas'}}">
+      <view class="cip-hero-head">
+        <view class="cip-h1">{{scene.title}}</view>
+        <view class="cip-sub">不用逐格敲键盘。拍张材料或按住说几句，其余自动整理推演。</view>
+      </view>
+
+      <scroll-view wx:if="{{directive.topicHints.length > 0}}" class="cip-topic-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="cip-topic-track">
+          <view wx:for="{{directive.topicHints}}" wx:key="*this" class="cip-topic-chip">{{item}}</view>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{directive.recallCount > 0}}" class="cip-recall-banner">
+        <text class="cip-recall-text">✨ 档案可一键免填 {{directive.recallCount}} 项</text>
+        <view class="cip-recall-btn" bindtap="onApplyRecall">一键带入</view>
+      </view>
+
+      <view class="cip-camera-hero" bindtap="onChooseImages">
+        <view class="cip-camera-icon">📷</view>
+        <view class="cip-camera-title">拍 {{suggestedArtifactsText}} / 批量选相册</view>
+        <view class="cip-camera-sub">支持连选多张图片，自动识别、归档附件并交叉核验</view>
+      </view>
+
+      <view class="cip-quick-row">
+        <view class="cip-quick-card" bindtap="onOpenSheet" data-sheet="paste">✎ 贴文字 / 打字</view>
+        <view wx:if="{{scene.samplePasteText}}" class="cip-quick-card is-dashed" bindtap="onUseSample">✦ 试一试口述</view>
+        <view wx:else class="cip-quick-card is-dashed" bindtap="onToggleAll" data-force="true">直接逐项填写</view>
+      </view>
+
+      <view wx:if="{{busyLabel}}" class="cip-busy-bar">{{busyLabel}}</view>
+    </block>
+
+    <!-- Mode 3：极简单栏移动认知工作台 -->
+    <block wx:elif="{{directive.mode === 'review_and_exceptions'}}">
+      <view class="cip-progress-wrap">
+        <view class="cip-progress-top">
+          <text class="cip-progress-label">{{remainingHint}}</text>
+          <text class="cip-progress-pct">{{directive.progress.percent}}%</text>
+        </view>
+        <view class="cip-progress-track">
+          <view class="cip-progress-fill" style="width: {{progressWidth}}%;"></view>
+        </view>
+      </view>
+
+      <!-- Zone 0：1 行绿色折叠事实胶囊（点击呼出半屏溯源抽屉） -->
+      <view wx:if="{{directive.verifiedClaims.length > 0}}" class="cip-verified-pill" bindtap="onOpenSheet" data-sheet="facts">
+        <text class="cip-verified-title">✓ 已核验 {{directive.verifiedClaims.length}} 项</text>
+        <text class="cip-verified-preview">{{verifiedPreviewText}}</text>
+        <text class="cip-verified-more">查看 ▸</text>
+      </view>
+
+      <!-- Zone 1：温润琥珀跨证据冲突二选一 -->
+      <view wx:if="{{directive.conflicts.length > 0}}" class="cip-conflict-card">
+        <view class="cip-conflict-head">⚠ 发现 {{directive.conflicts.length}} 处材料不一致，请你裁决</view>
+        <view wx:for="{{directive.conflicts}}" wx:key="key" class="cip-conflict-item">
+          <view class="cip-conflict-reason">{{item.label}}：{{item.reason}}</view>
+          <view class="cip-conflict-choices">
+            <view
+              wx:for="{{item.alternatives}}"
+              wx:for-item="alt"
+              wx:for-index="aIdx"
+              wx:key="aIdx"
+              class="cip-choice-btn"
+              bindtap="onResolveConflict"
+              data-key="{{item.key}}"
+              data-idx="{{aIdx}}"
+            >
+              <view class="cip-choice-val">{{alt.displayValue}}</view>
+              <view class="cip-choice-src">来自 {{alt.sourceHint}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Zone 2：柔和靛紫智能推演卡 + 低置信虚线弱建议 -->
+      <view wx:if="{{directive.pendingHypotheses.length > 0 || directive.weakSuggestions.length > 0 || isEnriching}}" class="cip-hypo-card">
+        <view class="cip-hypo-head">
+          <view>
+            <view class="cip-hypo-title">✦ 帮你推演了 {{directive.pendingHypotheses.length}} 项</view>
+            <view class="cip-hypo-sub">{{directive.pendingHypotheses.length > 0 ? '点「改」可呼出底部面板微调' : '以下为弱关联建议，按需点选'}}</view>
+          </view>
+          <view wx:if="{{directive.pendingHypotheses.length > 0}}" class="cip-confirm-all" bindtap="onConfirmAllHyps">都对 ✓</view>
+        </view>
+
+        <view wx:if="{{directive.pendingHypotheses.length > 0}}" class="cip-hypo-list">
+          <view wx:for="{{directive.pendingHypotheses}}" wx:key="key" class="cip-hypo-row">
+            <view class="cip-hypo-top">
+              <view class="cip-hypo-kv">
+                <text class="cip-hypo-k">{{item.label}}</text>
+                <text class="cip-hypo-v">{{item.displayValue}}</text>
+              </view>
+              <view class="cip-hypo-ops">
+                <view class="cip-mini-btn" bindtap="onOpenSheet" data-sheet="edit" data-key="{{item.key}}">改</view>
+                <view class="cip-mini-btn" bindtap="onRejectHyp" data-key="{{item.key}}">×</view>
+              </view>
+            </view>
+            <view class="cip-hypo-reason">· {{item.reason}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{isEnriching}}" class="cip-shimmer-row">正在补充办公所在地与单位性质…</view>
+
+        <view wx:if="{{directive.weakSuggestions.length > 0}}" class="cip-weak-wrap">
+          <view class="cip-weak-label">可选弱建议（默认不采用，点一下填入）：</view>
+          <view class="cip-weak-list">
+            <view
+              wx:for="{{directive.weakSuggestions}}"
+              wx:key="key"
+              class="cip-weak-pill"
+              bindtap="onAdoptWeak"
+              data-key="{{item.key}}"
+            >+ {{item.label}}：{{item.displayValue}}</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Zone 3：纯白剩余例外卡 -->
+      <view wx:if="{{exceptionFields.length > 0}}" class="cip-card cip-pad">
+        <view class="cip-sec-title">还差这 {{exceptionFields.length}} 项需要你决定</view>
+        <view wx:for="{{exceptionFields}}" wx:key="key" class="cip-field-block">
+          <view class="cip-field-label-row">
+            <text class="cip-field-label">{{item.label}}<text wx:if="{{item.required}}" class="cip-req">*</text></text>
+            <text wx:if="{{item.errMsg}}" class="cip-field-err">{{item.errMsg}}</text>
+          </view>
+          <view wx:if="{{item.options && item.options.length > 0}}" class="cip-pill-group">
+            <view
+              wx:for="{{item.options}}"
+              wx:for-item="opt"
+              wx:key="code"
+              class="cip-opt-pill {{item.strValue === opt.code ? 'is-active' : ''}}"
+              bindtap="onSelectOption"
+              data-key="{{item.key}}"
+              data-val="{{opt.code}}"
+            >{{opt.name}}</view>
+          </view>
+          <view wx:else class="cip-input-row">
+            <input
+              class="cip-input {{item.errMsg ? 'is-err' : ''}}"
+              value="{{item.strValue}}"
+              placeholder="{{item.placeholder || '请输入' + item.label}}"
+              data-key="{{item.key}}"
+              bindinput="onFieldInput"
+              bindconfirm="onFieldCommit"
+              bindblur="onFieldCommit"
+            />
+            <view class="cip-ghost-btn" bindtap="onFieldCommitTap" data-key="{{item.key}}">确定</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{busyLabel}}" class="cip-busy-bar">{{busyLabel}}</view>
+    </block>
+
+    <!-- Mode 4：单栏高扫读率确认凭证 + 原生 2D Canvas 手写签字 -->
+    <block wx:elif="{{directive.mode === 'sovereign_signoff'}}">
+      <view class="cip-progress-wrap">
+        <view class="cip-progress-top">
+          <text class="cip-progress-label is-green">全部信息已核验就绪，请核对后签字</text>
+          <text class="cip-link-sm" bindtap="onTogglePii">{{showFullPii ? '隐藏号码' : '完整号码'}}</text>
+        </view>
+        <view class="cip-progress-track">
+          <view class="cip-progress-fill is-green" style="width: 100%;"></view>
+        </view>
+      </view>
+
+      <view class="cip-card">
+        <view class="cip-dossier-head">
+          <text>确认凭证</text>
+          <text>轻点任意项修改</text>
+        </view>
+        <view class="cip-list">
+          <view
+            wx:for="{{dossierFields}}"
+            wx:key="key"
+            class="cip-list-row"
+            bindtap="onOpenSheet"
+            data-sheet="edit"
+            data-key="{{item.key}}"
+          >
+            <text class="cip-list-k">{{item.label}}</text>
+            <view class="cip-list-r">
+              <text class="cip-list-v">{{showFullPii ? item.displayValue : item.maskedValue}}</text>
+              <text wx:if="{{item.sourceTag}}" class="cip-micro-src">{{item.sourceTag}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:for="{{agreeFields}}"
+        wx:key="key"
+        class="cip-agree-row"
+        bindtap="onToggleAgree"
+        data-key="{{item.key}}"
+      >
+        <view class="cip-checkbox {{item.checked ? 'is-checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+        <text class="cip-agree-text">{{item.agreeText}}</text>
+      </view>
+
+      <view wx:for="{{sigFields}}" wx:key="key" class="cip-sig-box">
+        <view class="cip-sig-head">
+          <text>{{item.label}} *（手指轻签）</text>
+          <view class="cip-sig-ops">
+            <text class="cip-link-sm" bindtap="onClearSig" data-key="{{item.key}}">重写</text>
+          </view>
+        </view>
+        <canvas
+          type="2d"
+          id="cipSigCanvas"
+          class="cip-sig-canvas"
+          disable-scroll="{{true}}"
+          data-key="{{item.key}}"
+          bindtouchstart="onSigStart"
+          bindtouchmove="onSigMove"
+          bindtouchend="onSigEnd"
+        ></canvas>
+      </view>
+    </block>
+
+    <!-- Mode 1：轻短表直达（零阻力） -->
+    <block wx:else>
+      <scroll-view class="cip-topic-scroll" scroll-x show-scrollbar="{{false}}">
+        <view class="cip-topic-track">
+          <view wx:if="{{directive.recallCount > 0}}" class="cip-recall-btn" bindtap="onApplyRecall">⚡ 沿用档案 ({{directive.recallCount}})</view>
+          <view class="cip-ghost-btn" bindtap="onToggleVoiceTap">{{recording ? '⏹ 停止' : '🎙 说一句'}}</view>
+          <view class="cip-ghost-btn" bindtap="onOpenSheet" data-sheet="paste">✎ 贴文字</view>
+          <view class="cip-ghost-btn" bindtap="onChooseImages">📷 拍图</view>
+        </view>
+      </scroll-view>
+
+      <view wx:if="{{busyLabel}}" class="cip-busy-bar">{{busyLabel}}</view>
+
+      <!-- 若触发了关联推演（如“给公司开票”-> 发票抬头），原地轻展示 -->
+      <view wx:if="{{directive.pendingHypotheses.length > 0}}" class="cip-hypo-card">
+        <view class="cip-hypo-head">
+          <view>
+            <view class="cip-hypo-title">✦ 顺手帮你推演了 {{directive.pendingHypotheses.length}} 项</view>
+            <view class="cip-hypo-sub">可直接点击底部按钮一并确认提交</view>
+          </view>
+          <view class="cip-confirm-all" bindtap="onConfirmAllHyps">都对 ✓</view>
+        </view>
+        <view class="cip-hypo-list">
+          <view wx:for="{{directive.pendingHypotheses}}" wx:key="key" class="cip-hypo-row">
+            <view class="cip-hypo-top">
+              <view class="cip-hypo-kv">
+                <text class="cip-hypo-k">{{item.label}}</text>
+                <text class="cip-hypo-v">{{item.displayValue}}</text>
+              </view>
+              <view class="cip-hypo-ops">
+                <view class="cip-mini-btn" bindtap="onOpenSheet" data-sheet="edit" data-key="{{item.key}}">改</view>
+                <view class="cip-mini-btn" bindtap="onRejectHyp" data-key="{{item.key}}">×</view>
+              </view>
+            </view>
+            <view class="cip-hypo-reason">· {{item.reason}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:for="{{directGroups}}" wx:key="key" class="cip-card cip-pad">
+        <view wx:if="{{item.title}}" class="cip-group-title">{{item.title}}</view>
+        <view wx:for="{{item.fields}}" wx:for-item="f" wx:key="key" class="cip-field-block">
+          <view class="cip-field-label-row">
+            <text class="cip-field-label">{{f.label}}<text wx:if="{{f.required}}" class="cip-req">*</text></text>
+            <text wx:if="{{f.sourceTag}}" class="cip-micro-src">{{f.sourceTag}}</text>
+          </view>
+          <view wx:if="{{f.type === 'switch'}}" class="cip-pill-group">
+            <view class="cip-opt-pill {{f.boolOn ? 'is-active' : ''}}" bindtap="onSelectBool" data-key="{{f.key}}" data-val="true">{{f.activeText}}</view>
+            <view class="cip-opt-pill {{f.boolOff ? 'is-active' : ''}}" bindtap="onSelectBool" data-key="{{f.key}}" data-val="false">{{f.inactiveText}}</view>
+          </view>
+          <view wx:elif="{{f.type === 'stepper'}}" class="cip-stepper">
+            <view class="cip-step-btn" bindtap="onStepDelta" data-key="{{f.key}}" data-delta="-1">−</view>
+            <text class="cip-step-val">{{f.displayValue || f.minVal}}</text>
+            <view class="cip-step-btn" bindtap="onStepDelta" data-key="{{f.key}}" data-delta="1">+</view>
+          </view>
+          <view wx:elif="{{f.options && f.options.length > 0}}" class="cip-pill-group">
+            <view
+              wx:for="{{f.options}}"
+              wx:for-item="opt"
+              wx:key="code"
+              class="cip-opt-pill {{f.strValue === opt.code ? 'is-active' : ''}}"
+              bindtap="onSelectOption"
+              data-key="{{f.key}}"
+              data-val="{{opt.code}}"
+            >{{opt.name}}</view>
+          </view>
+          <view wx:else class="cip-input-row">
+            <input
+              class="cip-input {{f.errMsg ? 'is-err' : ''}}"
+              value="{{f.strValue}}"
+              placeholder="{{f.placeholder || '请输入' + f.label}}"
+              data-key="{{f.key}}"
+              bindinput="onFieldInput"
+              bindconfirm="onFieldCommit"
+              bindblur="onFieldCommit"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:for="{{agreeFields}}"
+        wx:key="key"
+        class="cip-agree-row"
+        bindtap="onToggleAgree"
+        data-key="{{item.key}}"
+      >
+        <view class="cip-checkbox {{item.checked ? 'is-checked' : ''}}">{{item.checked ? '✓' : ''}}</view>
+        <text class="cip-agree-text">{{item.agreeText}}</text>
+      </view>
+    </block>
+  </scroll-view>
+
+  <!-- 底部固定拇指操作坞（Sticky Bottom Thumb Dock） -->
+  <view class="cip-dock">
+    <block wx:if="{{finalized}}">
+      <view class="cip-dock-cta" bindtap="onRestart">再填一份</view>
+    </block>
+    <block wx:elif="{{directive.mode === 'evidence_canvas'}}">
+      <view class="cip-fab" bindtap="onChooseImages">📷</view>
+      <view
+        class="cip-hold-voice {{recording ? 'is-recording' : ''}}"
+        bindtouchstart="onVoiceTouchStart"
+        bindtouchmove="onVoiceTouchMove"
+        bindtouchend="onVoiceTouchEnd"
+        bindtouchcancel="onVoiceTouchCancel"
+      >{{recording ? (voiceSlideCancel ? '松开手指 · 取消录音' : '松开整理 · 上滑取消') : '🎙 按住说话'}}</view>
+    </block>
+    <block wx:elif="{{directive.mode === 'review_and_exceptions'}}">
+      <view class="cip-fab {{recording ? 'is-recording' : ''}}" bindtap="onToggleVoiceTap">{{recording ? '⏹' : '🎙'}}</view>
+      <view class="cip-fab" bindtap="onChooseImages">📷</view>
+      <view class="cip-fab" bindtap="onOpenSheet" data-sheet="paste">✎</view>
+      <view wx:if="{{canOneClickAdvance}}" class="cip-dock-cta" bindtap="onConfirmAllHyps">确认 {{directive.pendingHypotheses.length}} 项推演并签字 →</view>
+      <view wx:elif="{{directive.conflicts.length > 0}}" class="cip-dock-cta is-amber">先裁决上方 {{directive.conflicts.length}} 处冲突</view>
+      <view wx:else class="cip-dock-cta is-muted">完成上方 {{exceptionFields.length}} 项即可签字</view>
+    </block>
+    <block wx:elif="{{directive.mode === 'sovereign_signoff'}}">
+      <view class="cip-dock-cta" bindtap="onFinalize">{{scene.submitCta || '确认无误并提交'}}</view>
+    </block>
+    <block wx:else>
+      <view class="cip-dock-cta" bindtap="onFinalizeMicro">{{microSubmitLabel}}</view>
+    </block>
+  </view>
+
+  <!-- 微信式悬浮录音指示层 -->
+  <view wx:if="{{recording}}" class="cip-voice-hud {{voiceSlideCancel ? 'is-cancel' : ''}}">
+    <view class="cip-voice-hud-title">{{voiceSlideCancel ? '松手取消录音' : '正在聆听…'}}</view>
+    <view class="cip-voice-hud-sub">{{voiceSlideCancel ? '已上滑至取消区' : '松开结束并整理 · 上滑取消'}}</view>
+  </view>
+
+  <!-- 原生底部半屏抽屉（Bottom Sheet） -->
+  <view wx:if="{{activeSheet}}" class="cip-sheet-mask" bindtap="onCloseSheet">
+    <view class="cip-sheet" catchtap="onStopBubble">
+      <view class="cip-sheet-handle"></view>
+      <view class="cip-sheet-head">
+        <text class="cip-sheet-title">{{sheetTitle}}</text>
+        <text class="cip-link-sm" bindtap="onCloseSheet">完成</text>
+      </view>
+      <scroll-view class="cip-sheet-body" scroll-y>
+        <!-- 场景切换抽屉 -->
+        <block wx:if="{{activeSheet === 'scene'}}">
+          <view
+            wx:for="{{scenes}}"
+            wx:key="id"
+            class="cip-scene-opt {{item.id === scene.id ? 'is-active' : ''}}"
+            bindtap="onPickScene"
+            data-id="{{item.id}}"
+          >
+            <view>
+              <view class="cip-scene-opt-title">{{item.menuLabel}}</view>
+              <view class="cip-scene-opt-badge">{{item.badge}}</view>
+            </view>
+            <text wx:if="{{item.id === scene.id}}" class="cip-check-mark">✓</text>
+          </view>
+          <view wx:if="{{hasSavedProfile}}" class="cip-ghost-btn cip-full-btn" bindtap="onClearProfile">清空本机保存的通用档案</view>
+        </block>
+
+        <!-- 已核验事实溯源抽屉 -->
+        <block wx:elif="{{activeSheet === 'facts'}}">
+          <view class="cip-sheet-subrow">
+            <text class="cip-sub">轻点任意项可直接修改</text>
+            <text class="cip-link-sm" bindtap="onTogglePii">{{showFullPii ? '隐藏完整号码' : '显示完整号码'}}</text>
+          </view>
+          <view wx:if="{{evidenceChips.length > 0}}" class="cip-ev-strip">
+            <view wx:for="{{evidenceChips}}" wx:key="evidenceId" class="cip-ev-chip">{{item.icon}} {{item.summary}}</view>
+          </view>
+          <view class="cip-card">
+            <view
+              wx:for="{{verifiedRows}}"
+              wx:key="key"
+              class="cip-list-row"
+              bindtap="onOpenSheet"
+              data-sheet="edit"
+              data-key="{{item.key}}"
+            >
+              <text class="cip-list-k">{{item.label}}</text>
+              <view class="cip-list-r">
+                <text class="cip-list-v">{{showFullPii ? item.displayValue : item.maskedValue}}</text>
+                <text class="cip-source-tag">{{item.sourceTag}}</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <!-- 单项修改抽屉 -->
+        <block wx:elif="{{activeSheet === 'edit' && editingField}}">
+          <view wx:if="{{editingField.claimReason}}" class="cip-reason-banner">依据：{{editingField.claimReason}}</view>
+          <view wx:if="{{editingField.options && editingField.options.length > 0}}" class="cip-pill-group">
+            <view
+              wx:for="{{editingField.options}}"
+              wx:key="code"
+              class="cip-opt-pill {{editingField.strValue === item.code ? 'is-active' : ''}}"
+              bindtap="onSelectOption"
+              data-key="{{editingField.key}}"
+              data-val="{{item.code}}"
+            >{{item.name}}</view>
+          </view>
+          <view wx:else class="cip-input-row">
+            <input
+              class="cip-input"
+              value="{{editingField.strValue}}"
+              placeholder="请输入{{editingField.label}}"
+              data-key="{{editingField.key}}"
+              bindinput="onFieldInput"
+              bindconfirm="onFieldCommit"
+            />
+            <view class="cip-ghost-btn" bindtap="onFieldCommitTap" data-key="{{editingField.key}}">确定</view>
+          </view>
+          <view wx:if="{{editingFieldIsHyp}}" class="cip-danger-btn" bindtap="onRejectHyp" data-key="{{editingField.key}}">撤销这条推演</view>
+        </block>
+
+        <!-- 粘贴文字/补充抽屉 -->
+        <block wx:elif="{{activeSheet === 'paste'}}">
+          <textarea
+            class="cip-textarea"
+            value="{{pasteDraft}}"
+            placeholder="把微信简介、聊天记录或补充说明贴在这里…"
+            bindinput="onPasteInput"
+            maxlength="600"
+          ></textarea>
+          <view wx:if="{{scene.samplePasteText}}" class="cip-sample-pill" bindtap="onUseSample">✦ {{scene.samplePasteLabel || '填入示例口述'}}</view>
+          <view class="cip-dock-cta" bindtap="onSubmitPaste">开始整理 →</view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

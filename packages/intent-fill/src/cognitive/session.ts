@@ -1,0 +1,1872 @@
+import type { FormItem, FormSchema } from '@agentprismform/core'
+import { maskSensitiveValue } from '../planner'
+import { inferSemanticSlot, SemanticProfileVault } from '../profileVault'
+import {
+  buildActiveContextSlice,
+  classifyFieldPolicy,
+  collectSchemaItems,
+  extractStaticOptions,
+  isEmptyFieldValue,
+} from '../slicer'
+import type { DictionaryBundle, FillLocale, FormCoreLike, ImageExtractionOptions, IntentModelAdapter } from '../types'
+import {
+  buildEnrichmentRequests,
+  buildLandmarkAddressEnrichmentRequests,
+  createDeterministicDerivationProvider,
+  createLocalEntityEnrichmentProvider,
+  createSemanticCorrelationProvider,
+  extractSpokenAddressMention,
+  extractVerbatimWave0Facts,
+  normalizeChinaAddress,
+} from './derivations'
+
+/**
+ * 严格的居住产权/租赁明确表述门禁：
+ * 绝不由单纯的居住地点（如“我住在珠海”）推演“租房”或“买房”！仅在原文出现明确产权/租赁线索时才允许写入 person.housing。
+ */
+const EXPLICIT_HOUSING_TENURE_RE =
+  /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/
+import type {
+  ClaimAlternative,
+  CognitiveFinalizeResult,
+  CognitiveIntakeSessionOptions,
+  ConfidenceBand,
+  DerivationKind,
+  DerivationProposal,
+  DerivationProvider,
+  EvidenceAttachmentRef,
+  EvidenceItem,
+  EvidenceKind,
+  ExceptionItem,
+  FieldClaim,
+  ProvenanceLedgerEntry,
+  ScopedHandoffFieldView,
+  ScopedHandoffGrant,
+  ScopedHandoffView,
+  SurfaceDirective,
+  SurfaceMode,
+} from './types'
+
+function genId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 8)
+  return `${prefix}_${Date.now().toString(36)}_${rand}`
+}
+
+function isFilledForItem(item: FormItem, value: unknown): boolean {
+  if (item.type === 'agreement') return value === true || value === 1 || value === '1'
+  return !isEmptyFieldValue(value)
+}
+
+function formatClaimDisplay(
+  item: FormItem,
+  value: unknown,
+  locale: FillLocale,
+  dictionaryBundle?: DictionaryBundle | null,
+): string {
+  if (!isFilledForItem(item, value)) return ''
+  if (item.type === 'imageUpload' || item.type === 'fileUpload') {
+    if (Array.isArray(value) && value.length > 0) {
+      const first = value[0] as any
+      return first?.name ? `已关联：${first.name}` : `已上传 ${value.length} 份材料`
+    }
+    return '已上传材料'
+  }
+  if (item.type === 'agreement') return locale === 'en-US' ? 'Agreed' : '已同意'
+  if (item.type === 'signature') return locale === 'en-US' ? 'Signed' : '已签名'
+  if (typeof value === 'boolean') return value ? (locale === 'en-US' ? 'Yes' : '是') : locale === 'en-US' ? 'No' : '否'
+  const opts = extractStaticOptions(item)
+  if (opts) {
+    if (Array.isArray(value)) {
+      return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join('、')
+    }
+    const hit = opts.find((o) => o.code === String(value))
+    if (hit) return hit.name
+  }
+  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
+  if (Array.isArray(dictOpts)) {
+    const hit = dictOpts.find((o) => o.code === String(value))
+    if (hit) return hit.name
+  }
+  if (item.type === 'dateRange' && Array.isArray(value)) {
+    return value.filter(Boolean).join(' 至 ')
+  }
+  const sfx = (item as any).props?.suffix || (item as any).props?.unit ? String((item as any).props?.suffix || (item as any).props?.unit) : ''
+  return `${Array.isArray(value) ? value.join(', ') : String(value)}${sfx}`
+}
+
+function coerceValueForItem(item: FormItem, rawVal: unknown, dictionaryBundle?: DictionaryBundle | null): { ok: true; value: unknown } | { ok: false } {
+  if (item.type === 'imageUpload' || item.type === 'fileUpload') {
+    if (Array.isArray(rawVal) && rawVal.length > 0) return { ok: true, value: rawVal }
+    return { ok: false }
+  }
+  if (item.type === 'dateRange') {
+    if (Array.isArray(rawVal) && rawVal.length === 2 && rawVal[0] && rawVal[1]) {
+      return { ok: true, value: [String(rawVal[0]).trim(), String(rawVal[1]).trim()] }
+    }
+    if (typeof rawVal === 'string') {
+      const parts = rawVal.split(/\s*(?:至|~|到|—|–|to)\s*/i).map((s) => s.trim()).filter(Boolean)
+      if (parts.length === 2) return { ok: true, value: parts }
+    }
+    return { ok: false }
+  }
+  if (item.type === 'checkboxGroup') {
+    const opts = extractStaticOptions(item) || []
+    const arr = Array.isArray(rawVal) ? rawVal : typeof rawVal === 'string' ? rawVal.split(/[,，、\s]+/).filter(Boolean) : []
+    const mapped = arr
+      .map((v) => {
+        const s = String(v).trim()
+        const hit = opts.find((o) => o.code === s || o.name === s)
+        return hit ? hit.code : opts.length === 0 ? s : null
+      })
+      .filter((x): x is string => Boolean(x))
+    return mapped.length > 0 ? { ok: true, value: [...new Set(mapped)] } : { ok: false }
+  }
+  if (item.type === 'switch') {
+    if (typeof rawVal === 'boolean') return { ok: true, value: rawVal }
+    if (rawVal === 'true' || rawVal === '1' || rawVal === 1) return { ok: true, value: true }
+    if (rawVal === 'false' || rawVal === '0' || rawVal === 0) return { ok: true, value: false }
+    return { ok: false }
+  }
+  if (item.type === 'number' || item.type === 'stepper' || item.type === 'slider' || item.type === 'rate') {
+    const n = typeof rawVal === 'number' ? rawVal : Number(String(rawVal ?? '').trim())
+    if (!Number.isFinite(n)) return { ok: false }
+    const min = typeof (item as any).props?.min === 'number' ? (item as any).props.min : -Infinity
+    const max = typeof (item as any).props?.max === 'number' ? (item as any).props.max : Infinity
+    if (n < min || n > max) return { ok: false }
+    return { ok: true, value: n }
+  }
+  const opts = extractStaticOptions(item)
+  if ((item.type === 'select' || item.type === 'radioGroup') && opts && opts.length > 0) {
+    const str = String(rawVal ?? '').trim()
+    const hit = opts.find((o) => o.code === str || o.name === str)
+    return hit ? { ok: true, value: hit.code } : { ok: false }
+  }
+  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
+  if (Array.isArray(dictOpts) && dictOpts.length > 0) {
+    const str = String(rawVal ?? '').trim()
+    const hit = dictOpts.find((o) => o.code === str || o.name === str || (o.aliases || []).includes(str))
+    if (hit) return { ok: true, value: hit.code }
+  }
+  const str = typeof rawVal === 'string' ? rawVal.trim() : typeof rawVal === 'number' ? String(rawVal) : ''
+  if (!str) return { ok: false }
+  if (item.type === 'idcard') {
+    if (!/^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}[\dXx]$/.test(str)) {
+      return { ok: false }
+    }
+  }
+  if (item.type === 'bankCard') {
+    const digits = str.replace(/\s+/g, '')
+    if (!/^\d{13,19}$/.test(digits)) return { ok: false }
+    return { ok: true, value: digits }
+  }
+  if (item.type === 'phone') {
+    if (!/^1[3-9]\d{9}$/.test(str)) return { ok: false }
+  }
+  if (/invoice_?title|发票抬头/i.test(`${item.key} ${item.label || ''}`) && /^(公司|企业|单位|个人)$/.test(str)) {
+    return { ok: false }
+  }
+  for (const r of (item as any).rules || []) {
+    if (r && r.type === 'regex' && r.regex) {
+      try {
+        if (!new RegExp(r.regex).test(str)) return { ok: false }
+      } catch {
+        // ignore invalid regex
+      }
+    }
+  }
+  return { ok: true, value: str }
+}
+
+function extractContextQuote(rawText: string, needle: string): string | undefined {
+  const txt = String(rawText || '').trim()
+  const n = String(needle || '').trim()
+  if (!txt || !n) return undefined
+  const idx = txt.toLowerCase().indexOf(n.toLowerCase())
+  if (idx < 0) return undefined
+  // 取匹配词所在的自然分句（按中文/英文标点切分），简洁优雅地呈现原话佐证
+  const punct = /[，,。；;！!？?\n]/
+  let start = idx
+  while (start > 0 && idx - start < 14 && !punct.test(txt[start - 1])) start--
+  let end = idx + n.length
+  while (end < txt.length && end - (idx + n.length) < 12 && !punct.test(txt[end])) end++
+  return txt.slice(start, end).trim()
+}
+
+/**
+ * 确定性原文佐证门禁（Evidence Grounding Gate）：
+ * 1) 对口述/文本抽出的显式值提取精确原话摘录（evidenceQuote）；
+ * 2) 对静态枚举选项（select / radioGroup），仅当选项名或核心字面确实出现在用户原文时才归为 VERIFIED_FACT；
+ *    若用户只给了隐含线索（如说「大学毕业」未说「本科」、说「写代码」未说「企业职员」），
+ *    强制降级为模型推演候选（绝不让 AI 猜测混入绿色已核验事实！）。
+ */
+function evaluateTextGrounding(
+  item: FormItem,
+  coercedValue: unknown,
+  rawText: string | undefined,
+  dictionaryBundle?: DictionaryBundle | null,
+  providedQuote?: string,
+): { grounded: boolean; quote?: string } {
+  const txt = String(rawText || '').trim()
+  if (!txt) return { grounded: true, quote: providedQuote }
+
+  const opts = extractStaticOptions(item)
+  if ((item.type === 'select' || item.type === 'radioGroup') && opts && opts.length > 0) {
+    const hit = opts.find((o) => o.code === String(coercedValue))
+    if (!hit) return { grounded: false }
+    const candidates: string[] = [hit.name]
+    // 拆分复合标签的显式字面词（如 "民营/私营企业" -> "民营", "私营"；"大学本科" -> "本科"；"VIP 贵宾票" -> "VIP"）
+    for (const seg of hit.name.split(/[/／、\s（）()]+/)) {
+      if (seg.length >= 2) candidates.push(seg)
+    }
+    if (hit.name.includes('本科')) candidates.push('本科')
+    if (hit.name.includes('专科')) candidates.push('大专', '专科')
+    if (hit.name.includes('研究生')) candidates.push('研究生', '硕士', '博士')
+    if (/VIP/i.test(hit.name)) candidates.push('VIP')
+    if (/标准票/.test(hit.name)) candidates.push('标准票')
+    if (/学生/.test(hit.name)) candidates.push('学生票', '学生')
+    if (/开发工程师/.test(hit.name)) candidates.push('开发工程师', '开发', '工程师')
+    if (/组队/.test(hit.name)) candidates.push('组队')
+    if (/个人/.test(hit.name)) candidates.push('个人')
+
+    for (const c of candidates) {
+      const q = extractContextQuote(txt, c)
+      if (q) return { grounded: true, quote: providedQuote || q }
+    }
+    return { grounded: false }
+  }
+
+  // 自由文本：防止小模型把已抽取的人名张冠李戴填进配偶单位/公司字段
+  if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ''}`)) {
+    const valStr = String(coercedValue ?? '').trim()
+    if (valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
+      return { grounded: false }
+    }
+  }
+
+  // 自由文本 / 手机号 / 数字 / 年份 / 日期：提取原话摘录
+  const valStr = String(coercedValue ?? '').trim()
+  if (valStr) {
+    const q = extractContextQuote(txt, valStr)
+    if (q) return { grounded: true, quote: providedQuote || q }
+    // 检查字典选项别名
+    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
+    if (Array.isArray(dictOpts)) {
+      const dh = dictOpts.find((o) => o.code === valStr)
+      if (dh) {
+        for (const alias of [dh.name, ...(dh.aliases || [])]) {
+          const dq = extractContextQuote(txt, alias)
+          if (dq) return { grounded: true, quote: providedQuote || dq }
+        }
+      }
+    }
+  }
+  return { grounded: true, quote: providedQuote }
+}
+
+/**
+ * 轻量子集本地显隐逻辑求值器（用于零依赖影子 BFS 联动预演）：
+ * 仅求值 FormSchema 常见的安全局部表达式（如 `value === 'team'`, `value !== '24' && !!value`, `value === true`）。
+ */
+function evalSimpleRelationLogic(logic: string, triggerValue: unknown): boolean | null {
+  const s = String(logic || '').trim()
+  if (!s) return null
+  if (s === 'value === true' || s === '!!value' || s === 'Boolean(value)') return Boolean(triggerValue)
+  if (s === 'value === false' || s === '!value') return !triggerValue
+  const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/)
+  if (eq) return String(triggerValue ?? '') === eq[1]
+  const neqAnd = s.match(/^value\s*!==?\s*['"]([^'"]+)['"]\s*&&\s*!!value$/)
+  if (neqAnd) return Boolean(triggerValue) && String(triggerValue) !== neqAnd[1]
+  const neq = s.match(/^value\s*!==?\s*['"]([^'"]+)['"]$/)
+  if (neq) return String(triggerValue ?? '') !== neq[1]
+  return null
+}
+
+/**
+ * CognitiveIntakeSession（CIP v1.0 核心状态机，100% 零 Node 依赖）：
+ * 实现全部 7 条协议不变量：
+ * 1) Evidence Graph 证据留痕 + 材料即数据；
+ * 2) 三层可信态（VERIFIED_FACT / DERIVED_HYPOTHESIS / CONFLICT）；
+ * 3) 影子 BFS 联动预演（Speculative BFS Shadow Evaluation），杜绝确认推演后假进度回退；
+ * 4) 有界多跳关联衍生（maxDepth = 2）+ 外部 MCP 发散建议（PII Stripper 护栏）+ 3s fail-open；
+ * 5) Revision-Ticket 并发竞态保护（异步发散绝不覆写人类手改）；
+ * 6) 主权红线与未确认推演/冲突 fail-closed 拦截；
+ * 7) 动态 SurfaceDirective 显影决策（micro_direct / evidence_canvas / review_and_exceptions / sovereign_signoff）。
+ */
+export class CognitiveIntakeSession {
+  readonly schema: FormSchema
+  readonly core: FormCoreLike
+  readonly adapter: IntentModelAdapter
+  readonly profileVault: SemanticProfileVault | null
+  readonly dictionaryBundle: DictionaryBundle | null
+  readonly locale: FillLocale
+  private readonly itemsByKey = new Map<string, FormItem>()
+  private readonly providers: DerivationProvider[]
+  private readonly createShadowCore?: () => Promise<FormCoreLike>
+
+  revision = 0
+  forceAllFieldsView: boolean
+  readonly evidenceList: EvidenceItem[] = []
+  private readonly facts = new Map<string, FieldClaim>()
+  private readonly hypotheses = new Map<string, FieldClaim>()
+  private readonly conflicts = new Map<string, FieldClaim>()
+  private readonly partialAddressHints = new Map<string, { prefix: string; raw: string }>()
+  private readonly activeHandoffs: ScopedHandoffGrant[] = []
+  private shadowVisibleKeys = new Set<string>()
+  private lastRawText = ''
+
+  constructor(options: CognitiveIntakeSessionOptions) {
+    this.schema = options.schema
+    this.core = options.core
+    this.adapter = options.adapter
+    this.profileVault = options.profileVault === undefined ? null : options.profileVault
+    this.dictionaryBundle = options.dictionaryBundle || null
+    this.locale = options.locale === 'en-US' ? 'en-US' : 'zh-CN'
+    this.createShadowCore = options.createShadowCore
+    this.forceAllFieldsView = Boolean(options.forceAllFieldsView)
+
+    for (const item of collectSchemaItems(this.schema)) {
+      this.itemsByKey.set(item.key, item)
+    }
+
+    this.providers = options.derivationProviders || [
+      createDeterministicDerivationProvider(),
+      createSemanticCorrelationProvider(),
+      createLocalEntityEnrichmentProvider(),
+    ]
+
+    this.refreshShadowVisibilitySync()
+  }
+
+  private isArtifactUploadBindable(item: FormItem, proposal: DerivationProposal): boolean {
+    return (
+      (item.type === 'imageUpload' || item.type === 'fileUpload') &&
+      proposal.tier === 'VERIFIED_FACT' &&
+      proposal.derivationKind === 'deterministic_rule' &&
+      Array.isArray(proposal.value)
+    )
+  }
+
+  private buildFieldClaim(args: {
+    item: FormItem
+    value: unknown
+    tier: FieldClaim['tier']
+    derivationKind: DerivationKind
+    sourceEvidenceIds: string[]
+    sourceSummary: string
+    derivedFromKeys?: string[]
+    reason: string
+    evidenceQuote?: string
+    confidenceBand: ConfidenceBand
+    alternatives?: ClaimAlternative[]
+  }): FieldClaim {
+    const displayValue = formatClaimDisplay(args.item, args.value, this.locale, this.dictionaryBundle)
+    const { isPii, masked } = maskSensitiveValue(args.item, displayValue)
+    return {
+      claimId: genId('clm'),
+      key: args.item.key,
+      label: args.item.label || args.item.key,
+      value: args.value,
+      displayValue,
+      maskedDisplayValue: masked,
+      isPii,
+      tier: args.tier,
+      derivationKind: args.derivationKind,
+      sourceEvidenceIds: args.sourceEvidenceIds,
+      sourceSummary: args.sourceSummary,
+      ...(args.derivedFromKeys?.length ? { derivedFromKeys: args.derivedFromKeys } : {}),
+      reason: args.reason,
+      ...(args.evidenceQuote ? { evidenceQuote: args.evidenceQuote } : {}),
+      confidenceBand: args.confidenceBand,
+      ...(args.alternatives?.length ? { alternatives: args.alternatives } : {}),
+      status: args.tier === 'VERIFIED_FACT' ? 'confirmed' : 'active',
+      updatedAt: new Date().toISOString(),
+    }
+  }
+
+  /**
+   * 影子 BFS 联动预演（同步版）：
+   * 结合 FormCore 当前值 + 强/中置信推演值预判哪些条件子字段会被点亮，确保同轮抽槽与诚实进度条。
+   */
+  private refreshShadowVisibilitySync(): void {
+    const visible = new Set<string>()
+    const combinedValues = new Map<string, unknown>()
+    for (const [k, item] of this.itemsByKey.entries()) {
+      const f = this.core.fields[k]
+      const vis = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false
+      if (vis) visible.add(k)
+      if (f && !isEmptyFieldValue(f.value)) combinedValues.set(k, f.value)
+    }
+    for (const [k, h] of this.hypotheses.entries()) {
+      if (h.status === 'active' && h.confidenceBand !== 'low' && !combinedValues.has(k)) {
+        combinedValues.set(k, h.value)
+      }
+    }
+
+    for (let pass = 0; pass < 2; pass++) {
+      for (const item of this.itemsByKey.values()) {
+        const val = combinedValues.get(item.key)
+        for (const rel of (item as any).relations || []) {
+          if (rel && rel.effect === 'visible' && rel.target && rel.logic) {
+            const evalRes = evalSimpleRelationLogic(rel.logic, val)
+            if (evalRes === true) visible.add(rel.target)
+            else if (evalRes === false && !this.facts.has(rel.target)) visible.delete(rel.target)
+          }
+        }
+      }
+    }
+    this.shadowVisibleKeys = visible
+  }
+
+  private async refreshShadowVisibility(): Promise<void> {
+    if (!this.createShadowCore) {
+      this.refreshShadowVisibilitySync()
+      return
+    }
+    try {
+      const shadow = await this.createShadowCore()
+      for (let pass = 0; pass < 2; pass++) {
+        for (const [k, claim] of this.facts.entries()) {
+          if (shadow.fields[k] && (pass === 0 || shadow.fields[k].visible !== false)) {
+            try {
+              shadow.setControlData(k, claim.value)
+            } catch {}
+          }
+        }
+        for (const [k, h] of this.hypotheses.entries()) {
+          if (h.status === 'active' && h.confidenceBand !== 'low' && shadow.fields[k] && (pass === 0 || shadow.fields[k].visible !== false)) {
+            try {
+              shadow.setControlData(k, h.value)
+            } catch {}
+          }
+        }
+      }
+      const next = new Set<string>()
+      for (const [k, f] of Object.entries(shadow.fields)) {
+        if (f && f.visible !== false) next.add(k)
+      }
+      this.shadowVisibleKeys = next
+    } catch {
+      this.refreshShadowVisibilitySync()
+    }
+  }
+
+  private buildSpeculativeRuntimeFields(): Record<string, any> {
+    const out: Record<string, any> = {}
+    for (const [k, item] of this.itemsByKey.entries()) {
+      const base = this.core.fields[k] || {}
+      const h = this.hypotheses.get(k)
+      out[k] = {
+        ...base,
+        visible: this.shadowVisibleKeys.has(k),
+        value: !isEmptyFieldValue(base.value)
+          ? base.value
+          : h && h.status === 'active' && h.confidenceBand !== 'low'
+            ? h.value
+            : base.value,
+        required: Boolean(base.required ?? item.required),
+      }
+    }
+    return out
+  }
+
+  /**
+   * 统一处理从自然口述抽取的个人常住地址（person.address）：
+   * - 仅陈述省市/区县（如“我住在珠海”）-> 不标记为完整事实、绝不编造门牌，写入 partialAddressHints 预填“广东省珠海市”并引导补充街道门牌；
+   * - 包含小区/地标（如“珠海华发新城”）-> 补全省市前缀作为推演假设，并触发 Wave 2 POI 反解析补齐所属区县；
+   * - 包含详细街道门牌（如“珠海香洲区情侣中路88号”）-> 0ms 自动补齐缺失省市前缀后直接记为 VERIFIED_FACT。
+   */
+  private handleExtractedPersonAddress(
+    item: FormItem,
+    rawAddrStr: string,
+    ev: EvidenceItem,
+    rawText?: string,
+  ): 'fact' | 'hypothesis' | 'partial' {
+    const norm = normalizeChinaAddress(rawAddrStr)
+    if (norm.needsStreetDetail) {
+      this.partialAddressHints.set(item.key, { prefix: norm.normalized, raw: norm.raw })
+      return 'partial'
+    }
+    this.partialAddressHints.delete(item.key)
+    if (norm.granularity === 'landmark') {
+      this.applyDerivationProposal(
+        {
+          key: item.key,
+          value: norm.normalized,
+          tier: 'DERIVED_HYPOTHESIS',
+          derivationKind: 'deterministic_rule',
+          sourceEvidenceIds: [ev.evidenceId],
+          sourceSummary: '省市区地址解析',
+          reason: norm.district
+            ? `已按「${norm.raw}」补全标准省市区，请确认或补充楼栋门牌`
+            : `已按「${norm.raw}」补全省市前缀，正在检索所属区县…`,
+          confidenceBand: norm.district ? 'high' : 'medium',
+        },
+        ev,
+      )
+      return 'hypothesis'
+    }
+    const quote = extractContextQuote(rawText || '', norm.raw)
+    this.applyVerifiedFact({
+      key: item.key,
+      value: norm.normalized,
+      derivationKind: 'direct_input',
+      evidence: ev,
+      reason: quote
+        ? norm.changed
+          ? `原话：“${quote}” · 已自动补全标准省市`
+          : `原话：“${quote}”`
+        : norm.changed
+          ? `已按「${norm.raw}」自动补全标准省市`
+          : `来自${ev.summary}`,
+      evidenceQuote: quote,
+    })
+    return 'fact'
+  }
+
+  /**
+   * 写入一条 VERIFIED_FACT（自动处理跨证据冲突检测与 FormCore 落位）。
+   */
+  private applyVerifiedFact(args: {
+    key: string
+    value: unknown
+    derivationKind: DerivationKind
+    evidence: EvidenceItem
+    reason: string
+    evidenceQuote?: string
+    derivedFromKeys?: string[]
+    allowOverwriteWithoutConflict?: boolean
+    allowArtifactUpload?: boolean
+  }): FieldClaim | null {
+    const item = this.itemsByKey.get(args.key)
+    if (!item) return null
+    const policy = classifyFieldPolicy(item)
+    if (policy === 'forbidden' && !args.allowArtifactUpload && args.derivationKind !== 'direct_input') {
+      return null
+    }
+    const coerced =
+      args.derivationKind === 'direct_input' && (item.type === 'agreement' || item.type === 'signature')
+        ? { ok: true as const, value: args.value }
+        : coerceValueForItem(item, args.value, this.dictionaryBundle)
+    if (!coerced.ok) return null
+
+    const existing = this.facts.get(args.key)
+    const isSame = existing && JSON.stringify(existing.value) === JSON.stringify(coerced.value)
+    if (isSame) return existing
+
+    // 跨证据冲突检测（Invariant 3）：两份不同证据给出不同事实 -> 生成 CONFLICT 二选一，绝不静默覆盖！
+    // 仅当用户直接在栏位中手改（allowOverwriteWithoutConflict=true）时才直接覆写。
+    if (
+      existing &&
+      !args.allowOverwriteWithoutConflict &&
+      !existing.sourceEvidenceIds.includes(args.evidence.evidenceId)
+    ) {
+      const altA: ClaimAlternative = {
+        value: existing.value,
+        displayValue: existing.displayValue,
+        sourceHint: existing.sourceSummary,
+        evidenceId: existing.sourceEvidenceIds[0],
+      }
+      const newDisplay = formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)
+      const altB: ClaimAlternative = {
+        value: coerced.value,
+        displayValue: newDisplay,
+        sourceHint: args.evidence.summary,
+        evidenceId: args.evidence.evidenceId,
+      }
+      const conflictClaim = this.buildFieldClaim({
+        item,
+        value: coerced.value,
+        tier: 'CONFLICT',
+        derivationKind: args.derivationKind,
+        sourceEvidenceIds: [...existing.sourceEvidenceIds, args.evidence.evidenceId],
+        sourceSummary: `${existing.sourceSummary} vs ${args.evidence.summary}`,
+        reason: `「${item.label || item.key}」在两份材料中不一致，请点选正确项`,
+        confidenceBand: 'high',
+        alternatives: [altB, altA],
+      })
+      this.conflicts.set(args.key, conflictClaim)
+      this.hypotheses.delete(args.key)
+      return conflictClaim
+    }
+
+    // 写入真实 FormCore（若字段当前因上游还在 HYPOTHESIS 阶段而暂未可见，先暂存 fact，待上游确认后两趟落位）
+    const f = this.core.fields[args.key]
+    if (f && (f.visible !== false || args.derivationKind === 'direct_input')) {
+      try {
+        this.core.setControlData(args.key, coerced.value)
+      } catch {
+        // ignore
+      }
+    }
+
+    const claim = this.buildFieldClaim({
+      item,
+      value: coerced.value,
+      tier: 'VERIFIED_FACT',
+      derivationKind: args.derivationKind,
+      sourceEvidenceIds: [args.evidence.evidenceId],
+      sourceSummary: args.evidence.summary,
+      derivedFromKeys: args.derivedFromKeys,
+      reason: args.reason,
+      evidenceQuote: args.evidenceQuote,
+      confidenceBand: 'high',
+    })
+    this.facts.set(args.key, claim)
+    this.hypotheses.delete(args.key)
+    this.conflicts.delete(args.key)
+    return claim
+  }
+
+  private applyDerivationProposal(prop: DerivationProposal, latestEvidence?: EvidenceItem): boolean {
+    const item = this.itemsByKey.get(prop.key)
+    if (!item) return false
+    const policy = classifyFieldPolicy(item)
+    const isArtifactBind = this.isArtifactUploadBindable(item, prop)
+    if (policy === 'forbidden' && !isArtifactBind) return false
+
+    // 事实压倒推测（Invariant 3）
+    if (this.facts.has(prop.key) || this.conflicts.has(prop.key)) return false
+
+    // 仅允许对真实可见或影子预演可见的字段生成主张
+    if (!this.shadowVisibleKeys.has(prop.key) && !isArtifactBind) return false
+
+    const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle)
+    if (!coerced.ok) return false
+
+    if (prop.tier === 'VERIFIED_FACT') {
+      const ev: EvidenceItem = latestEvidence || {
+        evidenceId: genId('ev'),
+        kind: 'tool_lookup',
+        actorId: 'system',
+        createdAt: new Date().toISOString(),
+        summary: prop.sourceSummary || '确定性推导',
+      }
+      const groundedQuote =
+        prop.derivationKind === 'direct_input'
+          ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle).quote
+          : undefined
+      const created = this.applyVerifiedFact({
+        key: prop.key,
+        value: coerced.value,
+        derivationKind: prop.derivationKind,
+        evidence: ev,
+        reason: groundedQuote ? `原话：“${groundedQuote}”` : prop.reason,
+        evidenceQuote: groundedQuote,
+        derivedFromKeys: prop.derivedFromKeys,
+        allowArtifactUpload: isArtifactBind,
+      })
+      return Boolean(created)
+    }
+
+    // 已有同键更高置信推演时不降级覆盖
+    const existingH = this.hypotheses.get(prop.key)
+    if (existingH && existingH.status === 'active') {
+      const rank = { high: 3, medium: 2, low: 1 }
+      if (rank[existingH.confidenceBand] >= rank[prop.confidenceBand]) return false
+    }
+
+    const claim = this.buildFieldClaim({
+      item,
+      value: coerced.value,
+      tier: 'DERIVED_HYPOTHESIS',
+      derivationKind: prop.derivationKind,
+      sourceEvidenceIds: prop.sourceEvidenceIds || (latestEvidence ? [latestEvidence.evidenceId] : []),
+      sourceSummary: prop.sourceSummary || '智能衍生推演',
+      derivedFromKeys: prop.derivedFromKeys,
+      reason: prop.reason,
+      confidenceBand: prop.confidenceBand,
+      alternatives: prop.alternatives,
+    })
+    this.hypotheses.set(prop.key, claim)
+    return true
+  }
+
+  /**
+   * 执行有界多跳衍生（maxDepth = 2），支持分波运行（Wave 1 本地同步/极速 + Wave 2 外部异步）。
+   */
+  private async runDerivationWave(
+    layers: Array<DerivationProvider['layer']>,
+    latestEvidence?: EvidenceItem,
+    rawText?: string,
+    expectedRevision?: number,
+  ): Promise<void> {
+    const activeProviders = this.providers.filter((p) => layers.includes(p.layer))
+    if (activeProviders.length === 0) return
+
+    for (let depth = 0; depth < 2; depth++) {
+      await this.refreshShadowVisibility()
+      const specFields = this.buildSpeculativeRuntimeFields()
+      const slice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale })
+      let progressed = false
+
+      for (const provider of activeProviders) {
+        try {
+          const timeoutMs = provider.timeoutMs ?? 3000
+          const ctx = {
+            schema: this.schema,
+            activeSlice: slice,
+            facts: this.facts,
+            activeHypotheses: this.hypotheses,
+            evidenceList: this.evidenceList,
+            latestEvidence,
+            rawText: rawText ?? this.lastRawText,
+            depth,
+            locale: this.locale,
+            profileVault: this.profileVault,
+          }
+          const runPromise = Promise.resolve(provider.derive(ctx))
+          let timerId: ReturnType<typeof setTimeout> | undefined
+          const timeoutPromise = new Promise<DerivationProposal[]>((resolve) => {
+            timerId = setTimeout(() => resolve([]), timeoutMs)
+            if (timerId && typeof (timerId as any).unref === 'function') (timerId as any).unref()
+          })
+          const proposals = await Promise.race([runPromise, timeoutPromise]).finally(() => {
+            if (timerId !== undefined) clearTimeout(timerId)
+          })
+
+          // Revision-Ticket 并发防覆写检查（Invariant 5）
+          if (expectedRevision !== undefined && expectedRevision !== this.revision) return
+
+          for (const prop of proposals || []) {
+            if (this.applyDerivationProposal(prop, latestEvidence)) progressed = true
+          }
+        } catch {
+          // External/optional provider strictly fail-open
+        }
+      }
+
+      if (progressed) {
+        await this.refreshShadowVisibility()
+      } else {
+        break
+      }
+    }
+  }
+
+  private syncFactsToCoreTwoPass(): void {
+    for (let pass = 0; pass < 2; pass++) {
+      for (const [k, claim] of this.facts.entries()) {
+        const f = this.core.fields[k]
+        if (f && f.visible !== false && JSON.stringify(f.value) !== JSON.stringify(claim.value)) {
+          try {
+            this.core.setControlData(k, claim.value)
+          } catch {}
+        }
+      }
+    }
+  }
+
+  private captureProfileVault(): void {
+    if (!this.profileVault) return
+    const values: Record<string, unknown> = {}
+    for (const [k, claim] of this.facts.entries()) {
+      values[k] = claim.value
+    }
+    this.profileVault.captureFromSchema(this.schema, values, { dictionaryBundle: this.dictionaryBundle })
+  }
+
+  /**
+   * 投递证据（支持文本/口述、图片/营业执照、结构化 patch 或外部 MCP 工具回传）
+   * - 可选开启 fastWave0 + onProgress：先在 ~10ms 内输出 Wave 0 原话确定性预填 + 本地衍生首帧，
+   *   再对剩余未填窄切片执行本地小模型流式逐字段抽取（onPartialField），大幅压缩首屏与总耗时。
+   */
+  async ingestEvidence(input: {
+    kind: EvidenceKind
+    text?: string
+    imageBase64?: string
+    imageOptions?: ImageExtractionOptions
+    patch?: Record<string, unknown>
+    attachmentRef?: EvidenceAttachmentRef
+    summary?: string
+    actorId?: string
+    runEntityEnrichmentInline?: boolean
+    fastWave0?: boolean
+    onProgress?: (event: {
+      stage: 'wave0' | 'llm_field' | 'wave1'
+      directive: SurfaceDirective
+      elapsedMs: number
+      fieldKey?: string
+    }) => void
+  }): Promise<SurfaceDirective> {
+    const tStart = Date.now()
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: input.kind,
+      actorId: input.actorId || 'user',
+      createdAt: new Date().toISOString(),
+      summary:
+        input.summary ||
+        (input.kind === 'image'
+          ? '上传图片材料'
+          : input.kind === 'tool_lookup'
+            ? '外部知识查询'
+            : input.kind === 'profile_vault'
+              ? '本机语义档案'
+              : '口述/文本资料'),
+      ...(input.attachmentRef ? { attachmentRef: input.attachmentRef } : {}),
+      ...(input.text ? { excerpt: String(input.text).trim().slice(0, 140) } : {}),
+    }
+    this.evidenceList.push(ev)
+    if (input.text) this.lastRawText = `${this.lastRawText ? `${this.lastRawText}\n` : ''}${input.text.trim()}`
+
+    const startRevision = ++this.revision
+    await this.refreshShadowVisibility()
+    const initialShadowVisible = new Set(this.shadowVisibleKeys)
+    let specFields = this.buildSpeculativeRuntimeFields()
+    let slice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale })
+
+    // 0) 可选 Wave 0（~5–15ms 极速首屏预填）：先落地逐字显式事实 + Layer 1/2 本地推演并推送首帧
+    let ranFastWave0 = false
+    if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
+      ranFastWave0 = true
+      const wave0Ctx = {
+        schema: this.schema,
+        activeSlice: slice,
+        facts: this.facts,
+        activeHypotheses: this.hypotheses,
+        evidenceList: this.evidenceList,
+        latestEvidence: ev,
+        rawText: input.text.trim(),
+        depth: 0,
+        locale: this.locale,
+        profileVault: this.profileVault,
+      }
+      for (const prop of extractVerbatimWave0Facts(wave0Ctx)) {
+        this.applyDerivationProposal(prop, ev)
+      }
+      // 若用户仅陈述粗粒度居住城市/区县（如“我住在珠海”），0ms 反解析省市前缀预填引导，绝不编造门牌
+      const spokenAddrMention = extractSpokenAddressMention(input.text.trim())
+      if (spokenAddrMention) {
+        const normAddr = normalizeChinaAddress(spokenAddrMention)
+        if (normAddr.needsStreetDetail) {
+          for (const it of this.itemsByKey.values()) {
+            if (inferSemanticSlot(it) === 'person.address' && !this.facts.has(it.key)) {
+              this.partialAddressHints.set(it.key, { prefix: normAddr.normalized, raw: normAddr.raw })
+            }
+          }
+        }
+      }
+      await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
+      await this.refreshShadowVisibility()
+      // 若影子 BFS 解锁了新条件字段（如 work_status -> company/work_start_time），再补一趟 0ms 确定性提取
+      const wave0Ctx2 = {
+        ...wave0Ctx,
+        activeSlice: buildActiveContextSlice(this.schema, this.buildSpeculativeRuntimeFields(), { locale: this.locale }),
+        depth: 1,
+      }
+      for (const prop of extractVerbatimWave0Facts(wave0Ctx2)) {
+        this.applyDerivationProposal(prop, ev)
+      }
+      await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
+      await this.refreshShadowVisibility()
+      this.syncFactsToCoreTwoPass()
+
+      if (this.revision !== startRevision) return this.computeSurfaceDirective()
+      input.onProgress?.({
+        stage: 'wave0',
+        directive: this.computeSurfaceDirective(),
+        elapsedMs: Date.now() - tStart,
+      })
+
+      // 仅为剩余未填字段构造窄切片送给本地小模型（除非用户明确在纠错/修改已有项）
+      for (const k of this.shadowVisibleKeys) initialShadowVisible.add(k)
+      specFields = this.buildSpeculativeRuntimeFields()
+      const refreshedSlice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale })
+      const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text)
+      if (!isCorrection) {
+        const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
+          const it = this.itemsByKey.get(k)
+          return Boolean(it && inferSemanticSlot(it) === 'org.name')
+        })
+        const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text)
+        const shouldKeepForLlm = (key: string): boolean => {
+          if (this.facts.has(key)) return false
+          // 仅跳过高/中置信推演；弱关联建议（confidenceBand === 'low'，如同城推测地址）必须保留给小模型以便用用户真实原话覆盖！
+          const existingHyp = this.hypotheses.get(key)
+          if (existingHyp && existingHyp.status === 'active' && existingHyp.confidenceBand !== 'low') return false
+          const it = this.itemsByKey.get(key)
+          if (!it) return false
+          const slot = inferSemanticSlot(it)
+          if (hasOrgName && (slot === 'org.address' || slot === 'org.type')) return false
+          if (slot === 'person.workStartYear' && !hasFourDigitYear) return false
+          return true
+        }
+        slice = {
+          ...refreshedSlice,
+          extractableFields: refreshedSlice.extractableFields.filter((f) => shouldKeepForLlm(f.key)),
+          conditionalFields: refreshedSlice.conditionalFields.filter((f) => shouldKeepForLlm(f.key)),
+          mentionFields: refreshedSlice.mentionFields.filter((f) => shouldKeepForLlm(f.key)),
+        }
+      } else {
+        slice = refreshedSlice
+      }
+    }
+
+    // 1) 提取显式事实（patch / 图片 / 文本流式窄切片）+ 可选模型推测（inferred）+ 原话引用（quotes）
+    let extractedPatch: Record<string, unknown> = {}
+    let extractedMentions: Record<string, string> = {}
+    let extractedInferred: Record<string, { value: unknown; reason?: string; confidence?: ConfidenceBand }> = {}
+    let extractedQuotes: Record<string, string> = {}
+    const streamedKeys = new Set<string>()
+
+    if (input.patch && Object.keys(input.patch).length > 0) {
+      extractedPatch = input.patch
+    } else if (input.imageBase64 && typeof this.adapter.extractFromImage === 'function') {
+      const res = await this.adapter.extractFromImage(input.imageBase64, slice, {
+        ...input.imageOptions,
+        hintText: input.text,
+        locale: this.locale,
+      })
+      extractedPatch = res.patch || {}
+      extractedMentions = res.mentions || {}
+      extractedInferred = res.inferred || {}
+      extractedQuotes = res.quotes || {}
+    } else if (
+      input.text &&
+      input.text.trim() &&
+      (!ranFastWave0 ||
+        slice.extractableFields.length > 0 ||
+        slice.conditionalFields.length > 0 ||
+        slice.mentionFields.length > 0)
+    ) {
+      const onPartialField = input.onProgress
+        ? (k: string, v: unknown) => {
+            if (this.revision !== startRevision) return
+            const item = this.itemsByKey.get(k)
+            if (!item || classifyFieldPolicy(item) === 'forbidden') return
+            const coerced = coerceValueForItem(item, v, this.dictionaryBundle)
+            if (!coerced.ok) return
+            // 窄切片防幻觉护栏：拒绝把人名张冠李戴成配偶单位，或原文毫无居住线索时瞎猜居住状况
+            const valStr = String(coerced.value ?? '').trim()
+            if (
+              /spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ''}`) &&
+              valStr.length <= 3 &&
+              !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)
+            ) {
+              return
+            }
+            if (
+              inferSemanticSlot(item) === 'person.housing' &&
+              !EXPLICIT_HOUSING_TENURE_RE.test(input.text || '')
+            ) {
+              return
+            }
+            if (inferSemanticSlot(item) === 'person.address') {
+              const resKind = this.handleExtractedPersonAddress(item, valStr, ev, input.text)
+              streamedKeys.add(k)
+              if (resKind !== 'partial') {
+                this.refreshShadowVisibilitySync()
+                this.syncFactsToCoreTwoPass()
+              }
+              input.onProgress?.({
+                stage: 'llm_field',
+                directive: this.computeSurfaceDirective(),
+                elapsedMs: Date.now() - tStart,
+                fieldKey: k,
+              })
+              return
+            }
+            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle)
+            let updated = false
+            if (grounding.grounded) {
+              const applied = this.applyVerifiedFact({
+                key: k,
+                value: coerced.value,
+                derivationKind: 'direct_input',
+                evidence: ev,
+                reason: grounding.quote ? `原话：“${grounding.quote}”` : `来自${ev.summary}`,
+                evidenceQuote: grounding.quote,
+              })
+              updated = Boolean(applied)
+            } else if (!this.facts.has(k) && !this.hypotheses.has(k)) {
+              updated = this.applyDerivationProposal(
+                {
+                  key: k,
+                  value: coerced.value,
+                  tier: 'DERIVED_HYPOTHESIS',
+                  derivationKind: 'semantic_inference',
+                  sourceEvidenceIds: [ev.evidenceId],
+                  sourceSummary: '语境推演',
+                  reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}」`,
+                  confidenceBand: 'medium',
+                },
+                ev,
+              )
+            }
+            if (updated) {
+              streamedKeys.add(k)
+              this.refreshShadowVisibilitySync()
+              this.syncFactsToCoreTwoPass()
+              input.onProgress?.({
+                stage: 'llm_field',
+                directive: this.computeSurfaceDirective(),
+                elapsedMs: Date.now() - tStart,
+                fieldKey: k,
+              })
+            }
+          }
+        : undefined
+      const res = await this.adapter.extract(input.text.trim(), slice, {
+        locale: this.locale,
+        onPartialField,
+      })
+      extractedPatch = res.patch || {}
+      extractedMentions = res.mentions || {}
+      extractedInferred = res.inferred || {}
+      extractedQuotes = res.quotes || {}
+    }
+
+    // 竞态检查
+    if (this.revision !== startRevision) return this.computeSurfaceDirective()
+
+    // 2) 两趟落位显式事实（跳过已在流式回调中落位的同键，避免重复或伪冲突）
+    const allEntries: Array<[string, unknown]> = [
+      ...Object.entries(extractedPatch),
+      ...Object.entries(extractedMentions),
+    ].filter(([k]) => !streamedKeys.has(k))
+    const deferred: Array<[string, unknown]> = []
+    const demotedModelGuesses: Array<{ key: string; value: unknown; reason: string; confidence: ConfidenceBand }> = []
+    const shouldCheckTextGrounding =
+      !input.patch && (input.kind === 'utterance' || input.kind === 'document_text') && Boolean(input.text?.trim())
+
+    const tryApply = (k: string, v: unknown, allowDefer: boolean, extraQuotes?: Record<string, string>) => {
+      const item = this.itemsByKey.get(k)
+      if (!item) return
+      const f = this.core.fields[k]
+      const isVis = this.shadowVisibleKeys.has(k) || (f ? f.visible !== false : item.visible !== false)
+      if (!isVis) {
+        if (allowDefer) deferred.push([k, v])
+        return
+      }
+      const dKind: DerivationKind =
+        input.kind === 'image'
+          ? 'document_ocr'
+          : input.kind === 'tool_lookup'
+            ? 'entity_enrichment'
+            : input.kind === 'profile_vault'
+              ? 'profile_recall'
+              : input.patch
+                ? 'agent_patch'
+                : 'direct_input'
+      if (input.kind === 'tool_lookup') {
+        this.applyDerivationProposal(
+          {
+            key: k,
+            value: v,
+            tier: 'DERIVED_HYPOTHESIS',
+            derivationKind: 'entity_enrichment',
+            sourceEvidenceIds: [ev.evidenceId],
+            sourceSummary: ev.summary,
+            reason: `来自${ev.summary}`,
+            confidenceBand: 'medium',
+          },
+          ev,
+        )
+        return
+      }
+
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle)
+      if (!coerced.ok) return
+      if (shouldCheckTextGrounding) {
+        const valStr = String(coerced.value ?? '').trim()
+        if (
+          /spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ''}`) &&
+          valStr.length <= 3 &&
+          !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)
+        ) {
+          return
+        }
+        if (
+          inferSemanticSlot(item) === 'person.housing' &&
+          !EXPLICIT_HOUSING_TENURE_RE.test(input.text || '')
+        ) {
+          return
+        }
+        if (inferSemanticSlot(item) === 'person.address') {
+          this.handleExtractedPersonAddress(item, valStr, ev, input.text)
+          return
+        }
+      }
+      const providedQuote = (extraQuotes && extraQuotes[k]) || extractedQuotes[k]
+      if (shouldCheckTextGrounding) {
+        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote)
+        if (!grounding.grounded) {
+          demotedModelGuesses.push({
+            key: k,
+            value: coerced.value,
+            reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}」`,
+            confidence: 'medium',
+          })
+          return
+        }
+        this.applyVerifiedFact({
+          key: k,
+          value: coerced.value,
+          derivationKind: dKind,
+          evidence: ev,
+          reason: grounding.quote ? `原话：“${grounding.quote}”` : `来自${ev.summary}`,
+          evidenceQuote: grounding.quote,
+        })
+        return
+      }
+
+      this.applyVerifiedFact({
+        key: k,
+        value: coerced.value,
+        derivationKind: dKind,
+        evidence: ev,
+        reason: providedQuote ? `原话：“${providedQuote}”` : `来自${ev.summary}`,
+        evidenceQuote: providedQuote,
+      })
+    }
+
+    for (const [k, v] of allEntries) tryApply(k, v, true)
+    await this.refreshShadowVisibility()
+    for (const [k, v] of deferred) tryApply(k, v, false)
+
+    // 3) Wave 1：确定性推导（含材料即数据与字面婚姻状态）+ 常识语义关联（先跑精准理由推演，再补模型显式 inferred 与降级猜测！）
+    await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
+    await this.refreshShadowVisibility()
+
+    // 落地模型显式标注的 inferred + 被原文门禁降级的模型猜测（仅当精准语义关联尚未占坑时作为兜底推演）
+    for (const [k, inf] of Object.entries(extractedInferred)) {
+      this.applyDerivationProposal(
+        {
+          key: k,
+          value: inf.value,
+          tier: 'DERIVED_HYPOTHESIS',
+          derivationKind: 'semantic_inference',
+          sourceEvidenceIds: [ev.evidenceId],
+          sourceSummary: '语境推演',
+          reason: inf.reason || '根据口述语境推测，请确认',
+          confidenceBand: inf.confidence || 'medium',
+        },
+        ev,
+      )
+    }
+    for (const g of demotedModelGuesses) {
+      if (!this.facts.has(g.key) && !this.hypotheses.has(g.key)) {
+        this.applyDerivationProposal(
+          {
+            key: g.key,
+            value: g.value,
+            tier: 'DERIVED_HYPOTHESIS',
+            derivationKind: 'semantic_inference',
+            sourceEvidenceIds: [ev.evidenceId],
+            sourceSummary: '语境推演',
+            reason: g.reason,
+            confidenceBand: g.confidence,
+          },
+          ev,
+        )
+      }
+    }
+    await this.refreshShadowVisibility()
+
+    for (const [k, v] of deferred) {
+      if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
+        tryApply(k, v, false)
+      }
+    }
+    if (demotedModelGuesses.length > 0 || Object.keys(extractedInferred).length > 0 || deferred.length > 0) {
+      await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
+      await this.refreshShadowVisibility()
+    }
+
+    // 3.5) 影子分支二次抽取（Speculative Pass-2）：若 Wave 1 推演点亮了新条件子字段，
+    // 跳过已由 Wave 2 实体补全接管（org.address/org.type 且已有 org.name）或原文无年份线索的入职年份，
+    // 避免端侧小模型为无新信息的分支额外耗时 5 秒；其余新显露字段照常执行极小切片二次抽取！
+    if (!input.patch && input.text && input.text.trim() && this.revision === startRevision) {
+      const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
+        const it = this.itemsByKey.get(k)
+        return Boolean(it && inferSemanticSlot(it) === 'org.name')
+      })
+      const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text)
+      const newlyRevealed = [...this.shadowVisibleKeys].filter((k) => {
+        if (initialShadowVisible.has(k)) return false
+        if (this.facts.has(k) || this.conflicts.has(k) || this.hypotheses.has(k)) return false
+        const it = this.itemsByKey.get(k)
+        if (!it || classifyFieldPolicy(it) === 'forbidden') return false
+        const slot = inferSemanticSlot(it)
+        if (hasOrgName && (slot === 'org.address' || slot === 'org.type')) return false
+        if (slot === 'person.workStartYear' && !hasFourDigitYear) return false
+        return true
+      })
+      if (newlyRevealed.length > 0) {
+        const revealedSet = new Set(newlyRevealed)
+        const specFields2 = this.buildSpeculativeRuntimeFields()
+        const fullSlice2 = buildActiveContextSlice(this.schema, specFields2, { locale: this.locale })
+        const narrowSlice = {
+          ...fullSlice2,
+          extractableFields: fullSlice2.extractableFields.filter((f) => revealedSet.has(f.key)),
+          conditionalFields: [],
+          mentionFields: fullSlice2.mentionFields.filter((f) => revealedSet.has(f.key)),
+        }
+        if (narrowSlice.extractableFields.length > 0 || narrowSlice.mentionFields.length > 0) {
+          try {
+            const res2 = await this.adapter.extract(input.text.trim(), narrowSlice, { locale: this.locale })
+            if (this.revision !== startRevision) return this.computeSurfaceDirective()
+            let pass2Applied = false
+            for (const [k, v] of [
+              ...Object.entries(res2.patch || {}),
+              ...Object.entries(res2.mentions || {}),
+            ]) {
+              if (!revealedSet.has(k)) continue
+              tryApply(k, v, false)
+              pass2Applied = true
+            }
+            if (pass2Applied) {
+              await this.refreshShadowVisibility()
+              await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
+            }
+          } catch {
+            // fail-open
+          }
+        }
+      }
+    }
+
+    // 4) 若调用方要求同波执行实体发散（如同步测试/无 SSE 环境），一并执行 Layer 3；否则由调用方异步触发 runAsyncEnrichment()
+    if (input.runEntityEnrichmentInline !== false) {
+      await this.runDerivationWave(['entity_enrichment', 'semantic_correlation'], ev, input.text, startRevision)
+    }
+
+    this.syncFactsToCoreTwoPass()
+    this.captureProfileVault()
+    const finalDirective = this.computeSurfaceDirective()
+    input.onProgress?.({
+      stage: 'wave1',
+      directive: finalDirective,
+      elapsedMs: Date.now() - tStart,
+    })
+    return finalDirective
+  }
+
+  /**
+   * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全，受 Revision-Ticket 保护。
+   */
+  async runAsyncEnrichment(): Promise<SurfaceDirective> {
+    const ticketRev = this.revision
+    const latest = this.evidenceList[this.evidenceList.length - 1]
+    await this.runDerivationWave(['entity_enrichment', 'semantic_correlation'], latest, this.lastRawText, ticketRev)
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 本机语义档案一键带入（1ms，自动记录为 profile_vault 证据并执行两趟安全沿用）。
+   */
+  async applyProfileRecall(): Promise<{ appliedCount: number; directive: SurfaceDirective }> {
+    if (!this.profileVault) return { appliedCount: 0, directive: this.computeSurfaceDirective() }
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'profile_vault',
+      actorId: 'device_vault',
+      createdAt: new Date().toISOString(),
+      summary: '本机语义档案',
+    }
+    const { applied } = this.profileVault.applyRecallToCore(this.schema, this.core, {
+      dictionaryBundle: this.dictionaryBundle,
+    })
+    if (applied.length > 0) {
+      this.evidenceList.push(ev)
+      this.revision++
+      for (const a of applied) {
+        this.applyVerifiedFact({
+          key: a.key,
+          value: a.value,
+          derivationKind: 'profile_recall',
+          evidence: ev,
+          reason: '沿用本机语义档案',
+          allowOverwriteWithoutConflict: false,
+        })
+      }
+      await this.refreshShadowVisibility()
+      await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, '', this.revision)
+    }
+    return { appliedCount: applied.length, directive: this.computeSurfaceDirective() }
+  }
+
+  /**
+   * 人类本人直接手改任意栏位（最高优先级，递增版本号作废过期的异步发散结果）。
+   */
+  async setManualField(key: string, value: unknown): Promise<SurfaceDirective> {
+    const item = this.itemsByKey.get(key)
+    if (!item) return this.computeSurfaceDirective()
+    this.revision++
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'manual_edit',
+      actorId: 'user',
+      createdAt: new Date().toISOString(),
+      summary: '本人填写',
+    }
+    this.evidenceList.push(ev)
+
+    const isClearing = isEmptyFieldValue(value) || (item.type === 'agreement' && !value)
+    this.partialAddressHints.delete(key)
+    if (isClearing) {
+      this.facts.delete(key)
+      this.hypotheses.delete(key)
+      this.conflicts.delete(key)
+      try {
+        this.core.setControlData(key, item.type === 'agreement' ? false : value)
+      } catch {}
+    } else {
+      this.conflicts.delete(key)
+      const applied = this.applyVerifiedFact({
+        key,
+        value,
+        derivationKind: 'direct_input',
+        evidence: ev,
+        reason: '本人直接确认/填写',
+        allowOverwriteWithoutConflict: true,
+      })
+      if (!applied) {
+        this.facts.delete(key)
+        try {
+          this.core.setControlData(key, value)
+        } catch {}
+      }
+    }
+
+    await this.refreshShadowVisibility()
+    if (!isClearing) {
+      await this.runDerivationWave(['deterministic'], ev, '', this.revision)
+    }
+    // 清理因条件分支关闭而不再可见的推演项
+    this.pruneHiddenHypotheses()
+    this.syncFactsToCoreTwoPass()
+    this.captureProfileVault()
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 批量或单项确认 DERIVED_HYPOTHESIS（默认仅批确认 high/medium 项；low 弱建议必须显式指定 key 才会采用！）。
+   */
+  async confirmHypotheses(keys?: string[]): Promise<SurfaceDirective> {
+    const targetKeys =
+      keys && keys.length > 0
+        ? keys
+        : [...this.hypotheses.values()]
+            .filter((h) => h.status === 'active' && h.confidenceBand !== 'low')
+            .map((h) => h.key)
+
+    if (targetKeys.length === 0) return this.computeSurfaceDirective()
+    this.revision++
+    const confirmEv: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'manual_edit',
+      actorId: 'user',
+      createdAt: new Date().toISOString(),
+      summary: '用户确认推演',
+    }
+    this.evidenceList.push(confirmEv)
+
+    for (const k of targetKeys) {
+      const h = this.hypotheses.get(k)
+      if (!h || h.status !== 'active') continue
+      const item = this.itemsByKey.get(k)
+      if (!item) continue
+      const confirmed: FieldClaim = {
+        ...h,
+        tier: 'VERIFIED_FACT',
+        status: 'confirmed',
+        sourceEvidenceIds: [...h.sourceEvidenceIds, confirmEv.evidenceId],
+        reason: `${h.reason}（已确认）`,
+        updatedAt: new Date().toISOString(),
+      }
+      this.facts.set(k, confirmed)
+      this.hypotheses.delete(k)
+    }
+
+    this.syncFactsToCoreTwoPass()
+    await this.refreshShadowVisibility()
+    this.captureProfileVault()
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 拒绝一条或多条推演：若被拒绝字段是某条件分支上游，其派生的影子子推演也会级联撤销！
+   */
+  async rejectHypotheses(keys: string[]): Promise<SurfaceDirective> {
+    this.revision++
+    const rejectedSet = new Set(keys)
+    for (const k of keys) this.hypotheses.delete(k)
+    // 级联撤销 derivedFromKeys 包含被拒键的下游推演
+    for (const [k, h] of [...this.hypotheses.entries()]) {
+      if (h.derivedFromKeys?.some((dk) => rejectedSet.has(dk))) {
+        this.hypotheses.delete(k)
+      }
+    }
+    await this.refreshShadowVisibility()
+    this.pruneHiddenHypotheses()
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 裁决跨证据冲突（Differential Choice 二选一）。
+   */
+  async resolveConflict(key: string, chosenValue: unknown): Promise<SurfaceDirective> {
+    const conflict = this.conflicts.get(key)
+    const item = this.itemsByKey.get(key)
+    if (!conflict || !item) return this.computeSurfaceDirective()
+    this.revision++
+    const alt = conflict.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(chosenValue))
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'manual_edit',
+      actorId: 'user',
+      createdAt: new Date().toISOString(),
+      summary: alt?.sourceHint ? `${alt.sourceHint}（已选定）` : '本人裁决',
+    }
+    this.evidenceList.push(ev)
+    this.conflicts.delete(key)
+    this.applyVerifiedFact({
+      key,
+      value: chosenValue,
+      derivationKind: 'direct_input',
+      evidence: ev,
+      reason: '经本人裁决确认',
+      allowOverwriteWithoutConflict: true,
+    })
+    this.syncFactsToCoreTwoPass()
+    await this.refreshShadowVisibility()
+    this.captureProfileVault()
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 为剩余未填项创建最小权限的多人定向协作接棒令牌（ScopedHandoffGrant）：
+   * - 严禁委派协议/签名等主权红线字段；
+   * - 同事打开协作链接时仅能看到 allowedKeys，对其余所有字段与个人隐私零可见！
+   */
+  createScopedHandoff(
+    allowedKeys: string[],
+    assigneeHint?: string,
+    options?: { sessionId?: string; note?: string; createdBy?: string; ttlMinutes?: number },
+  ): ScopedHandoffGrant {
+    const cleanKeys = [...new Set(allowedKeys)].filter((k) => {
+      const item = this.itemsByKey.get(k)
+      return item && classifyFieldPolicy(item) !== 'forbidden'
+    })
+    const ttlMs = Math.max(5, options?.ttlMinutes ?? 24 * 60) * 60 * 1000
+    const grant: ScopedHandoffGrant = {
+      grantId: genId('hnd'),
+      sessionId: options?.sessionId || (this.schema as any).storageKey || 'session',
+      allowedKeys: cleanKeys,
+      ...(assigneeHint ? { assigneeHint } : {}),
+      ...(options?.note ? { note: options.note } : {}),
+      createdBy: options?.createdBy || '发起人',
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + ttlMs).toISOString(),
+      status: 'open',
+    }
+    this.activeHandoffs.push(grant)
+    return grant
+  }
+
+  /**
+   * 生成协作人专属受限视图（ScopedHandoffView）：物理隔离，仅暴露 allowedKeys 栏位元数据。
+   */
+  getScopedHandoffView(grantId: string): ScopedHandoffView | null {
+    const grant = this.activeHandoffs.find((g) => g.grantId === grantId)
+    if (!grant) return null
+    const fields: ScopedHandoffFieldView[] = []
+    for (const key of grant.allowedKeys) {
+      const item = this.itemsByKey.get(key)
+      if (!item || classifyFieldPolicy(item) === 'forbidden') continue
+      const fact = this.facts.get(key)
+      fields.push({
+        key: item.key,
+        label: item.label || item.key,
+        type: item.type,
+        required: Boolean(item.required),
+        placeholder: item.placeholder || '',
+        options: extractStaticOptions(item) || null,
+        props: (item as any).props || {},
+        ...(fact ? { currentValue: fact.value } : {}),
+      })
+    }
+    return {
+      grant: { ...grant },
+      formTitle: this.schema.title || '协作补填',
+      fields,
+    }
+  }
+
+  /**
+   * 协作人提交定向补填结果：
+   * - 越权栏位（不在 grant.allowedKeys 中或属于主权红线）一律物理拒绝并记录在 rejectedKeys；
+   * - 合法栏位自动记为 handoff 证据（标注协作人角色）写入主会话，若有跨来源不一致照常触发 CONFLICT 裁决！
+   */
+  async submitScopedHandoff(
+    grantId: string,
+    input: { values: Record<string, unknown>; actorLabel?: string; summary?: string },
+  ): Promise<{ ok: boolean; reason?: string; appliedKeys: string[]; rejectedKeys: string[]; directive: SurfaceDirective }> {
+    const idx = this.activeHandoffs.findIndex((g) => g.grantId === grantId)
+    if (idx < 0) {
+      return { ok: false, reason: '协作链接无效或已过期', appliedKeys: [], rejectedKeys: [], directive: this.computeSurfaceDirective() }
+    }
+    const grant = this.activeHandoffs[idx]
+    if (grant.status !== 'open') {
+      return {
+        ok: false,
+        reason: grant.status === 'completed' ? '该协作任务已完成，无需重复提交' : '该协作链接已撤销',
+        appliedKeys: [],
+        rejectedKeys: [],
+        directive: this.computeSurfaceDirective(),
+      }
+    }
+    if (Date.now() > Date.parse(grant.expiresAt)) {
+      return { ok: false, reason: '该协作链接已过期', appliedKeys: [], rejectedKeys: [], directive: this.computeSurfaceDirective() }
+    }
+
+    const allowedSet = new Set(grant.allowedKeys)
+    const actor = String(input.actorLabel || grant.assigneeHint || '协作同事').trim() || '协作同事'
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'handoff',
+      actorId: actor,
+      createdAt: new Date().toISOString(),
+      summary: input.summary || `协作补填（${actor}）`,
+    }
+
+    const appliedKeys: string[] = []
+    const rejectedKeys: string[] = []
+    this.revision++
+
+    for (const [k, v] of Object.entries(input.values || {})) {
+      const item = this.itemsByKey.get(k)
+      if (!allowedSet.has(k) || !item || classifyFieldPolicy(item) === 'forbidden') {
+        rejectedKeys.push(k)
+        continue
+      }
+      if (isEmptyFieldValue(v)) continue
+      const claim = this.applyVerifiedFact({
+        key: k,
+        value: v,
+        derivationKind: 'delegated_handoff',
+        evidence: ev,
+        reason: `由协作人「${actor}」定向补填`,
+      })
+      if (claim) appliedKeys.push(k)
+      else rejectedKeys.push(k)
+    }
+
+    if (appliedKeys.length === 0) {
+      return {
+        ok: false,
+        reason: '请至少有效填写 1 项受邀栏位后再提交',
+        appliedKeys,
+        rejectedKeys,
+        directive: this.computeSurfaceDirective(),
+      }
+    }
+
+    this.evidenceList.push(ev)
+    await this.refreshShadowVisibility()
+    await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, '', this.revision)
+    this.syncFactsToCoreTwoPass()
+    this.captureProfileVault()
+
+    this.activeHandoffs[idx] = {
+      ...grant,
+      status: 'completed',
+      completedBy: actor,
+      completedAt: new Date().toISOString(),
+      submittedKeys: appliedKeys,
+    }
+
+    return {
+      ok: true,
+      appliedKeys,
+      rejectedKeys,
+      directive: this.computeSurfaceDirective(),
+    }
+  }
+
+  revokeScopedHandoff(grantId: string): boolean {
+    const idx = this.activeHandoffs.findIndex((g) => g.grantId === grantId)
+    if (idx < 0 || this.activeHandoffs[idx].status !== 'open') return false
+    this.activeHandoffs[idx] = { ...this.activeHandoffs[idx], status: 'revoked' }
+    return true
+  }
+
+  private pruneHiddenHypotheses(): void {
+    for (const k of [...this.hypotheses.keys()]) {
+      if (!this.shadowVisibleKeys.has(k)) this.hypotheses.delete(k)
+    }
+  }
+
+  /**
+   * 终局确定性门禁（Fail-Closed）：
+   * 只要存在任何未确认的 high/medium 推演、冲突、必填缺口或未完成主权项，严格拒绝封箱。
+   */
+  finalize(): CognitiveFinalizeResult {
+    const directive = this.computeSurfaceDirective()
+    if (directive.conflicts.length > 0) {
+      return { ok: false, status: 'blocked', reason: `请先裁决 ${directive.conflicts.length} 处材料不一致项`, directive }
+    }
+    if (directive.pendingHypotheses.length > 0) {
+      return {
+        ok: false,
+        status: 'blocked',
+        reason: `请先确认 ${directive.pendingHypotheses.length} 项智能推演结果`,
+        directive,
+      }
+    }
+    this.syncFactsToCoreTwoPass()
+    const coreValid = this.core.validateAll()
+    if (!coreValid || directive.missingExceptions.length > 0 || directive.sovereignActions.length > 0) {
+      return {
+        ok: false,
+        status: 'blocked',
+        reason:
+          directive.missingExceptions.length > 0
+            ? `还差 ${directive.missingExceptions.length} 项必填信息待补充`
+            : directive.sovereignActions.length > 0
+              ? `请本人完成：${directive.sovereignActions.map((s) => s.label).join('、')}`
+              : '请核对格式错误的栏位',
+        directive: this.computeSurfaceDirective(),
+      }
+    }
+
+    const data = this.core.collectFormData({ skipVerify: true })
+    const now = new Date().toISOString()
+    const provenanceLedger: ProvenanceLedgerEntry[] = [...this.facts.values()].map((c) => ({
+      key: c.key,
+      label: c.label,
+      tier: c.tier,
+      derivationKind: c.derivationKind,
+      sourceEvidenceIds: c.sourceEvidenceIds,
+      sourceSummary: c.sourceSummary,
+      ...(c.derivedFromKeys ? { derivedFromKeys: c.derivedFromKeys } : {}),
+      reason: c.reason,
+      confirmedAt: now,
+    }))
+    this.captureProfileVault()
+    return {
+      ok: true,
+      status: 'finalized',
+      data,
+      provenanceLedger,
+      directive,
+    }
+  }
+
+  /**
+   * 确定性计算当前最优 SurfaceDirective（供 2.0 界面或 A2UI/MCP Elicitation 渲染消费）。
+   */
+  computeSurfaceDirective(): SurfaceDirective {
+    const allItems = collectSchemaItems(this.schema)
+    const verifiedClaims = [...this.facts.values()].filter(
+      (c) => !this.conflicts.has(c.key) && (this.shadowVisibleKeys.has(c.key) || c.derivationKind === 'deterministic_rule'),
+    )
+    const pendingHypotheses = [...this.hypotheses.values()].filter((h) => h.status === 'active' && h.confidenceBand !== 'low' && this.shadowVisibleKeys.has(h.key))
+    const weakSuggestions = [...this.hypotheses.values()].filter((h) => h.status === 'active' && h.confidenceBand === 'low' && this.shadowVisibleKeys.has(h.key))
+    const conflicts = [...this.conflicts.values()]
+
+    const missingExceptions: ExceptionItem[] = []
+    const validationErrors: ExceptionItem[] = []
+    const sovereignActions: ExceptionItem[] = []
+
+    let totalRequired = 0
+    let filledRequired = 0
+
+    for (const item of allItems) {
+      if (!this.shadowVisibleKeys.has(item.key)) continue
+      const f = this.core.fields[item.key] || {}
+      const required = Boolean(f.required ?? item.required)
+      const policy = classifyFieldPolicy(item)
+      const fact = this.facts.get(item.key)
+      const hypo = pendingHypotheses.find((h) => h.key === item.key)
+      const currentVal = fact ? fact.value : f.value
+      const hasSatisfied = Boolean(fact) || isFilledForItem(item, currentVal)
+
+      let itemRuleErr = ''
+      if (!isEmptyFieldValue(currentVal) && Array.isArray(item.rules)) {
+        for (const r of item.rules as any[]) {
+          if (r && r.type === 'regex' && r.regex) {
+            try {
+              if (!new RegExp(r.regex).test(String(currentVal).trim())) {
+                itemRuleErr = String(r.message || `${item.label || item.key}格式不正确`)
+                break
+              }
+            } catch {}
+          }
+        }
+      }
+      const effectiveErr = String(f.errMsg || itemRuleErr || '')
+
+      if (required) {
+        totalRequired++
+        if (hasSatisfied && !effectiveErr && !this.conflicts.has(item.key)) filledRequired++
+      }
+
+      if (effectiveErr) {
+        validationErrors.push({
+          kind: 'VALIDATION_ERROR',
+          key: item.key,
+          label: item.label || item.key,
+          type: item.type,
+          required,
+          blocking: true,
+          message: effectiveErr,
+          placeholder: item.placeholder || '',
+          options: extractStaticOptions(item) || null,
+          currentValue: currentVal,
+        })
+      }
+
+      if (policy === 'forbidden') {
+        if (required && !hasSatisfied) {
+          sovereignActions.push({
+            kind: 'SOVEREIGN_ACTION',
+            key: item.key,
+            label: item.label || item.key,
+            type: item.type,
+            required: true,
+            blocking: true,
+            message: `需本人完成「${item.label || item.key}」`,
+            currentValue: currentVal,
+          })
+        }
+        continue
+      }
+
+      if (required && !hasSatisfied && !hypo && !this.conflicts.has(item.key)) {
+        const partialAddr = this.partialAddressHints.get(item.key)
+        missingExceptions.push({
+          kind: 'MISSING_DECISION',
+          key: item.key,
+          label: item.label || item.key,
+          type: item.type,
+          required: true,
+          blocking: true,
+          message: partialAddr
+            ? `已按「${partialAddr.raw}」反解析为「${partialAddr.prefix}」，请继续补充区县与街道门牌`
+            : `请补充「${item.label || item.key}」`,
+          placeholder: item.placeholder || '',
+          options: extractStaticOptions(item) || null,
+          min: typeof (item as any).props?.min === 'number' ? (item as any).props.min : undefined,
+          max: typeof (item as any).props?.max === 'number' ? (item as any).props.max : undefined,
+          suffix: (item as any).props?.suffix || '',
+          currentValue: partialAddr ? partialAddr.prefix : currentVal,
+        })
+      }
+    }
+
+    // 计算主题概览标签（消除白纸焦虑！）
+    const topicHints = (this.schema.groups || [])
+      .filter(
+        (g: { title?: string; items?: FormItem[] }) =>
+          Boolean(g.title) && (g.items || []).some((i: FormItem) => classifyFieldPolicy(i) !== 'forbidden'),
+      )
+      .map((g: { title?: string }) => String(g.title))
+    if (topicHints.length === 0) {
+      const topLabels = allItems
+        .filter((i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== 'forbidden')
+        .slice(0, 4)
+        .map((i) => i.label || i.key)
+      topicHints.push(...topLabels)
+    }
+
+    const hasEvidenceDocUpload = allItems.some(
+      (i) =>
+        i.type === 'fileUpload' ||
+        (i.type === 'imageUpload' &&
+          (i.required === true ||
+            /(license|营业执照|resume|简历|cert|证件|id_?card|invoice|发票|contract|合同|card|名片)/i.test(
+              `${i.key} ${i.label || ''}`,
+            ))),
+    )
+    const suggestedArtifacts: string[] = []
+    if (allItems.some((i) => /license|营业执照/i.test(`${i.key} ${i.label || ''}`))) suggestedArtifacts.push('营业执照照片')
+    if (allItems.some((i) => /resume|简历/i.test(`${i.key} ${i.label || ''}`))) suggestedArtifacts.push('简历文件或截图')
+    if (allItems.some((i) => /company|单位|企业/i.test(`${i.key} ${i.label || ''}`))) suggestedArtifacts.push('名片或一段工作简介')
+    if (suggestedArtifacts.length === 0) suggestedArtifacts.push('一段口述、微信文字或相关截图')
+
+    // 修订后的精准首屏形态判定（短表永不被投递台挡路！仅中长表 >= 9 项或含强证据材料上传才进入 evidence_canvas）
+    const nonSovereignVisibleCount = allItems.filter(
+      (i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== 'forbidden',
+    ).length
+    const isLightDirectSchema = nonSovereignVisibleCount <= 8 && !hasEvidenceDocUpload
+    const hasAnyProgress =
+      verifiedClaims.length > 0 ||
+      pendingHypotheses.length > 0 ||
+      weakSuggestions.length > 0 ||
+      conflicts.length > 0 ||
+      this.partialAddressHints.size > 0
+
+    let mode: SurfaceMode
+    if (this.forceAllFieldsView || isLightDirectSchema) {
+      // 轻短表（或用户主动打开“完整明细”）始终保持直达态，绝不因打字中途跳屏打断；若触发推演/冲突，原地轻展示！
+      mode = 'micro_direct'
+    } else if (!hasAnyProgress) {
+      mode = 'evidence_canvas'
+    } else if (
+      pendingHypotheses.length === 0 &&
+      conflicts.length === 0 &&
+      missingExceptions.length === 0 &&
+      validationErrors.length === 0
+    ) {
+      mode = 'sovereign_signoff'
+    } else {
+      mode = 'review_and_exceptions'
+    }
+
+    const recallPreview = this.profileVault
+      ? this.profileVault.previewRecall(this.schema, this.core.fields, { dictionaryBundle: this.dictionaryBundle })
+      : []
+
+    const specFields = this.buildSpeculativeRuntimeFields()
+    const enrCtx = {
+      schema: this.schema,
+      activeSlice: buildActiveContextSlice(this.schema, specFields, { locale: this.locale }),
+      facts: this.facts,
+      activeHypotheses: this.hypotheses,
+      evidenceList: this.evidenceList,
+      depth: 0,
+      locale: this.locale,
+      profileVault: this.profileVault,
+    }
+    const enrichmentRequests = [
+      ...buildEnrichmentRequests(enrCtx),
+      ...buildLandmarkAddressEnrichmentRequests(enrCtx),
+    ]
+
+    const canFinalize =
+      pendingHypotheses.length === 0 &&
+      conflicts.length === 0 &&
+      missingExceptions.length === 0 &&
+      validationErrors.length === 0 &&
+      sovereignActions.length === 0
+
+    return {
+      mode,
+      topicHints,
+      suggestedArtifacts,
+      verifiedClaims,
+      pendingHypotheses,
+      weakSuggestions,
+      conflicts,
+      missingExceptions,
+      validationErrors,
+      sovereignActions,
+      enrichmentRequests,
+      activeHandoffs: [...this.activeHandoffs],
+      evidenceList: [...this.evidenceList],
+      recallCount: recallPreview.length,
+      recallLabels: recallPreview.map((r) => r.label),
+      progress: {
+        filledRequired,
+        totalRequired,
+        remainingExceptions: missingExceptions.length,
+        pendingHypothesesCount: pendingHypotheses.length,
+        conflictsCount: conflicts.length,
+        percent: totalRequired === 0 ? 100 : Math.round((filledRequired / totalRequired) * 100),
+      },
+      canFinalize,
+    }
+  }
+}

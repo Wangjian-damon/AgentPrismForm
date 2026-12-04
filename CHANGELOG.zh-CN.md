@@ -2,7 +2,18 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
-## v2.0.0 (2026-11-30)
+## v2.1.0 (2026-12-04)
+
+### 新增（原生兼容标准 JSON Schema / Zod v4 + 移动端 6 套皮肤智填与零后端在线沙盒）
+- **标准 JSON Schema 适配器（`fromJsonSchema` / `isJsonSchema` / `ensureFormSchema`，内置于 `@agentprismform/core` 与 `@agentprismform/intent-fill`）**：
+  - 确定性将 Draft-07 / 2019-09 / 2020-12 标准 JSON Schema、OpenAPI 或 Zod v4 `z.toJSONSchema()` 转换为原生 `FormSchema`，完整支持 `$defs/$ref` 解析、可空联合类型、`oneOf`/`enum` 单选与下拉、整数步进器、多选 `checkboxGroup`、可重复对象子表 `list`、嵌套分组、`x-prism-type` 显式指定及 `if/then` 条件显隐联动。
+  - `mountCognitiveIntake`、`createLocalCognitiveTransport` 与 `createIntakeController` 均已无缝兼容标准 JSON Schema 与原生 `FormSchema`。
+- **三层可定制 UI 与移动端人机工程升级（`@agentprismform/intent-fill/ui`）**：
+  - 新增 6 套作用域皮肤（`warm-paper` / `tdesign` / `bank-navy` / `fin-minimal` / `clean-outline` / `dark-obsidian`），兼容 `ThemeConfigJson`，修复暗黑模式高对比令牌与英文言笺自动本地化，支持声明式交互开关、局部控件插槽（`renderFieldControl`）、100% 无头控制器 `createIntakeController()` 与零 Node 浏览器 IIFE 产物（`dist/ui.browser.js`）。
+- **GitHub Pages 零后端交互式沙盒（`docs/playground/intake.html`）**：
+  - 访客免安装即可在浏览器中一键体验 1ms 自然语言填表、6 套皮肤与手机 390px/桌面切换、100% 无头自绘模式，并可在线编辑任意标准 JSON Schema 实时编译挂载。
+
+## v2.0.0 (2026-12-04)
 
 ### 新增（双轨对话与多模态拍照智填引擎 + 实时 Agent 收数闭环）
 - **全新第 10 个包 — `@agentprismform/intent-fill`（模型无关实时智填运行时）**：
@@ -14,7 +25,7 @@
   - 新增 `form_intake_start`、`form_intake_turn`（支持 0ms Agent 结构化 `patch`/`mentions`、口语原话 `text` 与名片/截图 `imagePath`/`imageBase64` 三路输入）、`form_intake_confirm`、`form_intake_status`（默认 PII 脱敏与 `handoffRecommended` 接棒信号）与 `form_intake_finalize`（fail-closed 终局封箱输出 `SubmissionEnvelope`）。
   - 与 C 端实时成卡签收界面共享同一持久化会话，打通 **Agent 对话收齐 → 人类核对签名** 的无缝接棒体验。
 
-## v1.4.0 (2026-11-30)
+## v1.4.0 (2026-12-04)
 
 ### 新增（Agent-First 闭环交付）
 - **`form_scaffold_host` / `scaffold-host` 默认 `platform: "auto"` 自动环境探测与交付决策**：
@@ -28,7 +39,7 @@
 - **Agent-First 第一性原理与 npm 组织页降噪**：
   - 新增中英双语 [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md)，升级开源 `SKILL.md` 补充从接口/SQL/文档反推表单与自动交付决策流，并在 npm 包描述与 README 中清晰区分 **唯一主入口（`@agentprismform/agent-plugin`）**、**Agent 自动选用的三端运行时** 与 **内部内核底座**。
 
-## v1.3.1 (2026-11-30)
+## v1.3.1 (2026-12-04)
 
 ### 修复与抛光（全链路真机自测回归修复）
 - **三端条件显隐联动与提交数据结构彻底统一**：
@@ -38,7 +49,7 @@
 - **外部 AI Agent 零踩坑改造**：开源版 `SKILL.md` 彻底剥离内部 V1 失效命令与死链，内嵌 `schema-patch` / `relations` / `schema-selftest` 精确 JSON 契约示例，补强 MCP 工具描述，并为 `applyFormSchemaPatch` 加上友好容错与可读报错。
 - **界面与双语细节抛光**：React 18 运行态自动隐藏空分组、标题副标题改为竖排、统一中英文报错角标（`1 issue` / `4 issues`）、英文态自动翻译默认 `字段不能为空` 且避免中英混拼占位符；离线 `final.html` Toast 移至底部不再遮挡进度条，并加大移动端底部留白。
 
-## v1.3.0 (2026-11-30)
+## v1.3.0 (2026-12-04)
 
 ### 开发者接入体验（DX）全面抛光
 - **单包 5 行代码开箱门面组件 `<PrismForm>`（Vue 3 & React 18）**：
@@ -50,7 +61,7 @@
 - **全无头内核包补齐 ESM + CJS 双格式**：`@agentprismform/core`、`@agentprismform/render-task`、`@agentprismform/render` 全面输出 `dist/index.mjs` + `dist/index.js` + 条件 `exports`。
 - **一条命令 `npx @agentprismform/agent-plugin install`**：免全局安装即可一键配置宿主 Skill 与 MCP；检测到临时 `_npx` 缓存路径时自动持久化拷贝至 `~/.agentprismform/agent-plugin`，避免缓存清理导致链接失效。
 
-## v1.2.0 (2026-11-30)
+## v1.2.0 (2026-12-04)
 
 ### 新增与修复（宿主工程最后一公里闭环）
 - **全渲染包预编译 `dist/` 产物**：`@agentprismform/render-ui`、`@agentprismform/render-vue`、`@agentprismform/render-web` 全部内置预编译 ESM（`dist/index.mjs`）、CJS（`dist/index.cjs`）、`.d.ts` 类型声明、独立样式（`./style.css`）、标准 `exports` 与 npm 元数据（`repository`、`homepage`、`bugs`）。
@@ -58,7 +69,7 @@
 - **零断链相对引用门禁**：补齐 `render-ui` 缺失的 `resolve-control.ts` 与品牌中立 `sampleData.ts`，剥离内部旧壳契约文件，并将 `auditRelativeImports` 纳入 `auditOssRelease` 自动门禁。
 - **npm 自动发包流水线与零 404 安装指引**：新增 `.github/workflows/publish-npm.yml`（支持 npm `--provenance` 溯源签名），并在全部文档补充无需等待 npm 发包、克隆仓库即可本地直接安装的命令。
 
-## v1.1.0 (2026-11-30)
+## v1.1.0 (2026-12-04)
 
 ### 新增能力
 - **全链路中英双语切换（`zh-CN` / `en-US`）**：零依赖 i18n 字典（`MODERN_LOCALE_KEY`）完整覆盖 Modern UI 24 控件、算法校验、软键盘、Retina 签名板、预览壳、CLI/MCP `--locale`、5 套双语跨行业模板、在线双语展台（含根路径自动跳转）、中英双语实机截图与全套对称双语文档。
@@ -67,7 +78,7 @@
   - **React 18（`@agentprismform/render-web`）**：在 `<FormRender>` 新增 `customControls` 映射表与 `renderControl` 钩子，补齐 `data-has-error="1"` / `data-custom-control="1"` 定位标记。
   - **无头自绘样板**：新增 [`examples/custom-renderer-headless/`](./examples/custom-renderer-headless/README.zh-CN.md)，演示约 65 行代码基于 `@agentprismform/core` + `@agentprismform/render` 对接任意 UI 库。
 
-## v1.0.0 (2026-11-30)
+## v1.0.0 (2026-12-04)
 
 ### 核心亮点
 - **框架无关表单内核（`@agentprismform/core`）**：响应式 `FormCore`、BFS 联动图、免 `eval` 安全表达式引擎与校验运行时。

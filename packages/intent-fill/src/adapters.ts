@@ -1,4 +1,4 @@
-import { buildSliceJsonSchema, compileIntentPrompt, type SliceJsonSchema } from './slicer'
+import { buildSliceJsonSchema, compileCompactIntentPrompt, compileIntentPrompt, type SliceJsonSchema } from './slicer'
 import type {
   ActiveContextSlice,
   FillLocale,
@@ -82,7 +82,13 @@ export function parseJsonFromModelText(raw: string): Record<string, unknown> {
 export function sanitizeRawExtraction(
   rawObj: Record<string, unknown>,
   slice: ActiveContextSlice,
-): { patch: Record<string, unknown>; mentions: Record<string, string>; omittedEmptyFields: string[] } {
+): {
+  patch: Record<string, unknown>
+  mentions: Record<string, string>
+  inferred?: Record<string, { value: unknown; reason?: string; confidence?: 'high' | 'medium' | 'low' }>
+  quotes?: Record<string, string>
+  omittedEmptyFields: string[]
+} {
   const mentionMap = new Map<string, string>()
   for (const m of slice.mentionFields) {
     mentionMap.set(`${m.key}_raw`, m.key)
@@ -90,9 +96,42 @@ export function sanitizeRawExtraction(
 
   const patch: Record<string, unknown> = {}
   const mentions: Record<string, string> = {}
+  const inferred: Record<string, { value: unknown; reason?: string; confidence?: 'high' | 'medium' | 'low' }> = {}
+  const quotes: Record<string, string> = {}
   const omittedEmptyFields: string[] = []
 
-  for (const [key, value] of Object.entries(rawObj)) {
+  // 支持可选结构化包装 { patch, inferred, quotes } 与传统扁平 JSON 双兼容
+  const sourceFields =
+    rawObj.patch && typeof rawObj.patch === 'object' && !Array.isArray(rawObj.patch)
+      ? (rawObj.patch as Record<string, unknown>)
+      : rawObj
+
+  const rawInferred = (rawObj.inferred || rawObj._inferred) as Record<string, any> | undefined
+  if (rawInferred && typeof rawInferred === 'object' && !Array.isArray(rawInferred)) {
+    for (const [k, v] of Object.entries(rawInferred)) {
+      if (v === null || v === undefined) continue
+      if (typeof v === 'object' && !Array.isArray(v) && 'value' in v) {
+        if (v.value === null || v.value === undefined || (typeof v.value === 'string' && !v.value.trim())) continue
+        inferred[k] = {
+          value: v.value,
+          reason: typeof v.reason === 'string' ? v.reason.trim() : undefined,
+          confidence: v.confidence === 'high' || v.confidence === 'medium' || v.confidence === 'low' ? v.confidence : 'medium',
+        }
+      } else if (!(typeof v === 'string' && !v.trim())) {
+        inferred[k] = { value: v, confidence: 'medium' }
+      }
+    }
+  }
+
+  const rawQuotes = (rawObj.quotes || rawObj._quotes) as Record<string, any> | undefined
+  if (rawQuotes && typeof rawQuotes === 'object' && !Array.isArray(rawQuotes)) {
+    for (const [k, v] of Object.entries(rawQuotes)) {
+      if (typeof v === 'string' && v.trim()) quotes[k] = v.trim().slice(0, 60)
+    }
+  }
+
+  for (const [key, value] of Object.entries(sourceFields)) {
+    if (key === 'inferred' || key === '_inferred' || key === 'quotes' || key === '_quotes') continue
     if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) {
       omittedEmptyFields.push(key)
       continue
@@ -104,7 +143,13 @@ export function sanitizeRawExtraction(
     patch[key] = value
   }
 
-  return { patch, mentions, omittedEmptyFields }
+  return {
+    patch,
+    mentions,
+    ...(Object.keys(inferred).length > 0 ? { inferred } : {}),
+    ...(Object.keys(quotes).length > 0 ? { quotes } : {}),
+    omittedEmptyFields,
+  }
 }
 
 export interface OllamaAdapterOptions {
@@ -113,6 +158,8 @@ export interface OllamaAdapterOptions {
   /** 可选：用于图片/名片/截图直出的本地视觉模型名（默认与 model 相同，如 qwen3.5:4b-q4_K_M） */
   visionModel?: string
   think?: boolean
+  /** 开启后使用紧凑单行提示词（~55% 更少 prompt tokens，显著提升本地 2B–4B 小模型吞吐） */
+  compactPrompt?: boolean
   /** 开启后将 buildSliceJsonSchema(slice) 作为 Ollama format 传入，启用端侧受约束解码（强烈推荐用于 0.6B–2B 小模型） */
   structuredOutput?: boolean
   temperature?: number
@@ -124,13 +171,131 @@ export interface OllamaAdapterOptions {
 }
 
 /**
- * 本地 Ollama 适配器（复刻 SLM 实测最优参数：qwen3.5:4b-q4_K_M、think: false、format: 'json' 或受约束 JSON Schema、temperature: 0；原生支持文本与图片多模态抽槽）。
+ * 轻量流式顶层 JSON 键值对扫描器：
+ * 在模型逐 token 生成 `{ "a": "foo", "b": 2 ...` 期间，每完整闭合一个字段即立即回调，
+ * 让前端无需等到最后一个 `}` 就能实时逐项点亮表单卡片。
+ */
+function scanCompletedTopLevelJsonFields(
+  partial: string,
+  alreadyEmitted: Set<string>,
+  onField: (key: string, value: unknown) => void,
+): void {
+  const startObj = partial.indexOf('{')
+  if (startObj < 0) return
+  let i = startObj + 1
+  const n = partial.length
+  const skipWs = () => {
+    while (i < n && (partial[i] === ' ' || partial[i] === '\n' || partial[i] === '\r' || partial[i] === '\t')) i++
+  }
+  const readJsonString = (): string | null => {
+    if (i >= n || partial[i] !== '"') return null
+    const start = i
+    i++
+    let escaped = false
+    while (i < n) {
+      const ch = partial[i]
+      if (escaped) {
+        escaped = false
+      } else if (ch === '\\') {
+        escaped = true
+      } else if (ch === '"') {
+        const raw = partial.slice(start, i + 1)
+        i++
+        try {
+          return JSON.parse(raw)
+        } catch {
+          return null
+        }
+      }
+      i++
+    }
+    return null
+  }
+
+  while (i < n) {
+    skipWs()
+    if (i >= n || partial[i] === '}') break
+    if (partial[i] === ',') {
+      i++
+      continue
+    }
+    const key = readJsonString()
+    if (key === null) break
+    skipWs()
+    if (i >= n || partial[i] !== ':') break
+    i++
+    skipWs()
+    if (i >= n) break
+
+    const valStart = i
+    let valEnd = -1
+    const ch = partial[i]
+    if (ch === '"') {
+      const parsed = readJsonString()
+      if (parsed === null) break
+      valEnd = i
+      if (!alreadyEmitted.has(key) && parsed.trim() !== '') {
+        alreadyEmitted.add(key)
+        onField(key, parsed)
+      }
+      continue
+    } else if (ch === '[' || ch === '{') {
+      const openCh = ch
+      const closeCh = ch === '[' ? ']' : '}'
+      let depth = 0
+      let inStr = false
+      let esc = false
+      while (i < n) {
+        const c = partial[i]
+        if (inStr) {
+          if (esc) esc = false
+          else if (c === '\\') esc = true
+          else if (c === '"') inStr = false
+        } else {
+          if (c === '"') inStr = true
+          else if (c === openCh) depth++
+          else if (c === closeCh) {
+            depth--
+            if (depth === 0) {
+              valEnd = i + 1
+              i++
+              break
+            }
+          }
+        }
+        i++
+      }
+      if (valEnd < 0) break
+    } else {
+      // primitive (number / boolean / null): only complete once followed by ',' or '}' or whitespace
+      while (i < n && partial[i] !== ',' && partial[i] !== '}' && partial[i] !== '\n' && partial[i] !== ' ') i++
+      if (i >= n) break
+      valEnd = i
+    }
+
+    if (valEnd > valStart && !alreadyEmitted.has(key)) {
+      try {
+        const parsedVal = JSON.parse(partial.slice(valStart, valEnd).trim())
+        if (parsedVal !== null && parsedVal !== undefined && parsedVal !== '') {
+          alreadyEmitted.add(key)
+          onField(key, parsedVal)
+        }
+      } catch {
+        // incomplete token, wait for next chunk
+      }
+    }
+  }
+}
+
+/**
+ * 本地 Ollama 适配器（支持标准与紧凑单行提示词、受约束 JSON Schema、文本流式逐字段解析与多模态视觉抽槽）。
  */
 export function createOllamaIntentAdapter(options: OllamaAdapterOptions = {}): IntentModelAdapter {
   const baseUrl = String(options.baseUrl || 'http://127.0.0.1:11434').replace(/\/+$/, '')
   const model = options.model || 'qwen3.5:4b-q4_K_M'
   const visionModel = options.visionModel || model
   const think = options.think ?? false
+  const compactPrompt = options.compactPrompt ?? false
   const structuredOutput = options.structuredOutput ?? false
   const temperature = options.temperature ?? 0
   const numCtx = options.numCtx ?? 4096
@@ -143,15 +308,17 @@ export function createOllamaIntentAdapter(options: OllamaAdapterOptions = {}): I
     messages: Array<Record<string, unknown>>,
     slice: ActiveContextSlice,
     signal?: { aborted: boolean; addEventListener?: (...args: any[]) => void },
+    onPartialField?: (key: string, value: unknown) => void,
   ): Promise<RawExtractionResponse> {
     const started = Date.now()
     const format = structuredOutput ? buildSliceJsonSchema(slice) : 'json'
+    const wantStream = typeof onPartialField === 'function'
     const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/api/chat`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         model: targetModel,
-        stream: false,
+        stream: wantStream,
         think,
         keep_alive: keepAlive,
         format,
@@ -167,16 +334,63 @@ export function createOllamaIntentAdapter(options: OllamaAdapterOptions = {}): I
     if (!res.ok) {
       throw new Error(`本地 Ollama 调用失败（HTTP ${res.status}）`)
     }
-    const data = await res.json()
-    if (data?.done === false || data?.done_reason === 'length' || typeof data?.message?.content !== 'string') {
-      throw new Error('模型输出未完整结束，请重试。')
+
+    let fullContent = ''
+    if (wantStream && (res as any).body && typeof (res as any).body.getReader === 'function') {
+      const reader = (res as any).body.getReader()
+      const decoder = new TextDecoder()
+      let lineBuf = ''
+      const emitted = new Set<string>()
+      const mentionMap = new Map<string, string>(slice.mentionFields.map((m) => [`${m.key}_raw`, m.key]))
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        lineBuf += decoder.decode(value, { stream: true })
+        let nl = lineBuf.indexOf('\n')
+        while (nl >= 0) {
+          const line = lineBuf.slice(0, nl).trim()
+          lineBuf = lineBuf.slice(nl + 1)
+          if (line) {
+            try {
+              const chunk = JSON.parse(line)
+              const delta = chunk?.message?.content
+              if (typeof delta === 'string' && delta) {
+                fullContent += delta
+                scanCompletedTopLevelJsonFields(fullContent, emitted, (k, v) => {
+                  if (k === 'inferred' || k === '_inferred' || k === 'quotes' || k === '_quotes' || k === 'patch') return
+                  const mappedKey = mentionMap.get(k) || k
+                  onPartialField!(mappedKey, v)
+                })
+              }
+            } catch {
+              // ignore partial line
+            }
+          }
+          nl = lineBuf.indexOf('\n')
+        }
+      }
+      if (lineBuf.trim()) {
+        try {
+          const chunk = JSON.parse(lineBuf.trim())
+          if (typeof chunk?.message?.content === 'string') fullContent += chunk.message.content
+        } catch {}
+      }
+    } else {
+      const data = await res.json()
+      if (data?.done === false || data?.done_reason === 'length' || typeof data?.message?.content !== 'string') {
+        throw new Error('模型输出未完整结束，请重试。')
+      }
+      fullContent = data.message.content
     }
-    const rawObj = parseJsonFromModelText(data.message.content)
-    const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice)
+
+    const rawObj = parseJsonFromModelText(fullContent)
+    const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice)
     return {
       patch,
       mentions,
-      rawText: data.message.content,
+      ...(inferred ? { inferred } : {}),
+      ...(quotes ? { quotes } : {}),
+      rawText: fullContent,
       model: targetModel,
       elapsedMs: Date.now() - started,
       omittedEmptyFields,
@@ -202,7 +416,7 @@ export function createOllamaIntentAdapter(options: OllamaAdapterOptions = {}): I
       }
     },
     async extract(text, slice, opts) {
-      const systemPrompt = compileIntentPrompt(slice)
+      const systemPrompt = compactPrompt ? compileCompactIntentPrompt(slice) : compileIntentPrompt(slice)
       return runChat(
         model,
         [
@@ -211,6 +425,7 @@ export function createOllamaIntentAdapter(options: OllamaAdapterOptions = {}): I
         ],
         slice,
         opts?.signal,
+        opts?.onPartialField,
       )
     },
     async extractFromImage(imageBase64: string, slice: ActiveContextSlice, opts?: ImageExtractionOptions) {

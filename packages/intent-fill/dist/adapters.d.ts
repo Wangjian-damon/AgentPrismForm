@@ -18,6 +18,12 @@ export declare function parseJsonFromModelText(raw: string): Record<string, unkn
 export declare function sanitizeRawExtraction(rawObj: Record<string, unknown>, slice: ActiveContextSlice): {
     patch: Record<string, unknown>;
     mentions: Record<string, string>;
+    inferred?: Record<string, {
+        value: unknown;
+        reason?: string;
+        confidence?: 'high' | 'medium' | 'low';
+    }>;
+    quotes?: Record<string, string>;
     omittedEmptyFields: string[];
 };
 export interface OllamaAdapterOptions {
@@ -26,6 +32,8 @@ export interface OllamaAdapterOptions {
     /** 可选：用于图片/名片/截图直出的本地视觉模型名（默认与 model 相同，如 qwen3.5:4b-q4_K_M） */
     visionModel?: string;
     think?: boolean;
+    /** 开启后使用紧凑单行提示词（~55% 更少 prompt tokens，显著提升本地 2B–4B 小模型吞吐） */
+    compactPrompt?: boolean;
     /** 开启后将 buildSliceJsonSchema(slice) 作为 Ollama format 传入，启用端侧受约束解码（强烈推荐用于 0.6B–2B 小模型） */
     structuredOutput?: boolean;
     temperature?: number;
@@ -36,7 +44,7 @@ export interface OllamaAdapterOptions {
     fetchImpl?: FetchLike;
 }
 /**
- * 本地 Ollama 适配器（复刻 SLM 实测最优参数：qwen3.5:4b-q4_K_M、think: false、format: 'json' 或受约束 JSON Schema、temperature: 0；原生支持文本与图片多模态抽槽）。
+ * 本地 Ollama 适配器（支持标准与紧凑单行提示词、受约束 JSON Schema、文本流式逐字段解析与多模态视觉抽槽）。
  */
 export declare function createOllamaIntentAdapter(options?: OllamaAdapterOptions): IntentModelAdapter;
 export interface OpenAICompatibleAdapterOptions {

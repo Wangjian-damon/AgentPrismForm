@@ -1,44 +1,49 @@
-# AgentPrismForm v2.0.0 Launch Kit
+# AgentPrismForm v2.1.0 Launch Kit
 
 > **Language**: **English** | [简体中文](./LAUNCH_KIT.zh-CN.md)
 
 ## Live Links
 - **GitHub Repository**: https://github.com/Wangjian-damon/AgentPrismForm
-- **Live Bilingual Showcase (EN)**: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
-- **Live Bilingual Showcase (中文)**: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh
-- **Release v2.0.0**: https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v2.0.0
+- **✨ Interactive AI Intake & 6-Skin Sandbox (EN, Zero Backend)**: https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=en
+- **✨ Interactive AI Intake & 6-Skin Sandbox (中文, Zero Backend)**: https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=zh
+- **Multi-Platform Render Showcase (EN / 中文)**: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
+- **Release v2.1.0**: https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v2.1.0
 
 ---
 
 ## 1. GitHub Release Notes
 
-**Title**: `AgentPrismForm v2.0.0 — Agent-Native Multi-Platform Form Engine (MIT)`
+**Title**: `AgentPrismForm v2.1.0 — Standard JSON Schema / Zod v4 + Mobile AI Intake + 6 Skins & 100% Headless Core (MIT)`
 
-- **Symbiotic with AI Agents (Zero-Canvas)**: Built-in **20-tool stdio MCP Server + Skill** for Antigravity, DeepSeek-Harness, Claude Code, and Cursor. Clarify requirements & backend data keys in chat → atomic `schema-patch` → headless `FormCore` `selftest` gate → 1-second SSE live reload in the side pane → one-command `form_scaffold_host` drop-in page scaffolding.
-- **Full Bilingual UX (`en-US` / `zh-CN`)**: One-click language switching across the Pure Prism Showcase, all 5 industry templates, 24 UI controls, algorithmic validators, keypad, Retina signature pad, CLI/MCP `--locale`, and repository docs.
-- **Write Once, Refract Everywhere**: Vue 3 Modern H5, React 18 Web/WebView, Native WeChat Miniapp, and standalone zero-toolbar Final HTML with localStorage draft recovery.
-- **Contract-First Data Hub**: Deterministic JSON Schema + TypeScript DTO + Field Dictionary (`snake_case` / `camelCase`), `contract-verify`, declarative `OutputMapping`, local JSONL inbox, PII-masked CSV export, and HMAC-SHA256 signed `WebhookSink`.
+- **Bring Any Standard JSON Schema or Zod v4 Schema (`fromJsonSchema`)**: Compile Draft-07 / 2020-12 JSON Schema, OpenAPI, or `z.toJSONSchema()` (with `$defs/$ref`, `oneOf`, nested object sections, repeatable arrays, and `if/then` conditional reveal) straight into deterministic `FormCore`.
+- **Interactive Zero-Backend AI Intake & 6-Skin Sandbox**: Try 1-click multi-field natural-language extraction, toggle all **6 built-in skins** (Warm Paper, TDesign Blue, Bank Navy, Fin Minimal, Clean Outline, Obsidian Dark), switch between **Mobile 390px / Desktop / 100% Headless `createIntakeController()`**, and edit JSON Schemas live right on GitHub Pages.
+- **Sovereign Red Lines & PII Masking**: Agreements and handwritten signatures are strictly human-only (never auto-filled by AI); phone/ID fields mask automatically during Living Prose review.
+- **27 Zero-Dep MCP Tools + 3-Platform Parity**: Author & self-test inside Antigravity, Claude Code, Cursor, or DeepSeek-Harness and ship to Vue 3, React 18, WeChat Miniapp, and standalone offline HTML.
 
 ---
 
 ## 2. X / Twitter Thread (English)
 
-1/ Traditional low-code form builders feel heavy in the AI era, yet asking LLMs to write raw JSX forms breaks validation and never reaches Miniapp/WebView parity. Meet **AgentPrismForm** (MIT): an Agent-native form engine that lives directly inside your AI coding agent via 20 zero-dep MCP tools.
+1/ Everyone hates tapping through 15-field mobile forms. Yet asking LLMs to generate JSX breaks validation, and most AI chat-forms hallucinate unchecked legal boxes. Meet **AgentPrismForm v2.1.0** (MIT): drop in any **Standard JSON Schema or Zod v4 schema** and get a mobile-first AI Intake form with **6 skins or 100% headless UI**.
 
-2/ How it works: Chat in Antigravity / Claude Code / Cursor / DeepSeek-Harness → Clarify requirements & API keys → Atomic `schema-patch` + real headless `FormCore` `selftest` gate → 1-second SSE live preview across Vue 3, React 18, WeChat Miniapp, or a zero-toolbar offline Final HTML file (with full EN / 中文 switching).
+2/ In the live zero-backend sandbox, 1 natural-language sentence fills 10 fields in milliseconds, unlocks conditional `if/then` fields dynamically, masks PII (`141****0192`), and refuses to touch agreements/signatures (**Sovereign Red Lines**).
 
-3/ Beyond UI: Every form deterministically derives JSON Schema, TypeScript DTOs, a field dictionary, Contract-First alignment checks, declarative `OutputMapping`, PII-masked CSV export, and HMAC-SHA256 signed `WebhookSink`.
+3/ Never locked into our UI: switch between 6 scoped CSS-token skins (`warm-paper`, `dark-obsidian`, `tdesign`...), override individual field slots, or go 100% headless with `createIntakeController()` — while still shipping the same schema across Vue 3, React 18, WeChat Miniapp, and 27 AI Agent MCP tools.
 
-Try the live showcase: https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
+Try it right in your browser (zero install): https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=en
 Star on GitHub: https://github.com/Wangjian-damon/AgentPrismForm
+(Attach `docs/assets/intake-sandbox-en.png` + `docs/assets/intake-mobile-dark-en.png`)
 
 ---
 
 ## 3. Hacker News / Reddit / Dev.to Blurb
 
-**Title**: Show HN: AgentPrismForm – Agent-native, zero-canvas form engine (Vue 3, React 18, Miniapp, Final HTML) with 20 zero-dep MCP tools
+**Title**: Show HN: AgentPrismForm – Drop in any JSON Schema / Zod v4 to get a voice/photo AI Intake form (6 skins or 100% headless, Vue/React/Miniapp)
 
-We built AgentPrismForm (MIT) because neither drag-and-drop form studios nor LLM-hallucinated JSX felt right for production forms. Instead, authoring stays inside your AI coding agent (Antigravity, Claude Code, Cursor, DeepSeek-Harness) through 20 zero-dependency MCP tools: clarify API data keys → patch a single `FormSchema` → gate with headless `FormCore` self-tests → scaffold host pages (`form_scaffold_host`) or export mobile SDK bundles and a zero-toolbar standalone `final.html`, complete with JSON Schema, TypeScript DTOs, local JSONL inbox, and HMAC-signed webhooks.
+We built AgentPrismForm (MIT) around a deterministic form kernel (`FormCore`) so teams don't have to choose between brittle LLM-generated JSX and tedious multi-step mobile forms.
 
-Live Showcase (EN / 中文): https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
+With v2.1.0, you can pass any Standard JSON Schema (Draft 7 / 2020-12 / Zod v4 `z.toJSONSchema()`) — including `$ref`, `oneOf`, and `if/then` conditionals — directly into `mountCognitiveIntake()` or the 100% headless `createIntakeController()`. End users speak, paste text, or upload a business card/photo to populate fields via a 1ms deterministic Fast-Path + local/on-device SLM or private ASR SPI, while legal agreements and handwritten signatures remain strictly human-only ("Sovereign Red Lines").
+
+You can edit JSON Schemas live, test 1-click extraction, and flip between 6 skins and a 100% headless HUD directly in the zero-backend browser sandbox:
+Live Sandbox: https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=en
 Repo: https://github.com/Wangjian-damon/AgentPrismForm

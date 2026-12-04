@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/render-ui",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "[Internal Runtime] Zero-dependency Vue 3 Modern UI kit (3 skins, EN/ZH i18n, 24 controls) — installed automatically by @agentprismform/render-vue",
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
@@ -38,8 +38,8 @@
     "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
   },
   "dependencies": {
-    "@agentprismform/core": "^2.0.0",
-    "@agentprismform/render": "^2.0.0"
+    "@agentprismform/core": "^2.1.0",
+    "@agentprismform/render": "^2.1.0"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
