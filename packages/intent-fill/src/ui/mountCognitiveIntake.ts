@@ -87,6 +87,8 @@ export interface MountCognitiveIntakeOptions {
   demoExtras?: CognitiveDemoExtras
   /** 最终提交成功回调（供宿主页面/对话流/DataHub 承接结果） */
   onComplete?: (result: NonNullable<CognitiveWorkbenchState['finalized']>) => void | Promise<void>
+  /** 视图切换回调（供宿主导航栏同步当前体验模式：flow | prose | classic） */
+  onViewChange?: (view: IntakeViewId) => void
   /** 若传入 handoffId（或 URL 含 ?handoff=xxx），自动进入受限协作人补填视图 */
   handoffId?: string
   /** 可选：协作链接基址（默认取当前 location.origin + location.pathname） */
@@ -97,6 +99,9 @@ export interface MountedCognitiveIntake {
   switchScene(sceneId: string): Promise<void>
   loadSchema(schema: FormSchema | StandardJsonSchema, meta?: Partial<SceneProjectionMeta>, dataHubFormKey?: string): Promise<void>
   ingestText(text: string, summary?: string): Promise<void>
+  editField(key: string, value: unknown): Promise<void>
+  setView(view: IntakeViewId): void
+  getView(): IntakeViewId
   refresh(): Promise<void>
   setTheme(theme: IntakeThemeConfig | ThemeConfigJsonLike): void
   setInteraction(interaction: IntakeInteractionConfig): void
@@ -430,10 +435,11 @@ export function mountCognitiveIntake(
   }
 
   function isProseActive(): boolean {
-    if (activeHandoffId || !state || state.forceAllFieldsView || state.scene.category !== 'evidence') return false
-    if (!policy.allowedViews.includes('prose') && uiExperience !== 'prose') return false
-    // 终审签字态或已落款态自动切入暖纸「言笺」人话核对视图（可通过 interaction.autoProseOnReady 关闭）
+    if (activeHandoffId || !state || state.forceAllFieldsView) return false
     if (uiExperience === 'prose') return true
+    if (state.scene.category !== 'evidence') return false
+    if (!policy.allowedViews.includes('prose')) return false
+    // 终审签字态或已落款态自动切入暖纸「言笺」人话核对视图（可通过 interaction.autoProseOnReady 关闭）
     if (policy.autoProseOnReady && uiExperience === 'flow' && (state.directive.mode === 'sovereign_signoff' || Boolean(state.finalized))) return true
     return false
   }
@@ -2807,10 +2813,17 @@ export function mountCognitiveIntake(
   }
 
   function renderProseSignoffHtml(isMobile: boolean): string {
-    if (!state || state.directive.mode !== 'sovereign_signoff') return ''
+    if (!state) return ''
+    const readyForSignoff =
+      state.directive.mode === 'sovereign_signoff' ||
+      (state.directive.mode === 'micro_direct' &&
+        (state.directive.missingExceptions || []).length === 0 &&
+        (state.sovereignFields.length > 0 || (state.dossierFields || []).length > 0))
+    if (!readyForSignoff) return ''
     const isEn = isEnglishScene(state)
     const agreeFields = state.sovereignFields.filter((f) => f.type === 'agreement')
     const sigFields = state.sovereignFields.filter((f) => f.type === 'signature')
+    const submitAct = state.directive.mode === 'micro_direct' ? 'finalize-micro' : 'finalize'
     return (
       '<div class="lp-signoff-section" data-el="proseSignoff">' +
       `<div style="font-size:12.5px;font-weight:700;color:var(--green-ink);">${isEn ? '✓ All details complete — review and confirm below' : '✓ 整篇陈述已齐，请勾选并落款签字'}</div>` +
@@ -2832,7 +2845,7 @@ export function mountCognitiveIntake(
             `<canvas class="sig-canvas" id="sig_${esc(sf.key)}" data-sig-key="${esc(sf.key)}"></canvas></div>`,
         )
         .join('') +
-      (!isMobile ? `<button type="button" class="primary-btn full" data-action="finalize">${esc(getSubmitCta(state))}</button>` : '') +
+      (!isMobile ? `<button type="button" class="primary-btn full" data-action="${submitAct}">${esc(getSubmitCta(state))}</button>` : '') +
       '</div>'
     )
   }
@@ -3068,8 +3081,14 @@ export function mountCognitiveIntake(
     if (!state) return ''
     const d = state.directive
     const fin = state.finalized
-    const isDirect = state.scene.category === 'direct'
-    const proseNow = !isDirect && isProseActive()
+    const isEn = isEnglishScene(state)
+    const isDirect =
+      state.scene.category === 'direct' &&
+      uiExperience === 'flow' &&
+      !policy.allowedViews.includes('prose') &&
+      !policy.allowedViews.includes('classic')
+    const classicNow = !isDirect && uiExperience === 'classic'
+    const proseNow = !isDirect && !classicNow && isProseActive()
     const doc = buildProseDoc(state)
     const plan = buildFocusDeckPlan(state, { selectedChapterId, recentTouchedKeys, lastUtterance })
     const ctaText = getSubmitCta(state)
@@ -3079,11 +3098,11 @@ export function mountCognitiveIntake(
         '<div class="apf-embedded-wrap" data-el="embeddedRoot">' +
         '<div class="lp-stationery complete" style="padding:20px 18px;box-shadow:none;">' +
         '<div class="lp-doc-head" style="padding-bottom:10px;">' +
-        `<div><h2 class="lp-doc-title" style="font-size:18px;">${esc(state!.scene.issuedTitle)}</h2><p class="lp-doc-sub">已核验回传宿主系统 · ${new Date(fin.submittedAt).toLocaleTimeString('zh-CN')}</p></div>` +
-        `<span class="lp-editorial-seal" style="font-size:11.5px;padding:3px 9px;">${uiIcon('seal', { size: 13 })} 已落款</span>` +
+        `<div><h2 class="lp-doc-title" style="font-size:18px;">${esc(state!.scene.issuedTitle)}</h2><p class="lp-doc-sub">${isEn ? 'Verified & synced to host' : '已核验回传宿主系统'} · ${new Date(fin.submittedAt).toLocaleTimeString(isEn ? 'en-US' : 'zh-CN')}</p></div>` +
+        `<span class="lp-editorial-seal" style="font-size:11.5px;padding:3px 9px;">${uiIcon('seal', { size: 13 })} ${isEn ? 'Sealed' : '已落款'}</span>` +
         '</div>' +
         `<div style="margin-top:14px;">${renderProseParagraphsHtml(doc)}</div>` +
-        '<div style="margin-top:14px;"><button type="button" class="ghost-btn" data-action="restart-scene">重新填写</button></div>' +
+        `<div style="margin-top:14px;"><button type="button" class="ghost-btn" data-action="restart-scene">${isEn ? 'Start Over' : '重新填写'}</button></div>` +
         '</div></div>'
       if (slotRenderers.renderFinalized) {
         const custom = slotRenderers.renderFinalized(state, {
@@ -3141,7 +3160,7 @@ export function mountCognitiveIntake(
       )
     }
 
-    // 复杂表无壳嵌入（如银行 App 授信页内嵌）：紧凑进度条 + 焦点卡 / 言笺终审 + 行内多模态条
+    // 复杂表无壳嵌入（如银行 App 授信页内嵌）：紧凑进度条 + 焦点卡 / 言笺终审 / 全量清单 + 吸底多模态条
     const segs = plan.chapters
       .map((c) => {
         const isAct = plan.activeChapter?.id === c.id
@@ -3149,23 +3168,74 @@ export function mountCognitiveIntake(
         return `<span class="m-wallet-seg${cls}" title="${esc(c.title)}"></span>`
       })
       .join('')
-    const isEn = isEnglishScene(state)
     const canSwitchProse = policy.allowedViews.includes('prose') && policy.allowedViews.includes('flow')
     const proseLabel = policy.copy.proseToggleLabel || (isEn ? 'Prose Review' : '言笺核对')
-    const flowLabel = policy.copy.flowToggleLabel || (isEn ? 'Back to Edit' : '返回填写')
+    const flowLabel = policy.copy.flowToggleLabel || (isEn ? 'Focus Flow' : '聚焦填写')
     const topBar =
       '<div class="apf-emb-bar">' +
       `<div class="apf-emb-segs">${segs}</div>` +
       `<span class="vn-dossier-ratio" style="font-size:11.5px;padding:2px 8px;">${plan.settledCount}/${plan.totalTracked}</span>` +
-      (d.mode !== 'sovereign_signoff'
-        ? canSwitchProse
-          ? `<button type="button" class="ghost-btn" data-action="set-ui-mode" data-ui="${proseNow ? 'flow' : 'prose'}" data-el="embToggleViewBtn" style="padding:4px 10px;font-size:12px;">${uiIcon(proseNow ? 'layers' : 'doc', { size: 13 })} ${esc(proseNow ? flowLabel : proseLabel)}</button>`
-          : ''
-        : `<span class="source-tag">${isEn ? 'Final Review' : '终审核对'}</span>`) +
+      (classicNow
+        ? `<span class="source-tag">${isEn ? 'Classic List' : '全量清单'}</span>`
+        : d.mode !== 'sovereign_signoff'
+          ? canSwitchProse
+            ? `<button type="button" class="ghost-btn" data-action="set-ui-mode" data-ui="${proseNow ? 'flow' : 'prose'}" data-el="embToggleViewBtn" style="padding:4px 10px;font-size:12px;">${uiIcon(proseNow ? 'layers' : 'doc', { size: 13 })} ${esc(proseNow ? flowLabel : proseLabel)}</button>`
+            : ''
+          : `<span class="source-tag">${isEn ? 'Final Review' : '终审核对'}</span>`) +
       '</div>'
 
     let mainBlock = ''
-    if (proseNow) {
+    if (classicNow) {
+      const nonSovGroups = state.allGroups
+        .map((g) => ({ ...g, fields: g.fields.filter((f) => !f.isSovereign && f.visible) }))
+        .filter((g) => g.fields.length > 0)
+      const agreeFields = state.sovereignFields.filter((f) => f.type === 'agreement')
+      const sigFields = state.sovereignFields.filter((f) => f.type === 'signature')
+      const groupsHtml = nonSovGroups
+        .map(
+          (g) =>
+            '<div class="card apf-classic-group" style="padding:var(--card-pad, 15px);box-shadow:none;">' +
+            `<div class="vn-focus-head" style="margin-bottom:10px;"><h3 class="vn-focus-title" style="font-size:14.5px;">${esc(g.title)}</h3><span style="font-size:11.5px;color:var(--muted);">${g.fields.length} ${isEn ? 'fields' : '项'}</span></div>` +
+            '<div class="field-stack" style="gap:var(--field-gap, 12px);">' +
+            g.fields
+              .map(
+                (f) =>
+                  '<div class="field-block">' +
+                  `<div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ''}${f.sourceTag ? ` <span class="micro-src">${esc(f.sourceTag)}</span>` : ''}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ''}</div>` +
+                  renderControlHtml(f) +
+                  '</div>',
+              )
+              .join('') +
+            '</div></div>',
+        )
+        .join('')
+      const sovBlock =
+        agreeFields.length > 0 || sigFields.length > 0
+          ? '<div class="card" style="padding:var(--card-pad, 15px);box-shadow:none;display:flex;flex-direction:column;gap:10px;">' +
+            `<div style="font-size:12px;font-weight:700;color:var(--muted);">${isEn ? 'Sovereign Red Line · Human Confirmation Only' : '主权红线 · 仅限本人手动确认'}</div>` +
+            agreeFields
+              .map((af) => {
+                const checked = af.value === true || af.value === 1 || af.value === '1'
+                return `<label class="agree-row" style="padding:9px 11px;margin:0;"><input type="checkbox" data-action="toggle-agree" data-key="${esc(af.key)}"${checked ? ' checked' : ''} /><span>${esc(af.props?.text || af.label)}</span></label>`
+              })
+              .join('') +
+            sigFields
+              .map(
+                (sf) =>
+                  `<div class="sig-box"><div class="sig-head"><span>${esc(sf.label)} *</span><button type="button" class="ghost-btn subtle" data-action="clear-sig" data-key="${esc(sf.key)}" style="padding:2px 8px;">${isEn ? 'Clear' : '重写'}</button></div><canvas class="sig-canvas" id="sig_${esc(sf.key)}" data-sig-key="${esc(sf.key)}" style="height:108px;"></canvas></div>`,
+              )
+              .join('') +
+            `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button>` +
+            '</div>'
+          : `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button>`
+      mainBlock =
+        renderActiveHandoffsBar() +
+        renderConflictCard(d.conflicts) +
+        '<div class="apf-classic-stack" data-el="classicFormRoot" style="display:flex;flex-direction:column;gap:12px;">' +
+        groupsHtml +
+        sovBlock +
+        '</div>'
+    } else if (proseNow) {
       mainBlock =
         '<div class="lp-stationery" style="padding:18px 18px 20px;box-shadow:none;">' +
         renderActiveHandoffsBar() +
@@ -3213,8 +3283,9 @@ export function mountCognitiveIntake(
             '</div>'
           : '') +
         (canSwitchProse
-          ? `<button type="button" class="primary-btn full" data-action="set-ui-mode" data-ui="prose" style="margin-top:6px;">${isEn ? 'Review & Finalize →' : '进入言笺终审并提交 →'}</button>`
+          ? `<button type="button" class="ghost-btn full" data-action="set-ui-mode" data-ui="prose" style="margin-top:4px;">${isEn ? 'Open Living Prose Review →' : '切换到言笺全文核对 →'}</button>`
           : '') +
+        renderProseSignoffHtml(false) +
         '</div>'
       const chapExtraFields =
         activeChap && activeChap.pendingFields.length === 0 && activeChap.hypFields.length === 0
@@ -3277,23 +3348,26 @@ export function mountCognitiveIntake(
 
     const showAssistRow = policy.capabilities.scan || policy.capabilities.voice || policy.capabilities.textAssist
     const assistPh =
-      policy.copy.assistPlaceholder ||
-      (isEn ? 'Speak or paste details (e.g. "I\'m Alice, alice@acme.dev...")' : '贴一段话或说一句（如：住珠海华发新城，租房）…')
-    const inlineAssist =
-      d.mode !== 'sovereign_signoff' && showAssistRow
-        ? '<div class="apf-emb-action-bar" data-el="dropZone">' +
-          (policy.capabilities.scan
-            ? `<button type="button" class="m-fab" data-action="open-scan-sheet" data-el="embScanBtn" aria-label="拍证件或名片" style="width:38px;height:38px;">${uiIcon('camera', { size: 17 })}</button>`
-            : '') +
-          (policy.capabilities.voice
-            ? `<button type="button" class="m-fab${recording ? ' recording' : ''}" data-action="toggle-voice" data-el="embVoiceBtn" aria-label="说话输入" style="width:38px;height:38px;">${uiIcon(recording ? 'stop' : 'mic', { size: 17 })}</button>`
-            : '') +
-          (policy.capabilities.textAssist
-            ? `<input type="text" data-el="embeddedInlineInput" class="apf-emb-input" placeholder="${esc(assistPh)}" />` +
-              `<button type="button" class="m-dock-send" data-action="submit-embedded-inline" aria-label="整理" style="width:36px;height:36px;">${uiIcon('send', { size: 15 })}</button>`
-            : '') +
-          '</div>'
-        : ''
+      d.mode === 'sovereign_signoff'
+        ? isEn
+          ? 'Need a last-minute edit? Speak or type here…'
+          : '还要补充或修改某一项？直接说或输入…'
+        : policy.copy.assistPlaceholder ||
+          (isEn ? 'Speak or paste details (e.g. "I\'m Alice, alice@acme.dev...")' : '贴一段话或说一句（如：出差去上海，高铁2人）…')
+    const inlineAssist = showAssistRow
+      ? '<div class="apf-emb-action-bar" data-el="dropZone">' +
+        (policy.capabilities.scan
+          ? `<button type="button" class="m-fab" data-action="open-scan-sheet" data-el="embScanBtn" aria-label="${isEn ? 'Scan document or card' : '拍证件或名片'}" style="width:38px;height:38px;">${uiIcon('camera', { size: 17 })}</button>`
+          : '') +
+        (policy.capabilities.voice
+          ? `<button type="button" class="m-fab${recording ? ' recording' : ''}" data-action="toggle-voice" data-el="embVoiceBtn" aria-label="${isEn ? 'Voice input' : '说话输入'}" style="width:38px;height:38px;">${uiIcon(recording ? 'stop' : 'mic', { size: 17 })}</button>`
+          : '') +
+        (policy.capabilities.textAssist
+          ? `<input type="text" data-el="embeddedInlineInput" class="apf-emb-input" placeholder="${esc(assistPh)}" />` +
+            `<button type="button" class="m-dock-send" data-action="submit-embedded-inline" aria-label="${isEn ? 'Extract & Fill' : '整理填入'}" style="width:36px;height:36px;">${uiIcon('send', { size: 15 })}</button>`
+          : '') +
+        '</div>'
+      : ''
 
     return (
       '<div class="apf-embedded-wrap" data-el="embeddedRoot">' +
@@ -4808,6 +4882,7 @@ export function mountCognitiveIntake(
       editingKey = null
       activeSheet = null
       activeTrayKey = null
+      options.onViewChange?.(uiExperience)
       return render()
     }
     if (act === 'trigger-demo-snap') {
@@ -5237,7 +5312,7 @@ export function mountCognitiveIntake(
   const onFocusIn = (e: FocusEvent) => {
     const el = e.target as HTMLElement | null
     if (!el || !isMobileUi()) return
-    if (el.matches('input, textarea, select') && !el.closest('.m-dock')) {
+    if (el.matches('input, textarea, select') && !el.closest('.m-dock') && !el.closest('.apf-emb-action-bar')) {
       setTimeout(() => {
         try {
           el.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -5289,6 +5364,7 @@ export function mountCognitiveIntake(
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('resize', onResize)
   window.visualViewport?.addEventListener('resize', onVisualViewportResize)
+  window.visualViewport?.addEventListener('scroll', onVisualViewportResize)
   window.addEventListener('focus', onWindowFocus)
   window.addEventListener('storage', onStorageSync)
   window.addEventListener('pointermove', onWindowVoicePointerMove)
@@ -5310,6 +5386,19 @@ export function mountCognitiveIntake(
     loadSchema: loadDynamicSchema,
     ingestText: async (text: string, summary?: string) => {
       await ingestText(text, summary)
+    },
+    editField: async (key: string, value: unknown) => {
+      await editField(key, value)
+    },
+    setView(nextView: IntakeViewId) {
+      uiExperience = normalizeIntakeView(nextView)
+      editingKey = null
+      activeSheet = null
+      activeTrayKey = null
+      render()
+    },
+    getView() {
+      return uiExperience
     },
     refresh: refreshState,
     setTheme(nextTheme) {
@@ -5347,6 +5436,7 @@ export function mountCognitiveIntake(
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.removeEventListener('resize', onResize)
       window.visualViewport?.removeEventListener('resize', onVisualViewportResize)
+      window.visualViewport?.removeEventListener('scroll', onVisualViewportResize)
       window.removeEventListener('focus', onWindowFocus)
       window.removeEventListener('storage', onStorageSync)
       window.removeEventListener('pointermove', onWindowVoicePointerMove)

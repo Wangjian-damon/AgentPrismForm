@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui.ts
 import { FormCore } from "@agentprismform/core";
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -482,7 +482,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/fastPath.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/fastPath.ts
 var CN_DIGITS = {
   \u96F6: 0,
   "\u3007": 0,
@@ -535,7 +535,7 @@ function parseSimpleNumber(raw) {
   return null;
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/slicer.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -677,7 +677,7 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/profileVault.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -967,7 +967,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/cognitive/derivations.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -2212,7 +2212,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/cognitive/enrichment.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -2387,7 +2387,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/planner.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -2408,7 +2408,7 @@ function maskSensitiveValue(item, display) {
   return { isPii: false, masked: raw };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/cognitive/session.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 function genId(prefix) {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -3894,7 +3894,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/providers/adapters.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -4031,7 +4031,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/providers/prism.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/providers/prism.ts
 function inferAudioMimeType(audioBase64, explicitMimeType) {
   const direct = String(explicitMimeType || "").trim();
   if (direct) return direct;
@@ -4179,7 +4179,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/stateProjection.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -4349,7 +4349,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/localTransport.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -4762,7 +4762,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/transport.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -4852,7 +4852,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/theme.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -5139,7 +5139,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/interaction.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -5171,7 +5171,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/focusDeck.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -5360,7 +5360,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/localVault.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -5540,7 +5540,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/proseComposer.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -5891,7 +5891,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/controller.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -6169,7 +6169,7 @@ function createIntakeController(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/styles.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/styles.ts
 var CIP_UI_STYLES = `
 :root {
   --bg: #f7f6f2;
@@ -7613,17 +7613,23 @@ var CIP_UI_STYLES = `
   overflow: visible;
   min-width: 0;
   max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 .apf-cip-host.embedded-mode .topbar { display: none; }
 .apf-cip-host.embedded-mode .stage {
   max-width: 100%; padding: 0; margin: 0; min-width: 0;
+  display: flex; flex-direction: column; flex: 1;
 }
 .apf-embedded-wrap {
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; flex-direction: column; gap: 12px; flex: 1;
   position: relative; width: 100%; max-width: 100%; min-width: 0;
 }
 .apf-embedded-wrap .m-vn-chap-scroll,
 .apf-embedded-wrap .m-focus-card,
+.apf-embedded-wrap .apf-classic-stack,
+.apf-embedded-wrap .apf-classic-group,
 .apf-embedded-wrap .vault-entry-card,
 .apf-embedded-wrap .apf-emb-action-bar {
   max-width: 100%;
@@ -7640,14 +7646,15 @@ var CIP_UI_STYLES = `
   padding-top: 4px;
 }
 .apf-emb-action-bar {
+  margin-top: auto;
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px; border-radius: 14px;
   background: #f8f5ee; border: 1px solid #e6e0d4;
 }
 .apf-emb-input {
-  flex: 1; min-width: 0; height: 38px; border-radius: 999px;
-  border: 1px solid #dfd8ca; background: #fff; padding: 0 13px;
-  font-size: 13.5px; color: #181613; outline: none;
+  flex: 1; min-width: 0; height: 40px; border-radius: 999px;
+  border: 1px solid #dfd8ca; background: #fff; padding: 0 14px;
+  font-size: 14px; color: #181613; outline: none;
 }
 .apf-emb-input:focus { border-color: #181613; }
 
@@ -8065,10 +8072,23 @@ var CIP_UI_STYLES = `
   border-color: var(--line-strong);
   color: var(--ink);
 }
-.apf-cip-host.theme-dark .source-tag {
+.apf-cip-host.theme-dark .source-tag,
+.apf-cip-host.theme-dark .micro-src {
   background: var(--surface-soft);
-  border-color: var(--line);
+  border: 1px solid var(--line);
   color: var(--muted);
+}
+.apf-cip-host.theme-dark .stepper {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+}
+.apf-cip-host.theme-dark .step-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.apf-cip-host.theme-dark .step-val {
+  color: var(--ink);
 }
 .apf-cip-host.theme-dark .apf-embedded-wrap {
   background: var(--bg);
@@ -8209,6 +8229,64 @@ var CIP_UI_STYLES = `
   max-width: calc(100% - 28px);
 }
 
+/* ==================== Mobile Bottom-Pinned Input Dock & Zero-Scale Focus Guarantee ==================== */
+@media (max-width: 820px) {
+  .apf-cip-host.embedded-mode .apf-embedded-wrap {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom) + var(--vv-kb, 0px));
+  }
+  .apf-cip-host.embedded-mode .apf-emb-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--vv-kb, 0px);
+    z-index: 35;
+    margin-top: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface, #fffdf9);
+    border-top: 1px solid var(--line-strong, rgba(24, 22, 19, 0.14));
+    box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .apf-cip-host.embedded-mode.theme-dark .apf-emb-action-bar {
+    background: rgba(16, 18, 25, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -12px 32px -10px rgba(0, 0, 0, 0.65);
+  }
+  .apf-cip-host.embedded-mode .apf-emb-input {
+    height: 42px;
+  }
+}
+
+/* Prevent iOS Safari / Mobile WebKit auto-zoom & scale shift on input focus (requires >= 16px computed font-size) */
+@media (max-width: 820px), (pointer: coarse) {
+  .apf-cip-host input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  .apf-cip-host textarea,
+  .apf-cip-host select,
+  .apf-cip-host .text-input,
+  .apf-cip-host.density-compact .text-input,
+  .apf-cip-host .apf-emb-input,
+  .apf-cip-host .m-omni-input,
+  .apf-cip-host .m-dock-input,
+  .apf-cip-host .m-dock-inline-input,
+  .apf-cip-host .ambient-input {
+    font-size: 16px !important;
+    line-height: 1.4;
+    transform: none !important;
+  }
+  .apf-cip-host input:focus,
+  .apf-cip-host textarea:focus,
+  .apf-cip-host select:focus,
+  .apf-cip-host .m-focus-card:focus-within,
+  .apf-cip-host .card:focus-within {
+    transform: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apf-cip-host *,
   .apf-cip-host *::before,
@@ -8228,7 +8306,7 @@ function ensureCipStyles(doc) {
   targetDoc.head.appendChild(style);
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/icons.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/icons.ts
 var PATHS = {
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
@@ -8262,7 +8340,7 @@ function uiIcon(name, opts = {}) {
   return `<svg class="apf-ico${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -8295,7 +8373,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
 function esc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -8546,9 +8624,10 @@ function mountCognitiveIntake(container, options) {
     }
   }
   function isProseActive() {
-    if (activeHandoffId || !state || state.forceAllFieldsView || state.scene.category !== "evidence") return false;
-    if (!policy.allowedViews.includes("prose") && uiExperience !== "prose") return false;
+    if (activeHandoffId || !state || state.forceAllFieldsView) return false;
     if (uiExperience === "prose") return true;
+    if (state.scene.category !== "evidence") return false;
+    if (!policy.allowedViews.includes("prose")) return false;
     if (policy.autoProseOnReady && uiExperience === "flow" && (state.directive.mode === "sovereign_signoff" || Boolean(state.finalized))) return true;
     return false;
   }
@@ -10140,16 +10219,19 @@ function mountCognitiveIntake(container, options) {
     return sample.trim().length > 0 && !/[\u4e00-\u9fff]/.test(sample);
   }
   function renderProseSignoffHtml(isMobile) {
-    if (!state || state.directive.mode !== "sovereign_signoff") return "";
+    if (!state) return "";
+    const readyForSignoff = state.directive.mode === "sovereign_signoff" || state.directive.mode === "micro_direct" && (state.directive.missingExceptions || []).length === 0 && (state.sovereignFields.length > 0 || (state.dossierFields || []).length > 0);
+    if (!readyForSignoff) return "";
     const isEn = isEnglishScene(state);
     const agreeFields = state.sovereignFields.filter((f) => f.type === "agreement");
     const sigFields = state.sovereignFields.filter((f) => f.type === "signature");
+    const submitAct = state.directive.mode === "micro_direct" ? "finalize-micro" : "finalize";
     return `<div class="lp-signoff-section" data-el="proseSignoff"><div style="font-size:12.5px;font-weight:700;color:var(--green-ink);">${isEn ? "\u2713 All details complete \u2014 review and confirm below" : "\u2713 \u6574\u7BC7\u9648\u8FF0\u5DF2\u9F50\uFF0C\u8BF7\u52FE\u9009\u5E76\u843D\u6B3E\u7B7E\u5B57"}</div>` + agreeFields.map((af) => {
       const checked = af.value === true || af.value === 1 || af.value === "1";
       return `<label class="agree-row" style="background:var(--surface);color:var(--ink);"><input type="checkbox" data-action="toggle-agree" data-key="${esc(af.key)}"${checked ? " checked" : ""} /><span>${esc(af.props?.text || af.label)}</span></label>`;
     }).join("") + sigFields.map(
       (sf) => `<div class="sig-box" style="background:var(--surface);color:var(--ink);"><div class="sig-head"><span>${esc(sf.label)} *</span><div style="display:flex;gap:4px;">` + (isMobile ? `<button type="button" class="ghost-btn subtle" data-action="open-sheet" data-sheet="signature" data-key="${esc(sf.key)}" style="padding:2px 8px;">${isEn ? "\u26F6 Expand" : "\u26F6 \u653E\u5927\u7B7E"}</button>` : "") + `<button type="button" class="ghost-btn subtle" data-action="clear-sig" data-key="${esc(sf.key)}" style="padding:2px 8px;">${isEn ? "Clear" : "\u91CD\u5199"}</button></div></div><canvas class="sig-canvas" id="sig_${esc(sf.key)}" data-sig-key="${esc(sf.key)}"></canvas></div>`
-    ).join("") + (!isMobile ? `<button type="button" class="primary-btn full" data-action="finalize">${esc(getSubmitCta(state))}</button>` : "") + "</div>";
+    ).join("") + (!isMobile ? `<button type="button" class="primary-btn full" data-action="${submitAct}">${esc(getSubmitCta(state))}</button>` : "") + "</div>";
   }
   function renderProseStartersHtml(isMobile) {
     if (!state || !demoExtras.enableSampleUtterances) return "";
@@ -10212,13 +10294,15 @@ function mountCognitiveIntake(container, options) {
     if (!state) return "";
     const d = state.directive;
     const fin = state.finalized;
-    const isDirect = state.scene.category === "direct";
-    const proseNow = !isDirect && isProseActive();
+    const isEn = isEnglishScene(state);
+    const isDirect = state.scene.category === "direct" && uiExperience === "flow" && !policy.allowedViews.includes("prose") && !policy.allowedViews.includes("classic");
+    const classicNow = !isDirect && uiExperience === "classic";
+    const proseNow = !isDirect && !classicNow && isProseActive();
     const doc = buildProseDoc(state);
     const plan = buildFocusDeckPlan(state, { selectedChapterId, recentTouchedKeys, lastUtterance });
     const ctaText = getSubmitCta(state);
     if (fin) {
-      const renderDefaultFin = () => `<div class="apf-embedded-wrap" data-el="embeddedRoot"><div class="lp-stationery complete" style="padding:20px 18px;box-shadow:none;"><div class="lp-doc-head" style="padding-bottom:10px;"><div><h2 class="lp-doc-title" style="font-size:18px;">${esc(state.scene.issuedTitle)}</h2><p class="lp-doc-sub">\u5DF2\u6838\u9A8C\u56DE\u4F20\u5BBF\u4E3B\u7CFB\u7EDF \xB7 ${new Date(fin.submittedAt).toLocaleTimeString("zh-CN")}</p></div><span class="lp-editorial-seal" style="font-size:11.5px;padding:3px 9px;">${uiIcon("seal", { size: 13 })} \u5DF2\u843D\u6B3E</span></div><div style="margin-top:14px;">${renderProseParagraphsHtml(doc)}</div><div style="margin-top:14px;"><button type="button" class="ghost-btn" data-action="restart-scene">\u91CD\u65B0\u586B\u5199</button></div></div></div>`;
+      const renderDefaultFin = () => `<div class="apf-embedded-wrap" data-el="embeddedRoot"><div class="lp-stationery complete" style="padding:20px 18px;box-shadow:none;"><div class="lp-doc-head" style="padding-bottom:10px;"><div><h2 class="lp-doc-title" style="font-size:18px;">${esc(state.scene.issuedTitle)}</h2><p class="lp-doc-sub">${isEn ? "Verified & synced to host" : "\u5DF2\u6838\u9A8C\u56DE\u4F20\u5BBF\u4E3B\u7CFB\u7EDF"} \xB7 ${new Date(fin.submittedAt).toLocaleTimeString(isEn ? "en-US" : "zh-CN")}</p></div><span class="lp-editorial-seal" style="font-size:11.5px;padding:3px 9px;">${uiIcon("seal", { size: 13 })} ${isEn ? "Sealed" : "\u5DF2\u843D\u6B3E"}</span></div><div style="margin-top:14px;">${renderProseParagraphsHtml(doc)}</div><div style="margin-top:14px;"><button type="button" class="ghost-btn" data-action="restart-scene">${isEn ? "Start Over" : "\u91CD\u65B0\u586B\u5199"}</button></div></div></div>`;
       if (slotRenderers.renderFinalized) {
         const custom = slotRenderers.renderFinalized(state, {
           state,
@@ -10247,13 +10331,28 @@ function mountCognitiveIntake(container, options) {
       const cls = c.isComplete ? " done" : c.hypFields.length > 0 ? " hyp" : isAct ? " active" : "";
       return `<span class="m-wallet-seg${cls}" title="${esc(c.title)}"></span>`;
     }).join("");
-    const isEn = isEnglishScene(state);
     const canSwitchProse = policy.allowedViews.includes("prose") && policy.allowedViews.includes("flow");
     const proseLabel = policy.copy.proseToggleLabel || (isEn ? "Prose Review" : "\u8A00\u7B3A\u6838\u5BF9");
-    const flowLabel = policy.copy.flowToggleLabel || (isEn ? "Back to Edit" : "\u8FD4\u56DE\u586B\u5199");
-    const topBar = `<div class="apf-emb-bar"><div class="apf-emb-segs">${segs}</div><span class="vn-dossier-ratio" style="font-size:11.5px;padding:2px 8px;">${plan.settledCount}/${plan.totalTracked}</span>` + (d.mode !== "sovereign_signoff" ? canSwitchProse ? `<button type="button" class="ghost-btn" data-action="set-ui-mode" data-ui="${proseNow ? "flow" : "prose"}" data-el="embToggleViewBtn" style="padding:4px 10px;font-size:12px;">${uiIcon(proseNow ? "layers" : "doc", { size: 13 })} ${esc(proseNow ? flowLabel : proseLabel)}</button>` : "" : `<span class="source-tag">${isEn ? "Final Review" : "\u7EC8\u5BA1\u6838\u5BF9"}</span>`) + "</div>";
+    const flowLabel = policy.copy.flowToggleLabel || (isEn ? "Focus Flow" : "\u805A\u7126\u586B\u5199");
+    const topBar = `<div class="apf-emb-bar"><div class="apf-emb-segs">${segs}</div><span class="vn-dossier-ratio" style="font-size:11.5px;padding:2px 8px;">${plan.settledCount}/${plan.totalTracked}</span>` + (classicNow ? `<span class="source-tag">${isEn ? "Classic List" : "\u5168\u91CF\u6E05\u5355"}</span>` : d.mode !== "sovereign_signoff" ? canSwitchProse ? `<button type="button" class="ghost-btn" data-action="set-ui-mode" data-ui="${proseNow ? "flow" : "prose"}" data-el="embToggleViewBtn" style="padding:4px 10px;font-size:12px;">${uiIcon(proseNow ? "layers" : "doc", { size: 13 })} ${esc(proseNow ? flowLabel : proseLabel)}</button>` : "" : `<span class="source-tag">${isEn ? "Final Review" : "\u7EC8\u5BA1\u6838\u5BF9"}</span>`) + "</div>";
     let mainBlock = "";
-    if (proseNow) {
+    if (classicNow) {
+      const nonSovGroups = state.allGroups.map((g) => ({ ...g, fields: g.fields.filter((f) => !f.isSovereign && f.visible) })).filter((g) => g.fields.length > 0);
+      const agreeFields = state.sovereignFields.filter((f) => f.type === "agreement");
+      const sigFields = state.sovereignFields.filter((f) => f.type === "signature");
+      const groupsHtml = nonSovGroups.map(
+        (g) => `<div class="card apf-classic-group" style="padding:var(--card-pad, 15px);box-shadow:none;"><div class="vn-focus-head" style="margin-bottom:10px;"><h3 class="vn-focus-title" style="font-size:14.5px;">${esc(g.title)}</h3><span style="font-size:11.5px;color:var(--muted);">${g.fields.length} ${isEn ? "fields" : "\u9879"}</span></div><div class="field-stack" style="gap:var(--field-gap, 12px);">` + g.fields.map(
+          (f) => `<div class="field-block"><div class="field-label-row"><label class="field-label">${esc(f.label)}${f.required ? '<span class="req-star">*</span>' : ""}${f.sourceTag ? ` <span class="micro-src">${esc(f.sourceTag)}</span>` : ""}</label>${f.errMsg ? `<span class="field-err">${esc(f.errMsg)}</span>` : ""}</div>` + renderControlHtml(f) + "</div>"
+        ).join("") + "</div></div>"
+      ).join("");
+      const sovBlock = agreeFields.length > 0 || sigFields.length > 0 ? `<div class="card" style="padding:var(--card-pad, 15px);box-shadow:none;display:flex;flex-direction:column;gap:10px;"><div style="font-size:12px;font-weight:700;color:var(--muted);">${isEn ? "Sovereign Red Line \xB7 Human Confirmation Only" : "\u4E3B\u6743\u7EA2\u7EBF \xB7 \u4EC5\u9650\u672C\u4EBA\u624B\u52A8\u786E\u8BA4"}</div>` + agreeFields.map((af) => {
+        const checked = af.value === true || af.value === 1 || af.value === "1";
+        return `<label class="agree-row" style="padding:9px 11px;margin:0;"><input type="checkbox" data-action="toggle-agree" data-key="${esc(af.key)}"${checked ? " checked" : ""} /><span>${esc(af.props?.text || af.label)}</span></label>`;
+      }).join("") + sigFields.map(
+        (sf) => `<div class="sig-box"><div class="sig-head"><span>${esc(sf.label)} *</span><button type="button" class="ghost-btn subtle" data-action="clear-sig" data-key="${esc(sf.key)}" style="padding:2px 8px;">${isEn ? "Clear" : "\u91CD\u5199"}</button></div><canvas class="sig-canvas" id="sig_${esc(sf.key)}" data-sig-key="${esc(sf.key)}" style="height:108px;"></canvas></div>`
+      ).join("") + `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button></div>` : `<button type="button" class="primary-btn full" data-action="finalize-micro" style="min-height:42px;">${esc(ctaText)}</button>`;
+      mainBlock = renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + '<div class="apf-classic-stack" data-el="classicFormRoot" style="display:flex;flex-direction:column;gap:12px;">' + groupsHtml + sovBlock + "</div>";
+    } else if (proseNow) {
       mainBlock = '<div class="lp-stationery" style="padding:18px 18px 20px;box-shadow:none;">' + renderActiveHandoffsBar() + renderProseParagraphsHtml(doc) + renderProseSignoffHtml(false) + "</div>";
     } else if (d.mode === "sovereign_signoff") {
       mainBlock = '<div class="card" style="padding:var(--card-pad, 16px);box-shadow:none;">' + renderProseSignoffHtml(false) + "</div>";
@@ -10269,7 +10368,7 @@ function mountCognitiveIntake(container, options) {
       const settledSummaryFields = (state.dossierFields || []).slice(0, 8);
       const fallbackPendingCard = `<div class="m-focus-card" style="box-shadow:none;" data-el="focusCard"><div class="vn-focus-head" style="margin-bottom:4px;"><h3 class="vn-focus-title" style="font-size:15px;">${isEn ? "Extracted Dossier Summary" : "\u5DF2\u81EA\u52A8\u586B\u9F50\u4FE1\u606F\u6C47\u603B"}</h3><span class="vn-dossier-ratio" style="font-size:11.5px;padding:2px 8px;">${plan.settledCount}/${plan.totalTracked}</span></div>` + (settledSummaryFields.length > 0 ? '<div class="verified-grid" style="border-top:none;padding:2px 0;background:transparent;grid-template-columns:1fr;">' + settledSummaryFields.map(
         (sf) => `<div class="fact-chip" style="background:var(--surface-soft);border-color:var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--muted);">${esc(sf.label)}</span><span style="font-size:13px;font-weight:600;color:var(--ink);text-align:right;">${esc(sf.maskedValue || sf.displayValue)}</span></div>`
-      ).join("") + "</div>" : "") + (canSwitchProse ? `<button type="button" class="primary-btn full" data-action="set-ui-mode" data-ui="prose" style="margin-top:6px;">${isEn ? "Review & Finalize \u2192" : "\u8FDB\u5165\u8A00\u7B3A\u7EC8\u5BA1\u5E76\u63D0\u4EA4 \u2192"}</button>` : "") + "</div>";
+      ).join("") + "</div>" : "") + (canSwitchProse ? `<button type="button" class="ghost-btn full" data-action="set-ui-mode" data-ui="prose" style="margin-top:4px;">${isEn ? "Open Living Prose Review \u2192" : "\u5207\u6362\u5230\u8A00\u7B3A\u5168\u6587\u6838\u5BF9 \u2192"}</button>` : "") + renderProseSignoffHtml(false) + "</div>";
       const chapExtraFields = activeChap && activeChap.pendingFields.length === 0 && activeChap.hypFields.length === 0 ? activeChap.fields : [];
       mainBlock = chapTabs + renderActiveHandoffsBar() + renderConflictCard(d.conflicts) + (activeChap ? `<div class="m-focus-card" style="box-shadow:none;" data-el="focusCard"><div class="vn-focus-head" style="margin-bottom:0;"><h3 class="vn-focus-title" style="font-size:15px;">${esc(activeChap.title)}</h3><div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11.5px;color:var(--muted);">${isEn ? `${activeChap.pendingFields.length + activeChap.hypFields.length} left` : `\u5269 ${activeChap.pendingFields.length + activeChap.hypFields.length} \u9879`}</span>` + (policy.capabilities.relay && transport.createHandoff && activeChap.pendingFields.length > 0 && isChapterDelegatable(activeChap) ? `<button type="button" class="ghost-btn" data-action="open-para-relay" data-keys="${esc(activeChap.pendingFields.map((f) => f.key).join(","))}" data-role="${isEn ? "Teammate" : "\u534F\u4F5C\u540C\u4E8B"}" data-el="embRelayBtn" style="padding:4px 9px;font-size:11.5px;">${uiIcon("relay", { size: 12 })} ${isEn ? "Delegate" : "\u7529\u7ED9 TA"}</button>` : "") + "</div></div>" + (echo && hasLiveContext ? `<div class="vn-echo${activeChap.hypFields.length > 0 || activeChap.hasPartialHint ? " cobalt" : ""}" style="padding:9px 11px;margin-bottom:0;"><div class="vn-echo-head" style="font-size:12.5px;">${esc(echo.headline)}</div>` + (echo.detail ? `<div class="vn-echo-detail" style="font-size:12px;">${esc(echo.detail)}</div>` : "") + "</div>" : "") + activeChap.hypFields.map((hf) => {
         const hypObj = (d.pendingHypotheses || []).find((h) => h.key === hf.key);
@@ -10281,8 +10380,8 @@ function mountCognitiveIntake(container, options) {
       ).join("") + "</div>" : "") + "</div>" : fallbackPendingCard);
     }
     const showAssistRow = policy.capabilities.scan || policy.capabilities.voice || policy.capabilities.textAssist;
-    const assistPh = policy.copy.assistPlaceholder || (isEn ? `Speak or paste details (e.g. "I'm Alice, alice@acme.dev...")` : "\u8D34\u4E00\u6BB5\u8BDD\u6216\u8BF4\u4E00\u53E5\uFF08\u5982\uFF1A\u4F4F\u73E0\u6D77\u534E\u53D1\u65B0\u57CE\uFF0C\u79DF\u623F\uFF09\u2026");
-    const inlineAssist = d.mode !== "sovereign_signoff" && showAssistRow ? '<div class="apf-emb-action-bar" data-el="dropZone">' + (policy.capabilities.scan ? `<button type="button" class="m-fab" data-action="open-scan-sheet" data-el="embScanBtn" aria-label="\u62CD\u8BC1\u4EF6\u6216\u540D\u7247" style="width:38px;height:38px;">${uiIcon("camera", { size: 17 })}</button>` : "") + (policy.capabilities.voice ? `<button type="button" class="m-fab${recording ? " recording" : ""}" data-action="toggle-voice" data-el="embVoiceBtn" aria-label="\u8BF4\u8BDD\u8F93\u5165" style="width:38px;height:38px;">${uiIcon(recording ? "stop" : "mic", { size: 17 })}</button>` : "") + (policy.capabilities.textAssist ? `<input type="text" data-el="embeddedInlineInput" class="apf-emb-input" placeholder="${esc(assistPh)}" /><button type="button" class="m-dock-send" data-action="submit-embedded-inline" aria-label="\u6574\u7406" style="width:36px;height:36px;">${uiIcon("send", { size: 15 })}</button>` : "") + "</div>" : "";
+    const assistPh = d.mode === "sovereign_signoff" ? isEn ? "Need a last-minute edit? Speak or type here\u2026" : "\u8FD8\u8981\u8865\u5145\u6216\u4FEE\u6539\u67D0\u4E00\u9879\uFF1F\u76F4\u63A5\u8BF4\u6216\u8F93\u5165\u2026" : policy.copy.assistPlaceholder || (isEn ? `Speak or paste details (e.g. "I'm Alice, alice@acme.dev...")` : "\u8D34\u4E00\u6BB5\u8BDD\u6216\u8BF4\u4E00\u53E5\uFF08\u5982\uFF1A\u51FA\u5DEE\u53BB\u4E0A\u6D77\uFF0C\u9AD8\u94C12\u4EBA\uFF09\u2026");
+    const inlineAssist = showAssistRow ? '<div class="apf-emb-action-bar" data-el="dropZone">' + (policy.capabilities.scan ? `<button type="button" class="m-fab" data-action="open-scan-sheet" data-el="embScanBtn" aria-label="${isEn ? "Scan document or card" : "\u62CD\u8BC1\u4EF6\u6216\u540D\u7247"}" style="width:38px;height:38px;">${uiIcon("camera", { size: 17 })}</button>` : "") + (policy.capabilities.voice ? `<button type="button" class="m-fab${recording ? " recording" : ""}" data-action="toggle-voice" data-el="embVoiceBtn" aria-label="${isEn ? "Voice input" : "\u8BF4\u8BDD\u8F93\u5165"}" style="width:38px;height:38px;">${uiIcon(recording ? "stop" : "mic", { size: 17 })}</button>` : "") + (policy.capabilities.textAssist ? `<input type="text" data-el="embeddedInlineInput" class="apf-emb-input" placeholder="${esc(assistPh)}" /><button type="button" class="m-dock-send" data-action="submit-embedded-inline" aria-label="${isEn ? "Extract & Fill" : "\u6574\u7406\u586B\u5165"}" style="width:36px;height:36px;">${uiIcon("send", { size: 15 })}</button>` : "") + "</div>" : "";
     return '<div class="apf-embedded-wrap" data-el="embeddedRoot">' + topBar + renderVaultEntryBanner() + mainBlock + renderPipelineStripHtml() + inlineAssist + "</div>";
   }
   function renderVNextLivingDossier(plan) {
@@ -11128,6 +11227,7 @@ function mountCognitiveIntake(container, options) {
       editingKey = null;
       activeSheet = null;
       activeTrayKey = null;
+      options.onViewChange?.(uiExperience);
       return render();
     }
     if (act === "trigger-demo-snap") {
@@ -11557,7 +11657,7 @@ function mountCognitiveIntake(container, options) {
   const onFocusIn = (e) => {
     const el = e.target;
     if (!el || !isMobileUi()) return;
-    if (el.matches("input, textarea, select") && !el.closest(".m-dock")) {
+    if (el.matches("input, textarea, select") && !el.closest(".m-dock") && !el.closest(".apf-emb-action-bar")) {
       setTimeout(() => {
         try {
           el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -11603,6 +11703,7 @@ function mountCognitiveIntake(container, options) {
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("resize", onResize);
   window.visualViewport?.addEventListener("resize", onVisualViewportResize);
+  window.visualViewport?.addEventListener("scroll", onVisualViewportResize);
   window.addEventListener("focus", onWindowFocus);
   window.addEventListener("storage", onStorageSync);
   window.addEventListener("pointermove", onWindowVoicePointerMove);
@@ -11621,6 +11722,19 @@ function mountCognitiveIntake(container, options) {
     loadSchema: loadDynamicSchema,
     ingestText: async (text, summary) => {
       await ingestText(text, summary);
+    },
+    editField: async (key, value) => {
+      await editField(key, value);
+    },
+    setView(nextView) {
+      uiExperience = normalizeIntakeView(nextView);
+      editingKey = null;
+      activeSheet = null;
+      activeTrayKey = null;
+      render();
+    },
+    getView() {
+      return uiExperience;
     },
     refresh: refreshState,
     setTheme(nextTheme) {
@@ -11658,6 +11772,7 @@ function mountCognitiveIntake(container, options) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onVisualViewportResize);
+      window.visualViewport?.removeEventListener("scroll", onVisualViewportResize);
       window.removeEventListener("focus", onWindowFocus);
       window.removeEventListener("storage", onStorageSync);
       window.removeEventListener("pointermove", onWindowVoicePointerMove);
@@ -11668,7 +11783,7 @@ function mountCognitiveIntake(container, options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.2.0/packages/intent-fill/src/ui.ts
+// ../../../../private/tmp/apf-stage-2.3.0/packages/intent-fill/src/ui.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BUILT_IN_SKIN_PRESETS,

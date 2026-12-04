@@ -2,6 +2,17 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.3.0 (2026-12-04)
+
+### 新增与移动端体验升级（输入框吸底 · 聚焦零缩放 · 5 种交互范式全可体验）
+- **移动端输入栏严格吸底（`输入框吸底`）**：
+  - 将 SDK 内嵌多模态底栏（`.apf-emb-action-bar`）、对话填表底栏（`.chat-dock`）与无头快捷底栏（`.hl-dock`）在移动端严格固定吸底（`position: fixed; bottom: var(--vv-kb, 0px)`），适配安全区并跟随 iOS `visualViewport` 软键盘平滑上浮；桌面端 390px 画布底栏同样自动沉底对齐；
+- **移动端输入框聚焦零缩放（`零 scale 变化`）**：
+  - 在 SDK 样式层与 Playground 层统一强制移动端输入控件计算字号 `>= 16px` 且禁用聚焦缩放变换，彻底杜绝 iOS Safari 点击输入框时的页面放大/抖动；并将移动端顶栏原生 `<select>` 替换为底部抽屉场景卡片选择器；
+- **5 种交互范式全端可选、即时体验**：
+  - 移动端（顶部吸顶横滑条）与桌面端同步提供 5 种实时可体验范式：**聚焦卡片（Focus Flow）**、**言笺活文档（Living Prose）**、**全量清单（Classic Form，已在 SDK 无壳模式完整补齐）**、**对话填表（Chat Intake，含快捷选项胶囊与主权红线卡片）**、**无头自绘（Headless HUD）**；
+  - `MountedCognitiveIntake` 新增 `setView()` / `getView()` / `editField()` / `onViewChange`，跨范式切换自动保留已填状态不丢失。
+
 ## v2.2.0 (2026-12-04)
 
 ### 新增与体验重塑（Playground 2.0：手机端零套壳原生体验 × Web 端深空暗黑三幕舞台）

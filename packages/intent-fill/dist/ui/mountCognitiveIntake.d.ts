@@ -4,7 +4,7 @@ import { type HostProfileInput, type IntakeProviderRegistry, type ProfileVaultPr
 import type { IntentModelAdapter } from '../types';
 import { type IntakeInteractionConfig, type IntakeSlotRenderers } from './interaction';
 import type { SceneProjectionMeta } from './stateProjection';
-import { type IntakeSurfaceId } from './surfaceCatalog';
+import { type IntakeSurfaceId, type IntakeViewId } from './surfaceCatalog';
 import { type IntakeThemeConfig, type ThemeConfigJsonLike } from './theme';
 import type { CognitiveIntakeTransport, CognitiveWorkbenchState } from './transport';
 export interface CognitiveDemoExtras {
@@ -51,6 +51,8 @@ export interface MountCognitiveIntakeOptions {
     demoExtras?: CognitiveDemoExtras;
     /** 最终提交成功回调（供宿主页面/对话流/DataHub 承接结果） */
     onComplete?: (result: NonNullable<CognitiveWorkbenchState['finalized']>) => void | Promise<void>;
+    /** 视图切换回调（供宿主导航栏同步当前体验模式：flow | prose | classic） */
+    onViewChange?: (view: IntakeViewId) => void;
     /** 若传入 handoffId（或 URL 含 ?handoff=xxx），自动进入受限协作人补填视图 */
     handoffId?: string;
     /** 可选：协作链接基址（默认取当前 location.origin + location.pathname） */
@@ -60,6 +62,9 @@ export interface MountedCognitiveIntake {
     switchScene(sceneId: string): Promise<void>;
     loadSchema(schema: FormSchema | StandardJsonSchema, meta?: Partial<SceneProjectionMeta>, dataHubFormKey?: string): Promise<void>;
     ingestText(text: string, summary?: string): Promise<void>;
+    editField(key: string, value: unknown): Promise<void>;
+    setView(view: IntakeViewId): void;
+    getView(): IntakeViewId;
     refresh(): Promise<void>;
     setTheme(theme: IntakeThemeConfig | ThemeConfigJsonLike): void;
     setInteraction(interaction: IntakeInteractionConfig): void;

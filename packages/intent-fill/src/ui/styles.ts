@@ -1444,17 +1444,23 @@ export const CIP_UI_STYLES = `
   overflow: visible;
   min-width: 0;
   max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 .apf-cip-host.embedded-mode .topbar { display: none; }
 .apf-cip-host.embedded-mode .stage {
   max-width: 100%; padding: 0; margin: 0; min-width: 0;
+  display: flex; flex-direction: column; flex: 1;
 }
 .apf-embedded-wrap {
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; flex-direction: column; gap: 12px; flex: 1;
   position: relative; width: 100%; max-width: 100%; min-width: 0;
 }
 .apf-embedded-wrap .m-vn-chap-scroll,
 .apf-embedded-wrap .m-focus-card,
+.apf-embedded-wrap .apf-classic-stack,
+.apf-embedded-wrap .apf-classic-group,
 .apf-embedded-wrap .vault-entry-card,
 .apf-embedded-wrap .apf-emb-action-bar {
   max-width: 100%;
@@ -1471,14 +1477,15 @@ export const CIP_UI_STYLES = `
   padding-top: 4px;
 }
 .apf-emb-action-bar {
+  margin-top: auto;
   display: flex; align-items: center; gap: 8px;
   padding: 8px 10px; border-radius: 14px;
   background: #f8f5ee; border: 1px solid #e6e0d4;
 }
 .apf-emb-input {
-  flex: 1; min-width: 0; height: 38px; border-radius: 999px;
-  border: 1px solid #dfd8ca; background: #fff; padding: 0 13px;
-  font-size: 13.5px; color: #181613; outline: none;
+  flex: 1; min-width: 0; height: 40px; border-radius: 999px;
+  border: 1px solid #dfd8ca; background: #fff; padding: 0 14px;
+  font-size: 14px; color: #181613; outline: none;
 }
 .apf-emb-input:focus { border-color: #181613; }
 
@@ -1896,10 +1903,23 @@ export const CIP_UI_STYLES = `
   border-color: var(--line-strong);
   color: var(--ink);
 }
-.apf-cip-host.theme-dark .source-tag {
+.apf-cip-host.theme-dark .source-tag,
+.apf-cip-host.theme-dark .micro-src {
   background: var(--surface-soft);
-  border-color: var(--line);
+  border: 1px solid var(--line);
   color: var(--muted);
+}
+.apf-cip-host.theme-dark .stepper {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+}
+.apf-cip-host.theme-dark .step-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.apf-cip-host.theme-dark .step-val {
+  color: var(--ink);
 }
 .apf-cip-host.theme-dark .apf-embedded-wrap {
   background: var(--bg);
@@ -2038,6 +2058,64 @@ export const CIP_UI_STYLES = `
   top: calc(60px + env(safe-area-inset-top));
   bottom: auto;
   max-width: calc(100% - 28px);
+}
+
+/* ==================== Mobile Bottom-Pinned Input Dock & Zero-Scale Focus Guarantee ==================== */
+@media (max-width: 820px) {
+  .apf-cip-host.embedded-mode .apf-embedded-wrap {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom) + var(--vv-kb, 0px));
+  }
+  .apf-cip-host.embedded-mode .apf-emb-action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--vv-kb, 0px);
+    z-index: 35;
+    margin-top: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface, #fffdf9);
+    border-top: 1px solid var(--line-strong, rgba(24, 22, 19, 0.14));
+    box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .apf-cip-host.embedded-mode.theme-dark .apf-emb-action-bar {
+    background: rgba(16, 18, 25, 0.96);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -12px 32px -10px rgba(0, 0, 0, 0.65);
+  }
+  .apf-cip-host.embedded-mode .apf-emb-input {
+    height: 42px;
+  }
+}
+
+/* Prevent iOS Safari / Mobile WebKit auto-zoom & scale shift on input focus (requires >= 16px computed font-size) */
+@media (max-width: 820px), (pointer: coarse) {
+  .apf-cip-host input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  .apf-cip-host textarea,
+  .apf-cip-host select,
+  .apf-cip-host .text-input,
+  .apf-cip-host.density-compact .text-input,
+  .apf-cip-host .apf-emb-input,
+  .apf-cip-host .m-omni-input,
+  .apf-cip-host .m-dock-input,
+  .apf-cip-host .m-dock-inline-input,
+  .apf-cip-host .ambient-input {
+    font-size: 16px !important;
+    line-height: 1.4;
+    transform: none !important;
+  }
+  .apf-cip-host input:focus,
+  .apf-cip-host textarea:focus,
+  .apf-cip-host select:focus,
+  .apf-cip-host .m-focus-card:focus-within,
+  .apf-cip-host .card:focus-within {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

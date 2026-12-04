@@ -2,6 +2,17 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.3.0 (2026-12-04)
+
+### Added & Fixed (Mobile Ergonomics + All 5 Selectable Interaction Paradigms)
+- **Bottom-Pinned Mobile Input Dock (`输入框吸底`)**:
+  - Pinned `.apf-emb-action-bar`, `.chat-dock`, and `.hl-dock` cleanly to the bottom of the mobile viewport (`position: fixed; bottom: var(--vv-kb, 0px)`) with `env(safe-area-inset-bottom)` clearance and live `visualViewport` keyboard tracking (both `resize` and `scroll`), plus bottom-anchored dock layout on the desktop 390px canvas.
+- **Zero Mobile Viewport Zoom / Scale on Input Focus (`移动端聚焦零缩放`)**:
+  - Enforced computed `font-size: 16px` and `transform: none` on all mobile inputs, textareas, and selects inside both `@agentprismform/intent-fill` SDK styles and Playground 2.1, preventing iOS Safari auto-zoom on focus; replaced native mobile topbar `<select>` with a non-zooming sheet trigger pill.
+- **All 5 Interaction Paradigms Selectable & Live-Experienceable (Mobile + Desktop)**:
+  - Added a first-class 5-paradigm mode bar across both Mobile (sticky horizontal strip) and Desktop: **Focus Flow** (`flow`), **Living Prose** (`prose`), **Classic Form** (`classic`, newly implemented inside embedded SDK shell), **Chat Intake** (`chat`, conversational assistant with quick-reply chips & inline Sovereign Red Line card driven by `createIntakeController()`), and **Headless HUD** (`headless`).
+  - Added `setView(view)`, `getView()`, `editField(key, value)`, and `onViewChange` on `MountedCognitiveIntake` so switching across paradigms preserves live filled form state seamlessly.
+
 ## v2.2.0 (2026-12-04)
 
 ### Added & Polished (Playground 2.0: Separate Native Mobile vs. Dark Obsidian 3-Act Desktop Architecture)
