@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/agent-plugin",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "[PRIMARY ENTRY] Agent-First form closed-loop plugin (25-tool MCP Server + CLI + Skill): author, self-test, preview, auto-deliver to Vue 3 / React 18 / Miniapp / HTML, plus real-time Agent Intake & multimodal Intent-Fill",
   "bin": {
     "agent-plugin": "bin/form-agent.cjs",

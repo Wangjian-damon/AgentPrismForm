@@ -1873,7 +1873,7 @@ function mountCognitiveIntake(container, options) {
                 : '') +
             '</div>' +
             (showSideCommit
-                ? `<button type="button" class="ghost-btn" data-action="commit-field" data-key="${esc(key)}">确定</button>`
+                ? `<button type="button" class="ghost-btn" data-action="commit-field" data-key="${esc(key)}">${isEnglishScene(state) ? 'Save' : '确定'}</button>`
                 : '') +
             '</div>' +
             quickChipsHtml +

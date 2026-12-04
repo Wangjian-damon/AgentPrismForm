@@ -14,6 +14,7 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.extractPrismHotwordsFromSchema = exports.createPrismOcrProvider = exports.createPrismSpeechProvider = void 0;
 __exportStar(require("./transport"), exports);
 __exportStar(require("./stateProjection"), exports);
 __exportStar(require("./localTransport"), exports);
@@ -27,3 +28,7 @@ __exportStar(require("./focusDeck"), exports);
 __exportStar(require("./proseComposer"), exports);
 __exportStar(require("./surfaceCatalog"), exports);
 __exportStar(require("./mountCognitiveIntake"), exports);
+var prism_1 = require("../providers/prism");
+Object.defineProperty(exports, "createPrismSpeechProvider", { enumerable: true, get: function () { return prism_1.createPrismSpeechProvider; } });
+Object.defineProperty(exports, "createPrismOcrProvider", { enumerable: true, get: function () { return prism_1.createPrismOcrProvider; } });
+Object.defineProperty(exports, "extractPrismHotwordsFromSchema", { enumerable: true, get: function () { return prism_1.extractPrismHotwordsFromSchema; } });

@@ -525,6 +525,7 @@ export function createLocalCognitiveTransport(options: LocalCognitiveTransportOp
         text: res.text,
         elapsedMs: res.elapsedMs ?? Date.now() - t0,
         partial: res.isFinal === false,
+        ...(res.busy ? { busy: true } : {}),
         duration: res.durationSec,
       }
     }

@@ -1,370 +1,1931 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AgentPrismForm · Pure Prism Render Showcase</title>
-    <style>
-      * { box-sizing: border-box; }
-      body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', sans-serif; background: #0b1120; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; }
-      .top { min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid rgba(148,163,184,0.18); background: rgba(15,23,42,0.96); gap: 12px; flex-wrap: wrap; }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
-      .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); }
-      .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .vp-seg { display: inline-flex; background: rgba(30,41,59,0.9); border: 1px solid rgba(148,163,184,0.22); border-radius: 8px; padding: 2px; gap: 2px; }
-      .vp-btn { border: 0; background: transparent; color: #94a3b8; font-size: 12px; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
-      .vp-btn.active { background: #0ea5e9; color: #fff; font-weight: 600; }
-      .cta-btn { border: 1px solid rgba(148,163,184,0.32); background: rgba(30,41,59,0.8); color: #e2e8f0; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-      .cta-btn:hover { border-color: #38bdf8; color: #fff; }
-      .cta-btn.primary { border-color: #2563eb; background: #2563eb; color: #fff; }
-      .subbar { padding: 10px 20px; background: rgba(15,23,42,0.72); border-bottom: 1px solid rgba(148,163,184,0.12); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-      .pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .pill { border: 1px solid rgba(148,163,184,0.25); background: rgba(30,41,59,0.65); color: #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; transition: all 0.14s; }
-      .pill:hover { border-color: #38bdf8; color: #fff; }
-      .pill.active { border-color: #38bdf8; background: rgba(14,165,233,0.22); color: #e0f2fe; font-weight: 600; }
-      .note { font-size: 12px; color: #94a3b8; }
-      .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 16px 28px; background: radial-gradient(circle at top, #172554 0%, #0b1120 64%); }
-      .frame-shell { width: 430px; max-width: 100%; height: 780px; border-radius: 26px; overflow: hidden; border: 8px solid #1e293b; box-shadow: 0 24px 60px rgba(0,0,0,0.5); background: #fff; transition: width 0.22s ease, border-radius 0.22s ease; }
-      .frame-shell.desktop { width: 100%; max-width: 820px; border-radius: 14px; border-width: 4px; }
-      iframe { width: 100%; height: 100%; border: 0; display: block; }
-      .modal-mask { position: fixed; inset: 0; background: rgba(2,6,23,0.74); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
-      .modal-mask.open { display: flex; }
-      .modal { width: 760px; max-width: 100%; max-height: 84vh; background: #0f172a; border: 1px solid rgba(148,163,184,0.25); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
-      .modal-head { padding: 12px 16px; border-bottom: 1px solid rgba(148,163,184,0.18); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .modal-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-      .mtab { border: 1px solid rgba(148,163,184,0.25); background: transparent; color: #94a3b8; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-      .mtab.on { border-color: #38bdf8; background: rgba(14,165,233,0.2); color: #e0f2fe; font-weight: 600; }
-      .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
-      .code-pre { margin: 0; padding: 12px; border-radius: 8px; background: #020617; color: #bae6fd; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-      .close-btn { border: 0; background: transparent; color: #94a3b8; font-size: 13px; cursor: pointer; }
-    </style>
-  </head>
-  <body>
-    <header class="top">
-      <div class="brand">
-        <span>◇ AgentPrismForm</span>
-        <span id="brand-badge" class="badge">Pure Prism Canvas · Zero Web Chat · Zero Studio</span>
-        <a id="link-intake-sandbox" class="cta-btn primary" href="./intake.html" style="padding:4px 10px;font-size:11.5px;">✨ AI Intake &amp; 6-Skin Sandbox</a>
-      </div>
-      <div class="top-actions">
-        <div class="vp-seg" title="Switch Language / 切换语言">
-          <button type="button" id="lang-en" class="vp-btn">EN</button>
-          <button type="button" id="lang-zh" class="vp-btn">中文</button>
-        </div>
-        <div class="vp-seg" id="mode-seg">
-          <button type="button" id="mode-draft" class="vp-btn active">Draft</button>
-          <button type="button" id="mode-final" class="vp-btn">Final</button>
-        </div>
-        <div class="vp-seg">
-          <button type="button" id="vp-mobile" class="vp-btn active">Mobile 430px</button>
-          <button type="button" id="vp-desktop" class="vp-btn">Desktop PC</button>
-        </div>
-        <button type="button" id="btn-install-modal" class="cta-btn">Connect Agent (MCP)</button>
-        <button type="button" id="btn-export-schema" class="cta-btn">Download Schema</button>
-        <button type="button" id="btn-export-html" class="cta-btn primary">Download Final HTML</button>
-      </div>
-    </header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AgentPrismForm · Interactive AI Intake & Multi-Platform Playground</title>
+  <style>
+    :root {
+      --pg-bg: #07080b;
+      --pg-surface: #0e1016;
+      --pg-elevated: #141720;
+      --pg-subtle: #1a1e2a;
+      --pg-hover: #212636;
+      --pg-ink: #f4f5f7;
+      --pg-ink-2: #a0a7b8;
+      --pg-muted: #6c7489;
+      --pg-line: rgba(255, 255, 255, 0.08);
+      --pg-line-strong: rgba(255, 255, 255, 0.16);
+      --pg-accent: #38bdf8;
+      --pg-accent-soft: rgba(56, 189, 248, 0.12);
+      --pg-emerald: #10b981;
+      --pg-emerald-soft: rgba(16, 185, 129, 0.13);
+      --pg-emerald-line: rgba(16, 185, 129, 0.28);
+      --pg-danger: #f87171;
+      --pg-cta-bg: #f4f5f7;
+      --pg-cta-ink: #090a0e;
+      --pg-stage-grid: rgba(255, 255, 255, 0.035);
+      --pg-shadow-stage: 0 28px 72px -24px rgba(0, 0, 0, 0.72);
+      --pg-radius-lg: 18px;
+      --pg-radius-md: 12px;
+      --pg-radius-sm: 8px;
+      --pg-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --pg-font-sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "SF Pro Display", "Segoe UI", sans-serif;
+      --pg-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, monospace;
+    }
 
-    <div class="subbar">
-      <div id="pills" class="pills"></div>
-      <div id="subbar-note" class="note"></div>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--pg-bg);
+      color: var(--pg-ink);
+      font-family: var(--pg-font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input, textarea, select { font-family: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--pg-accent);
+      outline-offset: 2px;
+    }
+
+    /* ─── Unified Top Navigation Bar ───────────────────────── */
+    .pg-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: rgba(7, 8, 11, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--pg-line);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--pg-ink);
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--pg-elevated);
+      border: 1px solid var(--pg-line-strong);
+      display: grid;
+      place-items: center;
+      color: var(--pg-accent);
+    }
+
+    .act-nav {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .act-btn {
+      border: 0;
+      background: transparent;
+      color: var(--pg-ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out);
+    }
+    .act-btn.active {
+      background: var(--pg-subtle);
+      color: var(--pg-ink);
+      font-weight: 600;
+    }
+    @media (hover: hover) {
+      .act-btn:hover:not(.active) { color: var(--pg-ink); }
+    }
+
+    .top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .lang-seg {
+      display: inline-flex;
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--pg-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 120ms var(--pg-ease-out), color 120ms var(--pg-ease-out);
+    }
+    .lang-btn.active {
+      background: var(--pg-subtle);
+      color: var(--pg-ink);
+    }
+    .gh-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--pg-ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--pg-line);
+      background: var(--pg-surface);
+      padding: 6px 11px;
+      border-radius: 8px;
+      transition: border-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out);
+    }
+    @media (hover: hover) {
+      .gh-link:hover { border-color: var(--pg-line-strong); color: var(--pg-ink); }
+    }
+
+    /* Mobile-only top controls (hidden on desktop) */
+    .mob-top-actions { display: none; align-items: center; gap: 6px; min-width: 0; }
+    .mob-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--pg-elevated);
+      border: 1px solid var(--pg-line-strong);
+      color: var(--pg-ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 10px;
+      height: 34px;
+      border-radius: 999px;
+      max-width: 126px;
+      text-overflow: ellipsis;
+    }
+    .mob-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 36px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--pg-line-strong);
+      background: var(--pg-elevated);
+      color: var(--pg-ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ─── Desktop 3-Act Progressive Container ──────────────── */
+    .workspace {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 26px 24px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .workspace.act-render-full {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+    .panel-act { display: none; flex-direction: column; gap: 18px; min-width: 0; }
+    .panel-act.active { display: flex; }
+
+    /* Act 1 Hero Copy — Clean, Restrained, Zero Clutter */
+    .hero-head { display: flex; flex-direction: column; gap: 10px; }
+    .hero-h1 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.032em;
+      color: var(--pg-ink);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: var(--pg-ink-2);
+      max-width: 44ch;
+    }
+
+    /* Act 1 Interactive Prompt Composer */
+    .composer-card {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      border-radius: var(--pg-radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .scene-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .scene-pill {
+      border: 1px solid var(--pg-line);
+      background: var(--pg-elevated);
+      color: var(--pg-ink-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--pg-ease-out), background-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out);
+    }
+    .scene-pill.active {
+      border-color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+      color: var(--pg-ink);
+      font-weight: 600;
+    }
+    @media (hover: hover) {
+      .scene-pill:hover:not(.active) { border-color: var(--pg-line-strong); color: var(--pg-ink); }
+    }
+
+    .prompt-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--pg-line);
+      background: var(--pg-bg);
+      color: var(--pg-ink);
+      border-radius: var(--pg-radius-md);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 140ms var(--pg-ease-out);
+    }
+    .prompt-textarea:focus {
+      outline: none;
+      border-color: var(--pg-accent);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--pg-cta-bg);
+      color: var(--pg-cta-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 120ms var(--pg-ease-out), transform 100ms var(--pg-ease-out);
+    }
+    @media (hover: hover) {
+      .btn-primary:hover { opacity: 0.92; }
+    }
+    .btn-primary:active { transform: scale(0.985); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--pg-line-strong);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--pg-ink-2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out);
+    }
+    @media (hover: hover) {
+      .btn-ghost:hover { border-color: var(--pg-ink-2); color: var(--pg-ink); }
+    }
+
+    .metric-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--pg-emerald-soft);
+      border: 1px solid var(--pg-emerald-line);
+      color: var(--pg-emerald);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+    .metric-bar.show { display: flex; }
+
+    /* Compact Quick Skin Dot Bar (Act 1 bottom) */
+    .quick-skin-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--pg-radius-md);
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+    }
+    .quick-skin-label {
+      font-size: 12.5px;
+      color: var(--pg-ink-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .skin-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .skin-dot-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+      transition: transform 140ms var(--pg-ease-out), border-color 140ms var(--pg-ease-out);
+    }
+    .skin-dot-btn.active {
+      border-color: var(--pg-accent);
+      transform: scale(1.16);
+    }
+    .link-subtle {
+      border: 0;
+      background: transparent;
+      color: var(--pg-accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      white-space: nowrap;
+    }
+
+    /* Act 2 & Act 3 Clean Cards */
+    .studio-card {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      border-radius: var(--pg-radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pg-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-meta { font-size: 11.5px; color: var(--pg-muted); font-weight: 500; }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-bar.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-opt {
+      border: 0;
+      background: transparent;
+      color: var(--pg-ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out);
+    }
+    .seg-opt.active {
+      background: var(--pg-subtle);
+      color: var(--pg-ink);
+    }
+
+    .skin-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .skin-tile {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--pg-line);
+      background: var(--pg-elevated);
+      color: var(--pg-ink-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms var(--pg-ease-out), color 140ms var(--pg-ease-out), background-color 140ms var(--pg-ease-out);
+    }
+    .skin-tile.active {
+      border-color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+      color: var(--pg-ink);
+      font-weight: 600;
+    }
+    .tile-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .accent-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .accent-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      transition: transform 140ms var(--pg-ease-out), border-color 140ms var(--pg-ease-out);
+    }
+    .accent-dot.active { border-color: var(--pg-ink); transform: scale(1.14); }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cap-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--pg-elevated);
+      border: 1px solid var(--pg-line);
+      font-size: 12px;
+      color: var(--pg-ink-2);
+      cursor: pointer;
+    }
+    .cap-toggle input { accent-color: var(--pg-accent); margin: 0; }
+
+    .code-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-line);
+      color: #c7d2fe;
+      font-family: var(--pg-font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .schema-editor {
+      width: 100%;
+      height: 310px;
+      border: 1px solid var(--pg-line);
+      border-radius: var(--pg-radius-md);
+      background: var(--pg-bg);
+      color: #dbeafe;
+      font-family: var(--pg-font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      padding: 12px;
+      resize: vertical;
+    }
+    .schema-editor:focus { outline: none; border-color: var(--pg-accent); }
+    .schema-err {
+      display: none;
+      font-size: 12px;
+      color: var(--pg-danger);
+    }
+    .schema-err.show { display: block; }
+
+    /* ─── Right Frameless Obsidian Studio Stage ────────────── */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .stage-canvas {
+      position: relative;
+      background:
+        radial-gradient(600px circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 65%),
+        linear-gradient(var(--pg-stage-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--pg-stage-grid) 1px, transparent 1px),
+        var(--pg-surface);
+      background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
+      border: 1px solid var(--pg-line);
+      border-radius: 22px;
+      padding: 16px 20px 26px;
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .stage-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stage-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--pg-ink-2);
+    }
+    .stage-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--pg-elevated);
+      border: 1px solid var(--pg-line);
+      color: var(--pg-ink);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .vp-switch {
+      display: inline-flex;
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .vp-btn {
+      border: 0;
+      background: transparent;
+      color: var(--pg-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .vp-btn.active { background: var(--pg-subtle); color: var(--pg-ink); }
+
+    /* Frameless Precision Live Surface — ZERO fake black phone bezel, ZERO fake notch! */
+    .live-surface {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 18px;
+      border: 1px solid var(--pg-line-strong);
+      box-shadow: var(--pg-shadow-stage);
+      overflow: hidden;
+      background: #121316;
+      transition: max-width 220ms var(--pg-ease-out), border-color 180ms var(--pg-ease-out);
+    }
+    .live-surface.wide { max-width: 100%; }
+    .live-surface.light-skin {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: #f8f7f3;
+    }
+
+    #intake-mount {
+      width: 100%;
+      min-height: 0;
+    }
+
+    /* Multi-Platform Render Embedded Frame (Act 3 Mode 2) */
+    .render-iframe-wrap {
+      display: none;
+      width: 100%;
+      height: 760px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--pg-line);
+      background: var(--pg-surface);
+    }
+    .render-iframe-wrap.active { display: block; }
+    .render-iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    /* Collapsible Live Payload & SDK Drawer (keeps Act 1 crisp) */
+    .inspect-wrap {
+      background: var(--pg-surface);
+      border: 1px solid var(--pg-line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .inspect-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--pg-ink-2);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .inspect-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 240ms var(--pg-ease-out);
+    }
+    .inspect-wrap.open .inspect-body { grid-template-rows: 1fr; }
+    .inspect-inner { overflow: hidden; }
+    .inspect-grid {
+      padding: 0 16px 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* Slot Override Custom Widget */
+    .apf-custom-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent-soft, rgba(56, 189, 248, 0.12));
+      border: 1.5px solid var(--primary, #38bdf8);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .apf-custom-stepper button {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--primary, #38bdf8);
+      color: var(--primary-ink, #090a0e);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .apf-custom-stepper span { min-width: 44px; text-align: center; font-weight: 700; font-size: 14px; color: var(--ink, #f4f5f7); }
+
+    /* 100% Headless Custom UI (Zero built-in SDK CSS) */
+    .hl-hud {
+      background: #0b0e14;
+      color: #e4e8f0;
+      padding: 18px;
+      font-family: var(--pg-font-mono);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hl-tag {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .hl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .hl-cell {
+      background: #121723;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hl-cell label { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; gap: 6px; }
+    .hl-input {
+      width: 100%;
+      background: #07090e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 7px 9px;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .hl-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hl-opt {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #07090e;
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .hl-opt.on { background: #38bdf8; border-color: #38bdf8; color: #020617; font-weight: 700; }
+    .hl-submit {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 14px;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* ─── Mobile-Only Guided Try Bar & Native Bottom Sheet ─── */
+    .mob-guide-bar {
+      display: none;
+    }
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.62);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms var(--pg-ease-out);
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .mob-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      max-height: 82dvh;
+      background: var(--pg-surface);
+      border-top: 1px solid var(--pg-line-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transform: translateY(104%);
+      transition: transform 280ms var(--pg-ease-out);
+      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55);
+    }
+    .mob-sheet.open { transform: translateY(0); }
+    .sheet-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: 2px auto 0;
+      flex-shrink: 0;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sheet-title { font-size: 14px; font-weight: 700; color: var(--pg-ink); }
+    .sheet-close {
+      border: 0;
+      background: var(--pg-subtle);
+      color: var(--pg-ink-2);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .sheet-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sheet-pane { display: none; flex-direction: column; gap: 12px; }
+    .sheet-pane.active { display: flex; }
+
+    /* ─── Dedicated Mobile Experience (<= 820px): ZERO Bezel, ZERO Desktop Clutter! ─── */
+    @media (max-width: 820px) {
+      .pg-topbar {
+        height: 52px;
+        padding: 0 12px;
+        padding-top: env(safe-area-inset-top);
+        gap: 8px;
+      }
+      .brand-wordmark { display: none; }
+      .brand-short { display: inline !important; }
+      .mob-select { max-width: 118px; padding: 0 8px; font-size: 11.5px; }
+      .mob-icon-btn { padding: 0 9px; font-size: 11.5px; min-width: 34px; }
+      .act-nav, .top-right { display: none; }
+      .mob-top-actions { display: inline-flex; }
+
+      .workspace {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        min-height: calc(100dvh - 52px);
+      }
+      /* Hide Desktop Left Control Rail completely on mobile — zero clutter before the form! */
+      .left-col, .stage-bar, .inspect-wrap { display: none !important; }
+
+      .stage-col {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .stage-canvas {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex: 1;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        min-height: 0;
+        background: var(--pg-bg);
+        gap: 0;
+        align-items: stretch;
+      }
+
+      /* Sleek 1-Line Guided Try Bar on Real Mobile */
+      .mob-guide-bar {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: var(--pg-surface);
+        border-bottom: 1px solid var(--pg-line);
+      }
+      .mob-guide-copy {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow: hidden;
+      }
+      .mob-guide-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--pg-accent);
+      }
+      .mob-guide-text {
+        font-size: 12.5px;
+        color: var(--pg-ink-2);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mob-guide-bar.filled .mob-guide-label { color: var(--pg-emerald); }
+      .mob-guide-cta {
+        flex-shrink: 0;
+        height: 36px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--pg-cta-bg);
+        color: var(--pg-cta-ink);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .mob-guide-reset {
+        display: none;
+        flex-shrink: 0;
+        height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--pg-line-strong);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--pg-ink-2);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .mob-guide-bar.filled .mob-guide-cta { display: none; }
+      .mob-guide-bar.filled .mob-guide-reset { display: inline-flex; align-items: center; }
+
+      /* Full-bleed native form surface — ZERO fake frame, ZERO fake notch! */
+      .live-surface {
+        width: 100%;
+        max-width: 100% !important;
+        min-width: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        flex: 1;
+        min-height: calc(100dvh - 114px);
+      }
+      #intake-mount {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: calc(100dvh - 114px);
+      }
+      .hl-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="pg-topbar">
+    <a class="brand" href="./index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1.5L14.5 8L8 14.5L1.5 8L8 1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 4.8L11.2 8L8 11.2L4.8 8L8 4.8Z" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark">AgentPrismForm</span>
+      <span class="brand-short" style="display:none;">PrismForm</span>
+    </a>
+
+    <!-- Desktop 3-Act Navigation -->
+    <nav class="act-nav" aria-label="Playground Modes">
+      <button type="button" class="act-btn active" data-act="intake" id="act-btn-intake">Cognitive Intake</button>
+      <button type="button" class="act-btn" data-act="customize" id="act-btn-customize">Skins &amp; Headless</button>
+      <button type="button" class="act-btn" data-act="schema" id="act-btn-schema">JSON Schema &amp; Platforms</button>
+    </nav>
+
+    <div class="top-right">
+      <div class="lang-seg" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" id="lang-en">EN</button>
+        <button type="button" class="lang-btn" id="lang-zh">中文</button>
+      </div>
+      <a class="gh-link" href="https://github.com/Wangjian-damon/AgentPrismForm" target="_blank" rel="noreferrer">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
     </div>
 
-    <main class="stage">
-      <div id="frame-shell" class="frame-shell">
-        <iframe id="preview-frame" title="AgentPrismForm Live Preview"></iframe>
-      </div>
-    </main>
+    <!-- Mobile-Only Native Top Bar Controls -->
+    <div class="mob-top-actions">
+      <select id="mob-scene-select" class="mob-select" aria-label="Select Scenario"></select>
+      <button type="button" id="mob-open-sheet" class="mob-icon-btn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <circle cx="5.5" cy="4" r="1.6" fill="var(--pg-bg)" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="10.5" cy="8" r="1.6" fill="var(--pg-bg)" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="6.5" cy="12" r="1.6" fill="var(--pg-bg)" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <span id="mob-btn-tune-label">Tune</span>
+      </button>
+      <button type="button" id="mob-lang-toggle" class="mob-icon-btn">中文</button>
+    </div>
+  </header>
 
-    <div id="code-modal" class="modal-mask">
-      <div class="modal">
-        <div class="modal-head">
-          <div class="modal-tabs">
-            <button type="button" class="mtab on" data-ctab="hosts" id="mtab-hosts">Connect AI Agent</button>
-            <button type="button" class="mtab" data-ctab="schema" id="mtab-schema">FormSchema JSON</button>
-            <button type="button" class="mtab" data-ctab="vue">Vue 3</button>
-            <button type="button" class="mtab" data-ctab="react">React Web</button>
-            <button type="button" class="mtab" data-ctab="miniapp" id="mtab-miniapp">WeChat Miniapp</button>
+  <main class="workspace" id="workspace">
+    <!-- ─── Desktop Left Progressive Column (Hidden on Mobile!) ─── -->
+    <aside class="left-col">
+      <!-- ACT 1: Cognitive Intake (Clean 5-Second Aha Moment) -->
+      <section class="panel-act active" data-panel="intake">
+        <div class="hero-head">
+          <h1 class="hero-h1" id="hero-h1">Forms filled in one breath.</h1>
+          <p class="hero-sub" id="hero-sub">Drop in any Standard JSON Schema or Zod v4 schema. One sentence populates fields with deterministic validation and human-only consent.</p>
+        </div>
+
+        <div class="composer-card">
+          <div class="scene-row" id="act1-scenes"></div>
+          <textarea id="prompt-input" class="prompt-textarea" spellcheck="false"></textarea>
+          <div class="cta-row">
+            <button type="button" class="btn-primary" id="btn-magic-fill">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.2 1.5L3.2 9h4.3L6.8 14.5L12.8 7H8.5L9.2 1.5Z" fill="currentColor"/></svg>
+              <span id="t-magic-btn">Run 1ms Intent-Fill</span>
+            </button>
+            <button type="button" class="btn-ghost" id="btn-reset">Reset</button>
           </div>
-          <button type="button" id="btn-close-modal" class="close-btn">Close ✕</button>
+          <div class="metric-bar" id="metric-bar"></div>
         </div>
-        <div class="modal-body">
-          <pre id="modal-code" class="code-pre"></pre>
+
+        <div class="quick-skin-bar">
+          <span class="quick-skin-label" id="t-quick-skin">Theme</span>
+          <div class="skin-dots" id="quick-skin-dots"></div>
+          <button type="button" class="link-subtle" id="btn-jump-customize">Customize →</button>
+        </div>
+      </section>
+
+      <!-- ACT 2: Skins, Tokens & 100% Headless -->
+      <section class="panel-act" data-panel="customize">
+        <div class="studio-card">
+          <div class="card-label">
+            <span id="t-tier-label">UI Customization Tier</span>
+            <span class="card-meta">Zero Lock-in</span>
+          </div>
+          <div class="seg-bar">
+            <button type="button" class="seg-opt active" data-tier="skinned" id="tier-skinned">6 Skins</button>
+            <button type="button" class="seg-opt" data-tier="slot" id="tier-slot">Slot Override</button>
+            <button type="button" class="seg-opt" data-tier="headless" id="tier-headless">100% Headless</button>
+          </div>
+
+          <div class="card-label">
+            <span id="t-skins-label">Scoped Theme Tokens</span>
+            <span class="card-meta">ThemeConfigJson</span>
+          </div>
+          <div class="skin-cards" id="skin-cards"></div>
+
+          <div class="card-label">
+            <span id="t-accent-label">Brand Accent &amp; Density</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div class="accent-row" id="accent-row"></div>
+            <div class="seg-bar two" style="width:184px;">
+              <button type="button" class="seg-opt active" data-density="comfortable" id="den-comfortable">Comfortable</button>
+              <button type="button" class="seg-opt" data-density="compact" id="den-compact">Compact</button>
+            </div>
+          </div>
+
+          <div class="card-label"><span id="t-caps-label">Capabilities</span></div>
+          <div class="cap-grid">
+            <label class="cap-toggle"><input type="checkbox" data-cap="voice" checked /> <span id="t-cap-voice">Voice</span></label>
+            <label class="cap-toggle"><input type="checkbox" data-cap="scan" checked /> <span id="t-cap-scan">Scan</span></label>
+            <label class="cap-toggle"><input type="checkbox" data-cap="textAssist" checked /> <span id="t-cap-assist">Assist</span></label>
+            <label class="cap-toggle"><input type="checkbox" data-cap="vault" checked /> <span id="t-cap-vault">Vault</span></label>
+            <label class="cap-toggle"><input type="checkbox" data-cap="relay" checked /> <span id="t-cap-relay">Relay</span></label>
+            <label class="cap-toggle"><input type="checkbox" data-cap="piiToggle" checked /> <span id="t-cap-pii">PII Mask</span></label>
+          </div>
+        </div>
+
+        <div class="studio-card">
+          <div class="card-label">
+            <span id="t-code-sync-label">Live 5-Line Integration</span>
+            <span class="card-meta">@agentprismform/intent-fill</span>
+          </div>
+          <pre class="code-box" id="act2-code"></pre>
+        </div>
+      </section>
+
+      <!-- ACT 3: Standard JSON Schema / Zod v4 & Multi-Platform Refraction -->
+      <section class="panel-act" data-panel="schema">
+        <div class="studio-card">
+          <div class="card-label">
+            <span id="t-act3-mode">Output Target</span>
+          </div>
+          <div class="seg-bar two">
+            <button type="button" class="seg-opt active" data-schema-view="intake" id="sview-intake">Live JSON Schema</button>
+            <button type="button" class="seg-opt" data-schema-view="render" id="sview-render">Vue · React · Miniapp</button>
+          </div>
+        </div>
+
+        <div class="studio-card" id="schema-editor-card">
+          <div class="card-label">
+            <span id="t-editor-label">Standard JSON Schema / Zod v4</span>
+            <span class="card-meta" id="schema-kind-meta">Draft 2020-12</span>
+          </div>
+          <div class="scene-row" id="act3-presets"></div>
+          <textarea id="schema-editor" class="schema-editor" spellcheck="false"></textarea>
+          <div id="schema-err" class="schema-err"></div>
+          <button type="button" class="btn-primary" id="btn-compile">Compile Schema &amp; Mount Live</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ─── Right Frameless Live Stage (Full-Screen Native on Mobile!) ─── -->
+    <section class="stage-col">
+      <div class="stage-canvas" id="stage-canvas">
+        <!-- Mobile-Only 1-Line Guided Try Bar -->
+        <div class="mob-guide-bar" id="mob-guide-bar">
+          <div class="mob-guide-copy">
+            <span class="mob-guide-label" id="mob-guide-label">Try 1-sentence AI fill</span>
+            <span class="mob-guide-text" id="mob-guide-text"></span>
+          </div>
+          <button type="button" class="mob-guide-cta" id="mob-magic-fill">Fill in 1ms</button>
+          <button type="button" class="mob-guide-reset" id="mob-reset-fill">Reset</button>
+        </div>
+
+        <!-- Desktop Minimal Stage Header -->
+        <div class="stage-bar">
+          <div class="stage-status">
+            <span class="stage-pill" id="stage-pill">Obsidian Dark · Standard JSON Schema</span>
+            <span id="stage-note">Agreements stay human-only</span>
+          </div>
+          <div class="vp-switch" role="group" aria-label="Canvas Width">
+            <button type="button" class="vp-btn active" id="vp-mobile">Mobile 390px</button>
+            <button type="button" class="vp-btn" id="vp-desktop">Wide</button>
+          </div>
+        </div>
+
+        <!-- Frameless Floating Surface (Zero fake phone bezel!) -->
+        <div class="live-surface" id="live-surface">
+          <div id="intake-mount"></div>
+        </div>
+
+        <!-- Act 3 Multi-Platform Render Embed -->
+        <div class="render-iframe-wrap" id="render-iframe-wrap">
+          <iframe class="render-iframe" id="render-iframe" title="AgentPrismForm Multi-Platform Render Showcase"></iframe>
+        </div>
+      </div>
+
+      <!-- Desktop Collapsible Live Output & SDK Drawer -->
+      <div class="inspect-wrap" id="inspect-wrap">
+        <button type="button" class="inspect-toggle" id="btn-toggle-inspect" aria-expanded="false">
+          <span id="t-inspect-toggle">Inspect Live FormCore JSON &amp; 5-Line Code</span>
+          <span id="inspect-status" style="font-variant-numeric:tabular-nums;color:var(--pg-accent);">Ready ▾</span>
+        </button>
+        <div class="inspect-body">
+          <div class="inspect-inner">
+            <div class="inspect-grid">
+              <pre class="code-box" id="payload-pre">{}</pre>
+              <pre class="code-box" id="snippet-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ─── Mobile Native Bottom Sheet (Skins / Schema / Output) ─── -->
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <section class="mob-sheet" id="mob-sheet" role="dialog" aria-modal="true" aria-label="Customize Playground">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <span class="sheet-title" id="t-sheet-title">Customize &amp; Inspect</span>
+      <button type="button" class="sheet-close" id="mob-close-sheet" aria-label="Close">✕</button>
+    </div>
+    <div class="seg-bar">
+      <button type="button" class="seg-opt active" data-stab="skins" id="stab-skins">Skins &amp; UI</button>
+      <button type="button" class="seg-opt" data-stab="schema" id="stab-schema">JSON Schema</button>
+      <button type="button" class="seg-opt" data-stab="output" id="stab-output">JSON &amp; Code</button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="sheet-pane active" data-spane="skins">
+        <div class="seg-bar">
+          <button type="button" class="seg-opt active" data-mob-tier="skinned" id="mtier-skinned">6 Skins</button>
+          <button type="button" class="seg-opt" data-mob-tier="slot" id="mtier-slot">Slot</button>
+          <button type="button" class="seg-opt" data-mob-tier="headless" id="mtier-headless">Headless</button>
+        </div>
+        <div class="skin-cards" id="mob-skin-cards"></div>
+        <div class="accent-row" id="mob-accent-row"></div>
+      </div>
+
+      <div class="sheet-pane" data-spane="schema">
+        <textarea id="mob-schema-editor" class="schema-editor" style="height:210px;" spellcheck="false"></textarea>
+        <div id="mob-schema-err" class="schema-err"></div>
+        <button type="button" class="btn-primary" id="mob-btn-compile">Compile Schema Live</button>
+      </div>
+
+      <div class="sheet-pane" data-spane="output">
+        <pre class="code-box" id="mob-payload-pre">{}</pre>
+        <pre class="code-box" id="mob-snippet-pre"></pre>
+        <div style="display:flex;gap:8px;">
+          <a class="btn-ghost" style="flex:1;text-decoration:none;" id="mob-render-link" href="./render.html">Vue / React / Miniapp</a>
+          <a class="btn-ghost" style="flex:1;text-decoration:none;" href="https://github.com/Wangjian-damon/AgentPrismForm" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
     </div>
+  </section>
 
-    <script>
+  <script src="./assets/agent-prism-intake.browser.js"></script>
+  <script>
+    (function () {
+      var SDK = window.AgentPrismIntake;
       var SCOPE = "@agentprismform";
-      var BRAND = "AgentPrismForm";
-      var TEMPLATES = [{"id":"event-registration","industry":"Events & Community","industryZh":"活动报名与会议","title":"开发者大会参会报名表","titleEn":"Developer Conference Registration","description":"包含手机号+验证码防呆、平铺单选/多选胶囊、同行人数步进器与动态开票联动。","descriptionEn":"Phone + SMS verification guard, flat radio/checkbox pills, attendee stepper, and conditional invoice fields.","theme":{"skin":"fin-minimal","override":{"brandColor":"#0F52BA"},"formMode":"flat","showProgressBar":true,"locale":"zh-CN"},"themeEn":{"skin":"fin-minimal","override":{"brandColor":"#0F52BA"},"formMode":"flat","showProgressBar":true,"locale":"en-US","submitText":"Register Now"},"schema":{"version":"1.0.0","title":"开发者大会参会报名表","description":"填写基础参会信息并选择分论坛，支持开票联动与人数微调。","storageKey":"apf_event_registration","apis":[],"groups":[{"key":"attendee_info","title":"参会人信息","items":[{"key":"full_name","type":"input","label":"姓名","required":true,"placeholder":"请输入真实姓名","rules":[{"type":"required","message":"请输入姓名"}]},{"key":"mobile","type":"phone","label":"联系手机号","required":true,"placeholder":"请输入11位手机号","rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"sms_code","type":"verifyCode","label":"短信验证码","required":true,"props":{"mobileKey":"mobile","countTime":60},"rules":[{"type":"required","message":"请输入验证码"}]},{"key":"attendee_count","type":"stepper","label":"同行人数","props":{"min":1,"max":10,"step":1,"unit":"人"}}]},{"key":"session_prefs","title":"场次与服务偏好","items":[{"key":"ticket_tier","type":"radioGroup","label":"票种选择","required":true,"rules":[{"type":"required","message":"请选择票种"}],"initOptions":[{"code":"standard","name":"标准票"},{"code":"vip","name":"VIP 贵宾票"},{"code":"student","name":"学生优惠票"}]},{"key":"tracks","type":"checkboxGroup","label":"感兴趣的分论坛（最多2项）","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent 工程"},{"code":"cross_platform","name":"多端跨平台架构"},{"code":"design_system","name":"设计系统与体验"},{"code":"open_source","name":"开源商业化"}]},{"key":"need_invoice","type":"switch","label":"是否需要电子发票","props":{"activeText":"需要开票","inactiveText":"暂不需要"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"发票抬头","required":true,"visible":false,"placeholder":"请输入企业或个人抬头","rules":[{"type":"required","message":"请输入发票抬头"}]}]}]},"schemaEn":{"version":"1.0.0","title":"Developer Conference Registration","description":"Register your seat, pick breakout tracks, and toggle conditional invoicing.","storageKey":"apf_event_registration_en","apis":[],"groups":[{"key":"attendee_info","title":"Attendee Details","items":[{"key":"full_name","type":"input","label":"Full Name","required":true,"placeholder":"Enter your full name","rules":[{"type":"required","message":"Please enter your full name"}]},{"key":"mobile","type":"phone","label":"Mobile Number","required":true,"placeholder":"e.g. +14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a mobile number"},{"type":"regex","regex":"^(\\+?\\d{7,15}|1[3-9]\\d{9})$","message":"Please enter a valid mobile number (e.g. +14155550192)"}]},{"key":"sms_code","type":"verifyCode","label":"SMS Code","required":true,"placeholder":"Enter 6-digit code","props":{"mobileKey":"mobile","countTime":60,"allowInternational":true},"rules":[{"type":"required","message":"Please enter the verification code"}]},{"key":"attendee_count","type":"stepper","label":"Party Size","props":{"min":1,"max":10,"step":1,"unit":"guests"}}]},{"key":"session_prefs","title":"Ticket & Track Preferences","items":[{"key":"ticket_tier","type":"radioGroup","label":"Ticket Tier","required":true,"rules":[{"type":"required","message":"Please select a ticket tier"}],"initOptions":[{"code":"standard","name":"Standard Pass"},{"code":"vip","name":"VIP All-Access"},{"code":"student","name":"Student Pass"}]},{"key":"tracks","type":"checkboxGroup","label":"Breakout Tracks (up to 2)","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent Engineering"},{"code":"cross_platform","name":"Cross-Platform UI"},{"code":"design_system","name":"Design Systems"},{"code":"open_source","name":"Open-Core Strategy"}]},{"key":"need_invoice","type":"switch","label":"Need Tax Invoice","props":{"activeText":"Required","inactiveText":"Not needed"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"Billing Entity","required":true,"visible":false,"placeholder":"Company or individual billing name","rules":[{"type":"required","message":"Please enter your billing entity"}]}]}]}},{"id":"saas-onboarding","industry":"SaaS & B2B","industryZh":"企业入驻与开通","title":"SaaS 商家入驻开通申请","titleEn":"SaaS Merchant Onboarding","description":"覆盖身份证 Mod-11 真实校验、银行卡 Luhn 校验、证件有效期（含长期）与资质文件上传。","descriptionEn":"Multi-step B2B onboarding with Mod-11 ID check, Luhn bank card validation, long-term date range, and document uploads.","theme":{"skin":"clean-outline","override":{"brandColor":"#0F52BA"},"formMode":"step","showProgressBar":true,"locale":"zh-CN"},"themeEn":{"skin":"clean-outline","override":{"brandColor":"#0F52BA"},"formMode":"step","showProgressBar":true,"locale":"en-US","submitText":"Submit Application"},"schema":{"version":"1.0.0","title":"SaaS 商家入驻开通申请","description":"标准 B2B 商家主体认证、结算账户与资质附件收集。","storageKey":"apf_saas_onboarding","apis":[],"groups":[{"key":"entity_basic","title":"主体与负责人信息","items":[{"key":"company_name","type":"input","label":"企业全称","required":true,"placeholder":"请输入营业执照上的企业全称","rules":[{"type":"required","message":"请输入企业全称"}]},{"key":"legal_person_id","type":"idcard","label":"负责人身份证号","required":true,"placeholder":"输入18位身份证（内置Mod-11校验）","rules":[{"type":"required","message":"请输入身份证号"}]},{"key":"cert_validity","type":"dateRange","label":"证件有效期","required":true,"props":{"allowLongTerm":true,"minDate":"2000-01-01","maxDate":"2050-12-31"}},{"key":"biz_scale","type":"radioGroup","label":"团队规模","initOptions":[{"code":"s","name":"1-50人"},{"code":"m","name":"51-200人"},{"code":"l","name":"200人以上"}]}]},{"key":"settlement_docs","title":"结算账户与资质附件","items":[{"key":"settlement_card","type":"bankCard","label":"对公/结算卡号","required":true,"placeholder":"输入卡号（内置Luhn算法校验）","rules":[{"type":"required","message":"请输入结算卡号"}]},{"key":"expected_gmv","type":"number","label":"预计月交易额","props":{"prefix":"¥","unit":"万元","min":0,"allowNegative":false}},{"key":"license_files","type":"fileUpload","label":"营业执照与资质文件","props":{"maxCount":3,"maxSizeMB":10,"accept":[".pdf",".png",".jpg"]}},{"key":"service_agreement","type":"agreement","label":"商家入驻协议","required":true,"props":{"text":"我已阅读并同意《平台服务协议》与《隐私政策》"},"rules":[{"type":"required","message":"请先阅读并同意协议"}]}]}]},"schemaEn":{"version":"1.0.0","title":"SaaS Merchant Onboarding","description":"Standard B2B entity verification, payout account setup, and compliance files.","storageKey":"apf_saas_onboarding_en","apis":[],"groups":[{"key":"entity_basic","title":"Company & Representative","items":[{"key":"company_name","type":"input","label":"Legal Entity Name","required":true,"placeholder":"Registered company name","rules":[{"type":"required","message":"Please enter the legal entity name"}]},{"key":"legal_person_id","type":"idcard","label":"Representative ID (Mod-11)","required":true,"placeholder":"18-char ID (built-in Mod-11 check)","rules":[{"type":"required","message":"Please enter the ID number"}]},{"key":"cert_validity","type":"dateRange","label":"License Validity","required":true,"props":{"allowLongTerm":true,"minDate":"2000-01-01","maxDate":"2050-12-31"}},{"key":"biz_scale","type":"radioGroup","label":"Team Size","initOptions":[{"code":"s","name":"1–50"},{"code":"m","name":"51–200"},{"code":"l","name":"200+"}]}]},{"key":"settlement_docs","title":"Payout Account & Compliance Docs","items":[{"key":"settlement_card","type":"bankCard","label":"Settlement Card (Luhn)","required":true,"placeholder":"15–19 digits (built-in Luhn check)","rules":[{"type":"required","message":"Please enter a settlement card number"}]},{"key":"expected_gmv","type":"number","label":"Est. Monthly Volume","props":{"prefix":"$","unit":"K USD","min":0,"allowNegative":false}},{"key":"license_files","type":"fileUpload","label":"Business License & Docs","props":{"maxCount":3,"maxSizeMB":10,"accept":[".pdf",".png",".jpg"]}},{"key":"service_agreement","type":"agreement","label":"Merchant Agreement","required":true,"props":{"text":"I have read and agree to the Platform Service Terms & Privacy Policy"},"rules":[{"type":"required","message":"Please accept the Merchant Agreement"}]}]}]}},{"id":"nps-feedback","industry":"Customer Success","industryZh":"满意度调研与工单","title":"产品体验调研与问题反馈","titleEn":"Product NPS & Issue Feedback","description":"包含星级评分、问题分类胶囊、多选标签、截图上传（含体积拦截与大图预览）。","descriptionEn":"Star rating, feedback category chips, multi-select highlights, and screenshot uploads with lightbox preview.","theme":{"skin":"fin-minimal","override":{"brandColor":"#0B6E4F"},"formMode":"flat","showProgressBar":true,"locale":"zh-CN"},"themeEn":{"skin":"fin-minimal","override":{"brandColor":"#0B6E4F"},"formMode":"flat","showProgressBar":true,"locale":"en-US","submitText":"Send Feedback"},"schema":{"version":"1.0.0","title":"产品体验调研与问题反馈","description":"您的真实反馈将帮助我们持续优化产品体验。","storageKey":"apf_nps_feedback","apis":[],"groups":[{"key":"rating_group","title":"综合评价","items":[{"key":"overall_score","type":"rate","label":"整体满意度评分","required":true,"props":{"max":5},"rules":[{"type":"required","message":"请先打分"}]},{"key":"feedback_type","type":"radioGroup","label":"反馈类型","required":true,"initOptions":[{"code":"bug","name":"功能异常"},{"code":"ux","name":"体验建议"},{"code":"feature","name":"新需求"}]},{"key":"highlights","type":"checkboxGroup","label":"您最认可的方面","initOptions":[{"code":"speed","name":"响应速度快"},{"code":"ui","name":"界面美观"},{"code":"mobile","name":"移动端顺手"},{"code":"ai","name":"AI 辅助高效"}]}]},{"key":"detail_group","title":"详细说明与截图","items":[{"key":"detail_desc","type":"textarea","label":"详细描述","required":true,"placeholder":"请描述您遇到的问题或优化建议","props":{"maxlength":500},"rules":[{"type":"required","message":"请填写反馈详情"}]},{"key":"screenshots","type":"imageUpload","label":"问题截图（可选）","props":{"maxCount":3,"maxSizeMB":5,"accept":[".png",".jpg",".jpeg"]}},{"key":"contact_phone","type":"phone","label":"回访手机号（可选）","placeholder":"方便工程师与您跟进处理进展"}]}]},"schemaEn":{"version":"1.0.0","title":"Product NPS & Issue Feedback","description":"Your feedback directly guides our product roadmap and UX improvements.","storageKey":"apf_nps_feedback_en","apis":[],"groups":[{"key":"rating_group","title":"Overall Experience","items":[{"key":"overall_score","type":"rate","label":"Satisfaction Rating","required":true,"props":{"max":5},"rules":[{"type":"required","message":"Please pick a star rating"}]},{"key":"feedback_type","type":"radioGroup","label":"Category","required":true,"rules":[{"type":"required","message":"Please select a category"}],"initOptions":[{"code":"bug","name":"Bug Report"},{"code":"ux","name":"UX Suggestion"},{"code":"feature","name":"Feature Request"}]},{"key":"highlights","type":"checkboxGroup","label":"What stood out most?","initOptions":[{"code":"speed","name":"Fast Performance"},{"code":"ui","name":"Clean Visuals"},{"code":"mobile","name":"Smooth Mobile UX"},{"code":"ai","name":"AI Agent Workflow"}]}]},{"key":"detail_group","title":"Details & Screenshots","items":[{"key":"detail_desc","type":"textarea","label":"Description","required":true,"placeholder":"Describe the issue or idea in detail","props":{"maxlength":500},"rules":[{"type":"required","message":"Please enter details"}]},{"key":"screenshots","type":"imageUpload","label":"Screenshots (Optional)","props":{"maxCount":3,"maxSizeMB":5,"accept":[".png",".jpg",".jpeg"]}},{"key":"contact_phone","type":"phone","label":"Callback Phone (Optional)","placeholder":"e.g. +14155550192","props":{"allowInternational":true}}]}]}},{"id":"hr-recruitment","industry":"HR & Talent","industryZh":"人才招聘与应聘","title":"候选人应聘登记表","titleEn":"Candidate Job Application","description":"包含期望薪资单位槽、可重复多段工作履历列表（嵌套日期与开关）及 PDF 简历上传。","descriptionEn":"Collapsible sections, salary affix slots, repeatable work-history sub-table, and PDF resume attachment.","theme":{"skin":"bank-card","override":{"brandColor":"#1E293B"},"formMode":"collapsible","showProgressBar":true,"locale":"zh-CN"},"themeEn":{"skin":"bank-card","override":{"brandColor":"#1E293B"},"formMode":"collapsible","showProgressBar":true,"locale":"en-US","submitText":"Submit Application"},"schema":{"version":"1.0.0","title":"候选人应聘登记表","description":"支持动态增删多段工作履历与附件简历提交。","storageKey":"apf_hr_recruitment","apis":[],"groups":[{"key":"candidate_basic","title":"个人基本信息","items":[{"key":"candidate_name","type":"input","label":"姓名","required":true,"rules":[{"type":"required","message":"请输入姓名"}]},{"key":"candidate_mobile","type":"phone","label":"手机号","required":true,"rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"birth_month","type":"date","label":"出生年月","props":{"dateType":"month","minDate":"1965-01","maxDate":"2010-12"}},{"key":"expected_salary","type":"number","label":"期望月薪","props":{"prefix":"¥","unit":"K/月","min":1,"max":300,"allowNegative":false}}]},{"key":"career_history","title":"工作履历与简历","items":[{"key":"work_experiences","type":"list","label":"工作经历","listMeta":{"minItems":1,"maxItems":5,"addButtonText":"+ 添加一段工作经历","removable":true},"subItems":[{"key":"company","type":"input","label":"公司名称","required":true,"placeholder":"请输入公司全称"},{"key":"role","type":"input","label":"担任职位","required":true,"placeholder":"例如：前端架构师"},{"key":"start_date","type":"date","label":"入职日期"},{"key":"is_current","type":"switch","label":"目前在职","props":{"activeText":"在职","inactiveText":"已离职"}}]},{"key":"resume_pdf","type":"fileUpload","label":"附件简历","props":{"maxCount":1,"maxSizeMB":10,"accept":[".pdf",".doc",".docx"]}}]}]},"schemaEn":{"version":"1.0.0","title":"Candidate Job Application","description":"Add multiple work history entries dynamically and attach your resume.","storageKey":"apf_hr_recruitment_en","apis":[],"groups":[{"key":"candidate_basic","title":"Candidate Profile","items":[{"key":"candidate_name","type":"input","label":"Full Name","required":true,"placeholder":"Jane Doe","rules":[{"type":"required","message":"Please enter your name"}]},{"key":"candidate_mobile","type":"phone","label":"Phone Number","required":true,"placeholder":"+14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter your phone number"}]},{"key":"birth_month","type":"date","label":"Birth Month","props":{"dateType":"month","minDate":"1965-01","maxDate":"2010-12"}},{"key":"expected_salary","type":"number","label":"Expected Salary","props":{"prefix":"$","unit":"K/yr","min":10,"max":900,"allowNegative":false}}]},{"key":"career_history","title":"Work History & Resume","items":[{"key":"work_experiences","type":"list","label":"Work Experience","listMeta":{"minItems":1,"maxItems":5,"addButtonText":"+ Add Work Experience","removable":true},"subItems":[{"key":"company","type":"input","label":"Company","required":true,"placeholder":"Company name"},{"key":"role","type":"input","label":"Role / Title","required":true,"placeholder":"e.g. Staff Frontend Engineer"},{"key":"start_date","type":"date","label":"Start Date"},{"key":"is_current","type":"switch","label":"Current Role","props":{"activeText":"Current","inactiveText":"Past"}}]},{"key":"resume_pdf","type":"fileUpload","label":"Resume Attachment","props":{"maxCount":1,"maxSizeMB":10,"accept":[".pdf",".doc",".docx"]}}]}]}},{"id":"clinic-booking","industry":"Healthcare & Services","industryZh":"门诊预约与登记","title":"线上门诊预约登记表","titleEn":"Outpatient Clinic Appointment","description":"覆盖实名身份证校验、科室快速点选、预约日期边界、医保开关与知情同意书。","descriptionEn":"Patient ID validation, department pills, bounded appointment dates, insurance toggle, and consent agreement.","theme":{"skin":"fin-minimal","override":{"brandColor":"#0284C7"},"formMode":"flat","showProgressBar":true,"locale":"zh-CN"},"themeEn":{"skin":"fin-minimal","override":{"brandColor":"#0284C7"},"formMode":"flat","showProgressBar":true,"locale":"en-US","submitText":"Confirm Booking"},"schema":{"version":"1.0.0","title":"线上门诊预约登记表","description":"提前完成实名预检登记，减少现场排队等候时间。","storageKey":"apf_clinic_booking","apis":[],"groups":[{"key":"patient_info","title":"就诊人实名信息","items":[{"key":"patient_name","type":"input","label":"就诊人姓名","required":true,"rules":[{"type":"required","message":"请输入就诊人姓名"}]},{"key":"patient_idcard","type":"idcard","label":"身份证号","required":true,"placeholder":"用于医院实名建档（Mod-11校验）","rules":[{"type":"required","message":"请输入身份证号"}]},{"key":"patient_mobile","type":"phone","label":"通知手机号","required":true,"rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]}]},{"key":"visit_plan","title":"预约科室与时间","items":[{"key":"department","type":"radioGroup","label":"预约科室","required":true,"initOptions":[{"code":"internal","name":"普通内科"},{"code":"dental","name":"口腔科"},{"code":"derma","name":"皮肤科"},{"code":"checkup","name":"健康体检"}]},{"key":"visit_date","type":"date","label":"期望就诊日期","required":true,"props":{"minDate":"2026-01-01","maxDate":"2027-12-31"}},{"key":"use_insurance","type":"switch","label":"使用医保结算","props":{"activeText":"医保结算","inactiveText":"自费结算"}},{"key":"symptom_note","type":"textarea","label":"症状简述（可选）","placeholder":"请简述主要不适或既往过敏史","props":{"maxlength":300}},{"key":"clinic_consent","type":"agreement","label":"预约须知","required":true,"props":{"text":"我已阅读并同意《线上预约挂号须知》"},"rules":[{"type":"required","message":"请确认预约须知"}]}]}]},"schemaEn":{"version":"1.0.0","title":"Outpatient Clinic Appointment","description":"Complete pre-visit check-in online to shorten waiting room time.","storageKey":"apf_clinic_booking_en","apis":[],"groups":[{"key":"patient_info","title":"Patient Information","items":[{"key":"patient_name","type":"input","label":"Patient Full Name","required":true,"placeholder":"Enter patient name","rules":[{"type":"required","message":"Please enter patient name"}]},{"key":"patient_idcard","type":"idcard","label":"National ID (Mod-11)","required":true,"placeholder":"18-char ID for medical record","rules":[{"type":"required","message":"Please enter patient ID number"}]},{"key":"patient_mobile","type":"phone","label":"Notification Phone","required":true,"placeholder":"+14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a notification phone number"}]}]},{"key":"visit_plan","title":"Department & Schedule","items":[{"key":"department","type":"radioGroup","label":"Department","required":true,"rules":[{"type":"required","message":"Please pick a department"}],"initOptions":[{"code":"internal","name":"General Medicine"},{"code":"dental","name":"Dental Care"},{"code":"derma","name":"Dermatology"},{"code":"checkup","name":"Annual Checkup"}]},{"key":"visit_date","type":"date","label":"Preferred Date","required":true,"props":{"minDate":"2026-01-01","maxDate":"2027-12-31"}},{"key":"use_insurance","type":"switch","label":"Health Insurance","props":{"activeText":"Insured","inactiveText":"Self-pay"}},{"key":"symptom_note","type":"textarea","label":"Symptoms / Notes (Optional)","placeholder":"Briefly describe symptoms or known allergies","props":{"maxlength":300}},{"key":"clinic_consent","type":"agreement","label":"Booking Consent","required":true,"props":{"text":"I have read and accept the Outpatient Appointment Notice"},"rules":[{"type":"required","message":"Please accept the appointment notice"}]}]}]}}];
-      var activeIdx = 0;
-      var viewportMode = 'mobile';
-      var renderFinal = false;
-      var modalTab = 'hosts';
+      var PRESETS = {"jsonschema_saas_en":{"id":"jsonschema_saas_en","kind":"jsonschema","lang":"en","shortEn":"SaaS · JSON Schema","shortZh":"SaaS 入驻 (EN)","labelEn":"JSON Schema · SaaS Onboarding","labelZh":"JSON Schema · SaaS 团队入驻 (EN)","sampleEn":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","sampleZh":"Hi I'm Marcus Lin, marcus@novacloud.io, +14155550192, Pro Team, 6 seats, 2026-06-15, AI Intake, Webhooks, need invoice, Company Name: NovaCloud Inc., https://novacloud.io","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://agentprismform.dev/schemas/saas-onboarding.json","title":"SaaS Workspace Onboarding","description":"Standard JSON Schema (Draft 2020-12 / Zod v4) compiled live to FormCore","type":"object","$defs":{"PlanTier":{"type":"string","title":"Plan Tier","oneOf":[{"const":"starter","title":"Starter Free"},{"const":"pro","title":"Pro Team"},{"const":"enterprise","title":"Enterprise"}]}},"required":["full_name","email","plan","team_size"],"properties":{"full_name":{"type":"string","title":"Full Name","minLength":2,"examples":["Marcus Lin"]},"email":{"type":"string","format":"email","title":"Work Email","examples":["marcus@novacloud.io"]},"mobile":{"type":"string","format":"tel","title":"Mobile Phone"},"plan":{"$ref":"#/$defs/PlanTier"},"team_size":{"type":"integer","title":"Team Seats","minimum":1,"maximum":20,"default":2},"launch_date":{"type":"string","format":"date","title":"Target Launch Date"},"modules":{"type":"array","title":"Modules Needed","maxItems":3,"items":{"type":"string","enum":["AI Intake","Webhooks","SSO","Audit Logs"]}},"need_invoice":{"type":"boolean","title":"Need Company Invoice","default":false},"company_name":{"type":"string","title":"Company Name"},"website":{"type":"string","format":"uri","title":"Company Website"},"agree_terms":{"type":"boolean","title":"Accept Terms & Privacy Policy (Sovereign Red Line — Human Only)","x-prism-type":"agreement"}},"if":{"properties":{"need_invoice":{"const":true}}},"then":{"required":["company_name"]}}},"jsonschema_travel_zh":{"id":"jsonschema_travel_zh","kind":"jsonschema","lang":"zh","shortEn":"Trip · JSON Schema (ZH)","shortZh":"差旅申请 · JSON Schema","labelEn":"JSON Schema · Business Trip (中文)","labelZh":"JSON Schema · 企业差旅与住宿","sampleEn":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","sampleZh":"我叫陈远航，13900139000，目的地城市：上海市，高铁，同行2人，出发日期：2026-06-20，需要酒店代订，入住城市：上海市徐汇区","schema":{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"企业差旅与住宿申请表","description":"标准 JSON Schema 自动识别中文语境并编译为 FormCore 动态表单","type":"object","required":["applicant_name","mobile","dest_city","transport"],"properties":{"applicant_name":{"type":"string","title":"出差人姓名","examples":["陈远航"]},"mobile":{"type":"string","format":"tel","title":"联系电话"},"dest_city":{"type":"string","title":"目的地城市","examples":["上海市"]},"depart_date":{"type":"string","format":"date","title":"出发日期"},"traveler_count":{"type":"integer","title":"同行人数","minimum":1,"maximum":10,"default":1},"transport":{"type":"string","title":"交通方式","oneOf":[{"const":"rail","title":"高铁"},{"const":"flight","title":"飞机"},{"const":"car","title":"自驾"}]},"need_hotel":{"type":"string","title":"是否需要酒店代订","oneOf":[{"const":"yes","title":"需要酒店代订"},{"const":"no","title":"自行安排"}]},"hotel_city":{"type":"string","title":"入住城市"},"agree_policy":{"type":"boolean","title":"承诺遵守差旅合规与报销制度（主权红线·仅限人工勾选）","x-prism-type":"agreement"}},"if":{"properties":{"need_hotel":{"const":"yes"}}},"then":{"required":["hotel_city"]}}},"formschema_conf_zh":{"id":"formschema_conf_zh","kind":"formschema","lang":"zh","shortEn":"Dev Conf (ZH)","shortZh":"开发者大会报名","labelEn":"FormSchema · Dev Conference (中文)","labelZh":"FormSchema · 开发者大会报名","sampleEn":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","sampleZh":"我叫林小禾，手机号13800138000，同行3人，VIP 贵宾票，AI Agent 工程，开源商业化，需要电子发票，发票抬头：星海创新科技有限公司","schema":{"version":"1.0.0","title":"开发者大会参会报名表","description":"填写基础参会信息并选择分论坛，支持开票联动与人数微调。","storageKey":"apf_event_registration","apis":[],"groups":[{"key":"attendee_info","title":"参会人信息","items":[{"key":"full_name","type":"input","label":"姓名","required":true,"placeholder":"请输入真实姓名","rules":[{"type":"required","message":"请输入姓名"}]},{"key":"mobile","type":"phone","label":"联系手机号","required":true,"placeholder":"请输入11位手机号","rules":[{"type":"required","message":"请输入手机号"},{"type":"regex","regex":"^1[3-9]\\d{9}$","message":"请输入11位有效手机号"}]},{"key":"sms_code","type":"verifyCode","label":"短信验证码","required":true,"props":{"mobileKey":"mobile","countTime":60},"rules":[{"type":"required","message":"请输入验证码"}]},{"key":"attendee_count","type":"stepper","label":"同行人数","props":{"min":1,"max":10,"step":1,"unit":"人"}}]},{"key":"session_prefs","title":"场次与服务偏好","items":[{"key":"ticket_tier","type":"radioGroup","label":"票种选择","required":true,"rules":[{"type":"required","message":"请选择票种"}],"initOptions":[{"code":"standard","name":"标准票"},{"code":"vip","name":"VIP 贵宾票"},{"code":"student","name":"学生优惠票"}]},{"key":"tracks","type":"checkboxGroup","label":"感兴趣的分论坛（最多2项）","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent 工程"},{"code":"cross_platform","name":"多端跨平台架构"},{"code":"design_system","name":"设计系统与体验"},{"code":"open_source","name":"开源商业化"}]},{"key":"need_invoice","type":"switch","label":"是否需要电子发票","props":{"activeText":"需要开票","inactiveText":"暂不需要"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"发票抬头","required":true,"visible":false,"placeholder":"请输入企业或个人抬头","rules":[{"type":"required","message":"请输入发票抬头"}]}]}]}},"formschema_conf_en":{"id":"formschema_conf_en","kind":"formschema","lang":"en","shortEn":"Dev Conf · FormSchema","shortZh":"开发者大会 (EN)","labelEn":"FormSchema · Dev Conference","labelZh":"FormSchema · 开发者大会 (EN)","sampleEn":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","sampleZh":"Hi I'm Alice Chen, +14155550192, 2 attendees, VIP Pass, AI Agent Engineering, Open Source Monetization, need invoice, Invoice Title: Acme Labs Inc.","schema":{"version":"1.0.0","title":"Developer Conference Registration","description":"Register your seat, pick breakout tracks, and toggle conditional invoicing.","storageKey":"apf_event_registration_en","apis":[],"groups":[{"key":"attendee_info","title":"Attendee Details","items":[{"key":"full_name","type":"input","label":"Full Name","required":true,"placeholder":"Enter your full name","rules":[{"type":"required","message":"Please enter your full name"}]},{"key":"mobile","type":"phone","label":"Mobile Number","required":true,"placeholder":"e.g. +14155550192","props":{"allowInternational":true},"rules":[{"type":"required","message":"Please enter a mobile number"},{"type":"regex","regex":"^(\\+?\\d{7,15}|1[3-9]\\d{9})$","message":"Please enter a valid mobile number (e.g. +14155550192)"}]},{"key":"sms_code","type":"verifyCode","label":"SMS Code","required":true,"placeholder":"Enter 6-digit code","props":{"mobileKey":"mobile","countTime":60,"allowInternational":true},"rules":[{"type":"required","message":"Please enter the verification code"}]},{"key":"attendee_count","type":"stepper","label":"Party Size","props":{"min":1,"max":10,"step":1,"unit":"guests"}}]},{"key":"session_prefs","title":"Ticket & Track Preferences","items":[{"key":"ticket_tier","type":"radioGroup","label":"Ticket Tier","required":true,"rules":[{"type":"required","message":"Please select a ticket tier"}],"initOptions":[{"code":"standard","name":"Standard Pass"},{"code":"vip","name":"VIP All-Access"},{"code":"student","name":"Student Pass"}]},{"key":"tracks","type":"checkboxGroup","label":"Breakout Tracks (up to 2)","props":{"maxSelect":2},"initOptions":[{"code":"ai_agent","name":"AI Agent Engineering"},{"code":"cross_platform","name":"Cross-Platform UI"},{"code":"design_system","name":"Design Systems"},{"code":"open_source","name":"Open-Core Strategy"}]},{"key":"need_invoice","type":"switch","label":"Need Tax Invoice","props":{"activeText":"Required","inactiveText":"Not needed"},"relations":[{"target":"invoice_title","effect":"visible","type":"local","logic":"Boolean(value)"}]},{"key":"invoice_title","type":"input","label":"Billing Entity","required":true,"visible":false,"placeholder":"Company or individual billing name","rules":[{"type":"required","message":"Please enter your billing entity"}]}]}]}}};
+      var SKINS = [
+        { id: 'dark-obsidian', en: 'Obsidian Dark', zh: '暗黑极客', dot: '#161922', isDark: true },
+        { id: 'warm-paper', en: 'Warm Paper', zh: '暖纸言笺', dot: '#efe7d6', isDark: false },
+        { id: 'tdesign', en: 'TDesign Blue', zh: 'TDesign 蓝', dot: '#0052d9', isDark: false },
+        { id: 'bank-navy', en: 'Bank Navy', zh: '金融深蓝', dot: '#13315c', isDark: false },
+        { id: 'fin-minimal', en: 'Fin Minimal', zh: '轻盈现代', dot: '#2563eb', isDark: false },
+        { id: 'clean-outline', en: 'Clean Outline', zh: '极简线条', dot: '#f4f4f5', isDark: false }
+      ];
+      var ACCENTS = ['', '#38BDF8', '#0F52BA', '#10B981', '#F59E0B', '#E11D48'];
 
       function detectInitialLang() {
         var sp = new URLSearchParams(window.location.search);
         var q = (sp.get('lang') || '').toLowerCase();
-        if (q === 'en' || q.indexOf('en-') === 0) return 'en';
-        if (q === 'zh' || q.indexOf('zh-') === 0) return 'zh';
+        if (q.indexOf('zh') === 0) return 'zh';
+        if (q.indexOf('en') === 0) return 'en';
         try {
           var saved = window.localStorage.getItem('apf_showcase_lang');
-          if (saved === 'en' || saved === 'zh') return saved;
+          if (saved === 'zh' || saved === 'en') return saved;
         } catch (e) {}
         var nav = (navigator.language || 'en').toLowerCase();
         return nav.indexOf('zh') === 0 ? 'zh' : 'en';
       }
 
       var currentLang = detectInitialLang();
+      var activeAct = 'intake';
+      var schemaViewMode = 'intake'; // 'intake' | 'render'
+      var activePresetId = currentLang === 'zh' ? 'jsonschema_travel_zh' : 'jsonschema_saas_en';
+      var activeSkin = 'dark-obsidian';
+      var activeAccent = '';
+      var activeDensity = 'comfortable';
+      var activeViewport = 'mobile';
+      var activeTier = 'skinned';
+      var caps = { voice: true, scan: true, textAssist: true, vault: true, relay: true, piiToggle: true };
 
-      var DICT = {
+      var mounted = null;
+      var headlessCtrl = null;
+      var activeSchemaObj = null;
+      var activeSchemaIsJsonSchema = true;
+      var renderIframeLoaded = false;
+
+      var I18N = {
         en: {
-          pageTitle: BRAND + ' · Pure Prism Render Showcase',
-          badge: 'Pure Prism Canvas · Zero Web Chat · Zero Studio',
-          modeTitle: 'Switch between Draft tuning preview and zero-toolbar Final deliverable',
-          modeDraft: 'Draft',
-          modeFinal: 'Final',
-          vpMobile: 'Mobile 430px',
-          vpDesktop: 'Desktop PC',
-          installBtn: 'Connect Agent (MCP)',
-          exportSchemaBtn: 'Download Schema',
-          exportHtmlBtn: 'Download Final HTML',
-          subbarNote: 'Authoring & clarification stay inside Antigravity / DeepSeek-Harness / Claude Code / Cursor — this page showcases pure multi-platform rendering.',
-          tabHosts: 'Connect AI Agent',
-          tabSchema: 'Current FormSchema JSON',
-          tabMiniapp: 'WeChat Miniapp',
-          closeBtn: 'Close ✕',
-          hostsCode: '# Connect to your AI coding agent (conversation stays native; side pane renders live SSE preview)\n\n'
-            + '# Antigravity (writes ~/.agents/skills + ~/.gemini/config/mcp_config.json)\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host antigravity --scope user --write-mcp\n\n'
-            + '# DeepSeek-Harness (writes ~/.dsh/skills + ~/.dsh/profiles/*/cordis.patch.yml)\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host deepseek-harness --scope user --write-mcp\n\n'
-            + '# Claude Code / Cursor\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host claude --scope user --write-mcp\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host cursor --scope user --write-mcp',
-          miniappComment: '// Native WeChat Miniapp rendering (24 controls + algorithmic validators)',
+          actIntake: 'Cognitive Intake',
+          actCustomize: 'Skins & Headless',
+          actSchema: 'JSON Schema & Platforms',
+          heroH1: 'Forms filled in one breath.',
+          heroSub: 'Drop in any Standard JSON Schema or Zod v4 schema. One sentence fills fields with deterministic validation and human-only consent.',
+          magicBtn: 'Run 1ms Intent-Fill',
+          resetBtn: 'Reset',
+          quickSkin: 'Theme',
+          jumpCustomize: 'Customize →',
+          tierLabel: 'UI Customization Tier',
+          tierSkinned: '6 Skins',
+          tierSlot: 'Slot Override',
+          tierHeadless: '100% Headless',
+          skinsLabel: 'Scoped Theme Tokens',
+          accentLabel: 'Brand Accent & Density',
+          denComfortable: 'Comfortable',
+          denCompact: 'Compact',
+          capsLabel: 'Capabilities',
+          capVoice: 'Voice', capScan: 'Scan', capAssist: 'Assist', capVault: 'Vault', capRelay: 'Relay', capPii: 'PII Mask',
+          codeSync: 'Live 5-Line Integration',
+          act3Mode: 'Output Target',
+          sviewIntake: 'Live JSON Schema',
+          sviewRender: 'Vue · React · Miniapp',
+          editorLabel: 'Standard JSON Schema / Zod v4',
+          compileBtn: 'Compile Schema & Mount Live',
+          stageNote: 'Agreements stay human-only',
+          vpMobile: 'Mobile 390px',
+          vpDesktop: 'Wide',
+          inspectToggle: 'Inspect Live FormCore JSON & 5-Line Code',
+          mobTune: 'Tune',
+          mobGuideLabel: 'Try 1-sentence AI fill',
+          mobFillBtn: 'Fill in 1ms',
+          sheetTitle: 'Customize & Inspect',
+          stabSkins: 'Skins & UI',
+          stabSchema: 'JSON Schema',
+          stabOutput: 'JSON & Code',
+          mobCompile: 'Compile Schema Live',
         },
         zh: {
-          pageTitle: BRAND + ' · 多端纯渲染折射展台',
-          badge: 'Pure Prism 纯渲染展台 · 零聊天框 · 零拖拉拽画布',
-          modeTitle: '切换调试预览态与零调试栏的最终定稿形态',
-          modeDraft: 'Draft 调试',
-          modeFinal: 'Final 定稿',
-          vpMobile: '手机 430px',
-          vpDesktop: 'PC 宽屏',
-          installBtn: '接入 Agent (MCP)',
-          exportSchemaBtn: '下载 Schema',
-          exportHtmlBtn: '下载定稿 HTML',
-          subbarNote: '创作与澄清直接在 Antigravity / DeepSeek-Harness / Claude Code / Cursor 会话中完成，此处仅呈现纯渲染折射效果',
-          tabHosts: '一键接入 Agent 宿主',
-          tabSchema: '当前 FormSchema JSON',
-          tabMiniapp: '微信小程序',
-          closeBtn: '关闭 ✕',
-          hostsCode: '# 寄生接入你的开发 Agent（对话与澄清留在原生会话，侧边栏仅打开 SSE 实时预览器）\n\n'
-            + '# Antigravity（写入 ~/.agents/skills + ~/.gemini/config/mcp_config.json）\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host antigravity --scope user --write-mcp\n\n'
-            + '# DeepSeek-Harness（写入 ~/.dsh/skills + ~/.dsh/profiles/*/cordis.patch.yml）\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host deepseek-harness --scope user --write-mcp\n\n'
-            + '# Claude Code / Cursor\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host claude --scope user --write-mcp\n'
-            + 'node packages/agent-plugin/bin/install-host.cjs --host cursor --scope user --write-mcp',
-          miniappComment: '// 微信小程序原生零降级渲染（24 控件 + 算法校验）',
-        },
+          actIntake: '认知智填',
+          actCustomize: '换肤与无头',
+          actSchema: 'JSON Schema 与多端折射',
+          heroH1: '一句话，填完一整张表。',
+          heroSub: '直接传入任意标准 JSON Schema 或 Zod v4。一句话、语音或拍名片瞬间填齐并解锁条件联动，协议勾选与签名严守主权红线。',
+          magicBtn: '一键运行 1ms 智能填表',
+          resetBtn: '重置',
+          quickSkin: '主题皮肤',
+          jumpCustomize: '深度定制 →',
+          tierLabel: '三层 UI 定制梯度',
+          tierSkinned: '6 套皮肤',
+          tierSlot: '控件插槽',
+          tierHeadless: '100% 无头',
+          skinsLabel: '作用域主题令牌',
+          accentLabel: '品牌主色与密度',
+          denComfortable: '舒展',
+          denCompact: '紧凑',
+          capsLabel: '多模态能力开关',
+          capVoice: '语音', capScan: '拍图', capAssist: '底栏', capVault: '资料袋', capRelay: '接力', capPii: '脱敏',
+          codeSync: '实时同步 5 行接入代码',
+          act3Mode: '折射目标视图',
+          sviewIntake: '实时 JSON Schema',
+          sviewRender: 'Vue · React · 小程序',
+          editorLabel: '标准 JSON Schema / Zod v4 编辑器',
+          compileBtn: '编译 Schema 并即时挂载',
+          stageNote: '协议勾选与签名受主权红线保护，永不自动代勾',
+          vpMobile: '移动画布 390px',
+          vpDesktop: '宽屏',
+          inspectToggle: '展开 FormCore 实时结构化 JSON 与 5 行接入代码',
+          mobTune: '定制',
+          mobGuideLabel: '一键体验一句话秒填整张表',
+          mobFillBtn: '一键试填',
+          sheetTitle: '皮肤定制与调试',
+          stabSkins: '皮肤与无头',
+          stabSchema: 'JSON Schema',
+          stabOutput: '实时输出',
+          mobCompile: '实时编译挂载',
+        }
       };
 
-      var pillsEl = document.getElementById('pills');
-      var frameEl = document.getElementById('preview-frame');
-      var frameShell = document.getElementById('frame-shell');
+      function getThemeConfig() {
+        var cfg = { skin: activeSkin, density: activeDensity };
+        if (activeAccent) cfg.primaryColor = activeAccent;
+        return cfg;
+      }
 
-      function activePayload() {
-        var tpl = TEMPLATES[activeIdx];
-        if (currentLang === 'en') {
-          return {
-            tpl: tpl,
-            schema: tpl.schemaEn || tpl.schema,
-            theme: tpl.themeEn || tpl.theme,
-            locale: 'en-US',
-            fileSuffix: '-en',
-          };
-        }
+      function getInteractionConfig() {
         return {
-          tpl: tpl,
-          schema: tpl.schema,
-          theme: tpl.theme,
-          locale: 'zh-CN',
-          fileSuffix: '',
+          defaultView: 'flow',
+          allowedViews: ['flow', 'prose'],
+          capabilities: Object.assign({}, caps)
         };
       }
 
-      function applyChromeI18n() {
-        var d = DICT[currentLang];
-        document.documentElement.lang = currentLang === 'en' ? 'en' : 'zh-CN';
-        document.title = d.pageTitle;
-        document.getElementById('brand-badge').textContent = d.badge;
-        var intakeLink = document.getElementById('link-intake-sandbox');
-        if (intakeLink) {
-          intakeLink.href = './intake.html?lang=' + currentLang;
-          intakeLink.textContent = currentLang === 'en' ? '✨ AI Intake & 6-Skin Sandbox' : '✨ 交互式智能填表 & 6 皮肤沙盒';
+      function buildSnippet() {
+        var accentLine = activeAccent ? ", primaryColor: '" + activeAccent + "'" : '';
+        if (activeTier === 'headless') {
+          return "import { createIntakeController } from '" + SCOPE + "/intent-fill/ui'\n\n"
+            + "const ctrl = createIntakeController({\n"
+            + "  schema: myJsonSchema, // Standard JSON Schema or FormSchema\n"
+            + "  onComplete: (res) => console.log(res.data),\n"
+            + "})\nctrl.actions.start()";
         }
-        document.getElementById('mode-seg').title = d.modeTitle;
-        document.getElementById('mode-draft').textContent = d.modeDraft;
-        document.getElementById('mode-final').textContent = d.modeFinal;
-        document.getElementById('vp-mobile').textContent = d.vpMobile;
-        document.getElementById('vp-desktop').textContent = d.vpDesktop;
-        document.getElementById('btn-install-modal').textContent = d.installBtn;
-        document.getElementById('btn-export-schema').textContent = d.exportSchemaBtn;
-        document.getElementById('btn-export-html').textContent = d.exportHtmlBtn;
-        document.getElementById('subbar-note').textContent = d.subbarNote;
-        document.getElementById('mtab-hosts').textContent = d.tabHosts;
-        document.getElementById('mtab-schema').textContent = d.tabSchema;
-        document.getElementById('mtab-miniapp').textContent = d.tabMiniapp;
-        document.getElementById('btn-close-modal').textContent = d.closeBtn;
-        document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
-        document.getElementById('lang-zh').classList.toggle('active', currentLang === 'zh');
+        return "import { mountCognitiveIntake } from '" + SCOPE + "/intent-fill/ui'\n\n"
+          + "mountCognitiveIntake(document.getElementById('app')!, {\n"
+          + "  schema: myJsonSchema, // Draft 2020-12 / Zod v4 / FormSchema\n"
+          + "  theme: { skin: '" + activeSkin + "'" + accentLine + ", density: '" + activeDensity + "' },\n"
+          + "  onComplete: (res) => console.log(res.data),\n"
+          + "})";
       }
 
-      function pushActive() {
-        var cur = activePayload();
-        if (!frameEl.contentWindow) return;
-        frameEl.contentWindow.postMessage({
-          type: 'APF_UPDATE_SCHEMA',
-          schema: cur.schema,
-          theme: cur.theme,
-          locale: cur.locale,
-          viewportMode: viewportMode,
-          preserveUiState: false
-        }, '*');
-        frameEl.contentWindow.postMessage({ type: 'APF_SET_FINAL', final: renderFinal }, '*');
+      function syncCodeSnippets() {
+        var code = buildSnippet();
+        document.getElementById('act2-code').textContent = code;
+        document.getElementById('snippet-pre').textContent = code;
+        document.getElementById('mob-snippet-pre').textContent = code;
       }
 
-      frameEl.addEventListener('load', pushActive);
+      function updatePayload(state, statusLabel) {
+        if (statusLabel) {
+          document.getElementById('inspect-status').textContent = statusLabel + ' ▾';
+        }
+        if (!state) return;
+        var values = {};
+        (state.allGroups || []).forEach(function (g) {
+          (g.fields || []).forEach(function (f) {
+            if (f.visible && f.value !== '' && f.value !== undefined && f.value !== null && !(Array.isArray(f.value) && f.value.length === 0)) {
+              values[f.key] = f.value;
+            }
+          });
+        });
+        var json = JSON.stringify({
+          schemaKind: activeSchemaIsJsonSchema ? 'Standard JSON Schema -> FormCore' : 'FormSchema -> FormCore',
+          filledFields: Object.keys(values).length,
+          finalized: Boolean(state.finalized),
+          values: values
+        }, null, 2);
+        document.getElementById('payload-pre').textContent = json;
+        document.getElementById('mob-payload-pre').textContent = json;
+      }
 
-      function renderPills() {
-        pillsEl.innerHTML = '';
-        TEMPLATES.forEach(function (t, idx) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'pill' + (idx === activeIdx ? ' active' : '');
-          b.textContent = currentLang === 'en'
-            ? (t.titleEn || t.title)
-            : t.title;
-          b.title = currentLang === 'en'
-            ? (t.industry + ' · ' + (t.descriptionEn || t.description))
-            : (t.industryZh + ' · ' + t.description);
-          b.onclick = function () {
-            activeIdx = idx;
-            renderPills();
-            pushActive();
-          };
-          pillsEl.appendChild(b);
+      function updateStageChrome() {
+        var surf = document.getElementById('live-surface');
+        var skinMeta = SKINS.find(function (s) { return s.id === activeSkin; }) || SKINS[0];
+        var isDarkSurface = skinMeta.isDark || activeTier === 'headless';
+        surf.classList.toggle('light-skin', !isDarkSurface);
+        surf.classList.toggle('wide', activeViewport === 'desktop');
+
+        var skinName = currentLang === 'zh' ? skinMeta.zh : skinMeta.en;
+        var tierName = activeTier === 'headless'
+          ? (currentLang === 'zh' ? '100% 无头自绘' : '100% Headless')
+          : activeTier === 'slot'
+            ? (skinName + (currentLang === 'zh' ? ' · 插槽覆写' : ' · Slot Override'))
+            : skinName;
+        var kindName = activeSchemaIsJsonSchema ? 'Standard JSON Schema' : 'FormSchema';
+        document.getElementById('stage-pill').textContent = tierName + ' · ' + kindName;
+        syncCodeSnippets();
+      }
+
+      function renderHeadlessHud(container, snap) {
+        if (!snap || !snap.state) return;
+        var fields = (snap.state.allGroups || []).reduce(function (acc, g) {
+          return acc.concat((g.fields || []).filter(function (f) { return f.visible; }));
+        }, []);
+        var html = '<div class="hl-hud">'
+          + '<div class="hl-top"><strong>' + (snap.state.scene.title || 'Headless Intake') + '</strong>'
+          + '<span class="hl-tag">createIntakeController() · 0 Built-in CSS</span></div>'
+          + '<div class="hl-grid">';
+        fields.forEach(function (f) {
+          var val = f.value === undefined || f.value === null ? '' : f.value;
+          html += '<div class="hl-cell"><label><span>' + f.label + (f.required ? ' *' : '') + '</span><span>' + f.type + '</span></label>';
+          if (f.options && f.options.length > 0 && f.type !== 'checkboxGroup') {
+            html += '<div class="hl-opts">';
+            f.options.forEach(function (o) {
+              var on = String(val) === String(o.code);
+              html += '<button type="button" class="hl-opt' + (on ? ' on' : '') + '" data-hl-key="' + f.key + '" data-hl-val="' + o.code + '">' + o.name + '</button>';
+            });
+            html += '</div>';
+          } else if (f.type === 'switch' || f.type === 'agreement') {
+            var checked = Boolean(val);
+            html += '<button type="button" class="hl-opt' + (checked ? ' on' : '') + '" data-hl-bool="' + f.key + '" data-hl-next="' + (!checked) + '">' + (checked ? 'Checked / True' : 'Unchecked / False') + '</button>';
+          } else {
+            var disp = Array.isArray(val) ? val.join(', ') : String(val);
+            html += '<input class="hl-input" data-hl-input="' + f.key + '" value="' + disp.replace(/"/g, '&quot;') + '" placeholder="' + (f.placeholder || '') + '" />';
+          }
+          html += '</div>';
+        });
+        html += '</div><div><button type="button" class="hl-submit" id="hl-finalize-btn">'
+          + (currentLang === 'zh' ? '提交结构化数据（Headless）' : 'Finalize Payload (Headless)')
+          + '</button></div></div>';
+        container.innerHTML = html;
+
+        container.querySelectorAll('[data-hl-key]').forEach(function (btn) {
+          btn.onclick = function () { headlessCtrl.actions.editField(btn.dataset.hlKey, btn.dataset.hlVal); };
+        });
+        container.querySelectorAll('[data-hl-bool]').forEach(function (btn) {
+          btn.onclick = function () { headlessCtrl.actions.editField(btn.dataset.hlBool, btn.dataset.hlNext === 'true'); };
+        });
+        container.querySelectorAll('[data-hl-input]').forEach(function (inp) {
+          inp.onchange = function () { headlessCtrl.actions.editField(inp.dataset.hlInput, inp.value); };
+        });
+        var finBtn = container.querySelector('#hl-finalize-btn');
+        if (finBtn) finBtn.onclick = function () { headlessCtrl.actions.finalize(true); };
+        updatePayload(snap.state, snap.state.finalized ? 'Submitted' : 'Headless Live');
+      }
+
+      function unmountAll() {
+        if (mounted) { try { mounted.destroy(); } catch (e) {} mounted = null; }
+        if (headlessCtrl) { try { headlessCtrl.destroy(); } catch (e) {} headlessCtrl = null; }
+        document.getElementById('intake-mount').innerHTML = '';
+      }
+
+      function mountCurrent() {
+        unmountAll();
+        updateStageChrome();
+        var mountEl = document.getElementById('intake-mount');
+        var compiled = SDK.ensureFormSchema(activeSchemaObj);
+
+        if (activeTier === 'headless') {
+          headlessCtrl = SDK.createIntakeController({
+            schema: compiled,
+            interaction: getInteractionConfig(),
+            onComplete: function () {
+              updatePayload(headlessCtrl.getSnapshot().state, 'Submitted');
+            }
+          });
+          headlessCtrl.subscribe(function (snap) { renderHeadlessHud(mountEl, snap); });
+          headlessCtrl.actions.start();
+          return;
+        }
+
+        var slotRenderers = activeTier === 'slot'
+          ? {
+              renderFieldControl: function (field) {
+                if (field.type !== 'stepper' && field.type !== 'number') return null;
+                var cur = Number(field.value || 1);
+                return '<div class="apf-custom-stepper">'
+                  + '<button type="button" data-action="edit-option" data-key="' + field.key + '" data-value="' + Math.max(1, cur - 1) + '">−</button>'
+                  + '<span>' + cur + '</span>'
+                  + '<button type="button" data-action="edit-option" data-key="' + field.key + '" data-value="' + (cur + 1) + '">+</button>'
+                  + '</div>';
+              }
+            }
+          : undefined;
+
+        mounted = SDK.mountCognitiveIntake(mountEl, {
+          schema: compiled,
+          chrome: 'embedded',
+          viewport: window.innerWidth <= 820 ? 'mobile' : activeViewport,
+          theme: getThemeConfig(),
+          interaction: getInteractionConfig(),
+          renderers: slotRenderers,
+          onComplete: function () {
+            if (mounted) updatePayload(mounted.getState(), 'Submitted');
+          }
+        });
+
+        setTimeout(function () {
+          if (mounted) updatePayload(mounted.getState(), 'Live');
+        }, 60);
+      }
+
+      function setSchemaEditors(obj) {
+        var str = JSON.stringify(obj, null, 2);
+        document.getElementById('schema-editor').value = str;
+        document.getElementById('mob-schema-editor').value = str;
+      }
+
+      function loadPreset(presetId) {
+        activePresetId = presetId;
+        var p = PRESETS[presetId];
+        activeSchemaObj = p.schema;
+        activeSchemaIsJsonSchema = SDK.isJsonSchema(p.schema);
+        var sampleText = currentLang === 'zh' ? p.sampleZh : p.sampleEn;
+        document.getElementById('prompt-input').value = sampleText;
+        document.getElementById('mob-guide-text').textContent = sampleText;
+        document.getElementById('mob-guide-bar').classList.remove('filled');
+        document.getElementById('mob-guide-label').textContent = I18N[currentLang].mobGuideLabel;
+        document.getElementById('metric-bar').classList.remove('show');
+        document.getElementById('schema-kind-meta').textContent = activeSchemaIsJsonSchema ? 'Draft 2020-12' : 'FormSchema';
+        setSchemaEditors(p.schema);
+        renderPresetSelectors();
+        mountCurrent();
+      }
+
+      async function runIntentFill() {
+        var p = PRESETS[activePresetId];
+        var desktopVal = (document.getElementById('prompt-input').value || '').trim();
+        var utterance = desktopVal || (currentLang === 'zh' ? p.sampleZh : p.sampleEn);
+        var t0 = performance.now();
+        var st = null;
+
+        if (activeTier === 'headless' && headlessCtrl) {
+          await headlessCtrl.actions.ingestText(utterance, 'Playground Fill');
+          st = headlessCtrl.getSnapshot().state;
+        } else if (mounted) {
+          await mounted.ingestText(utterance, currentLang === 'zh' ? '模拟口述' : 'Simulated Voice');
+          st = mounted.getState();
+        }
+        if (!st) return;
+
+        var ms = Math.max(0.4, performance.now() - t0).toFixed(1);
+        var filled = (st.allGroups || []).reduce(function (n, g) {
+          return n + (g.fields || []).filter(function (f) {
+            return f.visible && f.value !== '' && f.value !== undefined && f.value !== null && !(Array.isArray(f.value) && f.value.length === 0);
+          }).length;
+        }, 0);
+
+        var msg = currentLang === 'zh'
+          ? (filled + ' 个字段已填充 · ' + ms + ' ms · 零后端 · 条件联动已触发')
+          : (filled + ' fields filled · ' + ms + ' ms · 0 backend calls · if/then unlocked');
+        var bar = document.getElementById('metric-bar');
+        bar.textContent = msg;
+        bar.classList.add('show');
+
+        var mobBar = document.getElementById('mob-guide-bar');
+        mobBar.classList.add('filled');
+        document.getElementById('mob-guide-label').textContent = currentLang === 'zh'
+          ? ('已填充 ' + filled + ' 项 · ' + ms + ' ms')
+          : (filled + ' fields filled · ' + ms + ' ms');
+        updatePayload(st, filled + ' filled · ' + ms + 'ms');
+      }
+
+      function compileSchemaFrom(sourceElId, errElId, closeSheet) {
+        var errEl = document.getElementById(errElId);
+        errEl.classList.remove('show');
+        try {
+          var parsed = JSON.parse(document.getElementById(sourceElId).value);
+          var t0 = performance.now();
+          var isJs = SDK.isJsonSchema(parsed);
+          var compiled = SDK.ensureFormSchema(parsed);
+          var ms = (performance.now() - t0).toFixed(2);
+          activeSchemaObj = parsed;
+          activeSchemaIsJsonSchema = isJs;
+          setSchemaEditors(parsed);
+          document.getElementById('schema-kind-meta').textContent = isJs ? 'Draft 2020-12' : 'FormSchema';
+          setSchemaViewMode('intake');
+          mountCurrent();
+          var count = (compiled.groups || []).reduce(function (n, g) { return n + (g.items || []).length; }, 0);
+          var msg = currentLang === 'zh'
+            ? ('已编译 ' + (isJs ? '标准 JSON Schema' : 'FormSchema') + '（' + compiled.groups.length + ' 分组 / ' + count + ' 字段 · ' + ms + ' ms）')
+            : ('Compiled ' + (isJs ? 'Standard JSON Schema' : 'FormSchema') + ' (' + compiled.groups.length + ' groups, ' + count + ' fields · ' + ms + ' ms)');
+          var bar = document.getElementById('metric-bar');
+          bar.textContent = msg;
+          bar.classList.add('show');
+          if (closeSheet) toggleSheet(false);
+        } catch (err) {
+          errEl.textContent = (err && err.message) ? err.message : String(err);
+          errEl.classList.add('show');
+        }
+      }
+
+      function setAct(act) {
+        activeAct = act;
+        document.querySelectorAll('.act-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.act === act);
+        });
+        document.querySelectorAll('.panel-act').forEach(function (p) {
+          p.classList.toggle('active', p.dataset.panel === act);
+        });
+        if (act !== 'schema') {
+          setSchemaViewMode('intake');
+        }
+      }
+
+      function setSchemaViewMode(mode) {
+        schemaViewMode = mode;
+        document.querySelectorAll('[data-schema-view]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.schemaView === mode);
+        });
+        var isRender = mode === 'render' && activeAct === 'schema';
+        document.getElementById('live-surface').style.display = isRender ? 'none' : '';
+        document.getElementById('schema-editor-card').style.display = isRender ? 'none' : '';
+        document.getElementById('render-iframe-wrap').classList.toggle('active', isRender);
+        if (isRender && !renderIframeLoaded) {
+          document.getElementById('render-iframe').src = './render.html?lang=' + currentLang;
+          renderIframeLoaded = true;
+        }
+      }
+
+      function setTier(nextTier) {
+        activeTier = nextTier;
+        document.querySelectorAll('[data-tier]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tier === nextTier);
+        });
+        document.querySelectorAll('[data-mob-tier]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.mobTier === nextTier);
+        });
+        mountCurrent();
+      }
+
+      function setSkin(skinId) {
+        activeSkin = skinId;
+        renderSkinSelectors();
+        updateStageChrome();
+        if (mounted) mounted.setTheme(getThemeConfig());
+      }
+
+      function setAccent(hex) {
+        activeAccent = hex;
+        renderAccentSelectors();
+        syncCodeSnippets();
+        if (mounted) mounted.setTheme(getThemeConfig());
+      }
+
+      function renderPresetSelectors() {
+        var ids = Object.keys(PRESETS);
+        ['act1-scenes', 'act3-presets'].forEach(function (elId) {
+          var box = document.getElementById(elId);
+          box.innerHTML = '';
+          ids.forEach(function (id) {
+            var p = PRESETS[id];
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'scene-pill' + (id === activePresetId ? ' active' : '');
+            b.textContent = currentLang === 'zh' ? p.shortZh : p.shortEn;
+            b.onclick = function () { loadPreset(id); };
+            box.appendChild(b);
+          });
+        });
+        var sel = document.getElementById('mob-scene-select');
+        sel.innerHTML = '';
+        ids.forEach(function (id) {
+          var p = PRESETS[id];
+          var opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = currentLang === 'zh' ? p.shortZh : p.shortEn;
+          opt.selected = id === activePresetId;
+          sel.appendChild(opt);
         });
       }
 
-      function renderModal() {
-        var cur = activePayload();
-        var d = DICT[currentLang];
-        var el = document.getElementById('modal-code');
-        if (modalTab === 'hosts') {
-          el.textContent = d.hostsCode;
-        } else if (modalTab === 'schema') {
-          el.textContent = JSON.stringify(cur.schema, null, 2);
-        } else if (modalTab === 'vue') {
-          el.textContent = '<script setup lang="ts">\nimport { provide } from "vue"\nimport { FormCore } from "' + SCOPE + '/core"\nimport { FormRender } from "' + SCOPE + '/render-vue"\nimport { getModernShellComponents, MODERN_LOCALE_KEY } from "' + SCOPE + '/render-ui"\n\nprovide(MODERN_LOCALE_KEY, "' + cur.locale + '")\nconst core = new FormCore(schema)\nconst modernShell = getModernShellComponents()\n<\/script>\n<template>\n  <FormRender :formCore="core" v-bind="modernShell" />\n</template>';
-        } else if (modalTab === 'react') {
-          el.textContent = 'import { FormRender } from "' + SCOPE + '/render-web"\n\nexport function App() {\n  return <FormRender schema={schema} skin="' + cur.theme.skin + '" formMode="' + cur.theme.formMode + '" />\n}';
-        } else {
-          el.textContent = d.miniappComment + '\n<form-render groups="{{groups}}" fields="{{fields}}" modernSkin="' + cur.theme.skin + '" bind:change="onFieldChange" />';
+      function renderSkinSelectors() {
+        // Act 1 quick dots
+        var dots = document.getElementById('quick-skin-dots');
+        dots.innerHTML = '';
+        SKINS.forEach(function (s) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'skin-dot-btn' + (s.id === activeSkin ? ' active' : '');
+          b.style.background = s.dot;
+          b.title = currentLang === 'zh' ? s.zh : s.en;
+          b.setAttribute('aria-label', b.title);
+          b.onclick = function () { setSkin(s.id); };
+          dots.appendChild(b);
+        });
+        // Act 2 + Mobile Sheet skin tiles
+        ['skin-cards', 'mob-skin-cards'].forEach(function (elId) {
+          var box = document.getElementById(elId);
+          box.innerHTML = '';
+          SKINS.forEach(function (s) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'skin-tile' + (s.id === activeSkin ? ' active' : '');
+            b.innerHTML = '<span class="tile-swatch" style="background:' + s.dot + '"></span><span>' + (currentLang === 'zh' ? s.zh : s.en) + '</span>';
+            b.onclick = function () { setSkin(s.id); };
+            box.appendChild(b);
+          });
+        });
+      }
+
+      function renderAccentSelectors() {
+        ['accent-row', 'mob-accent-row'].forEach(function (elId) {
+          var row = document.getElementById(elId);
+          row.innerHTML = '';
+          ACCENTS.forEach(function (hex) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'accent-dot' + (hex === activeAccent ? ' active' : '');
+            b.title = hex || 'Default';
+            b.style.background = hex || 'conic-gradient(#38bdf8, #10b981, #f59e0b, #e11d48, #38bdf8)';
+            b.onclick = function () { setAccent(hex); };
+            row.appendChild(b);
+          });
+        });
+      }
+
+      function toggleSheet(open) {
+        document.getElementById('sheet-backdrop').classList.toggle('open', open);
+        document.getElementById('mob-sheet').classList.toggle('open', open);
+      }
+
+      function applyI18n() {
+        var d = I18N[currentLang];
+        document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+        document.getElementById('act-btn-intake').textContent = d.actIntake;
+        document.getElementById('act-btn-customize').textContent = d.actCustomize;
+        document.getElementById('act-btn-schema').textContent = d.actSchema;
+        document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+        document.getElementById('lang-zh').classList.toggle('active', currentLang === 'zh');
+        document.getElementById('mob-lang-toggle').textContent = currentLang === 'zh' ? 'EN' : '中文';
+        document.getElementById('mob-btn-tune-label').textContent = d.mobTune;
+        document.getElementById('hero-h1').textContent = d.heroH1;
+        document.getElementById('hero-sub').textContent = d.heroSub;
+        document.getElementById('t-magic-btn').textContent = d.magicBtn;
+        document.getElementById('btn-reset').textContent = d.resetBtn;
+        document.getElementById('t-quick-skin').textContent = d.quickSkin;
+        document.getElementById('btn-jump-customize').textContent = d.jumpCustomize;
+        document.getElementById('t-tier-label').textContent = d.tierLabel;
+        document.getElementById('tier-skinned').textContent = d.tierSkinned;
+        document.getElementById('tier-slot').textContent = d.tierSlot;
+        document.getElementById('tier-headless').textContent = d.tierHeadless;
+        document.getElementById('t-skins-label').textContent = d.skinsLabel;
+        document.getElementById('t-accent-label').textContent = d.accentLabel;
+        document.getElementById('den-comfortable').textContent = d.denComfortable;
+        document.getElementById('den-compact').textContent = d.denCompact;
+        document.getElementById('t-caps-label').textContent = d.capsLabel;
+        document.getElementById('t-cap-voice').textContent = d.capVoice;
+        document.getElementById('t-cap-scan').textContent = d.capScan;
+        document.getElementById('t-cap-assist').textContent = d.capAssist;
+        document.getElementById('t-cap-vault').textContent = d.capVault;
+        document.getElementById('t-cap-relay').textContent = d.capRelay;
+        document.getElementById('t-cap-pii').textContent = d.capPii;
+        document.getElementById('t-code-sync-label').textContent = d.codeSync;
+        document.getElementById('t-act3-mode').textContent = d.act3Mode;
+        document.getElementById('sview-intake').textContent = d.sviewIntake;
+        document.getElementById('sview-render').textContent = d.sviewRender;
+        document.getElementById('t-editor-label').textContent = d.editorLabel;
+        document.getElementById('btn-compile').textContent = d.compileBtn;
+        document.getElementById('stage-note').textContent = d.stageNote;
+        document.getElementById('vp-mobile').textContent = d.vpMobile;
+        document.getElementById('vp-desktop').textContent = d.vpDesktop;
+        document.getElementById('t-inspect-toggle').textContent = d.inspectToggle;
+        document.getElementById('mob-guide-label').textContent = d.mobGuideLabel;
+        document.getElementById('mob-magic-fill').textContent = d.mobFillBtn;
+        document.getElementById('mob-reset-fill').textContent = d.resetBtn;
+        document.getElementById('t-sheet-title').textContent = d.sheetTitle;
+        document.getElementById('stab-skins').textContent = d.stabSkins;
+        document.getElementById('stab-schema').textContent = d.stabSchema;
+        document.getElementById('stab-output').textContent = d.stabOutput;
+        document.getElementById('mob-btn-compile').textContent = d.mobCompile;
+        document.getElementById('mob-render-link').href = './render.html?lang=' + currentLang;
+        renderSkinSelectors();
+        renderPresetSelectors();
+        updateStageChrome();
+      }
+
+      function switchLang(next) {
+        currentLang = next === 'zh' ? 'zh' : 'en';
+        try { window.localStorage.setItem('apf_showcase_lang', currentLang); } catch (e) {}
+        try {
+          var u = new URL(window.location.href);
+          u.searchParams.set('lang', currentLang);
+          window.history.replaceState({}, '', u.toString());
+        } catch (e) {}
+        applyI18n();
+        loadPreset(currentLang === 'zh' ? 'jsonschema_travel_zh' : 'jsonschema_saas_en');
+        if (renderIframeLoaded) {
+          document.getElementById('render-iframe').src = './render.html?lang=' + currentLang;
         }
       }
 
-      function setLang(next) {
-        currentLang = next === 'en' ? 'en' : 'zh';
-        try { window.localStorage.setItem('apf_showcase_lang', currentLang); } catch (e) {}
-        try {
-          var url = new URL(window.location.href);
-          url.searchParams.set('lang', currentLang);
-          window.history.replaceState({}, '', url.toString());
-        } catch (e) {}
-        applyChromeI18n();
-        renderPills();
-        renderModal();
-        pushActive();
-      }
+      // Wire events
+      document.querySelectorAll('.act-btn').forEach(function (b) {
+        b.onclick = function () { setAct(b.dataset.act); };
+      });
+      document.getElementById('btn-jump-customize').onclick = function () { setAct('customize'); };
+      document.getElementById('lang-en').onclick = function () { switchLang('en'); };
+      document.getElementById('lang-zh').onclick = function () { switchLang('zh'); };
+      document.getElementById('mob-lang-toggle').onclick = function () { switchLang(currentLang === 'zh' ? 'en' : 'zh'); };
+      document.getElementById('mob-scene-select').onchange = function (e) { loadPreset(e.target.value); };
 
-      document.getElementById('lang-en').onclick = function () { setLang('en'); };
-      document.getElementById('lang-zh').onclick = function () { setLang('zh'); };
+      document.getElementById('btn-magic-fill').onclick = runIntentFill;
+      document.getElementById('mob-magic-fill').onclick = runIntentFill;
+      document.getElementById('btn-reset').onclick = function () { loadPreset(activePresetId); };
+      document.getElementById('mob-reset-fill').onclick = function () { loadPreset(activePresetId); };
 
-      document.getElementById('vp-mobile').onclick = function () {
-        viewportMode = 'mobile';
-        frameShell.classList.remove('desktop');
-        document.getElementById('vp-mobile').classList.add('active');
-        document.getElementById('vp-desktop').classList.remove('active');
-        if (frameEl.contentWindow) frameEl.contentWindow.postMessage({ type: 'APF_SET_VIEWPORT', viewportMode: 'mobile' }, '*');
-      };
-      document.getElementById('vp-desktop').onclick = function () {
-        viewportMode = 'desktop';
-        frameShell.classList.add('desktop');
-        document.getElementById('vp-desktop').classList.add('active');
-        document.getElementById('vp-mobile').classList.remove('active');
-        if (frameEl.contentWindow) frameEl.contentWindow.postMessage({ type: 'APF_SET_VIEWPORT', viewportMode: 'desktop' }, '*');
-      };
-      document.getElementById('btn-install-modal').onclick = function () {
-        document.getElementById('code-modal').classList.add('open');
-        renderModal();
-      };
-      document.getElementById('btn-close-modal').onclick = function () {
-        document.getElementById('code-modal').classList.remove('open');
-      };
-      document.getElementById('code-modal').onclick = function (e) {
-        if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
-      };
-      document.querySelectorAll('.mtab').forEach(function (t) {
-        t.onclick = function () {
-          modalTab = t.dataset.ctab;
-          document.querySelectorAll('.mtab').forEach(function (x) { x.classList.toggle('on', x === t); });
-          renderModal();
+      document.querySelectorAll('[data-tier]').forEach(function (b) { b.onclick = function () { setTier(b.dataset.tier); }; });
+      document.querySelectorAll('[data-mob-tier]').forEach(function (b) { b.onclick = function () { setTier(b.dataset.mobTier); }; });
+      document.querySelectorAll('[data-density]').forEach(function (b) {
+        b.onclick = function () {
+          activeDensity = b.dataset.density;
+          document.querySelectorAll('[data-density]').forEach(function (x) { x.classList.toggle('active', x === b); });
+          if (mounted) mounted.setTheme(getThemeConfig());
+          syncCodeSnippets();
         };
       });
-      document.getElementById('mode-draft').onclick = function () {
-        renderFinal = false;
-        document.getElementById('mode-draft').classList.add('active');
-        document.getElementById('mode-final').classList.remove('active');
-        if (frameEl.contentWindow) frameEl.contentWindow.postMessage({ type: 'APF_SET_FINAL', final: false }, '*');
-      };
-      document.getElementById('mode-final').onclick = function () {
-        renderFinal = true;
-        document.getElementById('mode-final').classList.add('active');
-        document.getElementById('mode-draft').classList.remove('active');
-        if (frameEl.contentWindow) frameEl.contentWindow.postMessage({ type: 'APF_SET_FINAL', final: true }, '*');
-      };
-      document.getElementById('btn-export-schema').onclick = function () {
-        var cur = activePayload();
-        var blob = new Blob([JSON.stringify(cur.schema, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = cur.tpl.id + cur.fileSuffix + '.schema.json';
-        a.click();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      };
-      document.getElementById('btn-export-html').onclick = function () {
-        var cur = activePayload();
-        var a = document.createElement('a');
-        var file = renderFinal
-          ? (cur.tpl.id + cur.fileSuffix + '-final.html')
-          : (cur.tpl.id + cur.fileSuffix + '.html');
-        a.href = './' + file;
-        a.download = file;
-        a.click();
-      };
-      window.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape') document.getElementById('code-modal').classList.remove('open');
+      document.querySelectorAll('[data-cap]').forEach(function (chk) {
+        chk.onchange = function () {
+          caps[chk.dataset.cap] = chk.checked;
+          if (mounted) mounted.setInteraction(getInteractionConfig());
+        };
       });
 
-      frameEl.src = './runtime.html?lang=' + currentLang;
-      applyChromeI18n();
-      renderPills();
-    </script>
-  </body>
+      document.getElementById('vp-mobile').onclick = function () {
+        activeViewport = 'mobile';
+        document.getElementById('vp-mobile').classList.add('active');
+        document.getElementById('vp-desktop').classList.remove('active');
+        mountCurrent();
+      };
+      document.getElementById('vp-desktop').onclick = function () {
+        activeViewport = 'desktop';
+        document.getElementById('vp-desktop').classList.add('active');
+        document.getElementById('vp-mobile').classList.remove('active');
+        mountCurrent();
+      };
+
+      document.querySelectorAll('[data-schema-view]').forEach(function (b) {
+        b.onclick = function () { setSchemaViewMode(b.dataset.schemaView); };
+      });
+      document.getElementById('btn-compile').onclick = function () { compileSchemaFrom('schema-editor', 'schema-err', false); };
+      document.getElementById('mob-btn-compile').onclick = function () { compileSchemaFrom('mob-schema-editor', 'mob-schema-err', true); };
+
+      document.getElementById('btn-toggle-inspect').onclick = function () {
+        var wrap = document.getElementById('inspect-wrap');
+        var isOpen = wrap.classList.toggle('open');
+        this.setAttribute('aria-expanded', String(isOpen));
+      };
+
+      // Mobile bottom sheet controls
+      document.getElementById('mob-open-sheet').onclick = function () { toggleSheet(true); };
+      document.getElementById('mob-close-sheet').onclick = function () { toggleSheet(false); };
+      document.getElementById('sheet-backdrop').onclick = function () { toggleSheet(false); };
+      document.querySelectorAll('[data-stab]').forEach(function (btn) {
+        btn.onclick = function () {
+          var target = btn.dataset.stab;
+          document.querySelectorAll('[data-stab]').forEach(function (x) { x.classList.toggle('active', x === btn); });
+          document.querySelectorAll('[data-spane]').forEach(function (p) { p.classList.toggle('active', p.dataset.spane === target); });
+        };
+      });
+      window.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') toggleSheet(false);
+      });
+
+      // Check optional ?act=customize | ?act=schema
+      var initAct = new URLSearchParams(window.location.search).get('act');
+      renderAccentSelectors();
+      applyI18n();
+      loadPreset(activePresetId);
+      if (initAct === 'customize' || initAct === 'schema') setAct(initAct);
+    })();
+  </script>
+</body>
 </html>

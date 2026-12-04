@@ -2,6 +2,16 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.2.0 (2026-12-04)
+
+### Added & Polished (Playground 2.0: Separate Native Mobile vs. Dark Obsidian 3-Act Desktop Architecture)
+- **Unified Flagship Playground 2.0 (`docs/playground/index.html`)**:
+  - **Dedicated Native Mobile Experience (`<= 820px`)**: Full-bleed `100dvh` live intake directly on the phone screen — zero desktop control clutter stacked above, zero fake phone bezel or fake notch, 1-line guided try bar, and a native spring Bottom Sheet (`Tune`) housing 6-skin customization, live JSON Schema editing, and JSON/Code inspection.
+  - **Restrained Dark Obsidian 3-Act Desktop Stage**: Act 1 (*Cognitive Intake* — clean hero + editable 1ms utterance composer + 6 quick theme dots + frameless studio stage + collapsible payload drawer), Act 2 (*Skins & Headless* — full 3-tier customizer + live synchronized 5-line SDK code), Act 3 (*JSON Schema & Platforms* — live Draft 2020-12 compiler + embedded Multi-Platform Vue/React/Miniapp showcase at `render.html`).
+  - Preserved backwards compatibility for `intake.html` via instant query-preserving redirect.
+- **Full Dark Obsidian Token Parity & English FocusDeck Localization (`@agentprismform/intent-fill/ui`)**:
+  - Completed `.theme-dark` contrast coverage for empty/active inputs, option pills, chapter tabs, focus cards, embedded assist bars, and bottom sheets; localized `focusDeck` chapter labels and inline `Save` action for English schemas.
+
 ## v2.1.0 (2026-12-04)
 
 ### Added (Standard JSON Schema / Zod v4 Native + 6-Skin Mobile Cognitive Intake & Zero-Backend Live Sandbox)

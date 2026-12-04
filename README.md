@@ -4,15 +4,15 @@
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
 > **Drop in any Standard JSON Schema or Zod v4 schema — let users fill 10+ mobile fields in seconds by voice, text, or photo with 6 built-in skins or 100% headless UI.**  
-> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=en)** · [◇ Multi-Platform Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples](./examples/) · [Changelog](./CHANGELOG.md) · [Launch Kit](./docs/LAUNCH_KIT.md)
+> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en)** · [◇ Multi-Platform Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=en) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples](./examples/) · [Changelog](./CHANGELOG.md) · [Launch Kit](./docs/LAUNCH_KIT.md)
 
-<p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=en"><img src="./docs/assets/intake-sandbox-en.png" alt="AgentPrismForm Interactive AI Intake, 6-Skin Customizer & JSON Schema Sandbox (English)" width="900" /></a></p>
+<p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en"><img src="./docs/assets/intake-sandbox-en.png" alt="AgentPrismForm Interactive AI Intake, 6-Skin Customizer & JSON Schema Sandbox (English)" width="900" /></a></p>
 
 | Mobile Obsidian Dark Mode (Prose Review + PII Masking + Sovereign Red Line) | Multi-Platform Pure Prism Showcase (Vue 3 · React 18 · Miniapp · Final HTML) |
 |:---:|:---:|
 | <img src="./docs/assets/intake-mobile-dark-en.png" alt="AgentPrismForm Obsidian Dark Mobile Intake (English)" width="310" /> | <img src="./docs/assets/showcase-prism-en.png" alt="AgentPrismForm Multi-Platform Showcase (English)" width="530" /> |
 
-**AgentPrismForm v2.1.0** is an **AI-native, JSON-Schema-compatible form engine and Cognitive Intake runtime** built on a single deterministic `FormCore`:
+**AgentPrismForm v2.2.0** is an **AI-native, JSON-Schema-compatible form engine and Cognitive Intake runtime** built on a single deterministic `FormCore`:
 1. **Standard JSON Schema & Zod v4 Native (`fromJsonSchema`)**: Bring any JSON Schema (Draft 7 / 2019-09 / 2020-12, OpenAPI, or Zod v4 `z.toJSONSchema()`) — including `$defs/$ref`, `oneOf`, nested section objects, repeatable arrays, and `if/then` conditional visibility — and compile it into a live multi-platform form in 1 line.
 2. **Mobile-First Cognitive Intake & 3-Level UI Customization (`@agentprismform/intent-fill`)**: Turn one natural-language sentence, voice clip, or business-card photo into schema-validated fields with a **1ms deterministic Fast-Path**, two-pass BFS conditional reveal, **Sovereign Red Lines** (agreements & handwritten signatures are strictly human-only), **6 scoped skins** (`warm-paper`, `tdesign`, `bank-navy`, `fin-minimal`, `clean-outline`, `dark-obsidian`), slot renderers, and a **100% headless `createIntakeController()`**.
 3. **Symbiotic AI Agent Authoring & Delivery (27 MCP Tools)**: Live directly inside Antigravity, Claude Code, Cursor, or DeepSeek-Harness — clarify fields & data keys, atomic `schema-patch`, headless `selftest`, 1-second SSE live preview, and refract across **Vue 3**, **React 18**, **WeChat Miniapp**, and **zero-toolbar standalone HTML**.

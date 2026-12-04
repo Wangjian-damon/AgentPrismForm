@@ -4,15 +4,15 @@
 
 > **语言**：[English](./README.md) | **简体中文**  
 > **丢入任意标准 JSON Schema 或 Zod v4 —— 手机端说一句话/拍一张名片秒填整张表，内置 6 套官方皮肤与 100% 无头自绘内核，并一键折射 Vue / React / 微信小程序。**  
-> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=zh)** · [◇ 多端纯渲染折射展台](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
+> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh)** · [◇ 多端纯渲染折射展台](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
 
-<p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/intake.html?lang=zh"><img src="./docs/assets/intake-sandbox-zh.png" alt="AgentPrismForm 交互式智能填表、6皮肤定制与 JSON Schema 实时沙盒（中文）" width="900" /></a></p>
+<p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh"><img src="./docs/assets/intake-sandbox-zh.png" alt="AgentPrismForm 交互式智能填表、6皮肤定制与 JSON Schema 实时沙盒（中文）" width="900" /></a></p>
 
 | 移动端 TDesign 蓝（自动脱敏汇总 + 暖纸言笺终审） | 多端纯渲染折射展台（Vue 3 · React 18 · 小程序 · 定稿 HTML） |
 |:---:|:---:|
 | <img src="./docs/assets/intake-mobile-tdesign-zh.png" alt="AgentPrismForm 移动端 TDesign 蓝皮肤智填（中文）" width="310" /> | <img src="./docs/assets/showcase-prism-zh.png" alt="AgentPrismForm 纯渲染折射展台（中文）" width="530" /> |
 
-**AgentPrismForm v2.1.0** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI 时代设计的**标准 JSON Schema 兼容表单内核与移动端认知智填运行时**——基于同一套确定性 `FormCore`：
+**AgentPrismForm v2.2.0** 并非又一个重型拖拉拽低代码表单平台，而是专为 AI 时代设计的**标准 JSON Schema 兼容表单内核与移动端认知智填运行时**——基于同一套确定性 `FormCore`：
 1. **原生兼容标准 JSON Schema / Zod v4（`fromJsonSchema`）**：直接传入任意 Draft 7 / 2019-09 / 2020-12 JSON Schema、OpenAPI 或 Zod v4 `z.toJSONSchema()`（完整支持 `$defs/$ref`、`oneOf`、嵌套分区对象、可重复子表数组与 `if/then` 条件显隐），1 行代码编成可运行的跨端动态表单；
 2. **移动端极致认知智填 & 三层可定制 UI（`@agentprismform/intent-fill`）**：一句话/语音/拍名片与截图经 **1ms 快通道** + 同句两趟 BFS 条件解锁瞬间入表；协议与手写签名严格守住**主权红线**（绝不自动代勾）；支持 **6 套作用域皮肤**（`warm-paper` / `tdesign` / `bank-navy` / `fin-minimal` / `clean-outline` / `dark-obsidian`）、局部控件插槽与 **100% 无头控制器 `createIntakeController()`**；
 3. **与 AI Agent 共生造表与交付（27 个 MCP 工具）**：直接寄生于 Antigravity / DeepSeek-Harness / Claude Code / Cursor，原子增量编辑 `FormSchema`、无头 `selftest` 门禁、1 秒 SSE 实时预览，并一键折射至 **Vue 3 / React 18 / 微信小程序原生 / 零调试栏定稿单文件 HTML**。

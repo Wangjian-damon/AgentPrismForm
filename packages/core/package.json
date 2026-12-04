@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/core",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "[Internal Headless Engine] Framework-agnostic FormCore runtime (state, validation, BFS relations, safe expressions) — installed automatically by @agentprismform/render-*",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

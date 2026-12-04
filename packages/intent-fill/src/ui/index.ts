@@ -11,3 +11,11 @@ export * from './focusDeck'
 export * from './proseComposer'
 export * from './surfaceCatalog'
 export * from './mountCognitiveIntake'
+export {
+  createPrismSpeechProvider,
+  createPrismOcrProvider,
+  extractPrismHotwordsFromSchema,
+  type PrismSpeechProvider,
+  type PrismSpeechProviderOptions,
+  type PrismOcrProviderOptions,
+} from '../providers/prism'

@@ -29,30 +29,35 @@ export interface FocusDeckPlan {
   percent: number
 }
 
-function classifyMicroTopic(field: UiFieldView, groupKey: string, groupTitle: string): { id: string; title: string; order: number } {
+function classifyMicroTopic(
+  field: UiFieldView,
+  groupKey: string,
+  groupTitle: string,
+  isEn = false,
+): { id: string; title: string; order: number } {
   const k = `${field.key} ${field.label}`.toLowerCase()
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
-    return { id: 'topic_residence', title: '居住情况', order: 20 }
+    return { id: 'topic_residence', title: isEn ? 'Residence' : '居住情况', order: 20 }
   }
   if (/(contact|emerg|urgent|紧急|联系人|亲属|关系)/.test(k)) {
-    return { id: 'topic_contact', title: '紧急联系人', order: 50 }
+    return { id: 'topic_contact', title: isEn ? 'Emergency Contact' : '紧急联系人', order: 50 }
   }
   if (/(work|emp|company|org|job|title|salary|income|career|industry|hire|onboard|工作|单位|公司|职业|岗位|入职|就业|收入|年薪)/.test(k)) {
-    return { id: 'topic_work', title: '工作与单位', order: 40 }
+    return { id: 'topic_work', title: isEn ? 'Organization' : '工作与单位', order: 40 }
   }
   if (/(phone|mobile|tel|email|mail|wechat|手机|电话|邮箱|微信)/.test(k) && !/(contact|emerg|紧急)/.test(k)) {
-    return { id: 'topic_reach', title: '联系方式', order: 15 }
+    return { id: 'topic_reach', title: isEn ? 'Contact' : '联系方式', order: 15 }
   }
   if (/(edu|degree|school|major|marri|marital|gender|sex|birth|age|nation|学历|学位|婚姻|性别|出生|民族)/.test(k)) {
-    return { id: 'topic_background', title: '个人背景', order: 30 }
+    return { id: 'topic_background', title: isEn ? 'Background' : '个人背景', order: 30 }
   }
   if (/(name|idcard|id_card|id_no|identity|cert|姓名|身份证|证件)/.test(k) && !/(company|org|contact|单位|公司|联系)/.test(k)) {
-    return { id: 'topic_identity', title: '基本身份', order: 10 }
+    return { id: 'topic_identity', title: isEn ? 'Identity' : '基本身份', order: 10 }
   }
   if (/(bank|card|account|tax|uscc|license|invoice|amount|money|fee|银行|卡号|账号|税号|信用代码|执照|发票|金额|报销)/.test(k)) {
-    return { id: `topic_grp_${groupKey || 'finance'}`, title: groupTitle || '核心信息', order: 35 }
+    return { id: `topic_grp_${groupKey || 'finance'}`, title: groupTitle || (isEn ? 'Billing' : '核心信息'), order: 35 }
   }
-  return { id: `topic_grp_${groupKey || 'general'}`, title: groupTitle || '补充信息', order: 45 }
+  return { id: `topic_grp_${groupKey || 'general'}`, title: groupTitle || (isEn ? 'Details' : '补充信息'), order: 45 }
 }
 
 function isFieldSettled(f: UiFieldView): boolean {
@@ -100,14 +105,17 @@ export function buildFocusDeckPlan(
     }
   }
 
+  const isEn = !/[\u4e00-\u9fff]/.test(
+    `${state.scene?.title || ''} ${visibleFields.slice(0, 4).map((v) => v.field.label || '').join(' ')}`,
+  )
   // 短表或字段 <= 5 时直接按原分组保留，避免过度拆碎
   const useSemanticSplit = visibleFields.length > 5
   const bucketMap = new Map<string, { id: string; title: string; order: number; fields: UiFieldView[] }>()
 
   for (const entry of visibleFields) {
     const topic = useSemanticSplit
-      ? classifyMicroTopic(entry.field, entry.groupKey, entry.groupTitle)
-      : { id: `topic_grp_${entry.groupKey || 'main'}`, title: entry.groupTitle || '信息确认', order: 10 }
+      ? classifyMicroTopic(entry.field, entry.groupKey, entry.groupTitle, isEn)
+      : { id: `topic_grp_${entry.groupKey || 'main'}`, title: entry.groupTitle || (isEn ? 'Details' : '信息确认'), order: 10 }
     let bucket = bucketMap.get(topic.id)
     if (!bucket) {
       bucket = { id: topic.id, title: topic.title, order: topic.order, fields: [] }

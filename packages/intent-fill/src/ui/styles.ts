@@ -1849,10 +1849,60 @@ export const CIP_UI_STYLES = `
 }
 .apf-cip-host.theme-dark .lp-quick-pill,
 .apf-cip-host.theme-dark .lp-starter-pill,
-.apf-cip-host.theme-dark .m-dock-input {
+.apf-cip-host.theme-dark .m-dock-input,
+.apf-cip-host.theme-dark .text-input,
+.apf-cip-host.theme-dark .opt-pill,
+.apf-cip-host.theme-dark .apf-emb-input,
+.apf-cip-host.theme-dark .m-fab,
+.apf-cip-host.theme-dark .ghost-btn,
+.apf-cip-host.theme-dark .vn-chap-pill,
+.apf-cip-host.theme-dark .m-touch-mini {
   background: var(--surface-soft);
   border-color: var(--line-strong);
   color: var(--ink);
+}
+.apf-cip-host.theme-dark .text-input:focus,
+.apf-cip-host.theme-dark .apf-emb-input:focus {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--ink);
+}
+.apf-cip-host.theme-dark .opt-pill.active,
+.apf-cip-host.theme-dark .vn-chap-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.apf-cip-host.theme-dark .m-focus-card,
+.apf-cip-host.theme-dark .m-sheet,
+.apf-cip-host.theme-dark .apf-emb-bar,
+.apf-cip-host.theme-dark .apf-emb-action-bar,
+.apf-cip-host.theme-dark .vn-card,
+.apf-cip-host.theme-dark .pipeline-strip {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.apf-cip-host.theme-dark .vn-focus-title,
+.apf-cip-host.theme-dark .vn-echo-head,
+.apf-cip-host.theme-dark .vn-inline-hyp-v,
+.apf-cip-host.theme-dark .vn-val-text,
+.apf-cip-host.theme-dark .field-label {
+  color: var(--ink);
+}
+.apf-cip-host.theme-dark .vn-echo,
+.apf-cip-host.theme-dark .vn-inline-hyp {
+  background: var(--surface-soft);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.apf-cip-host.theme-dark .source-tag {
+  background: var(--surface-soft);
+  border-color: var(--line);
+  color: var(--muted);
+}
+.apf-cip-host.theme-dark .apf-embedded-wrap {
+  background: var(--bg);
 }
 .apf-cip-host.theme-dark .relay-card,
 .apf-cip-host.theme-dark .relay-shield-bar,
