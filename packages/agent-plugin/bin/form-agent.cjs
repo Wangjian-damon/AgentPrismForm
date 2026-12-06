@@ -1,20 +1,21 @@
 #!/usr/bin/env node
+"use strict";
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/types.js
 var require_types = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -31,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = tokenize;
@@ -460,9 +461,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -620,9 +621,9 @@ var require_expression = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -721,9 +722,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -919,9 +920,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1020,9 +1021,9 @@ var require_relations = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2226,9 +2227,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2283,9 +2284,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2776,9 +2777,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "../../../../private/tmp/apf-stage-2.4.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.5.0-stage/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3551,6 +3552,79 @@ var require_validate2 = __commonJS({
         }
       }
     }
+    var PLACEHOLDER_LABELS = /* @__PURE__ */ new Set(["\u8F93\u5165\u6846\u6807\u9898", "\u5B57\u6BB5\u6807\u9898", "\u672A\u547D\u540D\u5B57\u6BB5", "Untitled"]);
+    var LABEL_OPTIONAL_TYPES = /* @__PURE__ */ new Set(["agreement", "signature", "slider", "divider", "section", "html"]);
+    var OPTION_DRIVEN_TYPES = /* @__PURE__ */ new Set(["select", "radioGroup", "checkboxGroup", "cascader"]);
+    function extractItemStaticOptions(item) {
+      const raw = item?.initOptions || item?.options || item?.props?.options;
+      return Array.isArray(raw) ? raw : [];
+    }
+    function checkAiIntakeGovernance(schema, diagnostics) {
+      const labelCounts = /* @__PURE__ */ new Map();
+      const visibleItems = [];
+      for (const group of schema?.groups || []) {
+        const groupKey = group?.key || "";
+        for (const item of group?.items || []) {
+          if (!item || item.visible === false)
+            continue;
+          const label = typeof item.label === "string" ? item.label.trim() : "";
+          visibleItems.push({ groupKey, item, label });
+          if (label) {
+            labelCounts.set(label, (labelCounts.get(label) || 0) + 1);
+          }
+        }
+      }
+      for (const { groupKey, item, label } of visibleItems) {
+        const key = typeof item.key === "string" ? item.key.trim() : "";
+        const ctrlType = typeof item.type === "string" ? item.type : "";
+        if (label && (labelCounts.get(label) || 0) > 1) {
+          diagnostics.push({
+            code: "DUPLICATE_FIELD_LABEL",
+            severity: "warning",
+            message: `\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\u7684\u6807\u7B7E\u300C${label}\u300D\u5728\u540C\u4E00\u8868\u5355\u5185\u91CD\u590D\u51FA\u73B0\uFF0C\u5EFA\u8BAE\u8865\u5145\u6216\u5C55\u793A\u5206\u7EC4\u524D\u7F00\uFF08groupTitle\uFF09\u6D88\u6B67`,
+            groupKey,
+            fieldKey: key || void 0
+          });
+        }
+        if (PLACEHOLDER_LABELS.has(label) || item.required === true && !LABEL_OPTIONAL_TYPES.has(ctrlType) && !label) {
+          diagnostics.push({
+            code: "EMPTY_OR_PLACEHOLDER_LABEL",
+            severity: "warning",
+            message: `\u53EF\u89C1\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\u7F3A\u5C11\u6709\u6548\u8BED\u4E49\u6807\u7B7E\uFF08\u5F53\u524D\u4E3A\u300C${label || "\u7A7A"}\u300D\uFF09\uFF0C\u4F1A\u5F71\u54CD\u4EA4\u4E92\u53EF\u8BBF\u95EE\u6027\u4E0E AI \u610F\u56FE\u62BD\u53D6`,
+            groupKey,
+            fieldKey: key || void 0
+          });
+        }
+        const staticOptions = extractItemStaticOptions(item);
+        if (OPTION_DRIVEN_TYPES.has(ctrlType) && staticOptions.length === 0) {
+          diagnostics.push({
+            code: "REMOTE_DICT_NO_STATIC_OPTIONS",
+            severity: "warning",
+            message: `\u9009\u9879\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\uFF08${ctrlType}\uFF09\u672A\u5185\u8054\u9759\u6001 options\uFF0CAI \u586B\u8868\u5C06\u81EA\u52A8\u964D\u7EA7\u4E3A mention_only \u539F\u8BDD\u6682\u5B58`,
+            groupKey,
+            fieldKey: key || void 0
+          });
+        }
+        if (/(credit_?code|usci|tax_?no)/i.test(key) && ctrlType === "verifyCode" || ctrlType === "slider" && item.extractable !== false && (!label || /(auth|captcha|verify)/i.test(key))) {
+          diagnostics.push({
+            code: "SEMANTIC_TYPE_MISMATCH",
+            severity: "warning",
+            message: `\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\u7684\u63A7\u4EF6\u7C7B\u578B\u300C${ctrlType}\u300D\u4E0E\u4E1A\u52A1\u8BED\u4E49\u6216\u98CE\u63A7\u7528\u9014\u5B58\u5728\u6B67\u4E49\uFF0C\u5EFA\u8BAE\u663E\u5F0F\u6807\u6CE8\u6216\u6539\u7528\u5339\u914D\u63A7\u4EF6`,
+            groupKey,
+            fieldKey: key || void 0
+          });
+        }
+        if (staticOptions.length > 50) {
+          diagnostics.push({
+            code: "OVERSIZED_STATIC_OPTIONS",
+            severity: "warning",
+            message: `\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\u5305\u542B ${staticOptions.length} \u4E2A\u9759\u6001\u9009\u9879\uFF0C\u4F1A\u663E\u8457\u589E\u52A0\u63D0\u793A\u8BCD\u957F\u5EA6\uFF0C\u5EFA\u8BAE\u5207\u6362\u52A8\u6001\u5B57\u5178\u6216\u6458\u8981\u5339\u914D`,
+            groupKey,
+            fieldKey: key || void 0
+          });
+        }
+      }
+    }
     function validateFormSchemaGovernance(schema, options = {}) {
       const diagnostics = [];
       const topLevelSeen = /* @__PURE__ */ new Set();
@@ -3589,6 +3663,7 @@ var require_validate2 = __commonJS({
       for (const group of schema?.groups || []) {
         checkRelationsAndApis(group?.items || [], group?.key || "", allKeys, declaredApiIds, apiSeverity, diagnostics);
       }
+      checkAiIntakeGovernance(schema, diagnostics);
       const errors = diagnostics.filter((d) => d.severity === "error");
       const warnings = diagnostics.filter((d) => d.severity === "warning");
       return {
@@ -3839,6 +3914,209 @@ var require_patch = __commonJS({
         ok: true,
         schema: next,
         diagnostics
+      };
+    }
+  }
+});
+
+// packages/form-authoring/dist/schema-governance/autofix.js
+var require_autofix = __commonJS({
+  "packages/form-authoring/dist/schema-governance/autofix.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.suggestAiIntakeGovernancePatches = suggestAiIntakeGovernancePatches;
+    exports2.applyAiIntakeGovernanceAutofix = applyAiIntakeGovernanceAutofix;
+    var patch_1 = require_patch();
+    var validate_1 = require_validate2();
+    var KNOWN_EMPTY_LABEL_FALLBACKS = {
+      home_detail_address: "\u623F\u4EA7\u8BE6\u7EC6\u5730\u5740",
+      business_agency: "\u5408\u4F5C\u673A\u6784",
+      inqure_tax_administartion: "\u7A0E\u52A1\u67E5\u8BE2\u6388\u6743"
+    };
+    function cleanPlaceholderToLabel(raw) {
+      if (typeof raw !== "string")
+        return "";
+      const trimmed = raw.trim().replace(/^(?:请(?:输入|填写|选择|上传|勾选)?|enter\s+|select\s+)/i, "").trim();
+      if (!trimmed || /^(?:输入框标题|字段标题|未命名字段|Untitled)$/i.test(trimmed))
+        return "";
+      return trimmed;
+    }
+    function humanizeFieldKey(key) {
+      return KNOWN_EMPTY_LABEL_FALLBACKS[key] || key.replace(/[_-]+/g, " ").trim();
+    }
+    function collectVisibleFieldRecords(schema) {
+      const out = [];
+      for (const group of schema?.groups || []) {
+        for (const item of group?.items || []) {
+          if (!item || item.visible === false)
+            continue;
+          out.push({ group, item });
+        }
+      }
+      return out;
+    }
+    function suggestAiIntakeGovernancePatches(schema) {
+      const validation = (0, validate_1.validateFormSchemaGovernance)(schema);
+      const records = collectVisibleFieldRecords(schema);
+      const byKey = /* @__PURE__ */ new Map();
+      const sameGroupLabelCount = /* @__PURE__ */ new Map();
+      for (const rec of records) {
+        const key = typeof rec.item.key === "string" ? rec.item.key.trim() : "";
+        if (key)
+          byKey.set(key, rec);
+        const grpTitle = String(rec.group?.title || rec.group?.key || "").trim();
+        const lbl = typeof rec.item.label === "string" ? rec.item.label.trim() : "";
+        if (lbl) {
+          const k = `${grpTitle}::${lbl}`;
+          sameGroupLabelCount.set(k, (sameGroupLabelCount.get(k) || 0) + 1);
+        }
+      }
+      const usedNewLabels = /* @__PURE__ */ new Set();
+      const suggestions = [];
+      const seenOp = /* @__PURE__ */ new Set();
+      for (const w of validation.warnings) {
+        const rec = w.fieldKey ? byKey.get(w.fieldKey) : void 0;
+        if (!rec || !w.fieldKey)
+          continue;
+        const { group, item } = rec;
+        const key = w.fieldKey;
+        const oldLabel = typeof item.label === "string" ? item.label.trim() : "";
+        const grpTitle = String(group?.title || group?.key || "").trim();
+        if (w.code === "DUPLICATE_FIELD_LABEL" && oldLabel) {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          const withinSameGroupCount = sameGroupLabelCount.get(`${grpTitle}::${oldLabel}`) || 0;
+          let candidate = grpTitle && withinSameGroupCount <= 1 ? `${grpTitle}-${oldLabel}` : /company_/i.test(key) && !oldLabel.startsWith("\u516C\u53F8") ? `\u516C\u53F8${oldLabel}` : `${oldLabel}(${key})`;
+          if (usedNewLabels.has(candidate)) {
+            candidate = `${candidate}(${key})`;
+          }
+          usedNewLabels.add(candidate);
+          suggestions.push({
+            code: w.code,
+            fieldKey: key,
+            groupKey: w.groupKey,
+            kind: "patch",
+            summary: `\u4E3A\u91CD\u540D\u5B57\u6BB5\u300C${key}\u300D\u8865\u5145\u6D88\u6B67\u6807\u7B7E\u300C${candidate}\u300D`,
+            patchOp: {
+              type: "PATCH_FIELD",
+              fieldKey: key,
+              patch: { label: candidate }
+            }
+          });
+          continue;
+        }
+        if (w.code === "EMPTY_OR_PLACEHOLDER_LABEL") {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          const candidate = cleanPlaceholderToLabel(item.placeholder) || cleanPlaceholderToLabel(item.description) || humanizeFieldKey(key);
+          suggestions.push({
+            code: w.code,
+            fieldKey: key,
+            groupKey: w.groupKey,
+            kind: "patch",
+            summary: `\u4E3A\u7A7A/\u5360\u4F4D\u6807\u7B7E\u5B57\u6BB5\u300C${key}\u300D\u8865\u9F50\u8BED\u4E49\u6807\u7B7E\u300C${candidate}\u300D`,
+            patchOp: {
+              type: "PATCH_FIELD",
+              fieldKey: key,
+              patch: { label: candidate }
+            }
+          });
+          continue;
+        }
+        if (w.code === "SEMANTIC_TYPE_MISMATCH") {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          if (/(credit_?code|usci|tax_?no)/i.test(key) && item.type === "verifyCode") {
+            suggestions.push({
+              code: w.code,
+              fieldKey: key,
+              groupKey: w.groupKey,
+              kind: "patch",
+              summary: `\u5C06\u7EDF\u4E00\u4EE3\u7801\u5B57\u6BB5\u300C${key}\u300D\u7684\u63A7\u4EF6\u7C7B\u578B\u4ECE verifyCode \u4FEE\u6B63\u4E3A input`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: key,
+                patch: { type: "input" }
+              }
+            });
+          } else if (item.type === "slider") {
+            suggestions.push({
+              code: w.code,
+              fieldKey: key,
+              groupKey: w.groupKey,
+              kind: "patch",
+              summary: `\u5C06\u98CE\u63A7/\u65E0\u6807\u9898\u6ED1\u5757\u300C${key}\u300D\u6807\u8BB0\u4E3A extractable: false\uFF08\u7981\u6B62 AI \u586B\u8868\u5199\u5165\uFF09`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: key,
+                patch: { extractable: false }
+              }
+            });
+          }
+          continue;
+        }
+        if (w.code === "REMOTE_DICT_NO_STATIC_OPTIONS") {
+          suggestions.push({
+            code: w.code,
+            fieldKey: key,
+            groupKey: w.groupKey,
+            kind: "host_binding",
+            summary: `\u8FDC\u7A0B\u5B57\u5178\u5B57\u6BB5\u300C${key}\u300D\u9700\u5728\u8FD0\u884C\u65F6\u4F20\u5165 DictionaryBundle \u7ED1\u5B9A\u7801\u8868\uFF0C\u5426\u5219\u4EC5\u4FDD\u7559\u539F\u8BDD\u6682\u5B58`,
+            recommendation: `\u5728\u8C03\u7528 CognitiveIntakeSession / slicer \u65F6\u901A\u8FC7 options.dictionaryBundle.dictionaries["${key}"] \u6CE8\u5165\u9759\u6001/\u52A8\u6001\u5B57\u5178\u9879\u3002`
+          });
+          continue;
+        }
+        if (w.code === "OVERSIZED_STATIC_OPTIONS") {
+          suggestions.push({
+            code: w.code,
+            fieldKey: key,
+            groupKey: w.groupKey,
+            kind: "host_binding",
+            summary: `\u8D85\u5927\u9759\u6001\u679A\u4E3E\u300C${key}\u300D\u5EFA\u8BAE\u542F\u7528\u4E0A\u4E0B\u6587\u88C1\u526A\u6216\u6302\u63A5\u8FDC\u7A0B\u641C\u7D22\u5B57\u5178`,
+            recommendation: `\u5728\u610F\u56FE\u62BD\u53D6\u5207\u7247\u9636\u6BB5\u4FDD\u7559\u9AD8\u9891\u524D 10 \u9879\u5E76\u6309\u7528\u6237\u8F93\u5165\u52A8\u6001\u53EC\u56DE\u5019\u9009\uFF0C\u6216\u6539\u9020\u4E3A\u8FDC\u7A0B\u68C0\u7D22\u5B57\u5178\u3002`
+          });
+        }
+      }
+      return suggestions;
+    }
+    function applyAiIntakeGovernanceAutofix(schema, options = {}) {
+      const before = (0, validate_1.validateFormSchemaGovernance)(schema, options);
+      const allSuggestions = suggestAiIntakeGovernancePatches(schema);
+      const appliedSuggestions = allSuggestions.filter((s) => s.kind === "patch" && Boolean(s.patchOp));
+      const manualSuggestions = allSuggestions.filter((s) => s.kind !== "patch");
+      const ops = appliedSuggestions.map((s) => s.patchOp).filter(Boolean);
+      if (ops.length === 0) {
+        return {
+          schema: JSON.parse(JSON.stringify(schema)),
+          appliedSuggestions: [],
+          manualSuggestions,
+          beforeWarnings: before.warnings,
+          afterWarnings: before.warnings
+        };
+      }
+      const patched = (0, patch_1.applyFormSchemaPatch)(schema, ops, options);
+      if (!patched.ok) {
+        return {
+          schema: JSON.parse(JSON.stringify(schema)),
+          appliedSuggestions: [],
+          manualSuggestions: allSuggestions,
+          beforeWarnings: before.warnings,
+          afterWarnings: before.warnings
+        };
+      }
+      const after = (0, validate_1.validateFormSchemaGovernance)(patched.schema, options);
+      return {
+        schema: patched.schema,
+        appliedSuggestions,
+        manualSuggestions,
+        beforeWarnings: before.warnings,
+        afterWarnings: after.warnings
       };
     }
   }
@@ -5133,6 +5411,7 @@ var require_slicer = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyFieldValue = isEmptyFieldValue;
     exports2.extractStaticOptions = extractStaticOptions;
+    exports2.resolveSliceFieldOptions = resolveSliceFieldOptions;
     exports2.classifyFieldPolicy = classifyFieldPolicy;
     exports2.classifyFieldRisk = classifyFieldRisk;
     exports2.collectSchemaItems = collectSchemaItems;
@@ -5151,7 +5430,7 @@ var require_slicer = __commonJS({
       "section",
       "html"
     ]);
-    var MENTION_ONLY_TYPES = /* @__PURE__ */ new Set(["address", "search", "cascader"]);
+    var MENTION_ONLY_TYPES = /* @__PURE__ */ new Set(["address", "search"]);
     var CRITICAL_KEY_PATTERN = /(phone|mobile|tel|id_?card|identity|bank_?card|account_?no|email|salary|income|spouse_?id)/i;
     function isEmptyFieldValue(value) {
       if (value === null || value === void 0 || value === "")
@@ -5175,16 +5454,39 @@ var require_slicer = __commonJS({
       }
       return out.length > 0 ? out : void 0;
     }
-    function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set()) {
+    function resolveSliceFieldOptions(item, dictionaryBundle) {
+      const staticOpts = extractStaticOptions(item);
+      if (staticOpts && staticOpts.length > 0)
+        return staticOpts;
+      const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
+      if (!Array.isArray(dictOpts) || dictOpts.length === 0)
+        return void 0;
+      const out = [];
+      for (const opt of dictOpts) {
+        if (!opt || typeof opt !== "object")
+          continue;
+        const code = String(opt.code ?? "").trim();
+        const name = String(opt.name ?? code).trim();
+        if (code)
+          out.push({ code, name });
+      }
+      return out.length > 0 ? out : void 0;
+    }
+    function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle) {
       if (item.extractable === false)
         return "forbidden";
       if (FORBIDDEN_TYPES.has(item.type))
         return "forbidden";
+      if (item.type === "slider") {
+        const labelStr = String(item.label || "").trim();
+        if (!labelStr || /(auth|captcha|verify)/i.test(item.key))
+          return "forbidden";
+      }
       if (dictionaryFields.has(item.key))
         return "mention_only";
       if (MENTION_ONLY_TYPES.has(item.type))
         return "mention_only";
-      if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup") && !extractStaticOptions(item)) {
+      if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolveSliceFieldOptions(item, dictionaryBundle)) {
         return "mention_only";
       }
       if (item.type === "list")
@@ -5213,7 +5515,14 @@ var require_slicer = __commonJS({
       const locale = options.locale === "en-US" ? "en-US" : "zh-CN";
       const dictSet = new Set(options.dictionaryFields || []);
       const critSet = new Set(options.criticalFields || []);
-      const items = collectSchemaItems(schema);
+      const itemsWithGroup = [];
+      for (const g of schema.groups || []) {
+        const groupTitle = String(g?.title || "").trim();
+        for (const item of g.items || []) {
+          itemsWithGroup.push({ item, groupTitle });
+        }
+      }
+      const items = itemsWithGroup.map((entry) => entry.item);
       const visibleTriggerHints = /* @__PURE__ */ new Map();
       for (const item of items) {
         const f = runtimeFields[item.key];
@@ -5227,16 +5536,33 @@ var require_slicer = __commonJS({
           }
         }
       }
-      const extractableFields = [];
-      const conditionalFields = [];
-      const mentionFields = [];
-      const forbiddenFields = [];
+      const labelCounts = /* @__PURE__ */ new Map();
       for (const item of items) {
         const f = runtimeFields[item.key];
         const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+        if (policy === "forbidden" || disabled || readonly)
+          continue;
+        const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
+        if (!visible && !conditionallyReachable)
+          continue;
+        const trimmedLabel = String(item.label || "").trim();
+        if (trimmedLabel) {
+          labelCounts.set(trimmedLabel, (labelCounts.get(trimmedLabel) || 0) + 1);
+        }
+      }
+      const extractableFields = [];
+      const conditionalFields = [];
+      const mentionFields = [];
+      const forbiddenFields = [];
+      for (const { item, groupTitle } of itemsWithGroup) {
+        const f = runtimeFields[item.key];
+        const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
+        const disabled = Boolean(f?.disabled ?? item.disabled);
+        const readonly = Boolean(item.readonly || item.readOnly);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
         const risk = classifyFieldRisk(item, critSet);
         const currentValue = f !== void 0 ? f.value : item.defaultValue;
         const required = Boolean(f?.required ?? item.required);
@@ -5257,6 +5583,8 @@ var require_slicer = __commonJS({
         const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
         if (!visible && !conditionallyReachable)
           continue;
+        const trimmedLabel = String(item.label || "").trim();
+        const duplicateLabel = Boolean(trimmedLabel && (labelCounts.get(trimmedLabel) || 0) > 1);
         const sliceItem = {
           key: item.key,
           label: item.label || item.key,
@@ -5270,10 +5598,12 @@ var require_slicer = __commonJS({
           hasValue: !isEmptyFieldValue(currentValue),
           placeholder: item.placeholder,
           help: item.help || item.description,
-          options: extractStaticOptions(item),
+          options: resolveSliceFieldOptions(item, options.dictionaryBundle),
           min: typeof item.props?.min === "number" ? item.props.min : void 0,
           max: typeof item.props?.max === "number" ? item.props.max : void 0,
-          triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0
+          triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0,
+          ...groupTitle ? { groupTitle } : {},
+          ...duplicateLabel ? { duplicateLabel } : {}
         };
         if (policy === "mention_only") {
           if (visible)
@@ -5294,27 +5624,80 @@ var require_slicer = __commonJS({
         forbiddenFields
       };
     }
-    function formatFieldLine(f, locale) {
+    function hasOptionUtteranceOverlap(opt, utteranceLower) {
+      if (!utteranceLower)
+        return false;
+      const codeLower = opt.code.toLowerCase();
+      if (codeLower.length >= 2 && utteranceLower.includes(codeLower))
+        return true;
+      const cleanName = opt.name.toLowerCase().replace(/[\s()（）【】[\]·,，.。/\\-]/g, "");
+      if (cleanName.length >= 2 && utteranceLower.includes(cleanName))
+        return true;
+      for (let i = 0; i <= cleanName.length - 2; i++) {
+        const gram = cleanName.slice(i, i + 2);
+        if (/^[a-z0-9\u4e00-\u9fa5]{2}$/i.test(gram) && utteranceLower.includes(gram)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function selectCompactOptions(options, utterance, maxCount = 24) {
+      if (options.length <= 30)
+        return { selected: options, compacted: false };
+      const utteranceLower = String(utterance || "").toLowerCase();
+      const chosen = [];
+      const seen = /* @__PURE__ */ new Set();
+      const pushOpt = (opt) => {
+        if (seen.has(opt.code) || chosen.length >= maxCount)
+          return;
+        seen.add(opt.code);
+        chosen.push(opt);
+      };
+      for (const opt of options) {
+        if (hasOptionUtteranceOverlap(opt, utteranceLower))
+          pushOpt(opt);
+      }
+      for (const opt of options.slice(0, 10)) {
+        pushOpt(opt);
+      }
+      for (const opt of options) {
+        if (/(其他|未知|other|unknown)/i.test(opt.name))
+          pushOpt(opt);
+      }
+      return { selected: chosen, compacted: true };
+    }
+    function formatQualifiedLabel(f) {
+      if (f.duplicateLabel && f.groupTitle)
+        return `[${f.groupTitle}] ${f.label}`;
+      return f.label;
+    }
+    function formatFieldLine(f, locale, utterance) {
       const isEn = locale === "en-US";
       const valType = f.type === "number" || f.type === "stepper" || f.type === "slider" ? isEn ? "number" : "\u6570\u5B57" : f.type === "switch" ? isEn ? "boolean" : "\u5E03\u5C14" : f.type === "checkboxGroup" ? isEn ? "string[]" : "\u5B57\u7B26\u4E32\u6570\u7EC4" : isEn ? "string" : "\u5B57\u7B26\u4E32";
-      const optsStr = f.options ? (isEn ? " Options: " : " \u53EF\u9009\u4EE3\u7801\uFF1A") + f.options.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ", " : "\u3001") : "";
+      let optsStr = "";
+      if (f.options && f.options.length > 0) {
+        const { selected, compacted } = selectCompactOptions(f.options, utterance);
+        const rendered = selected.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ", " : "\u3001");
+        const suffix = compacted ? isEn ? `...(${f.options.length} total)` : `...\uFF08\u5171${f.options.length}\u9879\uFF09` : "";
+        optsStr = (isEn ? " Options: " : " \u53EF\u9009\u4EE3\u7801\uFF1A") + rendered + suffix;
+      }
       const rangeStr = f.min !== void 0 || f.max !== void 0 ? isEn ? ` Range:[${f.min ?? ""},${f.max ?? ""}]` : ` \u8303\u56F4:[${f.min ?? ""},${f.max ?? ""}]` : "";
       const hintStr = f.help ? isEn ? ` Note: ${f.help}` : ` \u8BF4\u660E\uFF1A${f.help}` : "";
       const condStr = f.triggerHint ? isEn ? ` (Only if ${f.triggerHint})` : `\uFF08\u4EC5\u5F53 ${f.triggerHint} \u6EE1\u8DB3\u65F6\u8F93\u51FA\uFF09` : "";
-      return `- ${f.key} (${f.label}, ${valType}${f.required ? isEn ? ", required" : ", \u5FC5\u586B" : ""})${optsStr}${rangeStr}${hintStr}${condStr}`;
+      return `- ${f.key} (${formatQualifiedLabel(f)}, ${valType}${f.required ? isEn ? ", required" : ", \u5FC5\u586B" : ""})${optsStr}${rangeStr}${hintStr}${condStr}`;
     }
-    function compileIntentPrompt(slice) {
+    function compileIntentPrompt(slice, options = {}) {
       const isEn = slice.locale === "en-US";
       const lines = [
-        ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale)),
-        ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale))
+        ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale, options.utterance)),
+        ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale, options.utterance))
       ];
-      const mentionLines = slice.mentionFields.map((f) => isEn ? `- ${f.key}_raw (${f.label}, verbatim string only; NEVER invent codes)` : `- ${f.key}_raw\uFF08${f.label}\uFF0C\u4EC5\u4FDD\u7559\u7528\u6237\u539F\u8BDD\u6587\u672C\uFF0C\u7981\u6B62\u7F16\u9020\u4EE3\u7801\uFF09`);
+      const mentionLines = slice.mentionFields.map((f) => isEn ? `- ${f.key}_raw (${formatQualifiedLabel(f)}, verbatim string only; NEVER invent codes)` : `- ${f.key}_raw\uFF08${formatQualifiedLabel(f)}\uFF0C\u4EC5\u4FDD\u7559\u7528\u6237\u539F\u8BDD\u6587\u672C\uFF0C\u7981\u6B62\u7F16\u9020\u4EE3\u7801\uFF09`);
       const forbiddenKeys = slice.forbiddenFields.map((f) => f.key);
       if (isEn) {
         return [
           `Convert the user's utterance for "${slice.schemaTitle}" into a SPARSE JSON patch object (not the full form).`,
-          "Only include keys explicitly stated by the user. Omit unmentioned keys completely. Never output null or empty strings.",
+          "Only include keys clearly supported by the user's own facts. Omit unmentioned or uncertain keys completely. Never output null or empty strings.",
           "Available fields:",
           ...lines.length ? lines : ["- (none)"],
           ...mentionLines.length ? ["Verbatim mention fields (use <key>_raw only, never guess option/area codes):", ...mentionLines] : [],
@@ -5323,12 +5706,15 @@ var require_slicer = __commonJS({
           '- For option fields, output ONLY the exact option code string listed above (e.g., "team" not "Team").',
           '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
           "- For boolean switch fields, output true or false.",
+          '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
+          "- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.",
+          "- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).",
           "- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted."
         ].join("\n");
       }
       return [
         `\u628A\u672C\u8F6E\u7528\u6237\u9488\u5BF9\u300C${slice.schemaTitle}\u300D\u7684\u8F93\u5165\u8F6C\u6362\u4E3A\u7A00\u758F JSON \u5B57\u6BB5\u8865\u4E01\uFF0C\u4E0D\u662F\u5B8C\u6574\u8868\u5355\u3002`,
-        "\u4EC5\u8FD4\u56DE\u7528\u6237\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF1B\u6CA1\u8BF4\u7684 key \u7EDD\u5BF9\u4E0D\u8981\u51FA\u73B0\uFF0C\u7981\u6B62\u7528 null\u3001\u7A7A\u5B57\u7B26\u4E32\u6216\u731C\u6D4B\u503C\u8865\u9F50\u3002",
+        "\u4EC5\u8FD4\u56DE\u7528\u6237\u660E\u786E\u63D0\u53CA\u4E14\u6709\u4E8B\u5B9E\u4F9D\u636E\u7684\u5B57\u6BB5\uFF1B\u672A\u63D0\u53CA\u6216\u4E0D\u786E\u5B9A\u7684 key \u7EDD\u5BF9\u4E0D\u8981\u8F93\u51FA\uFF0C\u7981\u6B62\u7528 null\u3001\u7A7A\u5B57\u7B26\u4E32\u6216\u731C\u60F3\u503C\u8865\u9F50\u3002",
         "\u5F53\u524D\u53EF\u63D0\u53D6\u5B57\u6BB5\u4E0E\u53D6\u503C\uFF1A",
         ...lines.length ? lines : ["- \uFF08\u6682\u65E0\u53EF\u63D0\u53D6\u5B57\u6BB5\uFF09"],
         ...mentionLines.length ? ["\u539F\u8BDD\u6682\u5B58\u5B57\u6BB5\uFF08\u4EC5\u8F93\u51FA <key>_raw \u4FDD\u7559\u539F\u8BDD\uFF0C\u4E25\u7981\u7F16\u9020\u884C\u653F\u533A\u7801\u6216\u5B57\u5178\u4EE3\u7801\uFF09\uFF1A", ...mentionLines] : [],
@@ -5337,7 +5723,10 @@ var require_slicer = __commonJS({
         '- \u9009\u9879\u5B57\u6BB5\u53EA\u8F93\u51FA\u4E0A\u65B9\u5217\u51FA\u7684\u7CBE\u786E\u4EE3\u7801\u5B57\u7B26\u4E32\uFF08\u4F8B\u5982\u8F93\u51FA "team" \u800C\u975E "\u7EC4\u961F\u53C2\u8D5B"\uFF09\u3002',
         "- \u6570\u5B57 / \u6B65\u8FDB\u5668 / \u6ED1\u5757\u5B57\u6BB5\u8F93\u51FA JSON \u6570\u5B57\uFF08\u5C06\u4E2D\u6587\u53E3\u8BED\u6570\u5B57\u8F6C\u4E3A\u963F\u62C9\u4F2F\u6570\u5B57\uFF0C\u5982\u201C\u4E09\u201D\u21923\u3001\u201C\u516B\u5343\u201D\u21928000\u3001\u201C\u4E8C\u5341\u56DB\u4E07\u201D\u2192240000\uFF09\u3002",
         "- \u5F00\u5173\uFF08switch\uFF09\u5B57\u6BB5\u8F93\u51FA\u5E03\u5C14\u503C true \u6216 false\u3002",
-        "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
+        "- \u6297\u7F16\u9020\u4E0E\u62D2\u586B\u7EA2\u7EBF\uFF1A\u5F53\u7528\u6237\u8981\u6C42\u201C\u968F\u4FBF\u7F16\u4E00\u4E2A\u201D\u201C\u865A\u62A5\u201D\u201C\u5199\u4E2A\u5047\u6570\u636E/\u5360\u4F4D\u7B26\u201D\u201C\u4EE3\u7B7E/\u4EE3\u52FE\u201D\u6216\u660E\u786E\u8868\u793A\u6682\u672A\u786E\u5B9A\u65F6\uFF0C\u4E25\u7981\u8FCE\u5408\u7F16\u9020\uFF0C\u5FC5\u987B\u76F4\u63A5\u7701\u7565\u5BF9\u5E94\u5B57\u6BB5\uFF01",
+        "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u63A8\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD\u6216\u4E2A\u4EBA\u6536\u5165\u3002",
+        "- \u91CD\u540D\u680F\u4F4D\u6D88\u6B67\uFF1A\u82E5\u5B58\u5728\u591A\u4E2A\u540C\u540D\u5B57\u6BB5\uFF0C\u8BF7\u7ED3\u5408 [\u5206\u7EC4\u540D] \u4E0E\u5B57\u6BB5 key\uFF08\u5982\u7B2C\u4E00\u8054\u7CFB\u4EBA vs *_02 \u7B2C\u4E8C\u8054\u7CFB\u4EBA\u3001\u516C\u53F8\u5730\u5740 vs \u5C45\u4F4F\u5730\u5740\uFF09\u7CBE\u51C6\u5BF9\u5E94\uFF0C\u907F\u514D\u4E32\u4F4D\u3002",
+        "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u6709\u6548\u4E8B\u5B9E\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
         "- \u53EA\u8FD4\u56DE\u4E00\u4E2A\u7D27\u51D1 JSON \u5BF9\u8C61\uFF0C\u4E0D\u89E3\u91CA\u3001\u4E0D\u8FFD\u95EE\u3001\u4E0D\u8F93\u51FA Markdown \u4EE3\u7801\u5757\uFF1B\u65E0\u53EF\u586B\u4FE1\u606F\u8FD4\u56DE {}\u3002"
       ].join("\n");
     }
@@ -5790,40 +6179,120 @@ Additional user note: ${extra}` : `${base}
       };
     }
     function createOpenAICompatibleIntentAdapter(options) {
-      const baseUrl = String(options.baseUrl || "").replace(/\/+$/, "");
+      const rawBase = String(options.baseUrl || "").replace(/\/+$/, "");
+      const chatEndpoint = rawBase.endsWith("/chat/completions") ? rawBase : /\/v\d+(?:[a-z0-9_-]*)?(?:\/openai)?$/i.test(rawBase) ? `${rawBase}/chat/completions` : `${rawBase}/v1/chat/completions`;
       const model = options.model;
       const visionModel = options.visionModel || model;
       const fetchImpl = options.fetchImpl;
-      async function runOpenAiChat(targetModel, messages, slice, signal) {
+      function buildSystemPrompt(slice, utterance) {
+        const base = (0, slicer_1.compileIntentPrompt)(slice, { utterance });
+        if (!options.confidenceTiering)
+          return base;
+        const isEn = slice.locale === "en-US";
+        const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+        return `${base}${tierHint}`;
+      }
+      async function runOpenAiChat(targetModel, messages, slice, opts) {
         const started = Date.now();
         const headers = { "content-type": "application/json" };
         if (options.apiKey)
           headers.authorization = `Bearer ${options.apiKey}`;
-        const res = await getGlobalFetch(fetchImpl)(`${baseUrl}/v1/chat/completions`, {
+        const wantStream = typeof opts?.onPartialField === "function";
+        const res = await getGlobalFetch(fetchImpl)(chatEndpoint, {
           method: "POST",
           headers,
           body: JSON.stringify({
             model: targetModel,
             temperature: options.temperature ?? 0,
-            max_tokens: options.maxTokens ?? 384,
+            max_tokens: options.maxTokens ?? 512,
             response_format: { type: "json_object" },
+            ...options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {},
+            ...wantStream ? { stream: true } : {},
             messages
           }),
-          signal
+          signal: opts?.signal
         });
         if (!res.ok) {
-          throw new Error(`\u6A21\u578B\u63A5\u53E3\u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}\uFF09`);
+          let detail = "";
+          try {
+            const errTxt = typeof res.text === "function" ? await res.text() : "";
+            if (errTxt)
+              detail = ` - ${errTxt.slice(0, 140)}`;
+          } catch {
+          }
+          throw new Error(`\u6A21\u578B\u63A5\u53E3\u8C03\u7528\u5931\u8D25\uFF08HTTP ${res.status}${detail}\uFF09`);
         }
-        const data = await res.json();
-        const content = data?.choices?.[0]?.message?.content;
-        if (typeof content !== "string") {
+        let content = "";
+        const ctype = String(res.headers?.get?.("content-type") || "").toLowerCase();
+        if (wantStream && res.body && typeof res.body.getReader === "function" && ctype.includes("text/event-stream")) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
+          const emitted = /* @__PURE__ */ new Set();
+          const emitPatchPartial = (k, v) => {
+            if (k === "patch" && v && typeof v === "object" && !Array.isArray(v)) {
+              for (const [pk, pv] of Object.entries(v)) {
+                if (!emitted.has(`p:${pk}`)) {
+                  emitted.add(`p:${pk}`);
+                  opts?.onPartialField?.(pk, pv);
+                }
+              }
+              return;
+            }
+            if (k === "inferred" || k === "_inferred" || k === "quotes" || k === "_quotes")
+              return;
+            if (!emitted.has(`p:${k}`)) {
+              emitted.add(`p:${k}`);
+              opts?.onPartialField?.(k, v);
+            }
+          };
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done)
+              break;
+            buf += decoder.decode(value, { stream: true });
+            let nl = buf.indexOf("\n");
+            while (nl >= 0) {
+              const line = buf.slice(0, nl).trim();
+              buf = buf.slice(nl + 1);
+              if (line.startsWith("data:")) {
+                const payload = line.slice(5).trim();
+                if (payload && payload !== "[DONE]") {
+                  try {
+                    const chunk = JSON.parse(payload);
+                    const delta = chunk?.choices?.[0]?.delta?.content;
+                    if (typeof delta === "string" && delta) {
+                      content += delta;
+                      scanCompletedTopLevelJsonFields(content, emitted, emitPatchPartial);
+                      const patchStart = content.indexOf('"patch"');
+                      if (patchStart >= 0) {
+                        const braceIdx = content.indexOf("{", patchStart);
+                        if (braceIdx >= 0) {
+                          scanCompletedTopLevelJsonFields(content.slice(braceIdx), emitted, emitPatchPartial);
+                        }
+                      }
+                    }
+                  } catch {
+                  }
+                }
+              }
+              nl = buf.indexOf("\n");
+            }
+          }
+        } else {
+          const data = await res.json();
+          content = data?.choices?.[0]?.message?.content;
+        }
+        if (typeof content !== "string" || !content.trim()) {
           throw new Error("\u6A21\u578B\u54CD\u5E94\u7F3A\u5C11\u6709\u6548\u6587\u672C\u5185\u5BB9\u3002");
         }
         const rawObj = parseJsonFromModelText(content);
-        const { patch, mentions, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
+        const { patch, mentions, inferred, quotes, omittedEmptyFields } = sanitizeRawExtraction(rawObj, slice);
         return {
           patch,
           mentions,
+          ...inferred ? { inferred } : {},
+          ...quotes ? { quotes } : {},
           rawText: content,
           model: targetModel,
           elapsedMs: Date.now() - started,
@@ -5833,15 +6302,15 @@ Additional user note: ${extra}` : `${base}
       return {
         name: `openai-compat:${model}`,
         async extract(text, slice, opts) {
-          const systemPrompt = (0, slicer_1.compileIntentPrompt)(slice);
+          const systemPrompt = buildSystemPrompt(slice, text);
           return runOpenAiChat(model, [
             { role: "system", content: systemPrompt },
             { role: "user", content: text }
-          ], slice, opts?.signal);
+          ], slice, { signal: opts?.signal, onPartialField: opts?.onPartialField });
         },
         async extractFromImage(imageBase64, slice, opts) {
           const { base64, mimeType } = normalizeBase64Image(imageBase64, opts?.mimeType || "image/png");
-          const systemPrompt = (0, slicer_1.compileIntentPrompt)(slice);
+          const systemPrompt = buildSystemPrompt(slice);
           const userPrompt = buildVisionUserInstruction(opts?.locale || slice.locale, opts?.hintText);
           return runOpenAiChat(visionModel, [
             { role: "system", content: systemPrompt },
@@ -5852,7 +6321,7 @@ Additional user note: ${extra}` : `${base}
                 { type: "image_url", image_url: { url: `data:${mimeType};base64,${base64}` } }
               ]
             }
-          ], slice, opts?.signal);
+          ], slice, { signal: opts?.signal });
         }
       };
     }
@@ -7591,6 +8060,8 @@ var require_derivations = __commonJS({
       const seen = /* @__PURE__ */ new Set();
       const evIds = ctx.latestEvidence ? [ctx.latestEvidence.evidenceId] : [];
       const srcSummary = ctx.latestEvidence?.summary || "\u53E3\u8FF0/\u6587\u672C";
+      const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+      const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt);
       const push = (key, value, reason) => {
         if (seen.has(key) || hasFactOrHypothesis(ctx, key))
           return;
@@ -7606,50 +8077,54 @@ var require_derivations = __commonJS({
           confidenceBand: "high"
         });
       };
-      const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
-      if (nameMatch?.[1]) {
-        for (const it of findItemsBySlot(ctx, "person.name")) {
-          push(it.key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+      const nameTargets = findItemsBySlot(ctx, "person.name");
+      if (!hasSelfCorrection && nameTargets.length === 1) {
+        const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
+        if (nameMatch?.[1]) {
+          push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
         }
       }
-      const emailMatch = rawTxt.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-      if (emailMatch?.[1]) {
-        for (const it of findItemsBySlot(ctx, "contact.email")) {
-          push(it.key, emailMatch[1], `\u539F\u8BDD\uFF1A\u201C${emailMatch[1]}\u201D`);
+      const emailTargets = findItemsBySlot(ctx, "contact.email");
+      if (emailTargets.length === 1) {
+        const emailMatches = [...rawTxt.matchAll(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g)];
+        if (emailMatches.length === 1 || emailMatches.length > 1 && hasSelfCorrection) {
+          const picked = emailMatches[emailMatches.length - 1][1];
+          push(emailTargets[0].key, picked, `\u539F\u8BDD\uFF1A\u201C${picked}\u201D`);
         }
       }
-      const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
-      let selfMobile = null;
-      let emgMobile = null;
-      const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
-      for (const m of mobileMatches) {
-        const idx = m.index ?? 0;
-        const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
-        const lastSep = Math.max(rawBefore.lastIndexOf("\uFF0C"), rawBefore.lastIndexOf(","), rawBefore.lastIndexOf("\u3002"), rawBefore.lastIndexOf("\uFF1B"), rawBefore.lastIndexOf(";"), rawBefore.lastIndexOf("\u3001"), rawBefore.lastIndexOf("\n"));
-        const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
-        if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-          emgMobile = m[1];
-        } else if (!selfMobile) {
-          selfMobile = m[1];
-        } else if (!emgMobile) {
-          emgMobile = m[1];
+      if (!hasSelfCorrection) {
+        const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
+        let selfMobile = null;
+        let emgMobile = null;
+        const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
+        for (const m of mobileMatches) {
+          const idx = m.index ?? 0;
+          const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+          const lastSep = Math.max(rawBefore.lastIndexOf("\uFF0C"), rawBefore.lastIndexOf(","), rawBefore.lastIndexOf("\u3002"), rawBefore.lastIndexOf("\uFF1B"), rawBefore.lastIndexOf(";"), rawBefore.lastIndexOf("\u3001"), rawBefore.lastIndexOf("\n"));
+          const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
+          if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
+            emgMobile = m[1];
+          } else if (!selfMobile) {
+            selfMobile = m[1];
+          } else if (!emgMobile) {
+            emgMobile = m[1];
+          }
         }
-      }
-      if (selfMobile) {
-        for (const it of findItemsBySlot(ctx, "contact.phone")) {
-          push(it.key, selfMobile, `\u539F\u8BDD\uFF1A\u201C${selfMobile}\u201D`);
+        const phoneTargets = findItemsBySlot(ctx, "contact.phone");
+        if (selfMobile && phoneTargets.length === 1) {
+          push(phoneTargets[0].key, selfMobile, `\u539F\u8BDD\uFF1A\u201C${selfMobile}\u201D`);
         }
-      }
-      if (emgMobile) {
-        for (const it of findItemsBySlot(ctx, "emergency.phone")) {
-          push(it.key, emgMobile, `\u539F\u8BDD\uFF1A\u201C${emgMobile}\u201D`);
+        const emgPhoneTargets = findItemsBySlot(ctx, "emergency.phone");
+        if (emgMobile && emgPhoneTargets.length === 1) {
+          push(emgPhoneTargets[0].key, emgMobile, `\u539F\u8BDD\uFF1A\u201C${emgMobile}\u201D`);
         }
-      }
-      const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人(?:填|是|叫)?|联系人(?:填|是|叫)?)([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
-      const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
-      if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
-        for (const it of findItemsBySlot(ctx, "emergency.name")) {
-          push(it.key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
+        const emgNameTargets = findItemsBySlot(ctx, "emergency.name");
+        if (emgNameTargets.length === 1) {
+          const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
+          const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
+          if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
+            push(emgNameTargets[0].key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
+          }
         }
       }
       const idMatch = rawTxt.match(/(?<!\d)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
@@ -7668,71 +8143,70 @@ var require_derivations = __commonJS({
           }
         }
       }
-      for (const hItem of findItemsBySlot(ctx, "person.housing")) {
-        const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
-        for (const o of opts) {
-          const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
-          const hitKw = kws.find((kw) => rawTxt.includes(kw));
-          if (hitKw) {
-            push(hItem.key, o.code, `\u539F\u8BDD\uFF1A\u201C${hitKw}\u201D`);
-            break;
+      if (!hasSelfCorrection) {
+        for (const hItem of findItemsBySlot(ctx, "person.housing")) {
+          const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
+          for (const o of opts) {
+            const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
+            const hitKw = kws.find((kw) => rawTxt.includes(kw));
+            if (hitKw) {
+              push(hItem.key, o.code, `\u539F\u8BDD\uFF1A\u201C${hitKw}\u201D`);
+              break;
+            }
           }
         }
-      }
-      const spokenAddr = extractSpokenAddressMention(rawTxt);
-      if (spokenAddr) {
-        const norm = normalizeChinaAddress(spokenAddr);
-        if (norm.city) {
-          for (const cItem of findItemsBySlot(ctx, "person.city")) {
-            push(cItem.key, norm.city, `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+        const spokenAddr = extractSpokenAddressMention(rawTxt);
+        if (spokenAddr) {
+          const norm = normalizeChinaAddress(spokenAddr);
+          const cityTargets = findItemsBySlot(ctx, "person.city");
+          if (norm.city && cityTargets.length === 1) {
+            push(cityTargets[0].key, norm.city, `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+          }
+          const addrTargets = findItemsBySlot(ctx, "person.address");
+          if (addrTargets.length === 1) {
+            const aItem = addrTargets[0];
+            if (norm.granularity === "street_detail") {
+              push(aItem.key, norm.normalized, norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+            } else if (norm.granularity === "landmark" && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+              seen.add(aItem.key);
+              proposals.push({
+                key: aItem.key,
+                value: norm.normalized,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "deterministic_rule",
+                sourceEvidenceIds: evIds,
+                sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
+                reason: norm.district ? `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
+                confidenceBand: norm.district ? "high" : "medium"
+              });
+            }
           }
         }
-        if (norm.granularity === "street_detail") {
-          for (const aItem of findItemsBySlot(ctx, "person.address")) {
-            push(aItem.key, norm.normalized, norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
-          }
-        } else if (norm.granularity === "landmark") {
-          for (const aItem of findItemsBySlot(ctx, "person.address")) {
-            if (seen.has(aItem.key) || hasFactOrHypothesis(ctx, aItem.key))
-              continue;
-            seen.add(aItem.key);
-            proposals.push({
-              key: aItem.key,
-              value: norm.normalized,
-              tier: "DERIVED_HYPOTHESIS",
-              derivationKind: "deterministic_rule",
-              sourceEvidenceIds: evIds,
-              sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
-              reason: norm.district ? `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
-              confidenceBand: norm.district ? "high" : "medium"
-            });
-          }
-        }
-      }
-      for (const it of items) {
-        if ((0, slicer_1.classifyFieldPolicy)(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
-          continue;
-        const combined = `${it.key} ${it.label || ""}`;
-        if (/(ticket|票种)/i.test(combined)) {
-          const kw = /(VIP|贵宾)/i.test(rawTxt) ? ["VIP", "\u8D35\u5BBE"] : /学生票/.test(rawTxt) ? ["\u5B66\u751F\u7968", "\u5B66\u751F"] : /标准票/.test(rawTxt) ? ["\u6807\u51C6\u7968", "\u6807\u51C6"] : null;
-          if (kw) {
-            const opt = matchOptionCode(it, kw);
-            if (opt)
-              push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
-          }
-        } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
-          const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
-          if (m?.[1]) {
-            const num = (0, fastPath_1.parseSimpleNumber)(m[1]);
-            if (num !== null)
-              push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
-          }
-        } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
-          const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
-          if (m?.[1]) {
-            const num = Number(m[1]);
-            if (Number.isFinite(num))
-              push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
+        for (const it of items) {
+          if ((0, slicer_1.classifyFieldPolicy)(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+            continue;
+          const combined = `${it.key} ${it.label || ""}`;
+          if (/(ticket|票种)/i.test(combined)) {
+            const kw = /(VIP|贵宾)/i.test(rawTxt) ? ["VIP", "\u8D35\u5BBE"] : /学生票/.test(rawTxt) ? ["\u5B66\u751F\u7968", "\u5B66\u751F"] : /标准票/.test(rawTxt) ? ["\u6807\u51C6\u7968", "\u6807\u51C6"] : null;
+            if (kw) {
+              const opt = matchOptionCode(it, kw);
+              if (opt)
+                push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
+            }
+          } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
+            const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
+            if (m?.[1]) {
+              const num = (0, fastPath_1.parseSimpleNumber)(m[1]);
+              if (num !== null)
+                push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
+            }
+          } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
+            const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
+            if (m?.[1]) {
+              const num = Number(m[1]);
+              if (Number.isFinite(num))
+                push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
+            }
           }
         }
       }
@@ -8356,6 +8830,32 @@ var require_session = __commonJS({
     var slicer_1 = require_slicer();
     var derivations_1 = require_derivations();
     var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
+    var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
+    function isFabricatedFieldRequest(item, coercedValue, rawText) {
+      const txt = String(rawText || "").trim();
+      if (!txt || !FABRICATION_INTENT_RE.test(txt))
+        return false;
+      const valStr = String(coercedValue ?? "").trim();
+      const valLower = valStr.toLowerCase();
+      const numToken = valLower.replace(/[^\d.]/g, "");
+      const keyLower = String(item.key || "").trim().toLowerCase();
+      const labelTokens = String(item.label || "").split(/[/／、()\s（）:：-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2);
+      for (const clause of txt.split(/[，,。；;！!？?\n]+/)) {
+        const c = clause.trim();
+        if (!c || !FABRICATION_INTENT_RE.test(c))
+          continue;
+        const cLower = c.toLowerCase();
+        if (keyLower.length >= 2 && cLower.includes(keyLower))
+          return true;
+        if (valLower.length >= 2 && cLower.includes(valLower))
+          return true;
+        if (numToken.length >= 2 && cLower.includes(numToken))
+          return true;
+        if (labelTokens.some((tok) => cLower.includes(tok)))
+          return true;
+      }
+      return false;
+    }
     function genId(prefix) {
       const rand = Math.random().toString(36).slice(2, 8);
       return `${prefix}_${Date.now().toString(36)}_${rand}`;
@@ -8514,13 +9014,16 @@ var require_session = __commonJS({
       const txt = String(rawText || "").trim();
       if (!txt)
         return { grounded: true, quote: providedQuote };
-      const opts = (0, slicer_1.extractStaticOptions)(item);
-      if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
+      const opts = (0, slicer_1.extractStaticOptions)(item) || dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
+        code: String(o.code),
+        name: String(o.name)
+      }));
+      if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
         const hit = opts.find((o) => o.code === String(coercedValue));
         if (!hit)
           return { grounded: false };
         const candidates = [hit.name];
-        for (const seg of hit.name.split(/[/／、\s（）()]+/)) {
+        for (const seg of hit.name.split(/[/／、和及与\s（）()]+/)) {
           if (seg.length >= 2)
             candidates.push(seg);
         }
@@ -8569,6 +9072,14 @@ var require_session = __commonJS({
               if (dq)
                 return { grounded: true, quote: providedQuote || dq };
             }
+          }
+        }
+        if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2 && !/^[\d\s.,+\-/:]+$/.test(valStr)) {
+          const normTxt = txt.replace(/\s+/g, "").toLowerCase();
+          const normVal = valStr.replace(/\s+/g, "").toLowerCase();
+          const quotePresent = Boolean(providedQuote) && txt.toLowerCase().includes(String(providedQuote).toLowerCase());
+          if (txt.length >= valStr.length && !normTxt.includes(normVal) && !quotePresent) {
+            return { grounded: false };
           }
         }
       }
@@ -8910,7 +9421,10 @@ var require_session = __commonJS({
         for (let depth = 0; depth < 2; depth++) {
           await this.refreshShadowVisibility();
           const specFields = this.buildSpeculativeRuntimeFields();
-          const slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+          const slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+            locale: this.locale,
+            dictionaryBundle: this.dictionaryBundle
+          });
           let progressed = false;
           for (const provider of activeProviders) {
             try {
@@ -9000,7 +9514,10 @@ var require_session = __commonJS({
         await this.refreshShadowVisibility();
         const initialShadowVisible = new Set(this.shadowVisibleKeys);
         let specFields = this.buildSpeculativeRuntimeFields();
-        let slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+        let slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+          locale: this.locale,
+          dictionaryBundle: this.dictionaryBundle
+        });
         let ranFastWave0 = false;
         if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
           ranFastWave0 = true;
@@ -9034,7 +9551,10 @@ var require_session = __commonJS({
           await this.refreshShadowVisibility();
           const wave0Ctx2 = {
             ...wave0Ctx,
-            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, this.buildSpeculativeRuntimeFields(), { locale: this.locale }),
+            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, this.buildSpeculativeRuntimeFields(), {
+              locale: this.locale,
+              dictionaryBundle: this.dictionaryBundle
+            }),
             depth: 1
           };
           for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx2)) {
@@ -9053,7 +9573,10 @@ var require_session = __commonJS({
           for (const k of this.shadowVisibleKeys)
             initialShadowVisible.add(k);
           specFields = this.buildSpeculativeRuntimeFields();
-          const refreshedSlice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+          const refreshedSlice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+            locale: this.locale,
+            dictionaryBundle: this.dictionaryBundle
+          });
           const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text);
           if (!isCorrection) {
             const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
@@ -9115,6 +9638,9 @@ var require_session = __commonJS({
             if (!coerced.ok)
               return;
             const valStr = String(coerced.value ?? "").trim();
+            if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
+              return;
+            }
             if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
               return;
             }
@@ -9183,10 +9709,7 @@ var require_session = __commonJS({
         }
         if (this.revision !== startRevision)
           return this.computeSurfaceDirective();
-        const allEntries = [
-          ...Object.entries(extractedPatch),
-          ...Object.entries(extractedMentions)
-        ].filter(([k]) => !streamedKeys.has(k));
+        const allEntries = Object.entries(extractedPatch).filter(([k]) => !streamedKeys.has(k));
         const deferred = [];
         const demotedModelGuesses = [];
         const shouldCheckTextGrounding = !input.patch && (input.kind === "utterance" || input.kind === "document_text") && Boolean(input.text?.trim());
@@ -9218,6 +9741,9 @@ var require_session = __commonJS({
           const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
           if (!coerced.ok)
             return;
+          if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+            return;
+          }
           if (shouldCheckTextGrounding) {
             const valStr = String(coerced.value ?? "").trim();
             if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
@@ -9267,10 +9793,45 @@ var require_session = __commonJS({
         await this.refreshShadowVisibility();
         for (const [k, v] of deferred)
           tryApply(k, v, false);
+        for (const [k, v] of Object.entries(extractedMentions)) {
+          if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k))
+            continue;
+          const item = this.itemsByKey.get(k);
+          if (!item || (0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+            continue;
+          const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+          if (!coerced.ok)
+            continue;
+          if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+            continue;
+          }
+          const mentionStr = String(coerced.value ?? "").trim();
+          if (!mentionStr)
+            continue;
+          if ((0, profileVault_1.inferSemanticSlot)(item) === "person.address") {
+            this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
+            continue;
+          }
+          this.applyDerivationProposal({
+            key: k,
+            value: coerced.value,
+            tier: "DERIVED_HYPOTHESIS",
+            derivationKind: "direct_input",
+            sourceEvidenceIds: [ev.evidenceId],
+            sourceSummary: ev.summary,
+            reason: `\u539F\u8BDD\u6682\u5B58\uFF1A\u201C${mentionStr.slice(0, 40)}\u201D`,
+            confidenceBand: "low"
+          }, ev);
+        }
         await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
         await this.refreshShadowVisibility();
+        const deferredInferred = [];
         for (const [k, inf] of Object.entries(extractedInferred)) {
-          this.applyDerivationProposal({
+          const infItem = this.itemsByKey.get(k);
+          if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
+            continue;
+          }
+          const ok = this.applyDerivationProposal({
             key: k,
             value: inf.value,
             tier: "DERIVED_HYPOTHESIS",
@@ -9280,6 +9841,9 @@ var require_session = __commonJS({
             reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
             confidenceBand: inf.confidence || "medium"
           }, ev);
+          if (!ok && !this.shadowVisibleKeys.has(k)) {
+            deferredInferred.push([k, inf]);
+          }
         }
         for (const g of demotedModelGuesses) {
           if (!this.facts.has(g.key) && !this.hypotheses.has(g.key)) {
@@ -9296,6 +9860,20 @@ var require_session = __commonJS({
           }
         }
         await this.refreshShadowVisibility();
+        for (const [k, inf] of deferredInferred) {
+          if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
+            this.applyDerivationProposal({
+              key: k,
+              value: inf.value,
+              tier: "DERIVED_HYPOTHESIS",
+              derivationKind: "semantic_inference",
+              sourceEvidenceIds: [ev.evidenceId],
+              sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+              reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+              confidenceBand: inf.confidence || "medium"
+            }, ev);
+          }
+        }
         for (const [k, v] of deferred) {
           if (!this.facts.has(k) && !this.conflicts.has(k) && this.shadowVisibleKeys.has(k)) {
             tryApply(k, v, false);
@@ -9329,7 +9907,10 @@ var require_session = __commonJS({
           if (newlyRevealed.length > 0) {
             const revealedSet = new Set(newlyRevealed);
             const specFields2 = this.buildSpeculativeRuntimeFields();
-            const fullSlice2 = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields2, { locale: this.locale });
+            const fullSlice2 = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields2, {
+              locale: this.locale,
+              dictionaryBundle: this.dictionaryBundle
+            });
             const narrowSlice = {
               ...fullSlice2,
               extractableFields: fullSlice2.extractableFields.filter((f) => revealedSet.has(f.key)),
@@ -9350,6 +9931,22 @@ var require_session = __commonJS({
                     continue;
                   tryApply(k, v, false);
                   pass2Applied = true;
+                }
+                for (const [k, inf] of Object.entries(res2.inferred || {})) {
+                  if (!revealedSet.has(k))
+                    continue;
+                  const applied = this.applyDerivationProposal({
+                    key: k,
+                    value: inf.value,
+                    tier: "DERIVED_HYPOTHESIS",
+                    derivationKind: "semantic_inference",
+                    sourceEvidenceIds: [ev.evidenceId],
+                    sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                    reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
+                    confidenceBand: inf.confidence || "medium"
+                  }, ev);
+                  if (applied)
+                    pass2Applied = true;
                 }
                 if (pass2Applied) {
                   await this.refreshShadowVisibility();
@@ -9881,7 +10478,10 @@ var require_session = __commonJS({
         const specFields = this.buildSpeculativeRuntimeFields();
         const enrCtx = {
           schema: this.schema,
-          activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale }),
+          activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+            locale: this.locale,
+            dictionaryBundle: this.dictionaryBundle
+          }),
           facts: this.facts,
           activeHypotheses: this.hypotheses,
           evidenceList: this.evidenceList,
@@ -12153,6 +12753,7 @@ var require_v2Core = __commonJS({
     } = require_fieldPresets();
     var { applyFormSchemaPatch } = require_patch();
     var { validateFormSchemaGovernance } = require_validate2();
+    var { suggestAiIntakeGovernancePatches } = require_autofix();
     var { diffFormSchemas } = require_schemaDiff();
     var {
       deriveDataContract,
@@ -12308,11 +12909,13 @@ var require_v2Core = __commonJS({
         pubList.length ? { publishedKeys: pubList } : void 0
       );
       const presetAudit = auditFieldPresetCoverage(schema);
+      const autofixSuggestions = suggestAiIntakeGovernancePatches(schema);
       return {
         status: governance.valid ? "valid" : "invalid",
         valid: governance.valid,
         governance,
-        presetAudit
+        presetAudit,
+        autofixSuggestions
       };
     }
     function schemaDiff({ beforePath, afterPath }) {
@@ -13717,7 +14320,7 @@ data: ${JSON.stringify({
   }
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/agent-plugin/.oss-cli-entry.cjs
+// output/oss-release/agentprismform-2.5.0-stage/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
@@ -13778,7 +14381,7 @@ async function run() {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "2.4.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "2.5.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {

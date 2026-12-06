@@ -1,11 +1,11 @@
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render-task/src/types.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render-task/src/types.ts
 var TASK_CATEGORIES = {
   TASKS: "TASKS",
   CUSTOMER_TASK: "CUSTOMER_TASK",
   INLINE: "inline"
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render-task/src/registry.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render-task/src/registry.ts
 var SUB_FORM_PAGE = "/pages/dynamic-form/sub-form";
 var WEBVIEW_PAGE = "/packageSub/pages/web/web";
 var navigateTasks = {
@@ -184,7 +184,7 @@ function isKnownTaskType(taskType) {
   return taskType in taskRegistry;
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render-task/src/renderer.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render-task/src/renderer.ts
 var _handlers = {};
 function setTaskHandlers(handlers) {
   _handlers = { ...handlers };
@@ -284,7 +284,7 @@ async function executeJump(jumpMode, url, ctx, handler, navigateFn, showActionSh
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render-task/src/helpers.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render-task/src/helpers.ts
 function classifyTask(props) {
   const taskType = props?.taskType || "";
   const taskCategory = props?.taskCategory || "";

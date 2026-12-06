@@ -421,14 +421,14 @@ function createOpenAICompatibleIntentAdapter(options) {
     const model = options.model;
     const visionModel = options.visionModel || model;
     const fetchImpl = options.fetchImpl;
-    function buildSystemPrompt(slice) {
-        const base = (0, slicer_1.compileIntentPrompt)(slice);
+    function buildSystemPrompt(slice, utterance) {
+        const base = (0, slicer_1.compileIntentPrompt)(slice, { utterance });
         if (!options.confidenceTiering)
             return base;
         const isEn = slice.locale === 'en-US';
         const tierHint = isEn
-            ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...explicitly stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated facts in "patch"; put implied/calculated values (like relative dates, implied counts, implied options) in "inferred" with confidence "medium" (or "low" for weak guesses). Never output agreement/signature fields.'
-            : '\n置信度分级输出规范：请返回 JSON 对象 {"patch": { ...用户明确说出的事实... }, "inferred": { "<字段key>": { "value": ..., "reason": "一句人话推理理由", "confidence": "high"|"medium"|"low" } }}。原话直述写入 patch；由口语推导或换算的值（如“下周五”、带同事含本人总人数、“飞杭州”推飞机等）写入 inferred 并标明 medium/low 置信度。严禁输出协议勾选与签名字段。';
+            ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.'
+            : '\n置信度分级输出规范：请返回 JSON 对象 {"patch": { ...仅限原文直述、无需推演转换的字面事实... }, "inferred": { "<字段key>": { "value": ..., "reason": "一句人话推理理由", "confidence": "high"|"medium"|"low" } }}。只有原话直接给出的字面量/明确选定项可入 patch；所有口语换算、区间归档（如薪资折算、平米/人数汇总、“还月供”→按揭、“带俩同事”→3人、“复兴号”→高铁、亲属俗称归类等）均必须入 inferred 并标明 medium/low 置信度。严禁编造虚假数值、严禁猜填未提及字段、严禁输出协议勾选与签名字段。';
         return `${base}${tierHint}`;
     }
     async function runOpenAiChat(targetModel, messages, slice, opts) {
@@ -445,6 +445,7 @@ function createOpenAICompatibleIntentAdapter(options) {
                 temperature: options.temperature ?? 0,
                 max_tokens: options.maxTokens ?? 512,
                 response_format: { type: 'json_object' },
+                ...(options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
                 ...(wantStream ? { stream: true } : {}),
                 messages,
             }),
@@ -542,7 +543,7 @@ function createOpenAICompatibleIntentAdapter(options) {
     return {
         name: `openai-compat:${model}`,
         async extract(text, slice, opts) {
-            const systemPrompt = buildSystemPrompt(slice);
+            const systemPrompt = buildSystemPrompt(slice, text);
             return runOpenAiChat(model, [
                 { role: 'system', content: systemPrompt },
                 { role: 'user', content: text },

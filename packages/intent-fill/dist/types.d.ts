@@ -25,6 +25,8 @@ export interface ActiveFieldSlice {
     min?: number;
     max?: number;
     triggerHint?: string;
+    groupTitle?: string;
+    duplicateLabel?: boolean;
 }
 export interface ActiveContextSlice {
     schemaTitle: string;

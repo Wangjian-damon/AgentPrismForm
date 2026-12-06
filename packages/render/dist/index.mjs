@@ -1,4 +1,4 @@
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/icons.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/icons.ts
 function getRightIcon(type) {
   switch (type) {
     case "select":
@@ -15,7 +15,7 @@ function getRightIcon(type) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/helpers.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/helpers.ts
 function shouldHideLabel(item) {
   return item.type === "task" || item.type === "agreement" || !item.label;
 }
@@ -26,7 +26,7 @@ function filterVisibleItems(items, fields) {
   });
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/resolve.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/resolve.ts
 import { isKnownTaskType } from "@agentprismform/render-task";
 var AI_CARD_EXCLUDE_KEYS = [/contract/i];
 function shouldExclude(item) {
@@ -58,7 +58,7 @@ function resolveSchema(schema, fieldStates, options) {
   }));
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/composable.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/composable.ts
 function createFormRenderState(schema, fieldStates, options) {
   const state = {
     groups: resolveSchema(schema, fieldStates, options)
@@ -91,7 +91,7 @@ function createFormRenderState(schema, fieldStates, options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/adapter.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/adapter.ts
 function questionsToInitData(items, schema) {
   const itemMap = /* @__PURE__ */ new Map();
   for (const group of schema.groups) {
@@ -166,7 +166,7 @@ function resolveSelectValue(answer, initOptions, rawOptionsJson) {
   return answer;
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/constants.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/constants.ts
 var FORM_MAX_WIDTH = 375;
 var LABEL_WIDTH = 88;
 var ITEM_GAP = 8;
@@ -195,7 +195,7 @@ var COLOR_ICON = "#bbb";
 var COLOR_PRIMARY = "#1890ff";
 var COLOR_GROUP_TITLE = "#666";
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/theme.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/theme.ts
 var defaultFormTheme = {
   container: {
     maxWidth: FORM_MAX_WIDTH,
@@ -403,7 +403,7 @@ function themeToCssVars(theme) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/layout.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/layout.ts
 function resolveLabelPosition(itemPosition, themePosition) {
   if (itemPosition === "top" || itemPosition === "left") return itemPosition;
   if (themePosition === "top" || themePosition === "left") return themePosition;
@@ -449,7 +449,7 @@ function inferLayoutDensity(theme) {
   return "custom";
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/render/src/fetchHostHandlers.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/render/src/fetchHostHandlers.ts
 function appendQuery(baseUrl, params) {
   const entries = Object.entries(params).filter(
     ([, v]) => v !== void 0 && v !== null && String(v) !== ""

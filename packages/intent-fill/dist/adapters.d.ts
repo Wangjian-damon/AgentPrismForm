@@ -54,6 +54,7 @@ export interface OpenAICompatibleAdapterOptions {
     apiKey?: string;
     temperature?: number;
     maxTokens?: number;
+    reasoningEffort?: 'low' | 'medium' | 'high';
     /** 开启后引导模型按置信度分级输出 { patch, inferred: { key: { value, reason, confidence } } } */
     confidenceTiering?: boolean;
     fetchImpl?: FetchLike;

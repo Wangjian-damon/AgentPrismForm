@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isEmptyFieldValue = isEmptyFieldValue;
 exports.extractStaticOptions = extractStaticOptions;
+exports.resolveSliceFieldOptions = resolveSliceFieldOptions;
 exports.classifyFieldPolicy = classifyFieldPolicy;
 exports.classifyFieldRisk = classifyFieldRisk;
 exports.collectSchemaItems = collectSchemaItems;
@@ -20,7 +21,7 @@ const FORBIDDEN_TYPES = new Set([
     'section',
     'html',
 ]);
-const MENTION_ONLY_TYPES = new Set(['address', 'search', 'cascader']);
+const MENTION_ONLY_TYPES = new Set(['address', 'search']);
 const CRITICAL_KEY_PATTERN = /(phone|mobile|tel|id_?card|identity|bank_?card|account_?no|email|salary|income|spouse_?id)/i;
 function isEmptyFieldValue(value) {
     if (value === null || value === undefined || value === '')
@@ -44,17 +45,43 @@ function extractStaticOptions(item) {
     }
     return out.length > 0 ? out : undefined;
 }
-function classifyFieldPolicy(item, dictionaryFields = new Set()) {
+function resolveSliceFieldOptions(item, dictionaryBundle) {
+    const staticOpts = extractStaticOptions(item);
+    if (staticOpts && staticOpts.length > 0)
+        return staticOpts;
+    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
+    if (!Array.isArray(dictOpts) || dictOpts.length === 0)
+        return undefined;
+    const out = [];
+    for (const opt of dictOpts) {
+        if (!opt || typeof opt !== 'object')
+            continue;
+        const code = String(opt.code ?? '').trim();
+        const name = String(opt.name ?? code).trim();
+        if (code)
+            out.push({ code, name });
+    }
+    return out.length > 0 ? out : undefined;
+}
+function classifyFieldPolicy(item, dictionaryFields = new Set(), dictionaryBundle) {
     if (item.extractable === false)
         return 'forbidden';
     if (FORBIDDEN_TYPES.has(item.type))
         return 'forbidden';
+    if (item.type === 'slider') {
+        const labelStr = String(item.label || '').trim();
+        if (!labelStr || /(auth|captcha|verify)/i.test(item.key))
+            return 'forbidden';
+    }
     if (dictionaryFields.has(item.key))
         return 'mention_only';
     if (MENTION_ONLY_TYPES.has(item.type))
         return 'mention_only';
-    if ((item.type === 'select' || item.type === 'radioGroup' || item.type === 'checkboxGroup') &&
-        !extractStaticOptions(item)) {
+    if ((item.type === 'select' ||
+        item.type === 'radioGroup' ||
+        item.type === 'checkboxGroup' ||
+        item.type === 'cascader') &&
+        !resolveSliceFieldOptions(item, dictionaryBundle)) {
         return 'mention_only';
     }
     if (item.type === 'list')
@@ -89,7 +116,14 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     const locale = options.locale === 'en-US' ? 'en-US' : 'zh-CN';
     const dictSet = new Set(options.dictionaryFields || []);
     const critSet = new Set(options.criticalFields || []);
-    const items = collectSchemaItems(schema);
+    const itemsWithGroup = [];
+    for (const g of schema.groups || []) {
+        const groupTitle = String(g?.title || '').trim();
+        for (const item of g.items || []) {
+            itemsWithGroup.push({ item, groupTitle });
+        }
+    }
+    const items = itemsWithGroup.map((entry) => entry.item);
     const visibleTriggerHints = new Map();
     for (const item of items) {
         const f = runtimeFields[item.key];
@@ -103,16 +137,33 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
             }
         }
     }
-    const extractableFields = [];
-    const conditionalFields = [];
-    const mentionFields = [];
-    const forbiddenFields = [];
+    const labelCounts = new Map();
     for (const item of items) {
         const f = runtimeFields[item.key];
         const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+        if (policy === 'forbidden' || disabled || readonly)
+            continue;
+        const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
+        if (!visible && !conditionallyReachable)
+            continue;
+        const trimmedLabel = String(item.label || '').trim();
+        if (trimmedLabel) {
+            labelCounts.set(trimmedLabel, (labelCounts.get(trimmedLabel) || 0) + 1);
+        }
+    }
+    const extractableFields = [];
+    const conditionalFields = [];
+    const mentionFields = [];
+    const forbiddenFields = [];
+    for (const { item, groupTitle } of itemsWithGroup) {
+        const f = runtimeFields[item.key];
+        const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false;
+        const disabled = Boolean(f?.disabled ?? item.disabled);
+        const readonly = Boolean(item.readonly || item.readOnly);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
         const risk = classifyFieldRisk(item, critSet);
         const currentValue = f !== undefined ? f.value : item.defaultValue;
         const required = Boolean(f?.required ?? item.required);
@@ -133,6 +184,8 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
         const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
         if (!visible && !conditionallyReachable)
             continue;
+        const trimmedLabel = String(item.label || '').trim();
+        const duplicateLabel = Boolean(trimmedLabel && (labelCounts.get(trimmedLabel) || 0) > 1);
         const sliceItem = {
             key: item.key,
             label: item.label || item.key,
@@ -146,10 +199,12 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
             hasValue: !isEmptyFieldValue(currentValue),
             placeholder: item.placeholder,
             help: item.help || item.description,
-            options: extractStaticOptions(item),
+            options: resolveSliceFieldOptions(item, options.dictionaryBundle),
             min: typeof item.props?.min === 'number' ? item.props.min : undefined,
             max: typeof item.props?.max === 'number' ? item.props.max : undefined,
             triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : undefined,
+            ...(groupTitle ? { groupTitle } : {}),
+            ...(duplicateLabel ? { duplicateLabel } : {}),
         };
         if (policy === 'mention_only') {
             if (visible)
@@ -172,7 +227,54 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
         forbiddenFields,
     };
 }
-function formatFieldLine(f, locale) {
+function hasOptionUtteranceOverlap(opt, utteranceLower) {
+    if (!utteranceLower)
+        return false;
+    const codeLower = opt.code.toLowerCase();
+    if (codeLower.length >= 2 && utteranceLower.includes(codeLower))
+        return true;
+    const cleanName = opt.name.toLowerCase().replace(/[\s()（）【】[\]·,，.。/\\-]/g, '');
+    if (cleanName.length >= 2 && utteranceLower.includes(cleanName))
+        return true;
+    for (let i = 0; i <= cleanName.length - 2; i++) {
+        const gram = cleanName.slice(i, i + 2);
+        if (/^[a-z0-9\u4e00-\u9fa5]{2}$/i.test(gram) && utteranceLower.includes(gram)) {
+            return true;
+        }
+    }
+    return false;
+}
+function selectCompactOptions(options, utterance, maxCount = 24) {
+    if (options.length <= 30)
+        return { selected: options, compacted: false };
+    const utteranceLower = String(utterance || '').toLowerCase();
+    const chosen = [];
+    const seen = new Set();
+    const pushOpt = (opt) => {
+        if (seen.has(opt.code) || chosen.length >= maxCount)
+            return;
+        seen.add(opt.code);
+        chosen.push(opt);
+    };
+    for (const opt of options) {
+        if (hasOptionUtteranceOverlap(opt, utteranceLower))
+            pushOpt(opt);
+    }
+    for (const opt of options.slice(0, 10)) {
+        pushOpt(opt);
+    }
+    for (const opt of options) {
+        if (/(其他|未知|other|unknown)/i.test(opt.name))
+            pushOpt(opt);
+    }
+    return { selected: chosen, compacted: true };
+}
+function formatQualifiedLabel(f) {
+    if (f.duplicateLabel && f.groupTitle)
+        return `[${f.groupTitle}] ${f.label}`;
+    return f.label;
+}
+function formatFieldLine(f, locale, utterance) {
     const isEn = locale === 'en-US';
     const valType = f.type === 'number' || f.type === 'stepper' || f.type === 'slider'
         ? isEn
@@ -189,10 +291,17 @@ function formatFieldLine(f, locale) {
                 : isEn
                     ? 'string'
                     : '字符串';
-    const optsStr = f.options
-        ? (isEn ? ' Options: ' : ' 可选代码：') +
-            f.options.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ', ' : '、')
-        : '';
+    let optsStr = '';
+    if (f.options && f.options.length > 0) {
+        const { selected, compacted } = selectCompactOptions(f.options, utterance);
+        const rendered = selected.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ', ' : '、');
+        const suffix = compacted
+            ? isEn
+                ? `...(${f.options.length} total)`
+                : `...（共${f.options.length}项）`
+            : '';
+        optsStr = (isEn ? ' Options: ' : ' 可选代码：') + rendered + suffix;
+    }
     const rangeStr = f.min !== undefined || f.max !== undefined
         ? isEn
             ? ` Range:[${f.min ?? ''},${f.max ?? ''}]`
@@ -204,25 +313,25 @@ function formatFieldLine(f, locale) {
             ? ` (Only if ${f.triggerHint})`
             : `（仅当 ${f.triggerHint} 满足时输出）`
         : '';
-    return `- ${f.key} (${f.label}, ${valType}${f.required ? (isEn ? ', required' : ', 必填') : ''})${optsStr}${rangeStr}${hintStr}${condStr}`;
+    return `- ${f.key} (${formatQualifiedLabel(f)}, ${valType}${f.required ? (isEn ? ', required' : ', 必填') : ''})${optsStr}${rangeStr}${hintStr}${condStr}`;
 }
 /**
  * 为任意 FormSchema 动态编译适合 1.5B–7B 本地小模型的稀疏 JSON 补丁提示词。
  */
-function compileIntentPrompt(slice) {
+function compileIntentPrompt(slice, options = {}) {
     const isEn = slice.locale === 'en-US';
     const lines = [
-        ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale)),
-        ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale)),
+        ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale, options.utterance)),
+        ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale, options.utterance)),
     ];
     const mentionLines = slice.mentionFields.map((f) => isEn
-        ? `- ${f.key}_raw (${f.label}, verbatim string only; NEVER invent codes)`
-        : `- ${f.key}_raw（${f.label}，仅保留用户原话文本，禁止编造代码）`);
+        ? `- ${f.key}_raw (${formatQualifiedLabel(f)}, verbatim string only; NEVER invent codes)`
+        : `- ${f.key}_raw（${formatQualifiedLabel(f)}，仅保留用户原话文本，禁止编造代码）`);
     const forbiddenKeys = slice.forbiddenFields.map((f) => f.key);
     if (isEn) {
         return [
             `Convert the user's utterance for "${slice.schemaTitle}" into a SPARSE JSON patch object (not the full form).`,
-            'Only include keys explicitly stated by the user. Omit unmentioned keys completely. Never output null or empty strings.',
+            'Only include keys clearly supported by the user\'s own facts. Omit unmentioned or uncertain keys completely. Never output null or empty strings.',
             'Available fields:',
             ...(lines.length ? lines : ['- (none)']),
             ...(mentionLines.length
@@ -233,12 +342,15 @@ function compileIntentPrompt(slice) {
             '- For option fields, output ONLY the exact option code string listed above (e.g., "team" not "Team").',
             '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
             '- For boolean switch fields, output true or false.',
+            '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
+            '- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.',
+            '- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).',
             '- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted.',
         ].join('\n');
     }
     return [
         `把本轮用户针对「${slice.schemaTitle}」的输入转换为稀疏 JSON 字段补丁，不是完整表单。`,
-        '仅返回用户明确提到的字段；没说的 key 绝对不要出现，禁止用 null、空字符串或猜测值补齐。',
+        '仅返回用户明确提及且有事实依据的字段；未提及或不确定的 key 绝对不要输出，禁止用 null、空字符串或猜想值补齐。',
         '当前可提取字段与取值：',
         ...(lines.length ? lines : ['- （暂无可提取字段）']),
         ...(mentionLines.length
@@ -249,7 +361,10 @@ function compileIntentPrompt(slice) {
         '- 选项字段只输出上方列出的精确代码字符串（例如输出 "team" 而非 "组队参赛"）。',
         '- 数字 / 步进器 / 滑块字段输出 JSON 数字（将中文口语数字转为阿拉伯数字，如“三”→3、“八千”→8000、“二十四万”→240000）。',
         '- 开关（switch）字段输出布尔值 true 或 false。',
-        '- 逐项提取句中所有明确提到的字段（含同句触发的条件字段），不遗漏句尾信息。',
+        '- 抗编造与拒填红线：当用户要求“随便编一个”“虚报”“写个假数据/占位符”“代签/代勾”或明确表示暂未确定时，严禁迎合编造，必须直接省略对应字段！',
+        '- 严禁无依据外推：绝不可因闲聊“去某地旅游/出差/堵车”或“朋友的收入/房贷”而推测填报本人的居住地、居住国或个人收入。',
+        '- 重名栏位消歧：若存在多个同名字段，请结合 [分组名] 与字段 key（如第一联系人 vs *_02 第二联系人、公司地址 vs 居住地址）精准对应，避免串位。',
+        '- 逐项提取句中所有有效事实（含同句触发的条件字段），不遗漏句尾信息。',
         '- 只返回一个紧凑 JSON 对象，不解释、不追问、不输出 Markdown 代码块；无可填信息返回 {}。',
     ].join('\n');
 }

@@ -1196,6 +1196,8 @@ function extractVerbatimWave0Facts(ctx) {
     const seen = new Set();
     const evIds = ctx.latestEvidence ? [ctx.latestEvidence.evidenceId] : [];
     const srcSummary = ctx.latestEvidence?.summary || '口述/文本';
+    const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+    const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt);
     const push = (key, value, reason) => {
         if (seen.has(key) || hasFactOrHypothesis(ctx, key))
             return;
@@ -1211,56 +1213,60 @@ function extractVerbatimWave0Facts(ctx) {
             confidenceBand: 'high',
         });
     };
-    // 1) 本人姓名
-    const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
-    if (nameMatch?.[1]) {
-        for (const it of findItemsBySlot(ctx, 'person.name')) {
-            push(it.key, nameMatch[1], `原话：“${nameMatch[0]}”`);
+    // 1) 本人姓名（存在自纠或多同槽位字段时跳过 Wave 0，交由大模型精确定位）
+    const nameTargets = findItemsBySlot(ctx, 'person.name');
+    if (!hasSelfCorrection && nameTargets.length === 1) {
+        const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
+        if (nameMatch?.[1]) {
+            push(nameTargets[0].key, nameMatch[1], `原话：“${nameMatch[0]}”`);
         }
     }
-    // 2) 邮箱
-    const emailMatch = rawTxt.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-    if (emailMatch?.[1]) {
-        for (const it of findItemsBySlot(ctx, 'contact.email')) {
-            push(it.key, emailMatch[1], `原话：“${emailMatch[1]}”`);
+    // 2) 邮箱（自纠语句取最后一个邮箱；单槽位且存在多个邮箱而无自纠标记时交由大模型）
+    const emailTargets = findItemsBySlot(ctx, 'contact.email');
+    if (emailTargets.length === 1) {
+        const emailMatches = [...rawTxt.matchAll(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g)];
+        if (emailMatches.length === 1 || (emailMatches.length > 1 && hasSelfCorrection)) {
+            const picked = emailMatches[emailMatches.length - 1][1];
+            push(emailTargets[0].key, picked, `原话：“${picked}”`);
         }
     }
-    // 3) 手机号（严格限定在当前逗号/句号分句内区分本人手机 vs 紧急联系人手机，绝不跨分句误判）
-    const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
-    let selfMobile = null;
-    let emgMobile = null;
-    const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
-    for (const m of mobileMatches) {
-        const idx = m.index ?? 0;
-        const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
-        const lastSep = Math.max(rawBefore.lastIndexOf('，'), rawBefore.lastIndexOf(','), rawBefore.lastIndexOf('。'), rawBefore.lastIndexOf('；'), rawBefore.lastIndexOf(';'), rawBefore.lastIndexOf('、'), rawBefore.lastIndexOf('\n'));
-        const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
-        if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-            emgMobile = m[1];
+    // 3) 手机号（存在自纠或多同槽位字段时禁止广播，交由大模型消歧）
+    if (!hasSelfCorrection) {
+        const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
+        let selfMobile = null;
+        let emgMobile = null;
+        const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
+        for (const m of mobileMatches) {
+            const idx = m.index ?? 0;
+            const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+            const lastSep = Math.max(rawBefore.lastIndexOf('，'), rawBefore.lastIndexOf(','), rawBefore.lastIndexOf('。'), rawBefore.lastIndexOf('；'), rawBefore.lastIndexOf(';'), rawBefore.lastIndexOf('、'), rawBefore.lastIndexOf('\n'));
+            const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
+            if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
+                emgMobile = m[1];
+            }
+            else if (!selfMobile) {
+                selfMobile = m[1];
+            }
+            else if (!emgMobile) {
+                emgMobile = m[1];
+            }
         }
-        else if (!selfMobile) {
-            selfMobile = m[1];
+        const phoneTargets = findItemsBySlot(ctx, 'contact.phone');
+        if (selfMobile && phoneTargets.length === 1) {
+            push(phoneTargets[0].key, selfMobile, `原话：“${selfMobile}”`);
         }
-        else if (!emgMobile) {
-            emgMobile = m[1];
+        const emgPhoneTargets = findItemsBySlot(ctx, 'emergency.phone');
+        if (emgMobile && emgPhoneTargets.length === 1) {
+            push(emgPhoneTargets[0].key, emgMobile, `原话：“${emgMobile}”`);
         }
-    }
-    if (selfMobile) {
-        for (const it of findItemsBySlot(ctx, 'contact.phone')) {
-            push(it.key, selfMobile, `原话：“${selfMobile}”`);
-        }
-    }
-    if (emgMobile) {
-        for (const it of findItemsBySlot(ctx, 'emergency.phone')) {
-            push(it.key, emgMobile, `原话：“${emgMobile}”`);
-        }
-    }
-    // 4) 紧急联系人姓名（非贪婪匹配 + 完整词边界，防止吞入“领证/登记/结婚/手机”）
-    const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人(?:填|是|叫)?|联系人(?:填|是|叫)?)([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
-    const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
-    if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
-        for (const it of findItemsBySlot(ctx, 'emergency.name')) {
-            push(it.key, emgNameMatch[1], `原话：“${emgNameMatch[0]}”`);
+        // 4) 紧急联系人姓名（修复亲属前缀后动词边界 + 单槽位防护，防止吞入“叫/是/为/填”及多槽位广播）
+        const emgNameTargets = findItemsBySlot(ctx, 'emergency.name');
+        if (emgNameTargets.length === 1) {
+            const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
+            const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
+            if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
+                push(emgNameTargets[0].key, emgNameMatch[1], `原话：“${emgNameMatch[0]}”`);
+            }
         }
     }
     // 5) 18 位身份证号 & 银联卡号
@@ -1280,85 +1286,84 @@ function extractVerbatimWave0Facts(ctx) {
             }
         }
     }
-    // 6) 居住状况明确原话词（仅认确切的产权/租赁状态，绝不由“住在某地”推演租房！）
-    for (const hItem of findItemsBySlot(ctx, 'person.housing')) {
-        const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
-        for (const o of opts) {
-            const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
-            const hitKw = kws.find((kw) => rawTxt.includes(kw));
-            if (hitKw) {
-                push(hItem.key, o.code, `原话：“${hitKw}”`);
-                break;
+    // 6) 居住状况明确原话词（自纠句不锁死初值）
+    if (!hasSelfCorrection) {
+        for (const hItem of findItemsBySlot(ctx, 'person.housing')) {
+            const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
+            for (const o of opts) {
+                const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
+                const hitKw = kws.find((kw) => rawTxt.includes(kw));
+                if (hitKw) {
+                    push(hItem.key, o.code, `原话：“${hitKw}”`);
+                    break;
+                }
             }
         }
-    }
-    // 6.5) 明确居住地点：0ms 离线反解析省市区（完整街道 -> VERIFIED_FACT；地标/小区 -> DERIVED_HYPOTHESIS 待 Wave 2 POI 补区县；纯城市由会话层预填省市前缀并引导补门牌）
-    const spokenAddr = extractSpokenAddressMention(rawTxt);
-    if (spokenAddr) {
-        const norm = normalizeChinaAddress(spokenAddr);
-        if (norm.city) {
-            for (const cItem of findItemsBySlot(ctx, 'person.city')) {
-                push(cItem.key, norm.city, `原话：“${spokenAddr}”`);
+        // 6.5) 明确居住地点：仅在单 person.address 槽位时由 Wave 0 离线补全，避免与公司地址/详细地址双槽位互抢
+        const spokenAddr = extractSpokenAddressMention(rawTxt);
+        if (spokenAddr) {
+            const norm = normalizeChinaAddress(spokenAddr);
+            const cityTargets = findItemsBySlot(ctx, 'person.city');
+            if (norm.city && cityTargets.length === 1) {
+                push(cityTargets[0].key, norm.city, `原话：“${spokenAddr}”`);
+            }
+            const addrTargets = findItemsBySlot(ctx, 'person.address');
+            if (addrTargets.length === 1) {
+                const aItem = addrTargets[0];
+                if (norm.granularity === 'street_detail') {
+                    push(aItem.key, norm.normalized, norm.changed ? `原话：“${spokenAddr}” · 已自动补全标准省市` : `原话：“${spokenAddr}”`);
+                }
+                else if (norm.granularity === 'landmark' && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+                    seen.add(aItem.key);
+                    proposals.push({
+                        key: aItem.key,
+                        value: norm.normalized,
+                        tier: 'DERIVED_HYPOTHESIS',
+                        derivationKind: 'deterministic_rule',
+                        sourceEvidenceIds: evIds,
+                        sourceSummary: '省市区地址解析',
+                        reason: norm.district
+                            ? `已按「${spokenAddr}」补全标准省市区，请确认或补充楼栋门牌`
+                            : `已按「${spokenAddr}」补全省市前缀，正在检索所属区县…`,
+                        confidenceBand: norm.district ? 'high' : 'medium',
+                    });
+                }
             }
         }
-        if (norm.granularity === 'street_detail') {
-            for (const aItem of findItemsBySlot(ctx, 'person.address')) {
-                push(aItem.key, norm.normalized, norm.changed ? `原话：“${spokenAddr}” · 已自动补全标准省市` : `原话：“${spokenAddr}”`);
+        // 7) 轻量场景显式字面项（票种 / 张数人数 / 评分 / 电子发票开关）
+        for (const it of items) {
+            if ((0, slicer_1.classifyFieldPolicy)(it) === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+                continue;
+            const combined = `${it.key} ${it.label || ''}`;
+            if (/(ticket|票种)/i.test(combined)) {
+                const kw = /(VIP|贵宾)/i.test(rawTxt)
+                    ? ['VIP', '贵宾']
+                    : /学生票/.test(rawTxt)
+                        ? ['学生票', '学生']
+                        : /标准票/.test(rawTxt)
+                            ? ['标准票', '标准']
+                            : null;
+                if (kw) {
+                    const opt = matchOptionCode(it, kw);
+                    if (opt)
+                        push(it.key, opt.code, `原话提及「${kw[0]}」`);
+                }
             }
-        }
-        else if (norm.granularity === 'landmark') {
-            for (const aItem of findItemsBySlot(ctx, 'person.address')) {
-                if (seen.has(aItem.key) || hasFactOrHypothesis(ctx, aItem.key))
-                    continue;
-                seen.add(aItem.key);
-                proposals.push({
-                    key: aItem.key,
-                    value: norm.normalized,
-                    tier: 'DERIVED_HYPOTHESIS',
-                    derivationKind: 'deterministic_rule',
-                    sourceEvidenceIds: evIds,
-                    sourceSummary: '省市区地址解析',
-                    reason: norm.district
-                        ? `已按「${spokenAddr}」补全标准省市区，请确认或补充楼栋门牌`
-                        : `已按「${spokenAddr}」补全省市前缀，正在检索所属区县…`,
-                    confidenceBand: norm.district ? 'high' : 'medium',
-                });
+            else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === 'stepper' || it.type === 'number')) {
+                const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
+                if (m?.[1]) {
+                    const num = (0, fastPath_1.parseSimpleNumber)(m[1]);
+                    if (num !== null)
+                        push(it.key, num, `原话：“${m[0].trim()}”`);
+                }
             }
-        }
-    }
-    // 7) 轻量场景显式字面项（票种 / 张数人数 / 评分 / 电子发票开关）
-    for (const it of items) {
-        if ((0, slicer_1.classifyFieldPolicy)(it) === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
-            continue;
-        const combined = `${it.key} ${it.label || ''}`;
-        if (/(ticket|票种)/i.test(combined)) {
-            const kw = /(VIP|贵宾)/i.test(rawTxt)
-                ? ['VIP', '贵宾']
-                : /学生票/.test(rawTxt)
-                    ? ['学生票', '学生']
-                    : /标准票/.test(rawTxt)
-                        ? ['标准票', '标准']
-                        : null;
-            if (kw) {
-                const opt = matchOptionCode(it, kw);
-                if (opt)
-                    push(it.key, opt.code, `原话提及「${kw[0]}」`);
-            }
-        }
-        else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === 'stepper' || it.type === 'number')) {
-            const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
-            if (m?.[1]) {
-                const num = (0, fastPath_1.parseSimpleNumber)(m[1]);
-                if (num !== null)
-                    push(it.key, num, `原话：“${m[0].trim()}”`);
-            }
-        }
-        else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === 'stepper' || it.type === 'slider' || it.type === 'rate' || it.type === 'number')) {
-            const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
-            if (m?.[1]) {
-                const num = Number(m[1]);
-                if (Number.isFinite(num))
-                    push(it.key, num, `原话：“${m[0]}”`);
+            else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === 'stepper' || it.type === 'slider' || it.type === 'rate' || it.type === 'number')) {
+                const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
+                if (m?.[1]) {
+                    const num = Number(m[1]);
+                    if (Number.isFinite(num))
+                        push(it.key, num, `原话：“${m[0]}”`);
+                }
             }
         }
     }

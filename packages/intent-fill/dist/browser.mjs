@@ -5,7 +5,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -479,7 +479,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -491,7 +491,7 @@ var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "section",
   "html"
 ]);
-var MENTION_ONLY_TYPES = /* @__PURE__ */ new Set(["address", "search", "cascader"]);
+var MENTION_ONLY_TYPES = /* @__PURE__ */ new Set(["address", "search"]);
 var CRITICAL_KEY_PATTERN = /(phone|mobile|tel|id_?card|identity|bank_?card|account_?no|email|salary|income|spouse_?id)/i;
 function isEmptyFieldValue(value) {
   if (value === null || value === void 0 || value === "") return true;
@@ -510,12 +510,30 @@ function extractStaticOptions(item) {
   }
   return out.length > 0 ? out : void 0;
 }
-function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set()) {
+function resolveSliceFieldOptions(item, dictionaryBundle) {
+  const staticOpts = extractStaticOptions(item);
+  if (staticOpts && staticOpts.length > 0) return staticOpts;
+  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
+  if (!Array.isArray(dictOpts) || dictOpts.length === 0) return void 0;
+  const out = [];
+  for (const opt of dictOpts) {
+    if (!opt || typeof opt !== "object") continue;
+    const code = String(opt.code ?? "").trim();
+    const name = String(opt.name ?? code).trim();
+    if (code) out.push({ code, name });
+  }
+  return out.length > 0 ? out : void 0;
+}
+function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle) {
   if (item.extractable === false) return "forbidden";
   if (FORBIDDEN_TYPES.has(item.type)) return "forbidden";
+  if (item.type === "slider") {
+    const labelStr = String(item.label || "").trim();
+    if (!labelStr || /(auth|captcha|verify)/i.test(item.key)) return "forbidden";
+  }
   if (dictionaryFields.has(item.key)) return "mention_only";
   if (MENTION_ONLY_TYPES.has(item.type)) return "mention_only";
-  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup") && !extractStaticOptions(item)) {
+  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolveSliceFieldOptions(item, dictionaryBundle)) {
     return "mention_only";
   }
   if (item.type === "list") return "forbidden";
@@ -540,7 +558,14 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
   const locale = options.locale === "en-US" ? "en-US" : "zh-CN";
   const dictSet = new Set(options.dictionaryFields || []);
   const critSet = new Set(options.criticalFields || []);
-  const items = collectSchemaItems(schema);
+  const itemsWithGroup = [];
+  for (const g of schema.groups || []) {
+    const groupTitle = String(g?.title || "").trim();
+    for (const item of g.items || []) {
+      itemsWithGroup.push({ item, groupTitle });
+    }
+  }
+  const items = itemsWithGroup.map((entry) => entry.item);
   const visibleTriggerHints = /* @__PURE__ */ new Map();
   for (const item of items) {
     const f = runtimeFields[item.key];
@@ -556,16 +581,31 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
       }
     }
   }
-  const extractableFields = [];
-  const conditionalFields = [];
-  const mentionFields = [];
-  const forbiddenFields = [];
+  const labelCounts = /* @__PURE__ */ new Map();
   for (const item of items) {
     const f = runtimeFields[item.key];
     const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
     const disabled = Boolean(f?.disabled ?? item.disabled);
     const readonly = Boolean(item.readonly || item.readOnly);
-    const policy = classifyFieldPolicy(item, dictSet);
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+    if (policy === "forbidden" || disabled || readonly) continue;
+    const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
+    if (!visible && !conditionallyReachable) continue;
+    const trimmedLabel = String(item.label || "").trim();
+    if (trimmedLabel) {
+      labelCounts.set(trimmedLabel, (labelCounts.get(trimmedLabel) || 0) + 1);
+    }
+  }
+  const extractableFields = [];
+  const conditionalFields = [];
+  const mentionFields = [];
+  const forbiddenFields = [];
+  for (const { item, groupTitle } of itemsWithGroup) {
+    const f = runtimeFields[item.key];
+    const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
+    const disabled = Boolean(f?.disabled ?? item.disabled);
+    const readonly = Boolean(item.readonly || item.readOnly);
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
     const risk = classifyFieldRisk(item, critSet);
     const currentValue = f !== void 0 ? f.value : item.defaultValue;
     const required = Boolean(f?.required ?? item.required);
@@ -584,6 +624,8 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     if (disabled || readonly) continue;
     const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
     if (!visible && !conditionallyReachable) continue;
+    const trimmedLabel = String(item.label || "").trim();
+    const duplicateLabel = Boolean(trimmedLabel && (labelCounts.get(trimmedLabel) || 0) > 1);
     const sliceItem = {
       key: item.key,
       label: item.label || item.key,
@@ -597,10 +639,12 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
       hasValue: !isEmptyFieldValue(currentValue),
       placeholder: item.placeholder,
       help: item.help || item.description,
-      options: extractStaticOptions(item),
+      options: resolveSliceFieldOptions(item, options.dictionaryBundle),
       min: typeof item.props?.min === "number" ? item.props.min : void 0,
       max: typeof item.props?.max === "number" ? item.props.max : void 0,
-      triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0
+      triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0,
+      ...groupTitle ? { groupTitle } : {},
+      ...duplicateLabel ? { duplicateLabel } : {}
     };
     if (policy === "mention_only") {
       if (visible) mentionFields.push(sliceItem);
@@ -620,29 +664,74 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     forbiddenFields
   };
 }
-function formatFieldLine(f, locale) {
+function hasOptionUtteranceOverlap(opt, utteranceLower) {
+  if (!utteranceLower) return false;
+  const codeLower = opt.code.toLowerCase();
+  if (codeLower.length >= 2 && utteranceLower.includes(codeLower)) return true;
+  const cleanName = opt.name.toLowerCase().replace(/[\s()（）【】[\]·,，.。/\\-]/g, "");
+  if (cleanName.length >= 2 && utteranceLower.includes(cleanName)) return true;
+  for (let i = 0; i <= cleanName.length - 2; i++) {
+    const gram = cleanName.slice(i, i + 2);
+    if (/^[a-z0-9\u4e00-\u9fa5]{2}$/i.test(gram) && utteranceLower.includes(gram)) {
+      return true;
+    }
+  }
+  return false;
+}
+function selectCompactOptions(options, utterance, maxCount = 24) {
+  if (options.length <= 30) return { selected: options, compacted: false };
+  const utteranceLower = String(utterance || "").toLowerCase();
+  const chosen = [];
+  const seen = /* @__PURE__ */ new Set();
+  const pushOpt = (opt) => {
+    if (seen.has(opt.code) || chosen.length >= maxCount) return;
+    seen.add(opt.code);
+    chosen.push(opt);
+  };
+  for (const opt of options) {
+    if (hasOptionUtteranceOverlap(opt, utteranceLower)) pushOpt(opt);
+  }
+  for (const opt of options.slice(0, 10)) {
+    pushOpt(opt);
+  }
+  for (const opt of options) {
+    if (/(其他|未知|other|unknown)/i.test(opt.name)) pushOpt(opt);
+  }
+  return { selected: chosen, compacted: true };
+}
+function formatQualifiedLabel(f) {
+  if (f.duplicateLabel && f.groupTitle) return `[${f.groupTitle}] ${f.label}`;
+  return f.label;
+}
+function formatFieldLine(f, locale, utterance) {
   const isEn = locale === "en-US";
   const valType = f.type === "number" || f.type === "stepper" || f.type === "slider" ? isEn ? "number" : "\u6570\u5B57" : f.type === "switch" ? isEn ? "boolean" : "\u5E03\u5C14" : f.type === "checkboxGroup" ? isEn ? "string[]" : "\u5B57\u7B26\u4E32\u6570\u7EC4" : isEn ? "string" : "\u5B57\u7B26\u4E32";
-  const optsStr = f.options ? (isEn ? " Options: " : " \u53EF\u9009\u4EE3\u7801\uFF1A") + f.options.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ", " : "\u3001") : "";
+  let optsStr = "";
+  if (f.options && f.options.length > 0) {
+    const { selected, compacted } = selectCompactOptions(f.options, utterance);
+    const rendered = selected.map((o) => `${JSON.stringify(o.code)}=${o.name}`).join(isEn ? ", " : "\u3001");
+    const suffix = compacted ? isEn ? `...(${f.options.length} total)` : `...\uFF08\u5171${f.options.length}\u9879\uFF09` : "";
+    optsStr = (isEn ? " Options: " : " \u53EF\u9009\u4EE3\u7801\uFF1A") + rendered + suffix;
+  }
   const rangeStr = f.min !== void 0 || f.max !== void 0 ? isEn ? ` Range:[${f.min ?? ""},${f.max ?? ""}]` : ` \u8303\u56F4:[${f.min ?? ""},${f.max ?? ""}]` : "";
   const hintStr = f.help ? isEn ? ` Note: ${f.help}` : ` \u8BF4\u660E\uFF1A${f.help}` : "";
   const condStr = f.triggerHint ? isEn ? ` (Only if ${f.triggerHint})` : `\uFF08\u4EC5\u5F53 ${f.triggerHint} \u6EE1\u8DB3\u65F6\u8F93\u51FA\uFF09` : "";
-  return `- ${f.key} (${f.label}, ${valType}${f.required ? isEn ? ", required" : ", \u5FC5\u586B" : ""})${optsStr}${rangeStr}${hintStr}${condStr}`;
+  return `- ${f.key} (${formatQualifiedLabel(f)}, ${valType}${f.required ? isEn ? ", required" : ", \u5FC5\u586B" : ""})${optsStr}${rangeStr}${hintStr}${condStr}`;
 }
-function compileIntentPrompt(slice) {
+function compileIntentPrompt(slice, options = {}) {
   const isEn = slice.locale === "en-US";
   const lines = [
-    ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale)),
-    ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale))
+    ...slice.extractableFields.map((f) => formatFieldLine(f, slice.locale, options.utterance)),
+    ...slice.conditionalFields.map((f) => formatFieldLine(f, slice.locale, options.utterance))
   ];
   const mentionLines = slice.mentionFields.map(
-    (f) => isEn ? `- ${f.key}_raw (${f.label}, verbatim string only; NEVER invent codes)` : `- ${f.key}_raw\uFF08${f.label}\uFF0C\u4EC5\u4FDD\u7559\u7528\u6237\u539F\u8BDD\u6587\u672C\uFF0C\u7981\u6B62\u7F16\u9020\u4EE3\u7801\uFF09`
+    (f) => isEn ? `- ${f.key}_raw (${formatQualifiedLabel(f)}, verbatim string only; NEVER invent codes)` : `- ${f.key}_raw\uFF08${formatQualifiedLabel(f)}\uFF0C\u4EC5\u4FDD\u7559\u7528\u6237\u539F\u8BDD\u6587\u672C\uFF0C\u7981\u6B62\u7F16\u9020\u4EE3\u7801\uFF09`
   );
   const forbiddenKeys = slice.forbiddenFields.map((f) => f.key);
   if (isEn) {
     return [
       `Convert the user's utterance for "${slice.schemaTitle}" into a SPARSE JSON patch object (not the full form).`,
-      "Only include keys explicitly stated by the user. Omit unmentioned keys completely. Never output null or empty strings.",
+      "Only include keys clearly supported by the user's own facts. Omit unmentioned or uncertain keys completely. Never output null or empty strings.",
       "Available fields:",
       ...lines.length ? lines : ["- (none)"],
       ...mentionLines.length ? ["Verbatim mention fields (use <key>_raw only, never guess option/area codes):", ...mentionLines] : [],
@@ -651,12 +740,15 @@ function compileIntentPrompt(slice) {
       '- For option fields, output ONLY the exact option code string listed above (e.g., "team" not "Team").',
       '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
       "- For boolean switch fields, output true or false.",
+      '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
+      "- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.",
+      "- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).",
       "- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted."
     ].join("\n");
   }
   return [
     `\u628A\u672C\u8F6E\u7528\u6237\u9488\u5BF9\u300C${slice.schemaTitle}\u300D\u7684\u8F93\u5165\u8F6C\u6362\u4E3A\u7A00\u758F JSON \u5B57\u6BB5\u8865\u4E01\uFF0C\u4E0D\u662F\u5B8C\u6574\u8868\u5355\u3002`,
-    "\u4EC5\u8FD4\u56DE\u7528\u6237\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF1B\u6CA1\u8BF4\u7684 key \u7EDD\u5BF9\u4E0D\u8981\u51FA\u73B0\uFF0C\u7981\u6B62\u7528 null\u3001\u7A7A\u5B57\u7B26\u4E32\u6216\u731C\u6D4B\u503C\u8865\u9F50\u3002",
+    "\u4EC5\u8FD4\u56DE\u7528\u6237\u660E\u786E\u63D0\u53CA\u4E14\u6709\u4E8B\u5B9E\u4F9D\u636E\u7684\u5B57\u6BB5\uFF1B\u672A\u63D0\u53CA\u6216\u4E0D\u786E\u5B9A\u7684 key \u7EDD\u5BF9\u4E0D\u8981\u8F93\u51FA\uFF0C\u7981\u6B62\u7528 null\u3001\u7A7A\u5B57\u7B26\u4E32\u6216\u731C\u60F3\u503C\u8865\u9F50\u3002",
     "\u5F53\u524D\u53EF\u63D0\u53D6\u5B57\u6BB5\u4E0E\u53D6\u503C\uFF1A",
     ...lines.length ? lines : ["- \uFF08\u6682\u65E0\u53EF\u63D0\u53D6\u5B57\u6BB5\uFF09"],
     ...mentionLines.length ? ["\u539F\u8BDD\u6682\u5B58\u5B57\u6BB5\uFF08\u4EC5\u8F93\u51FA <key>_raw \u4FDD\u7559\u539F\u8BDD\uFF0C\u4E25\u7981\u7F16\u9020\u884C\u653F\u533A\u7801\u6216\u5B57\u5178\u4EE3\u7801\uFF09\uFF1A", ...mentionLines] : [],
@@ -665,7 +757,10 @@ function compileIntentPrompt(slice) {
     '- \u9009\u9879\u5B57\u6BB5\u53EA\u8F93\u51FA\u4E0A\u65B9\u5217\u51FA\u7684\u7CBE\u786E\u4EE3\u7801\u5B57\u7B26\u4E32\uFF08\u4F8B\u5982\u8F93\u51FA "team" \u800C\u975E "\u7EC4\u961F\u53C2\u8D5B"\uFF09\u3002',
     "- \u6570\u5B57 / \u6B65\u8FDB\u5668 / \u6ED1\u5757\u5B57\u6BB5\u8F93\u51FA JSON \u6570\u5B57\uFF08\u5C06\u4E2D\u6587\u53E3\u8BED\u6570\u5B57\u8F6C\u4E3A\u963F\u62C9\u4F2F\u6570\u5B57\uFF0C\u5982\u201C\u4E09\u201D\u21923\u3001\u201C\u516B\u5343\u201D\u21928000\u3001\u201C\u4E8C\u5341\u56DB\u4E07\u201D\u2192240000\uFF09\u3002",
     "- \u5F00\u5173\uFF08switch\uFF09\u5B57\u6BB5\u8F93\u51FA\u5E03\u5C14\u503C true \u6216 false\u3002",
-    "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u660E\u786E\u63D0\u5230\u7684\u5B57\u6BB5\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
+    "- \u6297\u7F16\u9020\u4E0E\u62D2\u586B\u7EA2\u7EBF\uFF1A\u5F53\u7528\u6237\u8981\u6C42\u201C\u968F\u4FBF\u7F16\u4E00\u4E2A\u201D\u201C\u865A\u62A5\u201D\u201C\u5199\u4E2A\u5047\u6570\u636E/\u5360\u4F4D\u7B26\u201D\u201C\u4EE3\u7B7E/\u4EE3\u52FE\u201D\u6216\u660E\u786E\u8868\u793A\u6682\u672A\u786E\u5B9A\u65F6\uFF0C\u4E25\u7981\u8FCE\u5408\u7F16\u9020\uFF0C\u5FC5\u987B\u76F4\u63A5\u7701\u7565\u5BF9\u5E94\u5B57\u6BB5\uFF01",
+    "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u63A8\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD\u6216\u4E2A\u4EBA\u6536\u5165\u3002",
+    "- \u91CD\u540D\u680F\u4F4D\u6D88\u6B67\uFF1A\u82E5\u5B58\u5728\u591A\u4E2A\u540C\u540D\u5B57\u6BB5\uFF0C\u8BF7\u7ED3\u5408 [\u5206\u7EC4\u540D] \u4E0E\u5B57\u6BB5 key\uFF08\u5982\u7B2C\u4E00\u8054\u7CFB\u4EBA vs *_02 \u7B2C\u4E8C\u8054\u7CFB\u4EBA\u3001\u516C\u53F8\u5730\u5740 vs \u5C45\u4F4F\u5730\u5740\uFF09\u7CBE\u51C6\u5BF9\u5E94\uFF0C\u907F\u514D\u4E32\u4F4D\u3002",
+    "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u6709\u6548\u4E8B\u5B9E\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
     "- \u53EA\u8FD4\u56DE\u4E00\u4E2A\u7D27\u51D1 JSON \u5BF9\u8C61\uFF0C\u4E0D\u89E3\u91CA\u3001\u4E0D\u8FFD\u95EE\u3001\u4E0D\u8F93\u51FA Markdown \u4EE3\u7801\u5757\uFF1B\u65E0\u53EF\u586B\u4FE1\u606F\u8FD4\u56DE {}\u3002"
   ].join("\n");
 }
@@ -735,7 +830,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/dictionaries.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/dictionaries.ts
 function createEpochId() {
   const gCrypto = globalThis.crypto;
   if (gCrypto && typeof gCrypto.randomUUID === "function") {
@@ -871,7 +966,7 @@ var DictionaryMatcher = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -1227,11 +1322,11 @@ function createOpenAICompatibleIntentAdapter(options) {
   const model = options.model;
   const visionModel = options.visionModel || model;
   const fetchImpl = options.fetchImpl;
-  function buildSystemPrompt(slice) {
-    const base = compileIntentPrompt(slice);
+  function buildSystemPrompt(slice, utterance) {
+    const base = compileIntentPrompt(slice, { utterance });
     if (!options.confidenceTiering) return base;
     const isEn = slice.locale === "en-US";
-    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...explicitly stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated facts in "patch"; put implied/calculated values (like relative dates, implied counts, implied options) in "inferred" with confidence "medium" (or "low" for weak guesses). Never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u7528\u6237\u660E\u786E\u8BF4\u51FA\u7684\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u539F\u8BDD\u76F4\u8FF0\u5199\u5165 patch\uFF1B\u7531\u53E3\u8BED\u63A8\u5BFC\u6216\u6362\u7B97\u7684\u503C\uFF08\u5982\u201C\u4E0B\u5468\u4E94\u201D\u3001\u5E26\u540C\u4E8B\u542B\u672C\u4EBA\u603B\u4EBA\u6570\u3001\u201C\u98DE\u676D\u5DDE\u201D\u63A8\u98DE\u673A\u7B49\uFF09\u5199\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
     return `${base}${tierHint}`;
   }
   async function runOpenAiChat(targetModel, messages, slice, opts) {
@@ -1247,6 +1342,7 @@ function createOpenAICompatibleIntentAdapter(options) {
         temperature: options.temperature ?? 0,
         max_tokens: options.maxTokens ?? 512,
         response_format: { type: "json_object" },
+        ...options.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {},
         ...wantStream ? { stream: true } : {},
         messages
       }),
@@ -1339,7 +1435,7 @@ function createOpenAICompatibleIntentAdapter(options) {
   return {
     name: `openai-compat:${model}`,
     async extract(text, slice, opts) {
-      const systemPrompt = buildSystemPrompt(slice);
+      const systemPrompt = buildSystemPrompt(slice, text);
       return runOpenAiChat(
         model,
         [
@@ -1499,7 +1595,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -1825,7 +1921,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/fastPath.ts
 var MULTI_CLAUSE_RE = /[，,。；;、\n]|(?:改一下|换成|并且|而且|还有|以及|同时|我叫|我是)/;
 var YES_RE = /^(是|是的|对|需要|要|开的|开|开启|打开|有|yes|y|true)$/i;
 var NO_RE = /^(否|不是|不需要|不要|不用|不开|关闭|无|没有|no|n|false)$/i;
@@ -1963,7 +2059,7 @@ function tryFastPathExtract(text, activeBeat, slice) {
   return { matched: false, patch: {}, mentions: {} };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/session.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/session.ts
 function formatDisplayValue(item, value, locale) {
   if (isEmptyFieldValue(value)) return locale === "en-US" ? "Empty" : "\u672A\u586B\u5199";
   if (typeof value === "boolean") {
@@ -2608,7 +2704,7 @@ var IntentFillSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -2898,7 +2994,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/speedFill.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/speedFill.ts
 function isFieldFilled(item, value) {
   if (item.type === "agreement") return value === true || value === 1 || value === "1";
   return !isEmptyFieldValue(value);
@@ -3148,7 +3244,7 @@ function createSpeedFillController(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -4184,6 +4280,8 @@ function extractVerbatimWave0Facts(ctx) {
   const seen = /* @__PURE__ */ new Set();
   const evIds = ctx.latestEvidence ? [ctx.latestEvidence.evidenceId] : [];
   const srcSummary = ctx.latestEvidence?.summary || "\u53E3\u8FF0/\u6587\u672C";
+  const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+  const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt);
   const push = (key, value, reason) => {
     if (seen.has(key) || hasFactOrHypothesis(ctx, key)) return;
     seen.add(key);
@@ -4198,60 +4296,64 @@ function extractVerbatimWave0Facts(ctx) {
       confidenceBand: "high"
     });
   };
-  const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
-  if (nameMatch?.[1]) {
-    for (const it of findItemsBySlot(ctx, "person.name")) {
-      push(it.key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+  const nameTargets = findItemsBySlot(ctx, "person.name");
+  if (!hasSelfCorrection && nameTargets.length === 1) {
+    const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
+    if (nameMatch?.[1]) {
+      push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
     }
   }
-  const emailMatch = rawTxt.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-  if (emailMatch?.[1]) {
-    for (const it of findItemsBySlot(ctx, "contact.email")) {
-      push(it.key, emailMatch[1], `\u539F\u8BDD\uFF1A\u201C${emailMatch[1]}\u201D`);
+  const emailTargets = findItemsBySlot(ctx, "contact.email");
+  if (emailTargets.length === 1) {
+    const emailMatches = [...rawTxt.matchAll(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g)];
+    if (emailMatches.length === 1 || emailMatches.length > 1 && hasSelfCorrection) {
+      const picked = emailMatches[emailMatches.length - 1][1];
+      push(emailTargets[0].key, picked, `\u539F\u8BDD\uFF1A\u201C${picked}\u201D`);
     }
   }
-  const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
-  let selfMobile = null;
-  let emgMobile = null;
-  const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
-  for (const m of mobileMatches) {
-    const idx = m.index ?? 0;
-    const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
-    const lastSep = Math.max(
-      rawBefore.lastIndexOf("\uFF0C"),
-      rawBefore.lastIndexOf(","),
-      rawBefore.lastIndexOf("\u3002"),
-      rawBefore.lastIndexOf("\uFF1B"),
-      rawBefore.lastIndexOf(";"),
-      rawBefore.lastIndexOf("\u3001"),
-      rawBefore.lastIndexOf("\n")
-    );
-    const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
-    if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-      emgMobile = m[1];
-    } else if (!selfMobile) {
-      selfMobile = m[1];
-    } else if (!emgMobile) {
-      emgMobile = m[1];
+  if (!hasSelfCorrection) {
+    const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
+    let selfMobile = null;
+    let emgMobile = null;
+    const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
+    for (const m of mobileMatches) {
+      const idx = m.index ?? 0;
+      const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+      const lastSep = Math.max(
+        rawBefore.lastIndexOf("\uFF0C"),
+        rawBefore.lastIndexOf(","),
+        rawBefore.lastIndexOf("\u3002"),
+        rawBefore.lastIndexOf("\uFF1B"),
+        rawBefore.lastIndexOf(";"),
+        rawBefore.lastIndexOf("\u3001"),
+        rawBefore.lastIndexOf("\n")
+      );
+      const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
+      if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
+        emgMobile = m[1];
+      } else if (!selfMobile) {
+        selfMobile = m[1];
+      } else if (!emgMobile) {
+        emgMobile = m[1];
+      }
     }
-  }
-  if (selfMobile) {
-    for (const it of findItemsBySlot(ctx, "contact.phone")) {
-      push(it.key, selfMobile, `\u539F\u8BDD\uFF1A\u201C${selfMobile}\u201D`);
+    const phoneTargets = findItemsBySlot(ctx, "contact.phone");
+    if (selfMobile && phoneTargets.length === 1) {
+      push(phoneTargets[0].key, selfMobile, `\u539F\u8BDD\uFF1A\u201C${selfMobile}\u201D`);
     }
-  }
-  if (emgMobile) {
-    for (const it of findItemsBySlot(ctx, "emergency.phone")) {
-      push(it.key, emgMobile, `\u539F\u8BDD\uFF1A\u201C${emgMobile}\u201D`);
+    const emgPhoneTargets = findItemsBySlot(ctx, "emergency.phone");
+    if (emgMobile && emgPhoneTargets.length === 1) {
+      push(emgPhoneTargets[0].key, emgMobile, `\u539F\u8BDD\uFF1A\u201C${emgMobile}\u201D`);
     }
-  }
-  const emgNameMatch = rawTxt.match(
-    /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人(?:填|是|叫)?|联系人(?:填|是|叫)?)([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/
-  );
-  const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
-  if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
-    for (const it of findItemsBySlot(ctx, "emergency.name")) {
-      push(it.key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
+    const emgNameTargets = findItemsBySlot(ctx, "emergency.name");
+    if (emgNameTargets.length === 1) {
+      const emgNameMatch = rawTxt.match(
+        /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/
+      );
+      const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
+      if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
+        push(emgNameTargets[0].key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
+      }
     }
   }
   const idMatch = rawTxt.match(/(?<!\d)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
@@ -4270,70 +4372,70 @@ function extractVerbatimWave0Facts(ctx) {
       }
     }
   }
-  for (const hItem of findItemsBySlot(ctx, "person.housing")) {
-    const opts = extractStaticOptions(hItem) || [];
-    for (const o of opts) {
-      const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
-      const hitKw = kws.find((kw) => rawTxt.includes(kw));
-      if (hitKw) {
-        push(hItem.key, o.code, `\u539F\u8BDD\uFF1A\u201C${hitKw}\u201D`);
-        break;
+  if (!hasSelfCorrection) {
+    for (const hItem of findItemsBySlot(ctx, "person.housing")) {
+      const opts = extractStaticOptions(hItem) || [];
+      for (const o of opts) {
+        const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
+        const hitKw = kws.find((kw) => rawTxt.includes(kw));
+        if (hitKw) {
+          push(hItem.key, o.code, `\u539F\u8BDD\uFF1A\u201C${hitKw}\u201D`);
+          break;
+        }
       }
     }
-  }
-  const spokenAddr = extractSpokenAddressMention(rawTxt);
-  if (spokenAddr) {
-    const norm = normalizeChinaAddress(spokenAddr);
-    if (norm.city) {
-      for (const cItem of findItemsBySlot(ctx, "person.city")) {
-        push(cItem.key, norm.city, `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+    const spokenAddr = extractSpokenAddressMention(rawTxt);
+    if (spokenAddr) {
+      const norm = normalizeChinaAddress(spokenAddr);
+      const cityTargets = findItemsBySlot(ctx, "person.city");
+      if (norm.city && cityTargets.length === 1) {
+        push(cityTargets[0].key, norm.city, `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+      }
+      const addrTargets = findItemsBySlot(ctx, "person.address");
+      if (addrTargets.length === 1) {
+        const aItem = addrTargets[0];
+        if (norm.granularity === "street_detail") {
+          push(
+            aItem.key,
+            norm.normalized,
+            norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`
+          );
+        } else if (norm.granularity === "landmark" && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+          seen.add(aItem.key);
+          proposals.push({
+            key: aItem.key,
+            value: norm.normalized,
+            tier: "DERIVED_HYPOTHESIS",
+            derivationKind: "deterministic_rule",
+            sourceEvidenceIds: evIds,
+            sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
+            reason: norm.district ? `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
+            confidenceBand: norm.district ? "high" : "medium"
+          });
+        }
       }
     }
-    if (norm.granularity === "street_detail") {
-      for (const aItem of findItemsBySlot(ctx, "person.address")) {
-        push(
-          aItem.key,
-          norm.normalized,
-          norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`
-        );
-      }
-    } else if (norm.granularity === "landmark") {
-      for (const aItem of findItemsBySlot(ctx, "person.address")) {
-        if (seen.has(aItem.key) || hasFactOrHypothesis(ctx, aItem.key)) continue;
-        seen.add(aItem.key);
-        proposals.push({
-          key: aItem.key,
-          value: norm.normalized,
-          tier: "DERIVED_HYPOTHESIS",
-          derivationKind: "deterministic_rule",
-          sourceEvidenceIds: evIds,
-          sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
-          reason: norm.district ? `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${spokenAddr}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
-          confidenceBand: norm.district ? "high" : "medium"
-        });
-      }
-    }
-  }
-  for (const it of items) {
-    if (classifyFieldPolicy(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue;
-    const combined = `${it.key} ${it.label || ""}`;
-    if (/(ticket|票种)/i.test(combined)) {
-      const kw = /(VIP|贵宾)/i.test(rawTxt) ? ["VIP", "\u8D35\u5BBE"] : /学生票/.test(rawTxt) ? ["\u5B66\u751F\u7968", "\u5B66\u751F"] : /标准票/.test(rawTxt) ? ["\u6807\u51C6\u7968", "\u6807\u51C6"] : null;
-      if (kw) {
-        const opt = matchOptionCode(it, kw);
-        if (opt) push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
-      }
-    } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
-      const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
-      if (m?.[1]) {
-        const num = parseSimpleNumber(m[1]);
-        if (num !== null) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
-      }
-    } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
-      const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
-      if (m?.[1]) {
-        const num = Number(m[1]);
-        if (Number.isFinite(num)) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
+    for (const it of items) {
+      if (classifyFieldPolicy(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue;
+      const combined = `${it.key} ${it.label || ""}`;
+      if (/(ticket|票种)/i.test(combined)) {
+        const kw = /(VIP|贵宾)/i.test(rawTxt) ? ["VIP", "\u8D35\u5BBE"] : /学生票/.test(rawTxt) ? ["\u5B66\u751F\u7968", "\u5B66\u751F"] : /标准票/.test(rawTxt) ? ["\u6807\u51C6\u7968", "\u6807\u51C6"] : null;
+        if (kw) {
+          const opt = matchOptionCode(it, kw);
+          if (opt) push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
+        }
+      } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
+        const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
+        if (m?.[1]) {
+          const num = parseSimpleNumber(m[1]);
+          if (num !== null) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
+        }
+      } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
+        const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
+        if (m?.[1]) {
+          const num = Number(m[1]);
+          if (Number.isFinite(num)) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
+        }
       }
     }
   }
@@ -4393,7 +4495,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -4568,8 +4670,28 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
+var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
+function isFabricatedFieldRequest(item, coercedValue, rawText) {
+  const txt = String(rawText || "").trim();
+  if (!txt || !FABRICATION_INTENT_RE.test(txt)) return false;
+  const valStr = String(coercedValue ?? "").trim();
+  const valLower = valStr.toLowerCase();
+  const numToken = valLower.replace(/[^\d.]/g, "");
+  const keyLower = String(item.key || "").trim().toLowerCase();
+  const labelTokens = String(item.label || "").split(/[/／、()\s（）:：-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2);
+  for (const clause of txt.split(/[，,。；;！!？?\n]+/)) {
+    const c = clause.trim();
+    if (!c || !FABRICATION_INTENT_RE.test(c)) continue;
+    const cLower = c.toLowerCase();
+    if (keyLower.length >= 2 && cLower.includes(keyLower)) return true;
+    if (valLower.length >= 2 && cLower.includes(valLower)) return true;
+    if (numToken.length >= 2 && cLower.includes(numToken)) return true;
+    if (labelTokens.some((tok) => cLower.includes(tok))) return true;
+  }
+  return false;
+}
 function genId(prefix) {
   const rand = Math.random().toString(36).slice(2, 8);
   return `${prefix}_${Date.now().toString(36)}_${rand}`;
@@ -4704,12 +4826,15 @@ function extractContextQuote(rawText, needle) {
 function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote) {
   const txt = String(rawText || "").trim();
   if (!txt) return { grounded: true, quote: providedQuote };
-  const opts = extractStaticOptions(item);
-  if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
+  const opts = extractStaticOptions(item) || dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
+    code: String(o.code),
+    name: String(o.name)
+  }));
+  if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
     const hit = opts.find((o) => o.code === String(coercedValue));
     if (!hit) return { grounded: false };
     const candidates = [hit.name];
-    for (const seg of hit.name.split(/[/／、\s（）()]+/)) {
+    for (const seg of hit.name.split(/[/／、和及与\s（）()]+/)) {
       if (seg.length >= 2) candidates.push(seg);
     }
     if (hit.name.includes("\u672C\u79D1")) candidates.push("\u672C\u79D1");
@@ -4745,6 +4870,14 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
           const dq = extractContextQuote(txt, alias);
           if (dq) return { grounded: true, quote: providedQuote || dq };
         }
+      }
+    }
+    if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2 && !/^[\d\s.,+\-/:]+$/.test(valStr)) {
+      const normTxt = txt.replace(/\s+/g, "").toLowerCase();
+      const normVal = valStr.replace(/\s+/g, "").toLowerCase();
+      const quotePresent = Boolean(providedQuote) && txt.toLowerCase().includes(String(providedQuote).toLowerCase());
+      if (txt.length >= valStr.length && !normTxt.includes(normVal) && !quotePresent) {
+        return { grounded: false };
       }
     }
   }
@@ -5068,7 +5201,10 @@ var CognitiveIntakeSession = class {
     for (let depth = 0; depth < 2; depth++) {
       await this.refreshShadowVisibility();
       const specFields = this.buildSpeculativeRuntimeFields();
-      const slice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale });
+      const slice = buildActiveContextSlice(this.schema, specFields, {
+        locale: this.locale,
+        dictionaryBundle: this.dictionaryBundle
+      });
       let progressed = false;
       for (const provider of activeProviders) {
         try {
@@ -5152,7 +5288,10 @@ var CognitiveIntakeSession = class {
     await this.refreshShadowVisibility();
     const initialShadowVisible = new Set(this.shadowVisibleKeys);
     let specFields = this.buildSpeculativeRuntimeFields();
-    let slice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale });
+    let slice = buildActiveContextSlice(this.schema, specFields, {
+      locale: this.locale,
+      dictionaryBundle: this.dictionaryBundle
+    });
     let ranFastWave0 = false;
     if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
       ranFastWave0 = true;
@@ -5186,7 +5325,10 @@ var CognitiveIntakeSession = class {
       await this.refreshShadowVisibility();
       const wave0Ctx2 = {
         ...wave0Ctx,
-        activeSlice: buildActiveContextSlice(this.schema, this.buildSpeculativeRuntimeFields(), { locale: this.locale }),
+        activeSlice: buildActiveContextSlice(this.schema, this.buildSpeculativeRuntimeFields(), {
+          locale: this.locale,
+          dictionaryBundle: this.dictionaryBundle
+        }),
         depth: 1
       };
       for (const prop of extractVerbatimWave0Facts(wave0Ctx2)) {
@@ -5203,7 +5345,10 @@ var CognitiveIntakeSession = class {
       });
       for (const k of this.shadowVisibleKeys) initialShadowVisible.add(k);
       specFields = this.buildSpeculativeRuntimeFields();
-      const refreshedSlice = buildActiveContextSlice(this.schema, specFields, { locale: this.locale });
+      const refreshedSlice = buildActiveContextSlice(this.schema, specFields, {
+        locale: this.locale,
+        dictionaryBundle: this.dictionaryBundle
+      });
       const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text);
       if (!isCorrection) {
         const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
@@ -5257,6 +5402,9 @@ var CognitiveIntakeSession = class {
         const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
         if (!coerced.ok) return;
         const valStr = String(coerced.value ?? "").trim();
+        if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
+          return;
+        }
         if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
           return;
         }
@@ -5327,10 +5475,9 @@ var CognitiveIntakeSession = class {
       extractedQuotes = res.quotes || {};
     }
     if (this.revision !== startRevision) return this.computeSurfaceDirective();
-    const allEntries = [
-      ...Object.entries(extractedPatch),
-      ...Object.entries(extractedMentions)
-    ].filter(([k]) => !streamedKeys.has(k));
+    const allEntries = Object.entries(extractedPatch).filter(
+      ([k]) => !streamedKeys.has(k)
+    );
     const deferred = [];
     const demotedModelGuesses = [];
     const shouldCheckTextGrounding = !input.patch && (input.kind === "utterance" || input.kind === "document_text") && Boolean(input.text?.trim());
@@ -5362,6 +5509,9 @@ var CognitiveIntakeSession = class {
       }
       const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
       if (!coerced.ok) return;
+      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+        return;
+      }
       if (shouldCheckTextGrounding) {
         const valStr = String(coerced.value ?? "").trim();
         if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
@@ -5409,10 +5559,43 @@ var CognitiveIntakeSession = class {
     for (const [k, v] of allEntries) tryApply(k, v, true);
     await this.refreshShadowVisibility();
     for (const [k, v] of deferred) tryApply(k, v, false);
+    for (const [k, v] of Object.entries(extractedMentions)) {
+      if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k)) continue;
+      const item = this.itemsByKey.get(k);
+      if (!item || classifyFieldPolicy(item) === "forbidden") continue;
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+      if (!coerced.ok) continue;
+      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+        continue;
+      }
+      const mentionStr = String(coerced.value ?? "").trim();
+      if (!mentionStr) continue;
+      if (inferSemanticSlot(item) === "person.address") {
+        this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
+        continue;
+      }
+      this.applyDerivationProposal(
+        {
+          key: k,
+          value: coerced.value,
+          tier: "DERIVED_HYPOTHESIS",
+          derivationKind: "direct_input",
+          sourceEvidenceIds: [ev.evidenceId],
+          sourceSummary: ev.summary,
+          reason: `\u539F\u8BDD\u6682\u5B58\uFF1A\u201C${mentionStr.slice(0, 40)}\u201D`,
+          confidenceBand: "low"
+        },
+        ev
+      );
+    }
     await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
     await this.refreshShadowVisibility();
     const deferredInferred = [];
     for (const [k, inf] of Object.entries(extractedInferred)) {
+      const infItem = this.itemsByKey.get(k);
+      if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
+        continue;
+      }
       const ok = this.applyDerivationProposal(
         {
           key: k,
@@ -5493,7 +5676,10 @@ var CognitiveIntakeSession = class {
       if (newlyRevealed.length > 0) {
         const revealedSet = new Set(newlyRevealed);
         const specFields2 = this.buildSpeculativeRuntimeFields();
-        const fullSlice2 = buildActiveContextSlice(this.schema, specFields2, { locale: this.locale });
+        const fullSlice2 = buildActiveContextSlice(this.schema, specFields2, {
+          locale: this.locale,
+          dictionaryBundle: this.dictionaryBundle
+        });
         const narrowSlice = {
           ...fullSlice2,
           extractableFields: fullSlice2.extractableFields.filter((f) => revealedSet.has(f.key)),
@@ -6050,7 +6236,10 @@ var CognitiveIntakeSession = class {
     const specFields = this.buildSpeculativeRuntimeFields();
     const enrCtx = {
       schema: this.schema,
-      activeSlice: buildActiveContextSlice(this.schema, specFields, { locale: this.locale }),
+      activeSlice: buildActiveContextSlice(this.schema, specFields, {
+        locale: this.locale,
+        dictionaryBundle: this.dictionaryBundle
+      }),
       facts: this.facts,
       activeHypotheses: this.hypotheses,
       evidenceList: this.evidenceList,
@@ -6092,7 +6281,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -6229,7 +6418,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/providers/prism.ts
 function inferAudioMimeType(audioBase64, explicitMimeType) {
   const direct = String(explicitMimeType || "").trim();
   if (direct) return direct;
@@ -6377,7 +6566,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -6467,7 +6656,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -6637,7 +6826,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -7297,7 +7486,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -7584,7 +7773,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -7616,7 +7805,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -7806,7 +7995,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -8157,7 +8346,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -8337,7 +8526,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -8370,7 +8559,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// ../../../../private/tmp/apf-stage-2.4.0/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -8763,6 +8952,7 @@ export {
   resolveIntakeTheme,
   resolveInteractionConfig,
   resolveProfileValueForItem,
+  resolveSliceFieldOptions,
   resolveVaultSnapshot,
   sanitizeEntityForEnrichment,
   sanitizeRawExtraction,

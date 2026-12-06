@@ -10,6 +10,40 @@ const derivations_1 = require("./derivations");
  * 绝不由单纯的居住地点（如“我住在珠海”）推演“租房”或“买房”！仅在原文出现明确产权/租赁线索时才允许写入 person.housing。
  */
 const EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
+const FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
+/**
+ * 确定性抗编造红线拦截：
+ * 当用户分句明确包含“随便编一个/虚报/假数据/占位符”等造假指示时，阻断该分句指向的字段写入，
+ * 同时保留同一输入中其余正常分句（如“邮箱是 fake@example.com”）的合法抽取。
+ */
+function isFabricatedFieldRequest(item, coercedValue, rawText) {
+    const txt = String(rawText || '').trim();
+    if (!txt || !FABRICATION_INTENT_RE.test(txt))
+        return false;
+    const valStr = String(coercedValue ?? '').trim();
+    const valLower = valStr.toLowerCase();
+    const numToken = valLower.replace(/[^\d.]/g, '');
+    const keyLower = String(item.key || '').trim().toLowerCase();
+    const labelTokens = String(item.label || '')
+        .split(/[/／、()\s（）:：-]+/)
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s.length >= 2);
+    for (const clause of txt.split(/[，,。；;！!？?\n]+/)) {
+        const c = clause.trim();
+        if (!c || !FABRICATION_INTENT_RE.test(c))
+            continue;
+        const cLower = c.toLowerCase();
+        if (keyLower.length >= 2 && cLower.includes(keyLower))
+            return true;
+        if (valLower.length >= 2 && cLower.includes(valLower))
+            return true;
+        if (numToken.length >= 2 && cLower.includes(numToken))
+            return true;
+        if (labelTokens.some((tok) => cLower.includes(tok)))
+            return true;
+    }
+    return false;
+}
 function genId(prefix) {
     const rand = Math.random().toString(36).slice(2, 8);
     return `${prefix}_${Date.now().toString(36)}_${rand}`;
@@ -180,14 +214,18 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
     const txt = String(rawText || '').trim();
     if (!txt)
         return { grounded: true, quote: providedQuote };
-    const opts = (0, slicer_1.extractStaticOptions)(item);
-    if ((item.type === 'select' || item.type === 'radioGroup') && opts && opts.length > 0) {
+    const opts = (0, slicer_1.extractStaticOptions)(item) ||
+        dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
+            code: String(o.code),
+            name: String(o.name),
+        }));
+    if ((item.type === 'select' || item.type === 'radioGroup' || item.type === 'cascader') && opts && opts.length > 0) {
         const hit = opts.find((o) => o.code === String(coercedValue));
         if (!hit)
             return { grounded: false };
         const candidates = [hit.name];
-        // 拆分复合标签的显式字面词（如 "民营/私营企业" -> "民营", "私营"；"大学本科" -> "本科"；"VIP 贵宾票" -> "VIP"）
-        for (const seg of hit.name.split(/[/／、\s（）()]+/)) {
+        // 拆分复合标签的显式字面词（如 "民营/私营企业" -> "民营", "私营"；"信息传输、软件和信息技术服务业" -> "软件", "信息技术服务业"）
+        for (const seg of hit.name.split(/[/／、和及与\s（）()]+/)) {
             if (seg.length >= 2)
                 candidates.push(seg);
         }
@@ -239,6 +277,14 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
                     if (dq)
                         return { grounded: true, quote: providedQuote || dq };
                 }
+            }
+        }
+        if ((item.type === 'input' || item.type === 'textarea') && valStr.length >= 2 && !/^[\d\s.,+\-/:]+$/.test(valStr)) {
+            const normTxt = txt.replace(/\s+/g, '').toLowerCase();
+            const normVal = valStr.replace(/\s+/g, '').toLowerCase();
+            const quotePresent = Boolean(providedQuote) && txt.toLowerCase().includes(String(providedQuote).toLowerCase());
+            if (txt.length >= valStr.length && !normTxt.includes(normVal) && !quotePresent) {
+                return { grounded: false };
             }
         }
     }
@@ -625,7 +671,10 @@ class CognitiveIntakeSession {
         for (let depth = 0; depth < 2; depth++) {
             await this.refreshShadowVisibility();
             const specFields = this.buildSpeculativeRuntimeFields();
-            const slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+            const slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+                locale: this.locale,
+                dictionaryBundle: this.dictionaryBundle,
+            });
             let progressed = false;
             for (const provider of activeProviders) {
                 try {
@@ -725,7 +774,10 @@ class CognitiveIntakeSession {
         await this.refreshShadowVisibility();
         const initialShadowVisible = new Set(this.shadowVisibleKeys);
         let specFields = this.buildSpeculativeRuntimeFields();
-        let slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+        let slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+            locale: this.locale,
+            dictionaryBundle: this.dictionaryBundle,
+        });
         // 0) 可选 Wave 0（~5–15ms 极速首屏预填）：先落地逐字显式事实 + Layer 1/2 本地推演并推送首帧
         let ranFastWave0 = false;
         if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
@@ -762,7 +814,10 @@ class CognitiveIntakeSession {
             // 若影子 BFS 解锁了新条件字段（如 work_status -> company/work_start_time），再补一趟 0ms 确定性提取
             const wave0Ctx2 = {
                 ...wave0Ctx,
-                activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, this.buildSpeculativeRuntimeFields(), { locale: this.locale }),
+                activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, this.buildSpeculativeRuntimeFields(), {
+                    locale: this.locale,
+                    dictionaryBundle: this.dictionaryBundle,
+                }),
                 depth: 1,
             };
             for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx2)) {
@@ -782,7 +837,10 @@ class CognitiveIntakeSession {
             for (const k of this.shadowVisibleKeys)
                 initialShadowVisible.add(k);
             specFields = this.buildSpeculativeRuntimeFields();
-            const refreshedSlice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale });
+            const refreshedSlice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+                locale: this.locale,
+                dictionaryBundle: this.dictionaryBundle,
+            });
             const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text);
             if (!isCorrection) {
                 const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
@@ -854,8 +912,11 @@ class CognitiveIntakeSession {
                     const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
                     if (!coerced.ok)
                         return;
-                    // 窄切片防幻觉护栏：拒绝把人名张冠李戴成配偶单位，或原文毫无居住线索时瞎猜居住状况
+                    // 窄切片防幻觉与抗编造护栏：拒绝把人名张冠李戴成配偶单位、无依据猜住况或迎合口头造假指令
                     const valStr = String(coerced.value ?? '').trim();
+                    if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
+                        return;
+                    }
                     if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ''}`) &&
                         valStr.length <= 3 &&
                         !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
@@ -930,11 +991,8 @@ class CognitiveIntakeSession {
         // 竞态检查
         if (this.revision !== startRevision)
             return this.computeSurfaceDirective();
-        // 2) 两趟落位显式事实（跳过已在流式回调中落位的同键，避免重复或伪冲突）
-        const allEntries = [
-            ...Object.entries(extractedPatch),
-            ...Object.entries(extractedMentions),
-        ].filter(([k]) => !streamedKeys.has(k));
+        // 2) 两趟落位显式事实（仅处理 extractedPatch；extractedMentions 单独入弱建议层，绝不混入 VERIFIED_FACT）
+        const allEntries = Object.entries(extractedPatch).filter(([k]) => !streamedKeys.has(k));
         const deferred = [];
         const demotedModelGuesses = [];
         const shouldCheckTextGrounding = !input.patch && (input.kind === 'utterance' || input.kind === 'document_text') && Boolean(input.text?.trim());
@@ -974,6 +1032,9 @@ class CognitiveIntakeSession {
             const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
             if (!coerced.ok)
                 return;
+            if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+                return;
+            }
             if (shouldCheckTextGrounding) {
                 const valStr = String(coerced.value ?? '').trim();
                 if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ''}`) &&
@@ -1026,12 +1087,47 @@ class CognitiveIntakeSession {
         await this.refreshShadowVisibility();
         for (const [k, v] of deferred)
             tryApply(k, v, false);
+        // 2.5) mention_only 字段的原话暂存隔离写入 weakSuggestions（confidenceBand='low'）
+        for (const [k, v] of Object.entries(extractedMentions)) {
+            if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k))
+                continue;
+            const item = this.itemsByKey.get(k);
+            if (!item || (0, slicer_1.classifyFieldPolicy)(item) === 'forbidden')
+                continue;
+            const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+            if (!coerced.ok)
+                continue;
+            if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+                continue;
+            }
+            const mentionStr = String(coerced.value ?? '').trim();
+            if (!mentionStr)
+                continue;
+            if ((0, profileVault_1.inferSemanticSlot)(item) === 'person.address') {
+                this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
+                continue;
+            }
+            this.applyDerivationProposal({
+                key: k,
+                value: coerced.value,
+                tier: 'DERIVED_HYPOTHESIS',
+                derivationKind: 'direct_input',
+                sourceEvidenceIds: [ev.evidenceId],
+                sourceSummary: ev.summary,
+                reason: `原话暂存：“${mentionStr.slice(0, 40)}”`,
+                confidenceBand: 'low',
+            }, ev);
+        }
         // 3) Wave 1：确定性推导（含材料即数据与字面婚姻状态）+ 常识语义关联（先跑精准理由推演，再补模型显式 inferred 与降级猜测！）
         await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision);
         await this.refreshShadowVisibility();
         // 落地模型显式标注的 inferred + 被原文门禁降级的模型猜测（仅当精准语义关联尚未占坑时作为兜底推演）
         const deferredInferred = [];
         for (const [k, inf] of Object.entries(extractedInferred)) {
+            const infItem = this.itemsByKey.get(k);
+            if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
+                continue;
+            }
             const ok = this.applyDerivationProposal({
                 key: k,
                 value: inf.value,
@@ -1112,7 +1208,10 @@ class CognitiveIntakeSession {
             if (newlyRevealed.length > 0) {
                 const revealedSet = new Set(newlyRevealed);
                 const specFields2 = this.buildSpeculativeRuntimeFields();
-                const fullSlice2 = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields2, { locale: this.locale });
+                const fullSlice2 = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields2, {
+                    locale: this.locale,
+                    dictionaryBundle: this.dictionaryBundle,
+                });
                 const narrowSlice = {
                     ...fullSlice2,
                     extractableFields: fullSlice2.extractableFields.filter((f) => revealedSet.has(f.key)),
@@ -1719,7 +1818,10 @@ class CognitiveIntakeSession {
         const specFields = this.buildSpeculativeRuntimeFields();
         const enrCtx = {
             schema: this.schema,
-            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, { locale: this.locale }),
+            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
+                locale: this.locale,
+                dictionaryBundle: this.dictionaryBundle,
+            }),
             facts: this.facts,
             activeHypotheses: this.hypotheses,
             evidenceList: this.evidenceList,
