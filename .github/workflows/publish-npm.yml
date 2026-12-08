@@ -7,6 +7,10 @@ on:
         description: 'Run npm publish --dry-run without publishing'
         required: false
         default: 'true'
+      only:
+        description: 'Optional comma/space-separated package folder names (e.g. prism-inference)'
+        required: false
+        default: ''
 
 jobs:
   publish:
@@ -20,22 +24,35 @@ jobs:
         with:
           node-version: 20
           registry-url: 'https://registry.npmjs.org'
-      - name: Publish all 10 @agentprismform/* packages in dependency order
+      - name: Publish @agentprismform/* packages in dependency order
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+          ONLY_PKGS: ${{ github.event.inputs.only || '' }}
         run: |
           set -euo pipefail
           if [ "$DRY_RUN" != "true" ] && [ -z "${NODE_AUTH_TOKEN:-}" ]; then
             echo "Missing NPM_TOKEN secret. Add NPM_TOKEN in GitHub Repository Settings -> Secrets -> Actions, or run with dry_run=true."
             exit 1
           fi
-          ORDER=(core intent-fill render-task render render-ui render-vue render-web render-miniapp templates agent-plugin)
+          ALL_ORDER=(core intent-fill render-task render render-ui render-vue render-web render-miniapp templates agent-plugin prism-inference)
+          if [ -n "${ONLY_PKGS// /}" ]; then
+            IFS=', ' read -r -a ORDER <<< "$ONLY_PKGS"
+          else
+            ORDER=("${ALL_ORDER[@]}")
+          fi
           for pkg in "${ORDER[@]}"; do
-            echo "=== Publishing packages/$pkg ==="
+            [ -n "$pkg" ] || continue
+            PKG_NAME="$(node -e "console.log(require('./packages/' + process.argv[1] + '/package.json').name)" "$pkg")"
+            PKG_VER="$(node -e "console.log(require('./packages/' + process.argv[1] + '/package.json').version)" "$pkg")"
+            echo "=== Publishing packages/$pkg (${PKG_NAME}@${PKG_VER}) ==="
             if [ "$DRY_RUN" = "true" ]; then
               npm publish "./packages/$pkg" --access public --dry-run
             else
+              if npm view "${PKG_NAME}@${PKG_VER}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+                echo "Skipping ${PKG_NAME}@${PKG_VER}: already published on npmjs"
+                continue
+              fi
               npm publish "./packages/$pkg" --access public --provenance
             fi
           done

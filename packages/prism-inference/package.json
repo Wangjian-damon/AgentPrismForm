@@ -1,0 +1,58 @@
+{
+  "name": "@agentprismform/prism-inference",
+  "version": "2.6.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Zero-dependency Form-Aware Private ASR & Multimodal Inference Gateway CLI (run gateway directly or `eject` full Node + FunASR SeACo GPU Docker source)",
+  "bin": {
+    "prism-inference": "./bin/prism-inference.mjs"
+  },
+  "exports": {
+    ".": "./sdk/formSchemaSpiClient.mjs",
+    "./sdk": "./sdk/formSchemaSpiClient.mjs",
+    "./live": "./sdk/prismLiveClient.mjs",
+    "./gateway": "./gateway/server.mjs",
+    "./hotwords": "./gateway/hotwords.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin",
+    "gateway",
+    "asr",
+    "deploy",
+    "sdk",
+    "scripts",
+    "docs",
+    ".env.example",
+    ".dockerignore",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node gateway/index.mjs",
+    "dev": "PRISM_DEV_OPEN_AUTH=1 node gateway/index.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "eject": "node bin/prism-inference.mjs eject"
+  },
+  "keywords": [
+    "asr",
+    "funasr",
+    "seaco",
+    "hotwords",
+    "voice-form",
+    "inference-gateway",
+    "multimodal"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "homepage": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Wangjian-damon/AgentPrismForm.git",
+    "directory": "packages/prism-inference"
+  },
+  "bugs": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm/issues"
+  }
+}
