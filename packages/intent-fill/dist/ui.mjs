@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui.ts
 import { FormCore } from "@agentprismform/core";
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -482,7 +482,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/fastPath.ts
 var CN_DIGITS = {
   \u96F6: 0,
   "\u3007": 0,
@@ -535,7 +535,7 @@ function parseSimpleNumber(raw) {
   return null;
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -886,7 +886,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -1176,7 +1176,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -2427,7 +2427,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -2602,7 +2602,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -2623,7 +2623,7 @@ function maskSensitiveValue(item, display) {
   return { isPii: false, masked: raw };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
 function isFabricatedFieldRequest(item, coercedValue, rawText) {
@@ -4234,7 +4234,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -4371,12 +4371,81 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/providers/prism.ts
+var PrismGatewayError = class extends Error {
+  constructor(message, opts) {
+    super(message);
+    this.name = "PrismGatewayError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.reqId = opts.reqId;
+    this.retryAfterSec = opts.retryAfterSec;
+    this.retryable = Boolean(opts.retryable);
+  }
+};
 function inferAudioMimeType(audioBase64, explicitMimeType) {
   const direct = String(explicitMimeType || "").trim();
   if (direct) return direct;
   const match = String(audioBase64 || "").trim().match(/^data:([^;,]+)[;,]/i);
   return match ? match[1].trim().toLowerCase() : "audio/webm";
+}
+function readHeader(headers, name) {
+  if (!headers) return void 0;
+  const target = name.toLowerCase();
+  if (typeof headers.get === "function") {
+    const val = headers.get(name) ?? headers.get(target);
+    return val === null || val === void 0 ? void 0 : String(val);
+  }
+  for (const [k, v] of Object.entries(headers)) {
+    if (k.toLowerCase() === target && v !== void 0) {
+      return Array.isArray(v) ? String(v[0] ?? "") : String(v);
+    }
+  }
+  return void 0;
+}
+function parseRetryAfterSec(raw) {
+  if (!raw) return void 0;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return void 0;
+  const num = Number(trimmed);
+  if (Number.isFinite(num) && num >= 0) {
+    return Math.min(10, Math.max(0, num));
+  }
+  const ts = Date.parse(trimmed);
+  if (Number.isFinite(ts)) {
+    return Math.min(10, Math.max(0, (ts - Date.now()) / 1e3));
+  }
+  return void 0;
+}
+function sleepWithSignal(ms, signal) {
+  if (ms <= 0) return Promise.resolve();
+  if (signal?.aborted) {
+    return Promise.reject(new Error("\u8BF7\u6C42\u5DF2\u53D6\u6D88"));
+  }
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new Error("\u8BF7\u6C42\u5DF2\u53D6\u6D88"));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener?.("abort", onAbort, { once: true });
+  });
+}
+function createWxHeaderWrapper(rawHeader) {
+  const normalized = {};
+  if (rawHeader && typeof rawHeader === "object") {
+    for (const [k, v] of Object.entries(rawHeader)) {
+      if (v !== void 0 && v !== null) normalized[k.toLowerCase()] = String(v);
+    }
+  }
+  return {
+    get(name) {
+      return normalized[String(name || "").toLowerCase()] ?? null;
+    }
+  };
 }
 function extractPrismHotwordsFromSchema(schema, extraHotwords = [], maxWords = 64) {
   const words = [];
@@ -4432,6 +4501,7 @@ function resolveDefaultFetch() {
           resolve({
             ok: status >= 200 && status < 300,
             status,
+            headers: createWxHeaderWrapper(res?.header),
             async json() {
               return res?.data ?? {};
             }
@@ -4448,47 +4518,136 @@ function resolveDefaultFetch() {
   }
   throw new Error("\u5F53\u524D\u8FD0\u884C\u73AF\u5883\u7F3A\u5C11 fetch \u6216 wx.request\uFF0C\u8BF7\u901A\u8FC7 fetchImpl \u4F20\u5165 HTTP \u5BA2\u6237\u7AEF");
 }
+async function fetchPrismJsonWithRetry(opts) {
+  const maxRetries = Math.max(0, Math.floor(opts.maxRetries));
+  const baseDelayMs = Math.max(0, opts.retryDelayMs);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await opts.doFetch(opts.url, { ...opts.init, signal: opts.signal });
+    const data = await res.json().catch(() => ({}));
+    const retryAfterSec = parseRetryAfterSec(readHeader(res.headers, "retry-after"));
+    const isBusyStatus = res.status === 429 || res.status === 503;
+    if (opts.partialDegradeOnBusy && isBusyStatus) {
+      return { ok: true, text: "", isFinal: false, busy: true };
+    }
+    if (res.ok && data?.ok !== false) {
+      return data && typeof data === "object" ? data : {};
+    }
+    const code = typeof data?.code === "string" ? data.code : void 0;
+    const reqId = typeof data?.reqId === "string" ? data.reqId : void 0;
+    const retryable = isBusyStatus;
+    if (retryable && attempt < maxRetries) {
+      const delayMs = retryAfterSec !== void 0 ? Math.min(1e4, Math.round(retryAfterSec * 1e3)) : Math.min(1e4, baseDelayMs * Math.pow(2, attempt));
+      await sleepWithSignal(delayMs, opts.signal);
+      continue;
+    }
+    const baseMsg = data?.error || data?.message || `${opts.serviceLabel} (${res.status})`;
+    const suffixParts = [code ? `code=${code}` : "", reqId ? `reqId=${reqId}` : ""].filter(Boolean);
+    const fullMsg = suffixParts.length > 0 ? `${baseMsg} [${suffixParts.join(", ")}]` : String(baseMsg);
+    throw new PrismGatewayError(fullMsg, {
+      status: res.status,
+      code,
+      reqId,
+      retryAfterSec,
+      retryable
+    });
+  }
+  throw new PrismGatewayError(`${opts.serviceLabel} (503)`, { status: 503, retryable: true });
+}
 function createPrismSpeechProvider(options) {
   const endpoint = String(options?.baseUrl || "").replace(/\/+$/, "");
   if (!endpoint) throw new Error("createPrismSpeechProvider requires `baseUrl`.");
   const apiKey = String(options.apiKey || "").trim();
   const doFetch = options.fetchImpl || resolveDefaultFetch();
+  const maxRetries = typeof options.maxRetries === "number" ? options.maxRetries : 2;
+  const retryDelayMs = typeof options.retryDelayMs === "number" ? options.retryDelayMs : 500;
   let activeHotwords = extractPrismHotwordsFromSchema(options.schema, options.hotwords || []);
+  const buildHeaders = () => {
+    const headers = { "Content-Type": "application/json" };
+    if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+    return headers;
+  };
   return {
     id: "prism-inference:speech",
     displayName: "Prism \u79C1\u6709\u9AD8\u7CBE\u5EA6\u8BED\u97F3\uFF08\u8868\u5355\u70ED\u8BCD\u589E\u5F3A\uFF09",
     setFormSchema(nextSchema, extraHotwords = []) {
       activeHotwords = extractPrismHotwordsFromSchema(nextSchema, extraHotwords);
-      return activeHotwords;
+      return activeHotwords.slice();
     },
     getHotwords() {
       return activeHotwords.slice();
     },
-    async transcribe(input, signal) {
-      const headers = { "Content-Type": "application/json" };
+    async checkReady(signal) {
+      const headers = {};
       if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-      const res = await doFetch(`${endpoint}/v1/asr/transcribe`, {
-        method: "POST",
+      const res = await doFetch(`${endpoint}/v1/ready`, {
+        method: "GET",
         headers,
-        body: JSON.stringify({
-          audioBase64: input.audioBase64,
-          mimeType: inferAudioMimeType(input.audioBase64, input.mimeType),
-          partial: Boolean(input.partial),
-          language: input.language || "zh",
-          hotwords: activeHotwords
-        }),
         signal
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data?.ok === false) {
-        throw new Error(data?.error || `Prism \u8BED\u97F3\u670D\u52A1\u8C03\u7528\u5931\u8D25 (${res.status})`);
-      }
+      const detail = await res.json().catch(() => void 0);
+      return {
+        ready: res.ok && detail?.ok !== false,
+        status: res.status,
+        ...detail && typeof detail === "object" ? { detail } : {}
+      };
+    },
+    async fetchHotwordsFromSchema(schema, extraHotwords = [], signal) {
+      const data = await fetchPrismJsonWithRetry({
+        doFetch,
+        url: `${endpoint}/v1/asr/hotwords/from-schema`,
+        init: {
+          method: "POST",
+          headers: buildHeaders(),
+          body: JSON.stringify({
+            schema: schema || { groups: [] },
+            extraHotwords: Array.isArray(extraHotwords) ? extraHotwords : []
+          })
+        },
+        maxRetries,
+        retryDelayMs,
+        signal,
+        serviceLabel: "Prism \u70ED\u8BCD\u63D0\u70BC\u670D\u52A1\u8C03\u7528\u5931\u8D25"
+      });
+      const next = Array.isArray(data.hotwords) ? data.hotwords.map((w) => String(w || "").trim()).filter(Boolean) : extractPrismHotwordsFromSchema(schema, extraHotwords);
+      activeHotwords = next.slice(0, 64);
+      return activeHotwords.slice();
+    },
+    async transcribe(input, signal) {
+      const isPartial = Boolean(input.partial);
+      const hotwords = Array.isArray(input.hotwords) ? input.hotwords : activeHotwords;
+      const payload = {
+        audioBase64: input.audioBase64,
+        mimeType: inferAudioMimeType(input.audioBase64, input.mimeType),
+        partial: isPartial,
+        language: input.language || "zh",
+        hotwords
+      };
+      if (input.schema) payload.schema = input.schema;
+      const data = await fetchPrismJsonWithRetry({
+        doFetch,
+        url: `${endpoint}/v1/asr/transcribe`,
+        init: {
+          method: "POST",
+          headers: buildHeaders(),
+          body: JSON.stringify(payload)
+        },
+        maxRetries: isPartial ? 0 : maxRetries,
+        retryDelayMs,
+        signal,
+        serviceLabel: "Prism \u8BED\u97F3\u670D\u52A1\u8C03\u7528\u5931\u8D25",
+        partialDegradeOnBusy: isPartial
+      });
       return {
         text: String(data.text || ""),
         isFinal: data.isFinal !== false,
         ...data.busy ? { busy: true } : {},
         elapsedMs: typeof data.elapsedMs === "number" ? data.elapsedMs : void 0,
-        durationSec: typeof data.durationSec === "number" ? data.durationSec : void 0
+        durationSec: typeof data.durationSec === "number" ? data.durationSec : void 0,
+        ...typeof data.reqId === "string" ? { reqId: data.reqId } : {},
+        ...typeof data.rawText === "string" ? { rawText: data.rawText } : {},
+        ...Array.isArray(data.corrections) ? { corrections: data.corrections } : {},
+        ...typeof data.backend === "string" ? { backend: data.backend } : {},
+        ...typeof data.hotwordsApplied === "number" ? { hotwordsApplied: data.hotwordsApplied } : {}
       };
     }
   };
@@ -4498,28 +4657,33 @@ function createPrismOcrProvider(options) {
   if (!endpoint) throw new Error("createPrismOcrProvider requires `baseUrl`.");
   const apiKey = String(options.apiKey || "").trim();
   const doFetch = options.fetchImpl || resolveDefaultFetch();
+  const maxRetries = typeof options.maxRetries === "number" ? options.maxRetries : 1;
+  const retryDelayMs = typeof options.retryDelayMs === "number" ? options.retryDelayMs : 500;
   return {
     id: "prism-inference:ocr",
     displayName: "Prism \u79C1\u6709\u8BC1\u4EF6\u8BC6\u522B",
     async recognize(input, signal) {
       const headers = { "Content-Type": "application/json" };
       if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-      const res = await doFetch(`${endpoint}/v1/ocr/recognize`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(input),
-        signal
+      const data = await fetchPrismJsonWithRetry({
+        doFetch,
+        url: `${endpoint}/v1/ocr/recognize`,
+        init: {
+          method: "POST",
+          headers,
+          body: JSON.stringify(input)
+        },
+        maxRetries,
+        retryDelayMs,
+        signal,
+        serviceLabel: "Prism OCR \u670D\u52A1\u8C03\u7528\u5931\u8D25"
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data?.ok === false) {
-        throw new Error(data?.error || `Prism OCR \u670D\u52A1\u8C03\u7528\u5931\u8D25 (${res.status})`);
-      }
       return data;
     }
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -4689,7 +4853,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -5116,6 +5280,10 @@ function createLocalCognitiveTransport(options) {
     async start(sceneId) {
       const targetId = sceneId && sceneMap.has(sceneId) ? sceneId : defaultSceneId;
       const spec = sceneMap.get(targetId);
+      const speechWithSetter = options.providers?.speech;
+      if (speechWithSetter && typeof speechWithSetter.setFormSchema === "function") {
+        speechWithSetter.setFormSchema(spec.schema);
+      }
       const bootCore = async () => {
         const c = options.createCore ? options.createCore(spec.schema) : createDefaultFormCore(spec.schema);
         if (typeof c.init === "function") await c.init({});
@@ -5336,7 +5504,12 @@ function createLocalCognitiveTransport(options) {
     const speech = options.providers.speech;
     transport.transcribe = async (audioBase64, opts) => {
       const t0 = Date.now();
-      const res = await speech.transcribe({ audioBase64, partial: opts?.partial });
+      const res = await speech.transcribe({
+        audioBase64,
+        partial: opts?.partial,
+        mimeType: opts?.mimeType,
+        language: opts?.language
+      });
       return {
         text: res.text,
         elapsedMs: res.elapsedMs ?? Date.now() - t0,
@@ -5349,7 +5522,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -5432,14 +5605,20 @@ function createHttpCognitiveTransport(options = {}) {
     toggleMode: (sessionId, forceAllFieldsView) => post("/api/toggle-mode", { sessionId, forceAllFieldsView }),
     finalize: (sessionId, confirmPendingHypotheses) => post("/api/finalize", { sessionId, confirmPendingHypotheses }),
     clearProfile: (sessionId) => post("/api/clear-profile", { sessionId }),
-    transcribe: (audioBase64, options2) => post("/api/transcribe", { audioBase64, partial: Boolean(options2?.partial) }),
+    transcribe: (audioBase64, options2) => post("/api/transcribe", {
+      audioBase64,
+      partial: Boolean(options2?.partial),
+      ...options2?.sessionId ? { sessionId: options2.sessionId } : {},
+      ...options2?.mimeType ? { mimeType: options2.mimeType } : {},
+      ...options2?.language ? { language: options2.language } : {}
+    }),
     createHandoff: (args) => post("/api/handoff/create", args),
     getHandoff: (grantId) => post("/api/handoff/get", { grantId }),
     submitHandoff: (args) => post("/api/handoff/submit", args)
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -5726,7 +5905,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -5758,7 +5937,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -5948,7 +6127,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -6128,7 +6307,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -6479,7 +6658,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -6802,7 +6981,7 @@ function createIntakeController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/styles.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/styles.ts
 var CIP_UI_STYLES = `
 :root {
   --bg: #f7f6f2;
@@ -9016,7 +9195,7 @@ function ensureCipStyles(doc) {
   targetDoc.head.appendChild(style);
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/icons.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/icons.ts
 var PATHS = {
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
@@ -9050,7 +9229,7 @@ function uiIcon(name, opts = {}) {
   return `<svg class="apf-ico${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -9083,7 +9262,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui/mountCognitiveIntake.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
 function esc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -10357,7 +10536,11 @@ function mountCognitiveIntake(container, options) {
           r.readAsDataURL(blob);
         });
         if (!recording) return;
-        const res = await transport.transcribe(dataUrl, { partial: true });
+        const res = await transport.transcribe(dataUrl, {
+          partial: true,
+          sessionId: state?.sessionId,
+          mimeType: actualMime
+        });
         if (!recording) return;
         if (!res?.busy && res?.text) {
           voiceGotLocalStreamText = true;
@@ -10441,7 +10624,11 @@ function mountCognitiveIntake(container, options) {
           startPipelineTicker();
           render();
           try {
-            const tr = await transport.transcribe(String(reader.result || ""), { partial: false });
+            const tr = await transport.transcribe(String(reader.result || ""), {
+              partial: false,
+              sessionId: state?.sessionId,
+              mimeType: actualMime
+            });
             const asrMs = tr?.elapsedMs ?? Date.now() - tAsr;
             const spoken = String(tr?.text || "").trim() || fallbackPreview;
             if (spoken) {
@@ -12525,7 +12712,7 @@ function mountCognitiveIntake(container, options) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -13154,13 +13341,14 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.5.0-stage/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/ui.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BUILT_IN_SKIN_PRESETS,
   CIP_UI_STYLES,
   DEMO_VAULT_SNAPSHOT,
   INTAKE_VIEWS,
+  PrismGatewayError,
   applyThemeVarsToElement,
   buildFocusDeckPlan,
   buildLivingProseDocument,

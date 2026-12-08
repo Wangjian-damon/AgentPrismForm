@@ -1651,7 +1651,11 @@ export function mountCognitiveIntake(
           r.readAsDataURL(blob)
         })
         if (!recording) return
-        const res = await transport.transcribe(dataUrl, { partial: true })
+        const res = await transport.transcribe(dataUrl, {
+          partial: true,
+          sessionId: state?.sessionId,
+          mimeType: actualMime,
+        })
         if (!recording) return
         if (!res?.busy && res?.text) {
           voiceGotLocalStreamText = true
@@ -1737,7 +1741,11 @@ export function mountCognitiveIntake(
           startPipelineTicker()
           render()
           try {
-            const tr = await transport.transcribe!(String(reader.result || ''), { partial: false })
+            const tr = await transport.transcribe!(String(reader.result || ''), {
+              partial: false,
+              sessionId: state?.sessionId,
+              mimeType: actualMime,
+            })
             const asrMs = tr?.elapsedMs ?? Date.now() - tAsr
             const spoken = String(tr?.text || '').trim() || fallbackPreview
             if (spoken) {

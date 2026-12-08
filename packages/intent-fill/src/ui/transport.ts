@@ -142,7 +142,7 @@ export interface CognitiveIntakeTransport {
   clearProfile(sessionId: string): Promise<CognitiveWorkbenchState>
   transcribe?(
     audioBase64: string,
-    options?: { partial?: boolean },
+    options?: { partial?: boolean; sessionId?: string; mimeType?: string; language?: string },
   ): Promise<{ text: string; elapsedMs?: number; busy?: boolean; partial?: boolean; duration?: number }>
   createHandoff?(args: {
     sessionId: string
@@ -250,7 +250,14 @@ export function createHttpCognitiveTransport(options: HttpTransportOptions = {})
     finalize: (sessionId, confirmPendingHypotheses) =>
       post('/api/finalize', { sessionId, confirmPendingHypotheses }),
     clearProfile: (sessionId) => post('/api/clear-profile', { sessionId }),
-    transcribe: (audioBase64, options) => post('/api/transcribe', { audioBase64, partial: Boolean(options?.partial) }),
+    transcribe: (audioBase64, options) =>
+      post('/api/transcribe', {
+        audioBase64,
+        partial: Boolean(options?.partial),
+        ...(options?.sessionId ? { sessionId: options.sessionId } : {}),
+        ...(options?.mimeType ? { mimeType: options.mimeType } : {}),
+        ...(options?.language ? { language: options.language } : {}),
+      }),
     createHandoff: (args) => post('/api/handoff/create', args),
     getHandoff: (grantId) => post('/api/handoff/get', { grantId }),
     submitHandoff: (args) => post('/api/handoff/submit', args),

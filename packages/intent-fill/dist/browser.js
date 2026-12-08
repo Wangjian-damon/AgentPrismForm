@@ -17,8 +17,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ensureFormSchema = exports.isJsonSchema = exports.fromJsonSchema = void 0;
 /**
  * 纯端侧 / 浏览器 / WebView / React Native / 小程序安全入口（100% 零 node:* 依赖）。
- * 排除仅服务端使用的本地文件持久化 intakeManager.ts。
+ * 排除仅服务端使用的本地文件持久化 intakeManager.ts 与 mcpEnrichmentClient.ts。
  */
+const core_1 = require("@agentprismform/core");
+const localTransport_1 = require("./ui/localTransport");
+(0, localTransport_1.registerDefaultFormCoreFactory)((schema) => new core_1.FormCore(schema));
 var jsonSchemaAdapter_1 = require("./jsonSchemaAdapter");
 Object.defineProperty(exports, "fromJsonSchema", { enumerable: true, get: function () { return jsonSchemaAdapter_1.fromJsonSchema; } });
 Object.defineProperty(exports, "isJsonSchema", { enumerable: true, get: function () { return jsonSchemaAdapter_1.isJsonSchema; } });
@@ -44,3 +47,4 @@ __exportStar(require("./ui/proseComposer"), exports);
 __exportStar(require("./ui/localVault"), exports);
 __exportStar(require("./ui/surfaceCatalog"), exports);
 __exportStar(require("./ui/controller"), exports);
+__exportStar(require("./ui/mountCognitiveIntake"), exports);

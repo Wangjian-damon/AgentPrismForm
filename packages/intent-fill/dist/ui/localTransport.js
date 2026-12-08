@@ -459,6 +459,10 @@ function createLocalCognitiveTransport(options) {
         async start(sceneId) {
             const targetId = sceneId && sceneMap.has(sceneId) ? sceneId : defaultSceneId;
             const spec = sceneMap.get(targetId);
+            const speechWithSetter = options.providers?.speech;
+            if (speechWithSetter && typeof speechWithSetter.setFormSchema === 'function') {
+                speechWithSetter.setFormSchema(spec.schema);
+            }
             const bootCore = async () => {
                 const c = options.createCore ? options.createCore(spec.schema) : createDefaultFormCore(spec.schema);
                 if (typeof c.init === 'function')
@@ -687,7 +691,12 @@ function createLocalCognitiveTransport(options) {
         const speech = options.providers.speech;
         transport.transcribe = async (audioBase64, opts) => {
             const t0 = Date.now();
-            const res = await speech.transcribe({ audioBase64, partial: opts?.partial });
+            const res = await speech.transcribe({
+                audioBase64,
+                partial: opts?.partial,
+                mimeType: opts?.mimeType,
+                language: opts?.language,
+            });
             return {
                 text: res.text,
                 elapsedMs: res.elapsedMs ?? Date.now() - t0,

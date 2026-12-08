@@ -77,6 +77,13 @@ export interface SpeechTranscribeInput {
     mimeType?: string;
     partial?: boolean;
     language?: string;
+    hotwords?: string[];
+    schema?: Record<string, any> | null;
+}
+export interface SpeechCorrectionItem {
+    from: string;
+    to: string;
+    reason?: string;
 }
 export interface SpeechTranscribeResult {
     text: string;
@@ -84,6 +91,11 @@ export interface SpeechTranscribeResult {
     elapsedMs?: number;
     busy?: boolean;
     durationSec?: number;
+    reqId?: string;
+    rawText?: string;
+    corrections?: SpeechCorrectionItem[];
+    backend?: string;
+    hotwordsApplied?: number;
 }
 /** SPI 4：语音识别提供者（推荐接入云端流式 ASR 或微信原生语音，不自研前端 VAD 通话栈） */
 export interface SpeechProvider {

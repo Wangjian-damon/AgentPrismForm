@@ -21,5 +21,6 @@ export * from './ui/proseComposer';
 export * from './ui/localVault';
 export * from './ui/surfaceCatalog';
 export * from './ui/controller';
+export * from './server';
 export * from './mcpEnrichmentClient';
 export * from './intakeManager';

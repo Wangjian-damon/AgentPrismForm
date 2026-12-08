@@ -21,9 +21,15 @@ export {
   type OnDeviceBridgeOptions,
 } from '../adapters'
 export {
+  PrismGatewayError,
   createPrismSpeechProvider,
   createPrismOcrProvider,
   extractPrismHotwordsFromSchema,
+  type PrismFetchImpl,
+  type PrismFetchResponseLike,
+  type PrismGatewayErrorOptions,
+  type PrismHeadersLike,
+  type PrismReadyStatus,
   type PrismSpeechProvider,
   type PrismSpeechProviderOptions,
   type PrismOcrProviderOptions,

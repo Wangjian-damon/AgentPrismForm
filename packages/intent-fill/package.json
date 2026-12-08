@@ -1,12 +1,34 @@
 {
   "name": "@agentprismform/intent-fill",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "[Agent-Managed Runtime · Intent-Fill] Model-agnostic conversational & multimodal Vision-to-Form runtime: 1ms fast-path, local/on-device SLM adapters, FormCore BFS reveal, sovereign red lines & zero-Node ./browser export",
   "main": "dist/index.js",
+  "browser": "dist/browser.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "ui": [
+        "./dist/ui.d.ts"
+      ],
+      "browser": [
+        "./dist/browser.d.ts"
+      ],
+      "providers": [
+        "./dist/providers/index.d.ts"
+      ],
+      "server": [
+        "./dist/server/index.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
+      "browser": {
+        "types": "./dist/browser.d.ts",
+        "import": "./dist/browser.mjs",
+        "require": "./dist/browser.js"
+      },
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
@@ -20,7 +42,19 @@
       "types": "./dist/ui.d.ts",
       "import": "./dist/ui.mjs",
       "require": "./dist/ui.js"
-    }
+    },
+    "./ui/bundle": "./dist/ui.browser.js",
+    "./providers": {
+      "types": "./dist/providers/index.d.ts",
+      "import": "./dist/providers/index.mjs",
+      "require": "./dist/providers/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.mjs",
+      "require": "./dist/server/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -50,6 +84,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@agentprismform/core": "^2.5.0"
+    "@agentprismform/core": "^2.6.0"
   }
 }

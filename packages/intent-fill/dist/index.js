@@ -40,5 +40,6 @@ __exportStar(require("./ui/proseComposer"), exports);
 __exportStar(require("./ui/localVault"), exports);
 __exportStar(require("./ui/surfaceCatalog"), exports);
 __exportStar(require("./ui/controller"), exports);
+__exportStar(require("./server"), exports);
 __exportStar(require("./mcpEnrichmentClient"), exports);
 __exportStar(require("./intakeManager"), exports);

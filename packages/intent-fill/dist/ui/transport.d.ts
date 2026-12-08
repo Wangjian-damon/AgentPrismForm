@@ -123,6 +123,9 @@ export interface CognitiveIntakeTransport {
     clearProfile(sessionId: string): Promise<CognitiveWorkbenchState>;
     transcribe?(audioBase64: string, options?: {
         partial?: boolean;
+        sessionId?: string;
+        mimeType?: string;
+        language?: string;
     }): Promise<{
         text: string;
         elapsedMs?: number;
