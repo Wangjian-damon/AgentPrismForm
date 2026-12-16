@@ -1,10 +1,10 @@
 ---
 name: form-schema-author
-description: 在 Antigravity / Claude Code / Cursor / Codex / Windsurf 等 Agent 宿主中，根据自然语言新建、编辑、自测、实时预览并导出通用表单（FormSchema + ThemeConfigJson），支持离线单文件 HTML、本机热更新 Web/WebView 与微信小程序多端预览；不填写真实个人数据、不保存提交数据。
-when_to_use: 用户要做一张表、修改存量表单配置、切换皮肤或布局、看侧边栏实时预览、跑自测断言或导出 FormSchema 配置时使用。
+description: 在 Antigravity / Claude Code / DeepSeek Harness / Agent Host / Hermes / Cursor 等 Agent 宿主中，根据自然语言新建、编辑、自测、内置 Web/移动端实时预览（SEP-1865 MCP App）并导出受控表单（FormSchema + ThemeConfigJson），支持纯 Schema 给外部自研 FormRender 或带皮肤 Bundle 交付；零 Emoji、不填写真实个人数据、不保存提交数据。
+when_to_use: 用户要做一张表、修改存量表单配置、在 Web 与移动端之间切换皮肤/容器/布局预览、跑自测断言或导出纯 FormSchema / Bundle 配置时使用。
 metadata:
-  version: "2.0.0"
-  product: agent-form-plugin
+  version: "2.6.0"
+  product: agentprismform
 ---
 
 # 表单创作
@@ -13,7 +13,7 @@ metadata:
 
 ## 本地接点
 
-优先调用已接入的 MCP 工具（`form_schema_init` / `form_schema_patch` / `form_schema_selftest` / `form_scaffold_host` / `form_intake_start` / `form_intake_enrich` / `form_intake_handoff` 等共 27 个工具），或通过当前技能目录内的 `node <技能绝对路径>/scripts/form-agent.cjs <命令>` 执行，零外部运行依赖。
+优先调用已接入的 MCP 工具（`form_schema_init` / `form_schema_patch` / `form_schema_selftest` / `form_theme_set` / `form_preview_app` / `form_preview_register` / `form_scaffold_host` / `form_intake_start` / `form_intake_enrich` / `form_intake_handoff` 等共 28 个工具），或通过当前技能目录内的 `node <技能绝对路径>/scripts/form-agent.cjs <命令>` 执行，零外部运行依赖。
 
 ## V2 通用 FormSchema 直出与多端实时预览链路（推荐主路径）
 
@@ -32,13 +32,10 @@ metadata:
 
 ### 核心原则：与 Agent 共生（Zero-Canvas · 先澄清再生成）
 不要试图替代宿主另建拖拉拽画布，而是与当前 AI 宿主共生协作：
-1. **需求澄清优先（Clarify-First）**：当用户的表单描述偏概括（例如“帮我做一个入驻表 / 报名表 / 工单表”）时，**先发起 1 轮极简结构化澄清（2～4 个可点选问题）**，确认关键决策点：
-   - **数据契约与字段键规范（Contract-First 前置）**：是否已有现成的后端接口 JSON / 字段字典表需要严格对齐？若无，偏好 `snake_case`（默认）还是 `camelCase`？数据提交后是走本地收件箱/导出 CSV，还是需要 `OutputMapping` / `WebhookSink` 回传企业系统？
-   - **算法校验与风控**：是否需要强算法校验（如中国大陆 11 位手机号+验证码防刷、18 位身份证 Mod-11 校验位、银行卡 Luhn 算法）；
-   - **联动与复杂结构**：是否包含条件联动（如开启开票才填税号）、多条自增列表（如多个联系人/多段履历）或证件有效期「长期」；
-   - **目标端侧、语言与视觉风格**：目标端侧（H5 / App WebView / 微信小程序 / 离线 HTML）、表单语言（默认跟随用户对话语言：中文传 `--locale zh-CN`，英文传 `--locale en-US` 并生成地道英文文案与校验提示）及偏好的展示风格（平铺 / 折叠 / 分步）。
-   - *若用户已一次性给出完整字段清单、后端字典或规则，则直接跳过澄清进入生成，不啰嗦反问。*
-   - **需求文档直入（PRD-to-Form / 多表联动拆解）**：当用户直接提供需求文档（PRD / Markdown / 接口文档），且文档内包含同一业务流程下的多张表单（例如授信信息收集表 + 借款申请表 + 还款申请表，或入职登记 + 报销申请）时，**直接通读文档拆出完整表单清单、字段 `key`、算法校验与条件联动**，仅就文档缺失或冲突点做 1 轮确认，然后逐表执行确定性生成、无头自测与契约对齐。
+1. **按需极简澄清（只问业务缺口，不早问外观）**：
+   - 仅当用户的表单描述**缺少决定性业务信息**（例如只说“做一张报名表”，没有任何字段或业务规则）时，发起 **1 轮极简业务澄清（2～3 个可点选问题）**，聚焦核心字段、算法校验与条件联动；
+   - **不要在首版表单出来前追问外观风格**：只要业务意图明确，直接用默认 `clean-outline` + `flat`（按语境推断 `mobile` 或 `desktop`）1 轮生成并打开干净的成品预览，让用户看着真实表单再调整；
+   - **需求文档直入（PRD-to-Form / 多表联动拆解）**：当用户直接提供需求文档（PRD / Markdown / 接口文档）且包含多张表单时，直接通读拆出表单清单、字段 `key`、算法校验与联动，仅就冲突点做 1 轮确认后逐表生成与自测。
 2. **确定性原子创作**：所有生成与追改均走 `schema-init` / `schema-patch` / `schema-diff`，由本地工具自动补齐语义正则、键盘与长度上限，绝不手写脆弱 JSX。
 3. **无头内核自测门禁**：未跑通 `schema-selftest`（真实 `FormCore` 校验与联动断言）前，不得宣称完成。
 4. **双态交付（调试预览态 Draft → 定稿成品态 Final）**：
@@ -54,8 +51,9 @@ metadata:
    - 导入/覆写存量配置：`schema-set --schema form.json --input raw.json`（默认自动补齐手机号 11 位正则、身份证 18 位格式、键盘类型与长度上限，不覆盖已有自定义规则）。
 3. **原子编辑与体检**：`schema-patch --schema form.json --input patch.json`（支持 `ADD_GROUP` / `ADD_FIELD` / `PATCH_FIELD` / `REMOVE_FIELD` / `MOVE_FIELD` / `INSERT_SNIPPET`）、`schema-validate --schema form.json [--published-keys k1,k2]`、`schema-diff --before old.json --after new.json`。
 4. **无头内核自测门禁**：`schema-selftest --schema form.json --input scenario.json`（用真实 `FormCore` 断言必填拦截、正则格式、显隐联动与 `collectFormData()`，未通过不得交付）。
-5. **主题与多端实时热预览（Live Reload）**：
-   - `theme-set --out theme.json --skin fin-minimal|clean-outline|bank-card --brand-color "#C81E32" --form-mode flat|collapsible|step`；
+5. **主题与多端实时热预览（MCP App 内嵌预览 + Live Reload）**：
+   - `theme-set` / `form_theme_set`：组合受控 UI-Render 白名单（严禁自由发挥样式或使用 Emoji）：`skin`（`warm-paper|bank-navy|tdesign|clean-outline|fin-minimal|dark-obsidian`）、`viewportMode`（`mobile|desktop`，Web 支持 `desktopColumns: 1|2`）、`container`（`inline|sheet|center|full|embedded`）、`formMode`（`flat|collapsible|step|single`）、`labelAlign`（`top|left`）、`fillMode`（`manual|cognitive`）、`density`（`compact|comfortable`）；
+   - **宿主内原生嵌入式预览（Antigravity 等支持 MCP Apps 的宿主首选）**：直接调用 `form_preview_app({ schemaPath, themePath })`（或在 `form_theme_set` / `form_preview_register` 返回中自动挂载 `ui://form-agent/preview.html`），可在对话内/侧边栏切换 Web/移动端、6 套皮肤、单双列与布局，并一键下载纯 `FormSchema` JSON（供外部自研 `FormRender`）或 `Bundle` JSON（供内置 `UI-Render`）；
    - **本机实时热更新预览（推荐迭代改表时使用）**：`serve --data-dir <dir> --port 0` + `preview-register --schema form.json --theme theme.json --data-dir <dir>`，打开返回的 `previewPath`（`/modern-preview.html?id=...`，支持 `?embed=1` 无外框模式）。页面通过 SSE 自动监听 `form.json` 与 `theme.json`，后续每次执行 `schema-patch` 或 `theme-set` 后 **1 秒内自动热更新并保留当前皮肤与已填值**，无需手动刷新；
    - **离线单文件 HTML（1 秒生成，无需启服务，可直接发人或双击打开）**：`preview-html --schema form.json --theme theme.json --out preview.html`；
    - **微信小程序预览同步（可选）**：`preview-miniapp --schema form.json --theme theme.json --miniapp-project <dir>`。
@@ -72,7 +70,7 @@ metadata:
    - **直接注入到用户的 Vue 3 / React 18 / 微信小程序 / Headless 工程（推荐）**：当用户要把做好的表单集成进当前业务项目时，直接调用 `scaffold-host --schema form.json --theme theme.json --platform vue3|react18|miniapp|headless --out-dir ./src/forms/<name>`（MCP: `form_scaffold_host`），一次生成 `form.bundle.json`、`types.d.ts`、已接好 `FormCore` / 单字段失焦校验 / `hostHandlers` / `customControls` 的可运行页面组件与 `INTEGRATION.md` 安装命令；
    - **双轨归档包导出**：`release-export --schema form.json --theme theme.json [--mapping map.json] --out-dir dist/release`（MCP: `form_release_export`），一次输出 `form.schema.json`、`theme.config.json`、`form.bundle.json`、`data-contract.json`、`types.d.ts`、`final.html` 与 `manifest.json`；
    - **轻量导出**：`schema-export --schema form.json --out dist/form.schema.json --theme theme.json --theme-out dist/theme.config.json`。
-9. **MCP 宿主一键接入**：能力包同级内置 `bin/form-agent-mcp.cjs`（标准 stdio MCP Server）与 `bin/install-host.cjs`（支持 `--host antigravity|deepseek-harness|claude|cursor|all` 一键安装 Skill 并生成 MCP 配置）。
+9. **多宿主一键接入**：能力包同级内置 `bin/form-agent-mcp.cjs`（标准 stdio MCP Server + SEP-1865 MCP App）与 `bin/install-host.cjs`（支持 `--host antigravity|claude|deepseek-harness|Agent Host|hermes|cursor|all` 一键接入；Antigravity 自动生成标准 Plugin 目录，其余宿主自动安装 Skill 与标准 stdio MCP 配置）。
 
 ## Agent-First 端到端交付决策流（不预设用户职业）
 

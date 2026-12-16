@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = tokenize;
@@ -461,9 +461,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -621,9 +621,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -722,9 +722,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -920,9 +920,9 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1021,9 +1021,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2227,9 +2227,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2284,9 +2284,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2777,9 +2777,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.6.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-1.0.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.6.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -12763,9 +12763,31 @@ var require_v2Core = __commonJS({
     } = require_dataContract();
     var dataHub = require_dataHubStore();
     var intake = require_intakeManager();
-    var VALID_SKINS = ["fin-minimal", "clean-outline", "bank-card", "tdesign"];
-    var VALID_MODES = ["flat", "collapsible", "step"];
+    var VALID_SKINS = [
+      "warm-paper",
+      "bank-navy",
+      "tdesign",
+      "clean-outline",
+      "fin-minimal",
+      "dark-obsidian",
+      "bank-card"
+    ];
+    var VALID_MODES = ["flat", "collapsible", "step", "single"];
+    var VALID_CONTAINERS = ["inline", "sheet", "center", "full", "embedded"];
+    var VALID_LABEL_ALIGNS = ["top", "left"];
+    var VALID_FILL_MODES = ["manual", "cognitive"];
     var VALID_DENSITIES = ["comfortable", "compact"];
+    var VALID_DESKTOP_COLUMNS = [1, 2];
+    var VALID_CAPABILITY_KEYS = ["voice", "scan", "textAssist", "vault", "relay", "piiToggle"];
+    var VALID_MANUAL_POLICY_KEYS = [
+      "pasteClean",
+      "deterministicIdCardDerive",
+      "preserveHiddenDraft",
+      "localDraft",
+      "leaveGuard",
+      "repeatableUndoMs",
+      "autoAdvanceSingle"
+    ];
     function readJsonFile(filePath, label = "JSON \u6587\u4EF6") {
       const abs = path2.resolve(filePath);
       if (!fs.existsSync(abs)) {
@@ -13046,42 +13068,74 @@ var require_v2Core = __commonJS({
         collectedPayload
       };
     }
-    function themeSet({
-      out,
+    function normalizeControlledThemeConfig({
       skin = "fin-minimal",
       brandColor,
       cardRadius,
       density = "comfortable",
+      container,
       formMode = "flat",
+      labelAlign,
+      fillMode,
       showProgressBar = true,
       showTrustBar,
       readOnly = false,
       keyboardPolicy,
       viewportMode,
+      desktopColumns,
       submitText,
       mode,
-      locale
-    }) {
+      locale,
+      capabilities,
+      manualPolicies,
+      override: rawOverride
+    } = {}) {
       const VALID_KEYBOARD_POLICIES = ["auto", "always-custom", "native"];
       const VALID_VIEWPORTS = ["mobile", "desktop"];
       const VALID_RENDER_MODES = ["preview", "final"];
       const VALID_LOCALES = ["zh-CN", "en-US"];
+      const effectiveBrandColor = brandColor !== void 0 ? brandColor : rawOverride?.brandColor;
+      const effectiveCardRadius = cardRadius !== void 0 ? cardRadius : rawOverride?.cardRadius;
+      const effectiveDensity = rawOverride?.density !== void 0 && density === "comfortable" ? rawOverride.density : density;
+      const effectiveShowTrustBar = typeof showTrustBar === "boolean" ? showTrustBar : rawOverride?.showTrustBar;
       if (!VALID_SKINS.includes(skin)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u76AE\u80A4\uFF1A${skin}\uFF08\u53EF\u9009\uFF1A${VALID_SKINS.join(", ")}\uFF09`), {
           code: "INVALID_ARGUMENT"
         });
       }
       if (!VALID_MODES.includes(formMode)) {
-        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u8868\u5355\u6A21\u5F0F\uFF1A${formMode}`), { code: "INVALID_ARGUMENT" });
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u8868\u5355\u6A21\u5F0F\uFF1A${formMode}\uFF08\u53EF\u9009\uFF1A${VALID_MODES.join(", ")}\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
       }
-      if (!VALID_DENSITIES.includes(density)) {
-        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u5BC6\u5EA6\uFF1A${density}`), { code: "INVALID_ARGUMENT" });
+      if (container !== void 0 && !VALID_CONTAINERS.includes(container)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u5BB9\u5668\u5F62\u6001\uFF1A${container}\uFF08\u53EF\u9009\uFF1A${VALID_CONTAINERS.join(", ")}\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      if (labelAlign !== void 0 && !VALID_LABEL_ALIGNS.includes(labelAlign)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u6807\u7B7E\u6392\u7248\uFF1A${labelAlign}\uFF08\u53EF\u9009\uFF1A${VALID_LABEL_ALIGNS.join(", ")}\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      if (fillMode !== void 0 && !VALID_FILL_MODES.includes(fillMode)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u586B\u5199\u6A21\u5F0F\uFF1A${fillMode}\uFF08\u53EF\u9009\uFF1A${VALID_FILL_MODES.join(", ")}\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      if (!VALID_DENSITIES.includes(effectiveDensity)) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u5BC6\u5EA6\uFF1A${effectiveDensity}`), { code: "INVALID_ARGUMENT" });
       }
       if (keyboardPolicy !== void 0 && !VALID_KEYBOARD_POLICIES.includes(keyboardPolicy)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u952E\u76D8\u7B56\u7565\uFF1A${keyboardPolicy}`), { code: "INVALID_ARGUMENT" });
       }
       if (viewportMode !== void 0 && !VALID_VIEWPORTS.includes(viewportMode)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u89C6\u53E3\u6A21\u5F0F\uFF1A${viewportMode}`), { code: "INVALID_ARGUMENT" });
+      }
+      if (desktopColumns !== void 0 && !VALID_DESKTOP_COLUMNS.includes(Number(desktopColumns))) {
+        throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684 Web \u5217\u6570\uFF1A${desktopColumns}\uFF08\u53EF\u9009\uFF1A1, 2\uFF09`), {
+          code: "INVALID_ARGUMENT"
+        });
       }
       if (mode !== void 0 && !VALID_RENDER_MODES.includes(mode)) {
         throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u6E32\u67D3\u5F62\u6001\uFF1A${mode}\uFF08\u53EF\u9009\uFF1Apreview, final\uFF09`), {
@@ -13094,24 +13148,80 @@ var require_v2Core = __commonJS({
           code: "INVALID_ARGUMENT"
         });
       }
+      let normalizedCapabilities;
+      if (capabilities !== void 0) {
+        if (!capabilities || typeof capabilities !== "object" || Array.isArray(capabilities)) {
+          throw Object.assign(new Error("capabilities \u5FC5\u987B\u4E3A\u952E\u503C\u5BF9\u8C61"), { code: "INVALID_ARGUMENT" });
+        }
+        normalizedCapabilities = {};
+        for (const [k, v] of Object.entries(capabilities)) {
+          if (!VALID_CAPABILITY_KEYS.includes(k)) {
+            throw Object.assign(
+              new Error(`\u4E0D\u652F\u6301\u7684\u80FD\u529B\u5F00\u5173\uFF1A${k}\uFF08\u53EF\u9009\uFF1A${VALID_CAPABILITY_KEYS.join(", ")}\uFF09`),
+              { code: "INVALID_ARGUMENT" }
+            );
+          }
+          normalizedCapabilities[k] = Boolean(v);
+        }
+      }
+      let normalizedManualPolicies;
+      if (manualPolicies !== void 0) {
+        if (!manualPolicies || typeof manualPolicies !== "object" || Array.isArray(manualPolicies)) {
+          throw Object.assign(new Error("manualPolicies \u5FC5\u987B\u4E3A\u952E\u503C\u5BF9\u8C61"), { code: "INVALID_ARGUMENT" });
+        }
+        normalizedManualPolicies = {};
+        for (const [k, v] of Object.entries(manualPolicies)) {
+          if (!VALID_MANUAL_POLICY_KEYS.includes(k)) {
+            throw Object.assign(
+              new Error(`\u4E0D\u652F\u6301\u7684\u624B\u586B\u7B56\u7565\uFF1A${k}\uFF08\u53EF\u9009\uFF1A${VALID_MANUAL_POLICY_KEYS.join(", ")}\uFF09`),
+              { code: "INVALID_ARGUMENT" }
+            );
+          }
+          if (k === "repeatableUndoMs") {
+            const n = Number(v);
+            if (!Number.isFinite(n) || n < 0 || n > 15e3) {
+              throw Object.assign(new Error("repeatableUndoMs \u5FC5\u987B\u5728 0\uFF5E15000 \u4E4B\u95F4"), { code: "INVALID_ARGUMENT" });
+            }
+            normalizedManualPolicies[k] = Math.round(n);
+          } else {
+            normalizedManualPolicies[k] = Boolean(v);
+          }
+        }
+      }
       const override = {};
-      if (brandColor) override.brandColor = brandColor;
-      if (cardRadius) override.cardRadius = cardRadius;
-      if (density) override.density = density;
-      if (typeof showTrustBar === "boolean") override.showTrustBar = showTrustBar;
-      const themeConfig = {
+      if (effectiveBrandColor) {
+        const colorStr = String(effectiveBrandColor).trim();
+        if (!/^#[0-9a-fA-F]{3,8}$/.test(colorStr)) {
+          throw Object.assign(new Error(`\u4E0D\u652F\u6301\u7684\u54C1\u724C\u8272\u683C\u5F0F\uFF1A${colorStr}`), { code: "INVALID_ARGUMENT" });
+        }
+        override.brandColor = colorStr;
+      }
+      if (effectiveCardRadius) override.cardRadius = effectiveCardRadius;
+      if (effectiveDensity) override.density = effectiveDensity;
+      if (typeof effectiveShowTrustBar === "boolean") override.showTrustBar = effectiveShowTrustBar;
+      return {
         version: "1.0.0",
         skin,
         override,
         formMode,
         showProgressBar: Boolean(showProgressBar),
         readOnly: Boolean(readOnly),
+        ...container ? { container } : {},
+        ...labelAlign ? { labelAlign } : {},
+        ...fillMode ? { fillMode } : {},
         ...keyboardPolicy ? { keyboardPolicy } : {},
         ...viewportMode ? { viewportMode } : {},
+        ...desktopColumns !== void 0 ? { desktopColumns: Number(desktopColumns) } : {},
         ...submitText ? { submitText: String(submitText).slice(0, 40) } : {},
         ...mode ? { mode } : {},
-        ...normalizedLocale ? { locale: normalizedLocale } : {}
+        ...normalizedLocale ? { locale: normalizedLocale } : {},
+        ...normalizedCapabilities ? { capabilities: normalizedCapabilities } : {},
+        ...normalizedManualPolicies ? { manualPolicies: normalizedManualPolicies } : {}
       };
+    }
+    function themeSet(opts = {}) {
+      const { out, ...rest } = opts;
+      const themeConfig = normalizeControlledThemeConfig(rest);
       const saved = writeJsonAtomic(out, themeConfig, { overwrite: true });
       return { status: "saved", path: saved, themeConfig };
     }
@@ -13164,6 +13274,33 @@ var require_v2Core = __commonJS({
         normalizedTheme.locale = effectiveLocale;
       }
       const effectiveSubmitUrl = normalizeSubmitUrl(submitUrl);
+      const safeTitle = String(schema.title || (effectiveLocale === "en-US" ? "FormSchema Live Preview" : "FormSchema \u5B9E\u65F6\u9884\u89C8")).replace(/[<>&"]/g, "");
+      const pageTitle = effectiveMode === "final" ? safeTitle : `${safeTitle} \xB7 FormSchema Preview`;
+      const submitUrlScriptLine = effectiveSubmitUrl ? `
+      window.__AGENT_SUBMIT_URL__ = ${escapeInlineScript(JSON.stringify(effectiveSubmitUrl))};` : "";
+      const bootScript = `<script>
+      window.__AGENT_PREVIEW_MODE__ = ${JSON.stringify(effectiveMode)};${submitUrlScriptLine}
+      window.__AGENT_FORM_SCHEMA__ = ${escapeInlineScript(JSON.stringify(schema))};
+      window.__AGENT_THEME_CONFIG__ = ${escapeInlineScript(JSON.stringify(normalizedTheme))};
+    </script>`;
+      const unifiedShellCandidates = [
+        assetsDir ? path2.join(assetsDir, "mcp-app-preview.html") : null,
+        path2.resolve(__dirname, "mcp-app-preview.html"),
+        path2.resolve(__dirname, "../preview/mcp-app-preview.html"),
+        process.env.FORM_AGENT_APP_HTML ? path2.resolve(process.env.FORM_AGENT_APP_HTML) : null
+      ].filter(Boolean);
+      const unifiedShellPath = unifiedShellCandidates.find((p) => fs.existsSync(p));
+      if (unifiedShellPath) {
+        let html2 = fs.readFileSync(unifiedShellPath, "utf8");
+        html2 = html2.replace(/<html lang="[^"]*">/, `<html lang="${effectiveLocale}">`).replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`);
+        if (html2.includes("<!--__APF_BOOT__-->")) {
+          html2 = html2.replace("<!--__APF_BOOT__-->", bootScript);
+        } else {
+          html2 = html2.replace("<script>", `${bootScript}
+<script>`);
+        }
+        return { html: html2, mode: effectiveMode, locale: effectiveLocale, submitUrl: effectiveSubmitUrl || null };
+      }
       const jsPath = path2.join(assetsDir, "modern-preview.iife.js");
       const cssPath = path2.join(assetsDir, "modern-preview.css");
       if (!fs.existsSync(jsPath) || !fs.existsSync(cssPath)) {
@@ -13173,10 +13310,6 @@ var require_v2Core = __commonJS({
       }
       const jsCode = fs.readFileSync(jsPath, "utf8");
       const cssCode = fs.readFileSync(cssPath, "utf8");
-      const safeTitle = String(schema.title || (effectiveLocale === "en-US" ? "FormSchema Live Preview" : "FormSchema \u5B9E\u65F6\u9884\u89C8")).replace(/[<>&"]/g, "");
-      const pageTitle = effectiveMode === "final" ? safeTitle : `${safeTitle} \xB7 FormSchema Preview`;
-      const submitUrlScriptLine = effectiveSubmitUrl ? `
-      window.__AGENT_SUBMIT_URL__ = ${escapeInlineScript(JSON.stringify(effectiveSubmitUrl))};` : "";
       const html = `<!DOCTYPE html>
 <html lang="${effectiveLocale}">
   <head>
@@ -13187,11 +13320,7 @@ var require_v2Core = __commonJS({
   </head>
   <body>
     <div id="app"></div>
-    <script>
-      window.__AGENT_PREVIEW_MODE__ = ${JSON.stringify(effectiveMode)};${submitUrlScriptLine}
-      window.__AGENT_FORM_SCHEMA__ = ${escapeInlineScript(JSON.stringify(schema))};
-      window.__AGENT_THEME_CONFIG__ = ${escapeInlineScript(JSON.stringify(normalizedTheme))};
-    </script>
+    ${bootScript}
     <script>${escapeInlineScript(jsCode)}</script>
   </body>
 </html>
@@ -13909,6 +14038,7 @@ ${submitNote}
       schemaDiff,
       schemaSelftest,
       themeSet,
+      normalizeControlledThemeConfig,
       registerV2Preview,
       renderStandaloneHtml,
       previewExportHtml,
@@ -13943,7 +14073,7 @@ var require_v2Server = __commonJS({
     var http = require("node:http");
     var crypto = require("node:crypto");
     var { ingestSubmission, querySubmissions } = require_dataHubStore();
-    var { renderStandaloneHtml } = require_v2Core();
+    var { renderStandaloneHtml, normalizeControlledThemeConfig } = require_v2Core();
     function readJsonBody(req, maxBytes = 256 * 1024) {
       return new Promise((resolve, reject) => {
         const chunks = [];
@@ -13976,8 +14106,9 @@ var require_v2Server = __commonJS({
       ".woff2": "font/woff2"
     };
     async function startV2Server({ dataDir, port = 0, assetsDir = path2.resolve(__dirname, "../preview"), signals = true }) {
-      if (!fs.existsSync(path2.join(assetsDir, "modern-preview.html"))) {
-        throw Object.assign(new Error("\u7F3A\u5C11\u9884\u89C8\u6784\u5EFA\u4EA7\u7269 modern-preview.html"), { code: "PREVIEW_NOT_BUILT" });
+      const hasUnifiedShell = fs.existsSync(path2.join(assetsDir, "mcp-app-preview.html"));
+      if (!hasUnifiedShell && !fs.existsSync(path2.join(assetsDir, "modern-preview.html"))) {
+        throw Object.assign(new Error("\u7F3A\u5C11\u9884\u89C8\u6784\u5EFA\u4EA7\u7269 mcp-app-preview.html / modern-preview.html"), { code: "PREVIEW_NOT_BUILT" });
       }
       const root = fs.realpathSync(assetsDir);
       const v2Dir = path2.join(dataDir, "v2-previews");
@@ -14102,18 +14233,20 @@ data: ${JSON.stringify({
             const rec = JSON.parse(fs.readFileSync(recFile, "utf8"));
             const themeConfig = body && typeof body.themeConfig === "object" && body.themeConfig ? body.themeConfig : body;
             if (!themeConfig || typeof themeConfig !== "object") return send(400, "invalid themeConfig");
-            const savedTheme = {
-              version: "1.0.0",
-              skin: themeConfig.skin || "fin-minimal",
-              override: themeConfig.override && typeof themeConfig.override === "object" ? themeConfig.override : {},
-              formMode: themeConfig.formMode || "flat",
-              showProgressBar: themeConfig.showProgressBar !== false,
-              readOnly: Boolean(themeConfig.readOnly),
-              ...themeConfig.keyboardPolicy ? { keyboardPolicy: themeConfig.keyboardPolicy } : {},
-              ...themeConfig.viewportMode ? { viewportMode: themeConfig.viewportMode } : {},
-              ...themeConfig.submitText ? { submitText: String(themeConfig.submitText).slice(0, 40) } : {},
-              ...themeConfig.mode ? { mode: themeConfig.mode } : {}
-            };
+            let savedTheme;
+            try {
+              savedTheme = normalizeControlledThemeConfig({
+                ...themeConfig,
+                skin: themeConfig.skin || "fin-minimal",
+                formMode: themeConfig.formMode || "flat",
+                showProgressBar: themeConfig.showProgressBar !== false,
+                readOnly: Boolean(themeConfig.readOnly)
+              });
+            } catch (validationErr) {
+              res.writeHead(400, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+              res.end(JSON.stringify({ ok: false, error: { code: validationErr?.code || "INVALID_ARGUMENT", message: validationErr?.message || "invalid themeConfig" } }));
+              return;
+            }
             rec.themeConfig = savedTheme;
             rec.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
             fs.writeFileSync(recFile, JSON.stringify(rec, null, 2) + "\n", "utf8");
@@ -14275,9 +14408,10 @@ data: ${JSON.stringify({
           return send(400);
         }
         if (route === "/") route = "/modern-preview.html";
-        const allowedStatic = route === "/modern-preview.html" || route === "/modern-preview.iife.js" || route === "/modern-preview.css";
+        const allowedStatic = route === "/modern-preview.html" || route === "/mcp-app-preview.html" || route === "/modern-preview.iife.js" || route === "/modern-preview.css";
         if (!allowedStatic) return send(404);
-        const target = path2.resolve(root, "." + route);
+        const effectiveRoute = route === "/modern-preview.html" && fs.existsSync(path2.join(root, "mcp-app-preview.html")) ? "/mcp-app-preview.html" : route;
+        const target = path2.resolve(root, "." + effectiveRoute);
         try {
           const file = fs.realpathSync(target);
           if (!file.startsWith(root + path2.sep) || !fs.statSync(file).isFile() || !MIME[path2.extname(file)]) {
@@ -14314,13 +14448,13 @@ data: ${JSON.stringify({
           process.removeListener("SIGTERM", stop);
         });
       }
-      return { status: "listening", origin: `http://127.0.0.1:${server.address().port}`, processId: process.pid };
+      return { status: "listening", origin: `http://127.0.0.1:${server.address().port}`, processId: process.pid, stop };
     }
     module2.exports = { startV2Server };
   }
 });
 
-// output/oss-release/agentprismform-1.0.0/packages/agent-plugin/.oss-cli-entry.cjs
+// output/oss-release/agentprismform-2.6.0/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
@@ -14375,8 +14509,8 @@ function parse(argv) {
   }
   return { command, flags };
 }
-async function run() {
-  const { command, flags } = parse(process.argv.slice(2));
+async function run(argv = process.argv.slice(2)) {
+  const { command, flags } = parse(argv);
   const dataDir = path.resolve(flags["--data-dir"] || process.env.FORM_SCHEMA_AGENT_DATA_DIR || path.join(os.homedir(), ".form-schema-agent"));
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
@@ -14404,10 +14538,16 @@ async function run() {
       cardRadius: flags["--card-radius"],
       density: flags["--density"],
       formMode: flags["--form-mode"],
+      container: flags["--container"],
+      labelAlign: flags["--label-align"],
+      fillMode: flags["--fill-mode"],
       showProgressBar: flags["--progress"] === void 0 ? true : flags["--progress"] !== "false",
       readOnly: flags["--readonly"] === "true",
       keyboardPolicy: flags["--keyboard-policy"],
-      viewportMode: flags["--viewport"],
+      viewportMode: flags["--viewport-mode"] || flags["--viewport"],
+      desktopColumns: flags["--desktop-columns"] !== void 0 ? Number(flags["--desktop-columns"]) : void 0,
+      capabilities: flags["--capabilities"] ? JSON.parse(flags["--capabilities"]) : void 0,
+      manualPolicies: flags["--manual-policies"] ? JSON.parse(flags["--manual-policies"]) : void 0,
       submitText: flags["--submit-text"],
       mode: flags["--mode"],
       locale: flags["--locale"]
@@ -14578,7 +14718,10 @@ async function run() {
   }
   process.stdout.write(JSON.stringify({ protocolVersion, ok: true, result }) + "\n");
 }
-run().catch((err) => {
-  process.stdout.write(JSON.stringify({ protocolVersion, ok: false, error: { code: err.code || "TOOL_ERROR", message: err.message, failures: err.failures, diagnostics: err.diagnostics } }) + "\n");
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  run().catch((err) => {
+    process.stdout.write(JSON.stringify({ protocolVersion, ok: false, error: { code: err.code || "TOOL_ERROR", message: err.message, failures: err.failures, diagnostics: err.diagnostics } }) + "\n");
+    process.exitCode = 1;
+  });
+}
+module.exports = { run };

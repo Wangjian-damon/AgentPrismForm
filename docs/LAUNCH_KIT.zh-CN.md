@@ -18,11 +18,11 @@
 
 **正文骨架**：
 1. **痛点**：手机上填长表单体验极差；让大模型直接写 JSX 表单又经常改坏校验和条件显隐；套壳聊天填表既慢又容易胡乱勾选隐私协议。
-2. **解法（确定性内核 + 认知智填 + 27 个 MCP 工具）**：
+2. **解法（确定性内核 + 认知智填 + 28 个 MCP 工具）**：
    - **原生兼容标准 JSON Schema / Zod v4**：直接传入 Draft 2020-12 JSON Schema（支持 `$ref`、`oneOf`、嵌套分组、可重复子表与 `if/then` 条件显隐），1 行代码编成动态表单；
-   - **一句话/语音/拍名片极速填表**：1ms 确定性快通道 + 本地/端侧 SLM 与私有热词语音 SPI，同句解锁条件联动，协议勾选与手写签名守住**主权红线**绝不自动代勾；
-   - **绝不绑死 UI**：内置 6 套作用域皮肤（暖纸言笺、TDesign 蓝、金融深蓝、暗黑极客等），支持局部控件插槽，也可直接切 **100% 无头控制器 `createIntakeController()`** 接管任意组件库；
-   - **Agent 共生造表 + 三端齐平**：27 个零依赖 MCP 工具寄生于 Antigravity / Claude Code / Cursor / DeepSeek-Harness，一键落地 Vue 3、React 18、微信小程序与零调试栏独立 HTML。
+   - **一句话/语音/拍名片极速填表**：1ms 确定性快通道 + 本地/端侧 SLM 与私有热词语音 SPI（伴生仓 `prism-inference`），同句解锁条件联动，协议勾选与手写签名守住**主权红线**绝不自动代勾；
+   - **绝不绑死 UI**：内置 6 套作用域皮肤（暖纸言笺、TDesign 蓝、金融深蓝、暗黑极客等），也可直接切 **100% 无头控制器 `createIntakeController()`** 接管任意组件库，或按需接入独立伴生仓 `AgentPrismForm-Renderers`（Vue 3 / React 18 / 微信小程序）；
+   - **Agent 共生造表 + SEP-1865 实时预览**：28 个零依赖 MCP 工具寄生于 Antigravity / Claude Code / Cursor / DeepSeek-Harness，对话内实时预览与自测，一键产出纯 Schema 与零调试栏独立 HTML。
 3. **打开即玩（零后端浏览器直跑）**：
    - 交互式智能填表 & 6 皮肤沙盒（可在线改 JSON Schema 实时编译）：https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh
    - GitHub 开源仓库（MIT）：https://github.com/Wangjian-damon/AgentPrismForm

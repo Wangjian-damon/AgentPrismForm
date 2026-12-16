@@ -1,4 +1,4 @@
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -67,7 +67,7 @@ function collectSchemaItems(schema) {
   return out;
 }
 
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/profileVault.ts
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
 var EMERGENCY_HINT_RE = /(emergency|urgent|contact_?person|contact_?type|contact_?name|contact_?mobile|contact_?phone|紧急|联系人|亲属)/i;
@@ -120,7 +120,7 @@ function inferSemanticSlot(item, options = {}) {
   return null;
 }
 
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_MUNICIPALITIES = /* @__PURE__ */ new Set(["\u5317\u4EAC", "\u4E0A\u6D77", "\u5929\u6D25", "\u91CD\u5E86"]);
 var CN_CITY_TO_PROVINCE = {
@@ -374,7 +374,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -549,7 +549,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -686,7 +686,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-1.0.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);

@@ -18,7 +18,7 @@
 - **Bring Any Standard JSON Schema or Zod v4 Schema (`fromJsonSchema`)**: Compile Draft-07 / 2020-12 JSON Schema, OpenAPI, or `z.toJSONSchema()` (with `$defs/$ref`, `oneOf`, nested object sections, repeatable arrays, and `if/then` conditional reveal) straight into deterministic `FormCore`.
 - **Interactive Zero-Backend AI Intake & 6-Skin Sandbox**: Try 1-click multi-field natural-language extraction, toggle all **6 built-in skins** (Warm Paper, TDesign Blue, Bank Navy, Fin Minimal, Clean Outline, Obsidian Dark), switch between **Mobile 390px / Desktop / 100% Headless `createIntakeController()`**, and edit JSON Schemas live right on GitHub Pages.
 - **Sovereign Red Lines & PII Masking**: Agreements and handwritten signatures are strictly human-only (never auto-filled by AI); phone/ID fields mask automatically during Living Prose review.
-- **27 Zero-Dep MCP Tools + 3-Platform Parity**: Author & self-test inside Antigravity, Claude Code, Cursor, or DeepSeek-Harness and ship to Vue 3, React 18, WeChat Miniapp, and standalone offline HTML.
+- **28 Zero-Dep MCP Tools + SEP-1865 Live Preview**: Author & self-test inside Antigravity, Claude Code, Cursor, or DeepSeek-Harness with a built-in `402 x 874` mobile & desktop preview, and pair with `AgentPrismForm-Renderers` for Vue 3, React 18, and WeChat Miniapp.
 
 ---
 
@@ -28,7 +28,7 @@
 
 2/ In the live zero-backend sandbox, 1 natural-language sentence fills 10 fields in milliseconds, unlocks conditional `if/then` fields dynamically, masks PII (`141****0192`), and refuses to touch agreements/signatures (**Sovereign Red Lines**).
 
-3/ Never locked into our UI: switch between 6 scoped CSS-token skins (`warm-paper`, `dark-obsidian`, `tdesign`...), override individual field slots, or go 100% headless with `createIntakeController()` — while still shipping the same schema across Vue 3, React 18, WeChat Miniapp, and 27 AI Agent MCP tools.
+3/ Never locked into our UI: switch between 6 scoped CSS-token skins (`warm-paper`, `dark-obsidian`, `tdesign`...), override individual field slots, or go 100% headless with `createIntakeController()` — paired with 28 AI Agent MCP tools and optional companion Vue 3 / React 18 / WeChat Miniapp renderers.
 
 Try it right in your browser (zero install): https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
 Star on GitHub: https://github.com/Wangjian-damon/AgentPrismForm
