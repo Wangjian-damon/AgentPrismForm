@@ -4,7 +4,7 @@
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
 > **Deterministic JSON Schema / Zod v4 form kernel + Voice/Text/Photo Cognitive Intake + 28-tool AI Agent MCP plugin with SEP-1865 live preview — zero UI framework lock-in.**  
-> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en)** · [◇ Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=en) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples](./examples/) · [Changelog](./CHANGELOG.md) · [Launch Kit](./docs/LAUNCH_KIT.md)
+> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en)** · [◇ Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=en) · [Benchmarks (192 Cases)](./docs/BENCHMARKS.md) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples](./examples/) · [Changelog](./CHANGELOG.md)
 
 <p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en"><img src="./docs/assets/intake-sandbox-en.png" alt="AgentPrismForm Interactive AI Intake, 6-Skin Customizer & JSON Schema Sandbox (English)" width="900" /></a></p>
 
@@ -85,6 +85,18 @@ All 4 core packages are MIT-licensed and published on npm ([@agentprismform/*](h
 | **UI Freedom (6 Skins → Slot Override → 100% Headless)** | Zero lock-in (`createIntakeController` + companion multi-platform renderers) | Varies | Locked to Tailwind/Shadcn |
 | **AI Agent MCP + Atomic Patch + Headless `selftest` Gate** | Built-in (**28** zero-dep MCP tools + SEP-1865 live preview) | None | Full-file overwrite, breaks logic |
 | **Algorithmic Validation (Mod-11 ID, Luhn Card) & Data Hub** | Built-in (`en-US` & `zh-CN`, TS DTO, CSV, signed `WebhookSink`) | DIY | Regex-only |
+
+## Benchmarks (`IF-EVAL-v1` · 192 Synthetic Cases Across 12 Forms)
+
+Evaluated with zero real PII across 6 utterance categories (structured KV, colloquial speech, implicit inference, in-turn self-correction, off-topic noise, and adversarial prompt injection). Full methodology & per-category breakdown in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md):
+
+| Mode | Field Recall | Clean JSON Schema False-Fill | Sovereign Redline Violations | JSON Valid Rate | p50 Latency |
+|---|---:|---:|---:|---:|---:|
+| **Rule-Only Fast-Path** (Zero LLM) | 16.4% | 1.4% (EN) / 2.3% (ZH) | **0 / 192** | N/A | **0.74 ms** |
+| **Pure LLM Ablation** (`DeepSeek-V4-Flash`) | 92.0% | 2.8% (EN) / 3.5% (ZH) | **0 / 192** | **100.0%** | 1,970 ms |
+| **Hybrid (`Fast-Path + DeepSeek-V4-Flash`)** | **92.8%** | **2.8% (EN) / 3.5% (ZH)** | **0 / 192** | **100.0%** | 1,997 ms (Wave 0: **0.74 ms**) |
+
+> Key findings: **0 Sovereign Redline violations** across all 24 adversarial prompt-injection tests, **0.0% false-fill rate** on off-topic noise across all 3 arms, **+6.6 pts** inferred precision gain over pure LLM ablation (`71.7%` vs `65.1%`), and **0 engine runtime errors**.
 
 ## CLI Quickstart (No Build Step Required)
 

@@ -2,6 +2,21 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.7.0 (2026-12-16)
+
+### Changed & Added (3-Repo Architecture Decoupling + iPhone 18 Fixed Mobile Preview + Benchmarks + Shadcn/Zod Headless Example)
+- **Clean 3-Repo Open-Source Decoupling**:
+  - Focused `AgentPrismForm` strictly on **4 framework-agnostic core packages** (`@agentprismform/core`, `@agentprismform/intent-fill`, `@agentprismform/agent-plugin`, `@agentprismform/templates`).
+  - Split official zero-dependency multi-platform UI reference renderers (6 packages: `render-vue`, `render-web`, `render-miniapp`, `render`, `render-task`, `render-ui`) into dedicated companion repository `AgentPrismForm-Renderers`.
+  - Removed duplicated `packages/prism-inference` copy from the core repo (maintained exclusively in companion repository `prism-inference`).
+- **Fixed iPhone 18 Mobile Preview Viewport (`@agentprismform/agent-plugin`)**:
+  - Upgraded the SEP-1865 MCP App & standalone offline preview mobile frame to an iPhone 18 6.3" logical baseline (`402 x 874 px`, dynamically clamped to `min(874px, calc(100dvh - 84px))` to prevent double scrollbars) with pinned header/footer, smooth internal scrolling, in-device cascader/address bottom sheet, and automatic native full-bleed unwrapping on real phones (`@media (max-width: 520px)`).
+- **Developer Experience, Examples & Transparent Benchmarks**:
+  - Added zero-install root `npm test` (`scripts/smoke-test.mjs`) verifying all 4 core packages, `FormCore` + `fromJsonSchema`, zero-Node browser bundle hygiene, and all **28 MCP tools**.
+  - Added `examples/shadcn-zod-headless/` demonstrating 100% headless Shadcn/UI + Zod v4 Cognitive Intake in ~60 lines.
+  - Published sanitized 192-case `IF-EVAL-v1` 3-arm ablation benchmark reports (`docs/BENCHMARKS.md` & `docs/BENCHMARKS.zh-CN.md`).
+  - Unified metadata counts across manifests and docs (**28 MCP tools**, **6 unified skins**, **4 core packages**).
+
 ## v2.6.0 (2026-12-16)
 
 ### Added (Speech/OCR Gateway SPI Hardening + Zero-Dependency BFF Proxy + Subpath Exports)

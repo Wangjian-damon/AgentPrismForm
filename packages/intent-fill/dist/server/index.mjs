@@ -1,4 +1,4 @@
-// output/oss-release/agentprismform-2.6.0/packages/intent-fill/src/server/prismProxy.ts
+// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/server/prismProxy.ts
 var DEFAULT_PRISM_BFF_ALLOWED_PATHS = [
   "/v1/asr/transcribe",
   "/v1/asr/hotwords/from-schema",

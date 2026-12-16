@@ -2,6 +2,21 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.7.0 (2026-12-16)
+
+### 架构升级与新增（三仓解耦 · iPhone 18 固定屏预览 · 公开实测基准 · Shadcn+Zod 无头示例）
+- **彻底三仓解耦，主仓零框架 UI 包袱**：
+  - 主仓 `AgentPrismForm` 聚焦 **4 个框架无关核心包**（`@agentprismform/core`、`@agentprismform/intent-fill`、`@agentprismform/agent-plugin`、`@agentprismform/templates`）。
+  - 官方零依赖多端参考渲染器套件（6 个包：`render-vue` / `render-web` / `render-miniapp` / `render` / `render-task` / `render-ui`）拆分为独立伴生仓库 `AgentPrismForm-Renderers`。
+  - 彻底移除主仓重复打包的 `packages/prism-inference`（回归已有独立仓库 `prism-inference`）。
+- **移动端预览升级为 iPhone 18 固定逻辑屏（`@agentprismform/agent-plugin`）**：
+  - SEP-1865 MCP App 与离线预览移动端锁定 **`402 x 874 px`**（按宿主窗口高度 `min(874px, calc(100dvh - 84px))` 自适应防双层滚动条），页头与提交栏固定吸顶/吸底，表单在手机屏内独立滚动，省市区级联抽屉收进手机屏内弹出，真机小屏（`<= 520px`）自动脱壳铺满。
+- **开箱体验、无头示例与透明基准**：
+  - 新增零安装根命令 `npm test`（`scripts/smoke-test.mjs`），一键验证 4 核心包、`FormCore` / `fromJsonSchema`、浏览器零 Node 产物门禁及全部 **28 个 MCP 工具**。
+  - 新增 `examples/shadcn-zod-headless/`，约 60 行代码演示用 Zod v4 + `createIntakeController()` 驱动自有 Shadcn/Tailwind 组件。
+  - 公开完全脱敏的 192 例 `IF-EVAL-v1` 三组消融评测报告（`docs/BENCHMARKS.md` 与 `docs/BENCHMARKS.zh-CN.md`）。
+  - 全面统一文档与清单数字口径（**28 个 MCP 工具**、**6 套统一皮肤**、**4 核心包**）。
+
 ## v2.6.0 (2026-12-16)
 
 ### 新增与完善（语音/OCR 网关 SPI 容错 · 零依赖 BFF 代理 · 全子路径导出）

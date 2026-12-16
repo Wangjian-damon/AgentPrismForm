@@ -29,6 +29,8 @@ const requiredFiles = [
   'packages/agent-plugin/bin/form-agent-mcp.cjs',
   'packages/agent-plugin/preview/mcp-app-preview.html',
   'docs/playground/index.html',
+  'docs/BENCHMARKS.md',
+  'docs/BENCHMARKS.zh-CN.md',
   'examples/shadcn-zod-headless/ShadcnZodIntakeForm.tsx',
 ]
 for (const rel of requiredFiles) {

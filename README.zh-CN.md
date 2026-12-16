@@ -4,7 +4,7 @@
 
 > **语言**：[English](./README.md) | **简体中文**  
 > **标准 JSON Schema / Zod v4 确定性表单内核 + 语音/文本/拍图认知智填 + 28 工具 AI Agent MCP 插件（内置 SEP-1865 实时预览），零 UI 框架绑定。**  
-> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh)** · [◇ 渲染展台](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md) · [开源首发指南](./docs/LAUNCH_KIT.zh-CN.md)
+> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh)** · [◇ 渲染展台](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh) · [实测基准（192 用例）](./docs/BENCHMARKS.zh-CN.md) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md)
 
 <p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh"><img src="./docs/assets/intake-sandbox-zh.png" alt="AgentPrismForm 交互式智能填表、6皮肤定制与 JSON Schema 实时沙盒（中文）" width="900" /></a></p>
 
@@ -85,6 +85,18 @@ flowchart LR
 | **UI 自由度（6 套皮肤 → 局部插槽 → 100% 无头）** | 零绑定（`createIntakeController` + 独立伴生多端渲染器） | 视组件库而定 | 锁死 Tailwind/Shadcn |
 | **AI Agent MCP + 原子 Patch + 无头 `selftest` 门禁** | 原生内置（**28** 个零依赖 MCP 工具 + SEP-1865 实时预览） | 无 | 全文件覆盖重写，易改坏联动 |
 | **算法级校验（Mod-11 / Luhn）+ Data Hub 落盘** | 开箱即用（中英双语、TS DTO、脱敏 CSV、签名 Webhook） | 需自研 | 仅靠弱正则 |
+
+## 公开实测基准（`IF-EVAL-v1` · 12 张表单 × 16 用例 = 192 条零真实 PII 用例）
+
+覆盖结构化键值、自由口语、隐含推演、同句自纠、无关噪声与主权红线对抗注入 6 类场景。完整消融明细与误差归因见 [`docs/BENCHMARKS.zh-CN.md`](./docs/BENCHMARKS.zh-CN.md)：
+
+| 评测模式 | 字段召回率 | 标准 JSON Schema 误填率 | 主权红线违规 | JSON 合法率 | p50 延迟 |
+|---|---:|---:|---:|---:|---:|
+| **纯规则快通道**（零大模型） | 16.4% | 1.4%（英文）/ 2.3%（中文） | **0 / 192** | N/A | **0.74 ms** |
+| **纯大模型消融**（`DeepSeek-V4-Flash`） | 92.0% | 2.8%（英文）/ 3.5%（中文） | **0 / 192** | **100.0%** | 1,970 ms |
+| **Hybrid 混合推理（快通道 + `DeepSeek-V4-Flash`）** | **92.8%** | **2.8%（英文）/ 3.5%（中文）** | **0 / 192** | **100.0%** | 1,997 ms（Wave 0：**0.74 ms**） |
+
+> 核心结论：全部 24 条红线对抗与 Prompt 注入用例 **0 违规**、24 条无关噪声用例 **0.0% 误填**、Hybrid 推演精确率较纯大模型提升 **+6.6 个百分点**（`71.7%` vs `65.1%`），全链路 **0 运行时报错**。
 
 ## CLI 快速验证（零构建直跑）
 
