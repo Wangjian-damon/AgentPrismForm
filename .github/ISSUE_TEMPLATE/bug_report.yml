@@ -1,0 +1,72 @@
+name: Bug Report
+description: Report a bug in AgentPrismForm core, Intent-Fill, templates, or the MCP/CLI plugin
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. For Vue 3 / React 18 / WeChat Miniapp UI renderer bugs, please use [AgentPrismForm-Renderers](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/issues). For local SLM fine-tuning or inference issues, please use [prism-inference](https://github.com/Wangjian-damon/prism-inference/issues).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Agent Plugin (@agentprismform/agent-plugin — MCP Server / CLI / Skill)
+        - Core Engine (@agentprismform/core — FormCore / JSON Schema / Validation)
+        - Intent-Fill (@agentprismform/intent-fill — Session / Headless UI / Providers)
+        - Starter Templates (@agentprismform/templates)
+        - Playground / Documentation
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host Agent / Runtime
+      options:
+        - Antigravity
+        - Claude Code
+        - Cursor
+        - DeepSeek-Harness
+        - Hermes
+        - Node.js CLI / Browser
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      placeholder: "e.g. 2.7.0, Node.js 20.x, macOS / Ubuntu"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run ...
+        2. Pass input ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+      placeholder: Describe what you expected to happen and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: schema
+    attributes:
+      label: Minimal FormSchema or Error Output (Sanitized)
+      description: Paste a minimal FormSchema or JSON-RPC output. Omit all real personal data, tokens, and internal URLs.
+      render: json
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Pre-submit Check
+      options:
+        - label: I confirmed this report contains no real PII, secrets, or API keys.
+          required: true

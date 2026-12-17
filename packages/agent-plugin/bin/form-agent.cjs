@@ -14458,7 +14458,9 @@ data: ${JSON.stringify({
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
-if (process.argv[2] === "install") {
+if (require.main === module && (process.argv[2] === "mcp" || process.argv[2] === "--mcp")) {
+  require(path.join(__dirname, "form-agent-mcp.cjs")).startStdioServer();
+} else if (process.argv[2] === "install") {
   const r = spawnSync(process.execPath, [path.join(__dirname, "install-host.cjs"), ...process.argv.slice(3)], { stdio: "inherit" });
   process.exit(r.status === null ? 1 : r.status);
 }
@@ -14718,7 +14720,7 @@ async function run(argv = process.argv.slice(2)) {
   }
   process.stdout.write(JSON.stringify({ protocolVersion, ok: true, result }) + "\n");
 }
-if (require.main === module) {
+if (require.main === module && process.argv[2] !== "mcp" && process.argv[2] !== "--mcp") {
   run().catch((err) => {
     process.stdout.write(JSON.stringify({ protocolVersion, ok: false, error: { code: err.code || "TOOL_ERROR", message: err.message, failures: err.failures, diagnostics: err.diagnostics } }) + "\n");
     process.exitCode = 1;

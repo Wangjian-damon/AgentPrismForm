@@ -14748,8 +14748,10 @@ async function handleRequest(msg) {
     return { jsonrpc: "2.0", id, error: { code: -32e3, message: err.message || String(err) } };
   }
 }
-if (require.main === module) {
-  let writeResp = function(resp) {
+function startStdioServer() {
+  let buf = Buffer.alloc(0);
+  let useContentLengthReply = false;
+  function writeResp(resp) {
     const json = JSON.stringify(resp);
     if (useContentLengthReply) {
       const byteLen = Buffer.byteLength(json, "utf8");
@@ -14759,7 +14761,19 @@ ${json}`);
     } else {
       process.stdout.write(json + "\n");
     }
-  }, drain = function() {
+  }
+  async function dispatchRaw(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    try {
+      const msg = JSON.parse(trimmed);
+      const resp = await handleRequest(msg);
+      if (resp) writeResp(resp);
+    } catch {
+    }
+  }
+  let processing = Promise.resolve();
+  function drain() {
     while (buf.length > 0) {
       let start = 0;
       while (start < buf.length && (buf[start] === 13 || buf[start] === 10 || buf[start] === 32 || buf[start] === 9)) {
@@ -14794,21 +14808,7 @@ ${json}`);
       buf = buf.subarray(nl + 1);
       processing = processing.then(() => dispatchRaw(line));
     }
-  };
-  writeResp2 = writeResp, drain2 = drain;
-  let buf = Buffer.alloc(0);
-  let useContentLengthReply = false;
-  async function dispatchRaw(text) {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    try {
-      const msg = JSON.parse(trimmed);
-      const resp = await handleRequest(msg);
-      if (resp) writeResp(resp);
-    } catch {
-    }
   }
-  let processing = Promise.resolve();
   process.stdin.on("data", (chunk) => {
     buf = Buffer.concat([buf, chunk]);
     drain();
@@ -14821,6 +14821,7 @@ ${json}`);
     }
   });
 }
-var writeResp2;
-var drain2;
-module.exports = { TOOLS, handleRequest, callTool };
+if (require.main === module) {
+  startStdioServer();
+}
+module.exports = { TOOLS, handleRequest, callTool, startStdioServer };

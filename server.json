@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Wangjian-damon/agentprismform",
+  "title": "AgentPrismForm",
+  "description": "28-tool MCP server and live preview for authoring, validating, and AI-filling schema forms.",
+  "websiteUrl": "https://wangjian-damon.github.io/AgentPrismForm/playground/",
+  "repository": {
+    "url": "https://github.com/Wangjian-damon/AgentPrismForm",
+    "source": "github",
+    "id": "1477390293",
+    "subfolder": "packages/agent-plugin"
+  },
+  "version": "2.7.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@agentprismform/agent-plugin",
+      "version": "2.7.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "FORM_SCHEMA_AGENT_DATA_DIR",
+          "description": "Optional directory for local intake sessions, preview registrations, and submission hub data.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

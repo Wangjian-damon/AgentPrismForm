@@ -32,6 +32,10 @@ const requiredFiles = [
   'docs/BENCHMARKS.md',
   'docs/BENCHMARKS.zh-CN.md',
   'examples/shadcn-zod-headless/ShadcnZodIntakeForm.tsx',
+  'server.json',
+  '.github/ISSUE_TEMPLATE/bug_report.yml',
+  '.github/ISSUE_TEMPLATE/feature_request.yml',
+  '.github/ISSUE_TEMPLATE/config.yml',
 ]
 for (const rel of requiredFiles) {
   assert.ok(fs.existsSync(path.join(root, rel)), `Missing artifact: ${rel}`)
@@ -100,6 +104,35 @@ const listResp = mcpList.stdout
   .find((msg) => msg.id === 2)
 assert.ok(listResp && Array.isArray(listResp.result?.tools), 'MCP tools/list should return tools')
 assert.equal(listResp.result.tools.length, 28, 'MCP server should expose 28 tools')
+
+// 4b. Verify primary CLI "mcp" subcommand & Official MCP Registry server.json manifest
+const cliMcpList = spawnSync(
+  process.execPath,
+  [cli, 'mcp'],
+  {
+    input:
+      '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' +
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n',
+    encoding: 'utf8',
+  },
+)
+assert.equal(cliMcpList.status, 0, cliMcpList.stderr)
+const cliMcpResp = cliMcpList.stdout
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => JSON.parse(line))
+  .find((msg) => msg.id === 2)
+assert.equal(cliMcpResp?.result?.tools?.length, 28, 'CLI mcp subcommand should expose 28 tools')
+
+const serverJson = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8'))
+const pluginPkg = JSON.parse(fs.readFileSync(path.join(root, 'packages/agent-plugin/package.json'), 'utf8'))
+assert.equal(serverJson.name, pluginPkg.mcpName, 'server.json name must match packages/agent-plugin mcpName')
+assert.equal(serverJson.version, pluginPkg.version, 'server.json version must match agent-plugin version')
+assert.ok(serverJson.description.length > 0 && serverJson.description.length <= 100, 'server.json description must be <= 100 chars')
+assert.equal(serverJson.packages?.[0]?.registryType, 'npm')
+assert.equal(serverJson.packages?.[0]?.identifier, pluginPkg.name)
+assert.equal(serverJson.packages?.[0]?.transport?.type, 'stdio')
+assert.equal(serverJson.packages?.[0]?.packageArguments?.[0]?.value, 'mcp')
 
 // 5. Verify self-host server syntax
 const syntaxCheck = spawnSync(process.execPath, ['--check', path.join(root, 'examples/self-host-node-docker/server.mjs')], { encoding: 'utf8' })

@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions (Questions & Ideas)
+    url: https://github.com/Wangjian-damon/AgentPrismForm/discussions
+    about: Ask usage questions, share FormSchema templates, or discuss design ideas.
+  - name: UI Renderers (Vue 3 / React 18 / WeChat Miniapp)
+    url: https://github.com/Wangjian-damon/AgentPrismForm-Renderers/issues
+    about: Report UI renderer, skin, or miniapp adapter issues in AgentPrismForm-Renderers.
+  - name: Local SLM Inference Engine (prism-inference)
+    url: https://github.com/Wangjian-damon/prism-inference/issues
+    about: Report local SLM extraction, Ollama/vLLM, or LoRA issues in prism-inference.
+  - name: Security Policy
+    url: https://github.com/Wangjian-damon/AgentPrismForm/blob/main/SECURITY.md
+    about: Report security vulnerabilities responsibly instead of opening a public issue.

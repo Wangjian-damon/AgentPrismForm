@@ -1,6 +1,6 @@
 ## Summary
 
 ## Checklist
-- [ ] Zero third-party UI library lock-in added
-- [ ] No real PII or proprietary endpoints committed
-- [ ] `CI Smoke Check` passes locally (CLI + MCP + Data Contract + Offline HTML)
+- [ ] Zero third-party UI library lock-in added to core packages
+- [ ] No real PII, API keys, or proprietary endpoints committed
+- [ ] `npm test` and `CI Smoke Check` pass locally
