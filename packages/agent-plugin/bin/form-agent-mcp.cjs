@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,11 +32,12 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.SAFE_V1_HELPERS = void 0;
     exports2.tokenize = tokenize;
     exports2.parseSafeV1 = parseSafeV1;
     exports2.evalSafeV1 = evalSafeV1;
@@ -322,42 +323,29 @@ var require_safeV1 = __commonJS({
         }
       }
     };
+    exports2.SAFE_V1_HELPERS = {
+      isEmpty: (v) => v == null || v === "" || Array.isArray(v) && v.length === 0,
+      len: (v) => typeof v === "string" || Array.isArray(v) ? v.length : 0,
+      includes: (hay, needle) => {
+        if (typeof hay === "string")
+          return hay.includes(String(needle));
+        if (Array.isArray(hay))
+          return hay.includes(needle);
+        return false;
+      },
+      min: (...args) => Math.min(...args.map(Number)),
+      max: (...args) => Math.max(...args.map(Number)),
+      abs: (v) => Math.abs(Number(v)),
+      str: (v) => String(v ?? ""),
+      num: (v) => Number(v),
+      bool: (v) => v === "0" ? false : !!v
+    };
     function callFn(name, args) {
-      switch (name) {
-        case "isEmpty": {
-          const v = args[0];
-          return v == null || v === "" || Array.isArray(v) && v.length === 0;
-        }
-        case "len": {
-          const v = args[0];
-          if (typeof v === "string" || Array.isArray(v))
-            return v.length;
-          return 0;
-        }
-        case "includes": {
-          const hay = args[0];
-          const needle = args[1];
-          if (typeof hay === "string")
-            return hay.includes(String(needle));
-          if (Array.isArray(hay))
-            return hay.includes(needle);
-          return false;
-        }
-        case "min":
-          return Math.min(...args.map(Number));
-        case "max":
-          return Math.max(...args.map(Number));
-        case "abs":
-          return Math.abs(Number(args[0]));
-        case "str":
-          return String(args[0] ?? "");
-        case "num":
-          return Number(args[0]);
-        case "bool":
-          return args[0] === "0" ? false : !!args[0];
-        default:
-          throw new types_1.ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
+      const fn = exports2.SAFE_V1_HELPERS[name];
+      if (!fn) {
+        throw new types_1.ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
       }
+      return fn(...args);
     }
     function evalAst(node, context) {
       switch (node.kind) {
@@ -461,9 +449,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -476,8 +464,9 @@ var require_expression = __commonJS({
     function evalLegacyTrusted(expression, context) {
       const trimmed = String(expression).trim();
       const body = trimmed.startsWith("return") ? trimmed : `return ${trimmed}`;
-      const keys = Object.keys(context);
-      const values = Object.values(context);
+      const merged = { ...safeV1_1.SAFE_V1_HELPERS, ...context };
+      const keys = Object.keys(merged);
+      const values = Object.values(merged);
       const fn = new Function(...keys, body);
       return fn(...values);
     }
@@ -621,9 +610,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -722,9 +711,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -920,14 +909,20 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
     exports2.resolveRelationChain = resolveRelationChain;
     var utils_1 = require_utils();
+    function normalizeRelationLogic(logic, expressionOptions) {
+      const isSafe = expressionOptions?.dialect === "safe-v1" || expressionOptions?.trust === "untrusted";
+      if (!isSafe)
+        return logic;
+      return logic.replace(/^\s*value\s*=\s*(?!=)/, "");
+    }
     function resolveRelations(input) {
       const { sourceKey, value, formSnapshot, relations, expressionOptions } = input;
       const results = [];
@@ -947,7 +942,7 @@ var require_relations = __commonJS({
         if (rel.effect === "value") {
           if (rel.logic) {
             try {
-              const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (newVal !== void 0) {
                 results.push({ target, effect: "value", newValue: newVal });
               }
@@ -958,7 +953,7 @@ var require_relations = __commonJS({
         if (rel.effect === "visible") {
           if (rel.logic) {
             try {
-              const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (typeof newVisible === "boolean") {
                 results.push({ target, effect: "visible", newValue: newVisible });
               }
@@ -969,7 +964,7 @@ var require_relations = __commonJS({
         if (rel.effect === "disabled") {
           if (rel.logic) {
             try {
-              const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (typeof newDisabled === "boolean") {
                 results.push({ target, effect: "disabled", newValue: newDisabled });
               }
@@ -1021,9 +1016,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -1195,7 +1190,8 @@ var require_FormCore = __commonJS({
               initVal = item.defaultValue;
               if (typeof initVal === "string" && item.defaultValueMode !== "literal") {
                 try {
-                  const expr = initVal.startsWith("return ") ? initVal : "return " + initVal;
+                  const useSafe = this._expressionOptions.dialect === "safe-v1" || this._expressionOptions.trust === "untrusted";
+                  const expr = useSafe ? initVal : initVal.startsWith("return ") ? initVal : "return " + initVal;
                   const calcVal = this._evalLogic({ ...this._global || {} }, expr);
                   initVal = calcVal !== void 0 ? calcVal : initVal;
                 } catch {
@@ -1852,7 +1848,8 @@ var require_FormCore = __commonJS({
           sourceKey,
           value,
           formSnapshot: snapshot,
-          relations: localRels
+          relations: localRels,
+          expressionOptions: this._expressionOptions
         });
         const applied = [];
         for (const rel of remoteRels) {
@@ -2227,9 +2224,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2237,7 +2234,7 @@ var require_questionnaire = __commonJS({
       const isSensitiveWordRule = (r) => {
         if (r.type !== "regex" || !r.regex)
           return false;
-        return r.regex.length > 200 && /\(\?:.*2奶|4风.*\)/.test(r.regex);
+        return r.regex.length > 200 && /^\(\?:/.test(r.regex);
       };
       const messages = rules.filter((r) => !isSensitiveWordRule(r) && r.type !== "required").map((r) => r.message);
       return messages.length > 0 ? messages.join("; ") : void 0;
@@ -2284,9 +2281,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2514,28 +2511,28 @@ var require_jsonSchemaAdapter = __commonJS({
         if (min !== void 0) {
           rules.push({
             type: "logic",
-            logic: `Number(value) >= ${min}`,
+            logic: `num(value) >= ${min}`,
             message: isZh ? `${label}\u4E0D\u80FD\u5C0F\u4E8E ${min}` : `${label} must be at least ${min}`
           });
         }
         if (typeof prop.exclusiveMinimum === "number") {
           rules.push({
             type: "logic",
-            logic: `Number(value) > ${prop.exclusiveMinimum}`,
+            logic: `num(value) > ${prop.exclusiveMinimum}`,
             message: isZh ? `${label}\u5FC5\u987B\u5927\u4E8E ${prop.exclusiveMinimum}` : `${label} must be greater than ${prop.exclusiveMinimum}`
           });
         }
         if (max !== void 0) {
           rules.push({
             type: "logic",
-            logic: `Number(value) <= ${max}`,
+            logic: `num(value) <= ${max}`,
             message: isZh ? `${label}\u4E0D\u80FD\u5927\u4E8E ${max}` : `${label} must be at most ${max}`
           });
         }
         if (typeof prop.exclusiveMaximum === "number") {
           rules.push({
             type: "logic",
-            logic: `Number(value) < ${prop.exclusiveMaximum}`,
+            logic: `num(value) < ${prop.exclusiveMaximum}`,
             message: isZh ? `${label}\u5FC5\u987B\u5C0F\u4E8E ${prop.exclusiveMaximum}` : `${label} must be less than ${prop.exclusiveMaximum}`
           });
         }
@@ -2603,7 +2600,7 @@ var require_jsonSchemaAdapter = __commonJS({
           props.maxlength = prop.maxLength;
           rules.push({
             type: "logic",
-            logic: `String(value).length <= ${prop.maxLength}`,
+            logic: `len(str(value)) <= ${prop.maxLength}`,
             message: isZh ? `${label}\u4E0D\u80FD\u8D85\u8FC7 ${prop.maxLength} \u4E2A\u5B57\u7B26` : `${label} must be at most ${prop.maxLength} characters`
           });
         }
@@ -2611,7 +2608,7 @@ var require_jsonSchemaAdapter = __commonJS({
           props.minlength = prop.minLength;
           rules.push({
             type: "logic",
-            logic: `String(value).length >= ${prop.minLength}`,
+            logic: `len(str(value)) >= ${prop.minLength}`,
             message: isZh ? `${label}\u81F3\u5C11\u9700\u8981 ${prop.minLength} \u4E2A\u5B57\u7B26` : `${label} must be at least ${prop.minLength} characters`
           });
         }
@@ -2677,9 +2674,9 @@ var require_jsonSchemaAdapter = __commonJS({
         let logicExpr = "";
         if (condRule.const !== void 0) {
           if (condRule.const === true)
-            logicExpr = "Boolean(value)";
+            logicExpr = "bool(value)";
           else if (condRule.const === false)
-            logicExpr = "!Boolean(value)";
+            logicExpr = "!bool(value)";
           else
             logicExpr = `value === ${JSON.stringify(condRule.const)}`;
         } else if (Array.isArray(condRule.enum) && condRule.enum.length > 0) {
@@ -2688,6 +2685,7 @@ var require_jsonSchemaAdapter = __commonJS({
         if (!logicExpr)
           continue;
         triggerItem.relations = triggerItem.relations || [];
+        triggerItem.initRelationsAtStart = true;
         for (const targetKey of targetKeys) {
           const targetItem = itemIndex.get(targetKey);
           if (!targetItem)
@@ -2777,9 +2775,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3320,24 +3318,103 @@ var require_fieldPresets = __commonJS({
         defaultPlaceholder: "\u8BF7\u8F93\u5165\u6570\u503C"
       }
     ];
-    function matchPreset(item) {
+    var CJK_RE = /[\u4e00-\u9fff]/;
+    var LATIN_RE = /[A-Za-z]/;
+    function detectSchemaLocale(schema, explicitLocale) {
+      if (explicitLocale) {
+        return explicitLocale.toLowerCase().startsWith("en") ? "en-US" : "zh-CN";
+      }
+      const samples = [];
+      if (typeof schema?.title === "string")
+        samples.push(schema.title);
+      if (typeof schema?.description === "string")
+        samples.push(schema.description);
+      for (const g of schema?.groups || []) {
+        if (typeof g?.title === "string")
+          samples.push(g.title);
+        for (const it of g?.items || []) {
+          if (typeof it?.label === "string")
+            samples.push(it.label);
+          if (typeof it?.placeholder === "string")
+            samples.push(it.placeholder);
+        }
+      }
+      const joined = samples.join(" ");
+      if (CJK_RE.test(joined))
+        return "zh-CN";
+      if (LATIN_RE.test(joined))
+        return "en-US";
+      return "zh-CN";
+    }
+    var INTL_PHONE_PRESET = {
+      id: "intl-phone",
+      title: "International Phone Number",
+      matchTypes: ["phone"],
+      matchKeyRegex: /(^|_)(phone|mobile|tel)(_|$)/i,
+      defaultProps: { keyboardType: "tel", maxlength: 20, clearable: true, allowInternational: true },
+      defaultPlaceholder: "Enter phone number (e.g. +1 415 555 0199)",
+      formatRule: {
+        type: "regex",
+        regex: "^\\+?[\\d\\s\\-()]{7,20}$",
+        message: "Please enter a valid phone number",
+        trigger: "blur"
+      }
+    };
+    var EN_PRESET_OVERRIDES = {
+      "bank-card": {
+        defaultPlaceholder: "Enter bank card number",
+        formatRule: {
+          type: "regex",
+          regex: "^\\d{15,19}$",
+          message: "Please enter a valid 15-19 digit card number",
+          trigger: "blur"
+        }
+      },
+      email: {
+        defaultPlaceholder: "Enter email address",
+        formatRule: {
+          type: "regex",
+          regex: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          message: "Please enter a valid email address",
+          trigger: "blur"
+        }
+      },
+      "decimal-number": {
+        defaultPlaceholder: "Enter a number"
+      }
+    };
+    function matchPreset(item, locale = "zh-CN") {
+      const resolveForLocale = (preset) => {
+        if (locale === "en-US") {
+          if (preset.id === "cn-mobile")
+            return INTL_PHONE_PRESET;
+          if (preset.id === "cn-idcard" && item.type !== "idcard" || preset.id === "cn-credit-code") {
+            return null;
+          }
+          const ov = EN_PRESET_OVERRIDES[preset.id];
+          if (ov)
+            return { ...preset, ...ov };
+        }
+        return preset;
+      };
       for (const preset of exports2.BUILTIN_FIELD_SEMANTIC_PRESETS) {
         if (preset.matchTypes.includes(item.type))
-          return preset;
+          return resolveForLocale(preset);
       }
       if (item.type === "input" && item.key) {
         for (const preset of exports2.BUILTIN_FIELD_SEMANTIC_PRESETS) {
           if (preset.matchKeyRegex && preset.matchKeyRegex.test(item.key))
-            return preset;
+            return resolveForLocale(preset);
         }
       }
       return null;
     }
-    function enrichFormSchemaFieldPresets(schema) {
+    function enrichFormSchemaFieldPresets(schema, options = {}) {
       const cloned = JSON.parse(JSON.stringify(schema));
+      const locale = detectSchemaLocale(cloned, options.locale);
       const appliedPresets = [];
       const processItem = (item) => {
-        const preset = matchPreset(item);
+        const preset = matchPreset(item, locale);
         if (preset) {
           const added = [];
           const nextProps = { ...item.props || {} };
@@ -3376,10 +3453,11 @@ var require_fieldPresets = __commonJS({
       }
       return { schema: cloned, appliedPresets };
     }
-    function auditFieldPresetCoverage(schema) {
+    function auditFieldPresetCoverage(schema, options = {}) {
       const issues = [];
+      const locale = detectSchemaLocale(schema, options.locale);
       const inspect = (item) => {
-        const preset = matchPreset(item);
+        const preset = matchPreset(item, locale);
         if (preset) {
           const missing = [];
           const props = item.props || {};
@@ -3632,17 +3710,26 @@ var require_validate2 = __commonJS({
       for (const group of schema?.groups || []) {
         checkItemControlAndKeys(group?.items || [], group?.key || "", topLevelSeen, allKeys, diagnostics, false);
       }
+      const protectedKeys = /* @__PURE__ */ new Set();
       if (options.publishedBaseline) {
-        const baselineKeys = collectTopLevelKeys(options.publishedBaseline);
-        for (const publishedKey of baselineKeys) {
-          if (!topLevelSeen.has(publishedKey)) {
-            diagnostics.push({
-              code: "PUBLISHED_KEY_REMOVED",
-              severity: "error",
-              message: `\u5DF2\u53D1\u5E03\u5B57\u6BB5\u952E\u300C${publishedKey}\u300D\u4E0D\u53EF\u5728\u8349\u7A3F\u4FEE\u6539\u4E2D\u5220\u9664\u6216\u91CD\u547D\u540D`,
-              fieldKey: publishedKey
-            });
-          }
+        for (const k of collectTopLevelKeys(options.publishedBaseline))
+          protectedKeys.add(k);
+      }
+      if (Array.isArray(options.publishedKeys)) {
+        for (const rawKey of options.publishedKeys) {
+          const k = typeof rawKey === "string" ? rawKey.trim() : "";
+          if (k)
+            protectedKeys.add(k);
+        }
+      }
+      for (const publishedKey of protectedKeys) {
+        if (!topLevelSeen.has(publishedKey)) {
+          diagnostics.push({
+            code: "PUBLISHED_KEY_REMOVED",
+            severity: "error",
+            message: `\u5DF2\u53D1\u5E03\u5B57\u6BB5\u952E\u300C${publishedKey}\u300D\u4E0D\u53EF\u5728\u8349\u7A3F\u4FEE\u6539\u4E2D\u5220\u9664\u6216\u91CD\u547D\u540D`,
+            fieldKey: publishedKey
+          });
         }
       }
       const declaredApiIds = /* @__PURE__ */ new Set();
@@ -3776,6 +3863,15 @@ var require_patch = __commonJS({
             break;
           }
           case "ADD_FIELD": {
+            if (!op.item || typeof op.item !== "object") {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: "ADD_FIELD \u9700\u8981\u63D0\u4F9B\u6709\u6548\u7684 item \u5BF9\u8C61",
+                groupKey: op.groupKey
+              });
+              break;
+            }
             const g = next.groups.find((entry) => entry.key === op.groupKey);
             if (!g) {
               opErrors.push({
@@ -3794,6 +3890,15 @@ var require_patch = __commonJS({
             break;
           }
           case "PATCH_FIELD": {
+            if (!op.patch || typeof op.patch !== "object") {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: `PATCH_FIELD \u7F3A\u5C11\u6709\u6548\u7684 patch \u5BF9\u8C61\uFF08fieldKey="${op.fieldKey || ""}"\uFF09`,
+                fieldKey: op.fieldKey
+              });
+              break;
+            }
             const loc = findFieldLocation(next, op.fieldKey);
             if (!loc) {
               opErrors.push({
@@ -3847,6 +3952,15 @@ var require_patch = __commonJS({
             break;
           }
           case "UPSERT_RELATION": {
+            if (!op.relation || typeof op.relation !== "object" || !op.relation.target) {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: `UPSERT_RELATION \u7F3A\u5C11\u6709\u6548\u7684 relation \u5BF9\u8C61\u53CA target\uFF08sourceKey="${op.sourceKey || ""}"\uFF09`,
+                fieldKey: op.sourceKey
+              });
+              break;
+            }
             const loc = findFieldLocation(next, op.sourceKey);
             if (!loc) {
               opErrors.push({
@@ -3898,6 +4012,15 @@ var require_patch = __commonJS({
             next.groups.splice(idx, 0, group);
             break;
           }
+          default: {
+            const rawType = op?.type;
+            opErrors.push({
+              code: "UNKNOWN_PATCH_OP",
+              severity: "error",
+              message: `\u4E0D\u652F\u6301\u7684 Patch \u64CD\u4F5C\u7C7B\u578B\u300C${String(rawType ?? "")}\u300D\uFF1B\u652F\u6301\u7684\u64CD\u4F5C\u7C7B\u578B\uFF1ASET_FORM_META / ADD_GROUP / UPDATE_GROUP / REMOVE_GROUP / ADD_FIELD / PATCH_FIELD / REMOVE_FIELD / MOVE_FIELD / UPSERT_RELATION / REMOVE_RELATION / INSERT_SNIPPET`
+            });
+            break;
+          }
         }
       }
       const validation = (0, validate_1.validateFormSchemaGovernance)(next, options);
@@ -3931,7 +4054,7 @@ var require_autofix = __commonJS({
     var KNOWN_EMPTY_LABEL_FALLBACKS = {
       home_detail_address: "\u623F\u4EA7\u8BE6\u7EC6\u5730\u5740",
       business_agency: "\u5408\u4F5C\u673A\u6784",
-      inqure_tax_administartion: "\u7A0E\u52A1\u67E5\u8BE2\u6388\u6743"
+      tax_record_query: "\u7A0E\u52A1\u67E5\u8BE2\u6388\u6743"
     };
     function cleanPlaceholderToLabel(raw) {
       if (typeof raw !== "string")
@@ -5107,6 +5230,8 @@ var require_dataHubStore = __commonJS({
     var fs2 = require("node:fs");
     var path2 = require("node:path");
     var crypto = require("node:crypto");
+    var net = require("node:net");
+    var dns = require("node:dns");
     var {
       buildSubmissionEnvelope
     } = require_dataContract();
@@ -5277,7 +5402,18 @@ var require_dataHubStore = __commonJS({
       const effectiveKey = sanitizeFormKey(formKey || resolvedSchema?.storageKey || "default_form");
       const inboxFile = inboxPathFor(dataDir, effectiveKey);
       const all = readJsonlEnvelopes(inboxFile);
-      const parsedWhere = typeof where === "string" && where.trim() ? JSON.parse(where) : where;
+      let parsedWhere;
+      if (typeof where === "string" && where.trim()) {
+        try {
+          parsedWhere = JSON.parse(where);
+        } catch {
+          throw Object.assign(new Error('--where \u5FC5\u987B\u662F\u5408\u6CD5 JSON \u5BF9\u8C61\uFF0C\u4F8B\u5982 {"ticket_tier":"vip"}'), {
+            code: "INVALID_ARGUMENT"
+          });
+        }
+      } else if (where && typeof where === "object") {
+        parsedWhere = where;
+      }
       const filtered = filterEnvelopes(all, { channel, since, until, where: parsedWhere });
       const csv = exportEnvelopesToCsv(filtered, resolvedSchema, {
         headerMode: ["zh", "zh_key", "key"].includes(headerMode) ? headerMode : "zh_key",
@@ -5296,6 +5432,90 @@ var require_dataHubStore = __commonJS({
         maskPii: maskPii !== false
       };
     }
+    function isPrivateOrRestrictedIp(rawIp) {
+      const ip = String(rawIp || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+      if (!ip) return true;
+      if (ip.startsWith("::ffff:")) {
+        const tail = ip.slice(7);
+        if (net.isIPv4(tail)) return isPrivateOrRestrictedIp(tail);
+        const hexMatch = tail.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+        if (hexMatch) {
+          const hi = parseInt(hexMatch[1], 16);
+          const lo = parseInt(hexMatch[2], 16);
+          return isPrivateOrRestrictedIp(`${hi >> 8 & 255}.${hi & 255}.${lo >> 8 & 255}.${lo & 255}`);
+        }
+      }
+      if (net.isIPv4(ip)) {
+        const parts = ip.split(".").map((n) => parseInt(n, 10));
+        const [a, b] = parts;
+        if (a === 0) return true;
+        if (a === 10) return true;
+        if (a === 127) return true;
+        if (a === 169 && b === 254) return true;
+        if (a === 172 && b >= 16 && b <= 31) return true;
+        if (a === 192 && b === 168) return true;
+        if (a === 100 && b >= 64 && b <= 127) return true;
+        if (a >= 224) return true;
+        return false;
+      }
+      if (net.isIPv6(ip)) {
+        const norm = ip.split("%")[0];
+        if (norm === "::" || norm === "::1") return true;
+        if (norm.startsWith("fc") || norm.startsWith("fd")) return true;
+        if (norm.startsWith("fe8") || norm.startsWith("fe9") || norm.startsWith("fea") || norm.startsWith("feb")) {
+          return true;
+        }
+        if (norm.startsWith("ff")) return true;
+        return false;
+      }
+      return false;
+    }
+    async function assertSafeWebhookUrl(rawUrl, { allowPrivateNetwork = false } = {}) {
+      let parsed;
+      try {
+        parsed = new URL(String(rawUrl || ""));
+      } catch {
+        throw Object.assign(new Error("Webhook URL \u683C\u5F0F\u975E\u6CD5"), { code: "INVALID_ARGUMENT" });
+      }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw Object.assign(new Error("Webhook URL \u5FC5\u987B\u4EE5 http:// \u6216 https:// \u5F00\u5934"), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      if (allowPrivateNetwork || process.env.FORM_AGENT_ALLOW_PRIVATE_WEBHOOK === "1") {
+        return parsed;
+      }
+      const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+      if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+        throw Object.assign(
+          new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u7981\u6B62\u5411\u672C\u5730\u6216\u5185\u7F51\u5730\u5740\u6295\u9012 Webhook\uFF08${host}\uFF09`),
+          { code: "SSRF_BLOCKED" }
+        );
+      }
+      if (net.isIP(host)) {
+        if (isPrivateOrRestrictedIp(host)) {
+          throw Object.assign(
+            new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u7981\u6B62\u5411\u79C1\u7F51/\u56DE\u73AF/\u5143\u6570\u636E IP \u6295\u9012 Webhook\uFF08${host}\uFF09`),
+            { code: "SSRF_BLOCKED" }
+          );
+        }
+        return parsed;
+      }
+      try {
+        const records = await dns.promises.lookup(host, { all: true });
+        for (const rec of records) {
+          if (isPrivateOrRestrictedIp(rec.address)) {
+            throw Object.assign(
+              new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u76EE\u6807\u57DF\u540D ${host} \u89E3\u6790\u5230\u53D7\u9650\u5730\u5740\uFF08${rec.address}\uFF09`),
+              { code: "SSRF_BLOCKED" }
+            );
+          }
+        }
+      } catch (err) {
+        if (err && err.code === "SSRF_BLOCKED") throw err;
+      }
+      return parsed;
+    }
     async function deliverWebhook({
       schema,
       schemaPath,
@@ -5311,7 +5531,8 @@ var require_dataHubStore = __commonJS({
       submissionId,
       dryRun = true,
       retries = 2,
-      timeoutMs = 8e3
+      timeoutMs = 8e3,
+      allowPrivateNetwork = false
     }) {
       if (!url || !/^https?:\/\//i.test(String(url))) {
         throw Object.assign(new Error("Webhook URL \u5FC5\u987B\u4EE5 http:// \u6216 https:// \u5F00\u5934"), {
@@ -5346,6 +5567,7 @@ var require_dataHubStore = __commonJS({
           signed: Boolean(reqSpec.headers["X-PrismForm-Signature"])
         };
       }
+      await assertSafeWebhookUrl(reqSpec.url, { allowPrivateNetwork });
       const maxAttempts = Math.max(1, Math.min(5, (Number(retries) || 0) + 1));
       let lastError = null;
       let lastStatus = 0;
@@ -5358,6 +5580,7 @@ var require_dataHubStore = __commonJS({
             method: reqSpec.method,
             headers: reqSpec.headers,
             body: reqSpec.body,
+            redirect: "error",
             signal: controller.signal
           });
           clearTimeout(timer);
@@ -9089,10 +9312,12 @@ var require_session = __commonJS({
       const s = String(logic || "").trim();
       if (!s)
         return null;
-      if (s === "value === true" || s === "!!value" || s === "Boolean(value)")
-        return Boolean(triggerValue);
-      if (s === "value === false" || s === "!value")
-        return !triggerValue;
+      if (s === "value === true" || s === "!!value" || s === "Boolean(value)" || s === "bool(value)") {
+        return triggerValue === "0" ? false : Boolean(triggerValue);
+      }
+      if (s === "value === false" || s === "!value" || s === "!Boolean(value)" || s === "!bool(value)") {
+        return triggerValue === "0" ? true : !triggerValue;
+      }
       const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/);
       if (eq)
         return String(triggerValue ?? "") === eq[1];
@@ -11749,11 +11974,38 @@ var require_intakeManager = __commonJS({
       const mod = require(node_path_1.default.resolve(__dirname, "../../../dist/index.js"));
       return mod.FormCore;
     }
+    var DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1e3;
+    function resolveSessionTtlMs() {
+      const raw = Number(process.env.FORM_SCHEMA_AGENT_SESSION_TTL_MS);
+      return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SESSION_TTL_MS;
+    }
     function resolveSessionsDir(dataDir) {
       const base = node_path_1.default.resolve(dataDir || process.env.FORM_SCHEMA_AGENT_DATA_DIR || node_path_1.default.join(node_os_1.default.homedir(), ".form-schema-agent"));
       const dir = node_path_1.default.join(base, "intake-sessions");
-      node_fs_1.default.mkdirSync(dir, { recursive: true });
+      node_fs_1.default.mkdirSync(dir, { recursive: true, mode: 448 });
+      try {
+        node_fs_1.default.chmodSync(dir, 448);
+      } catch {
+      }
       return dir;
+    }
+    function purgeExpiredSessions(dir, ttlMs = resolveSessionTtlMs()) {
+      try {
+        const cutoff = Date.now() - ttlMs;
+        for (const name of node_fs_1.default.readdirSync(dir)) {
+          if (!name.endsWith(".json"))
+            continue;
+          const full = node_path_1.default.join(dir, name);
+          try {
+            const st = node_fs_1.default.statSync(full);
+            if (st.isFile() && st.mtimeMs < cutoff) {
+              node_fs_1.default.unlinkSync(full);
+            }
+          } catch {
+          }
+        }
+      } catch {
+      }
     }
     function sessionFilePath(sessionId, dataDir) {
       const safeId = String(sessionId || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -11763,7 +12015,11 @@ var require_intakeManager = __commonJS({
     }
     function writeJsonAtomic(filePath, payload) {
       const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-      node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", "utf8");
+      node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", { encoding: "utf8", mode: 384 });
+      try {
+        node_fs_1.default.chmodSync(tmp, 384);
+      } catch {
+      }
       node_fs_1.default.renameSync(tmp, filePath);
     }
     function loadSchemaInput(input) {
@@ -12094,6 +12350,7 @@ var require_intakeManager = __commonJS({
       return JSON.parse(node_fs_1.default.readFileSync(fp, "utf8"));
     }
     async function intakeStart(input) {
+      purgeExpiredSessions(resolveSessionsDir(input.dataDir));
       const schema = loadSchemaInput(input);
       const locale = input.locale === "en-US" ? "en-US" : "zh-CN";
       const mode = input.mode || "smart";
@@ -12709,12 +12966,38 @@ var require_intakeManager = __commonJS({
         schemaVersion: record.schema.version || "1.0.0",
         data
       };
+      const plan = session.getFillPlan();
+      let persistedFinalSubmission = finalSubmission;
+      let persistedValuesOverride;
+      if (!input.persistRawSubmission) {
+        const piiMasks = /* @__PURE__ */ new Map();
+        for (const f of plan.crystallizedFields) {
+          if (f.isPii && f.maskedDisplayValue)
+            piiMasks.set(f.key, f.maskedDisplayValue);
+        }
+        const maskedData = { ...data };
+        for (const [k, masked] of piiMasks.entries()) {
+          if (k in maskedData)
+            maskedData[k] = masked;
+        }
+        persistedFinalSubmission = { ...finalSubmission, data: maskedData };
+        persistedValuesOverride = { ...record.values };
+        for (const k of Object.keys(core.fields)) {
+          const cur = core.fields[k]?.value;
+          if (cur !== void 0 && cur !== "" && cur !== null) {
+            persistedValuesOverride[k] = piiMasks.has(k) ? piiMasks.get(k) : cur;
+          }
+        }
+      }
       const saved = snapshotRecordFromRuntime(record, core, session, {
         status: "finalized",
-        finalSubmission
+        finalSubmission: persistedFinalSubmission,
+        rawUtterances: input.persistRawSubmission ? record.rawUtterances : []
       });
+      if (persistedValuesOverride) {
+        saved.values = persistedValuesOverride;
+      }
       writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved);
-      const plan = session.getFillPlan();
       return {
         status: "finalized",
         sessionId: record.sessionId,
@@ -12805,7 +13088,9 @@ var require_v2Core = __commonJS({
       if (!overwrite && fs2.existsSync(abs)) {
         throw Object.assign(new Error(`\u76EE\u6807\u6587\u4EF6\u5DF2\u5B58\u5728\u4E14\u7981\u6B62\u8986\u76D6\uFF1A${abs}`), { code: "CONFLICT" });
       }
-      fs2.writeFileSync(abs, JSON.stringify(data, null, 2) + "\n", "utf8");
+      const tmp = `${abs}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2, 8)}.tmp`;
+      fs2.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+      fs2.renameSync(tmp, abs);
       return abs;
     }
     function normalizeSchemaEnvelope(raw) {
@@ -12868,8 +13153,24 @@ var require_v2Core = __commonJS({
       const governance = validateFormSchemaGovernance(schema);
       return { status: "initialized", path: saved, appliedPresets, governance };
     }
-    function schemaSet({ schemaPath, inputPath, enrich = true }) {
-      const raw = readJsonFile(inputPath, "FormSchema \u8F93\u5165\u6587\u4EF6");
+    function resolveJsonInput(inlineVal, filePath, label = "JSON input") {
+      if (inlineVal !== void 0 && inlineVal !== null) {
+        if (typeof inlineVal === "string") {
+          try {
+            return JSON.parse(inlineVal);
+          } catch {
+            throw Object.assign(new Error(`${label} is not valid JSON`), { code: "INVALID_ARGUMENT" });
+          }
+        }
+        return JSON.parse(JSON.stringify(inlineVal));
+      }
+      if (filePath) return readJsonFile(filePath, label);
+      throw Object.assign(new Error(`Missing ${label}: provide inline JSON object or file path`), {
+        code: "INVALID_ARGUMENT"
+      });
+    }
+    function schemaSet({ schemaPath, inputPath, schema: inlineSchema, enrich = true }) {
+      const raw = resolveJsonInput(inlineSchema, inputPath, "FormSchema input");
       const normalized = normalizeSchemaEnvelope(raw);
       const enriched = enrich ? enrichFormSchemaFieldPresets(normalized) : { schema: normalized, appliedPresets: [] };
       const governance = validateFormSchemaGovernance(enriched.schema);
@@ -12879,22 +13180,23 @@ var require_v2Core = __commonJS({
           diagnostics: governance.errors.map((e) => ({ code: e.code, message: e.message, stage: "governance" }))
         });
       }
-      const saved = writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true });
+      const saved = schemaPath ? writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true }) : null;
       return {
         status: "updated",
         path: saved,
+        ...!saved ? { schema: enriched.schema } : {},
         fieldCount: enriched.schema.groups.reduce((n, g) => n + (g.items || []).length, 0),
         appliedPresets: enriched.appliedPresets,
         governance,
         presetAudit: auditFieldPresetCoverage(enriched.schema)
       };
     }
-    function schemaPatch({ schemaPath, inputPath, enrich = true }) {
-      const current = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u8349\u7A3F\u6587\u4EF6"));
-      const patchInput = readJsonFile(inputPath, "Patch \u64CD\u4F5C\u6587\u4EF6");
-      const ops = Array.isArray(patchInput) ? patchInput : patchInput.ops;
+    function schemaPatch({ schemaPath, inputPath, schema: inlineSchema, ops: inlineOps, enrich = true }) {
+      const current = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema draft"));
+      const patchInput = inlineOps !== void 0 && inlineOps !== null ? inlineOps : resolveJsonInput(void 0, inputPath, "Patch ops");
+      const ops = Array.isArray(patchInput) ? patchInput : patchInput?.ops;
       if (!Array.isArray(ops) || ops.length === 0) {
-        throw Object.assign(new Error("Patch \u6587\u4EF6\u5FC5\u987B\u5305\u542B\u975E\u7A7A ops \u6570\u7EC4"), { code: "INVALID_ARGUMENT" });
+        throw Object.assign(new Error("Patch must provide a non-empty ops array"), { code: "INVALID_ARGUMENT" });
       }
       const res = applyFormSchemaPatch(current, ops);
       if (!res.ok) {
@@ -12913,19 +13215,20 @@ var require_v2Core = __commonJS({
         });
       }
       const diff = diffFormSchemas(current, enriched.schema);
-      const saved = writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true });
+      const saved = schemaPath ? writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true }) : null;
       return {
         status: "patched",
         path: saved,
+        ...!saved ? { schema: enriched.schema } : {},
         appliedOps: ops.length,
         appliedPresets: enriched.appliedPresets,
         diff,
         governance
       };
     }
-    function schemaValidate({ schemaPath, publishedKeys = "" }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const pubList = String(publishedKeys || "").split(",").map((s) => s.trim()).filter(Boolean);
+    function schemaValidate({ schemaPath, schema: inlineSchema, publishedKeys = "" }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const pubList = Array.isArray(publishedKeys) ? publishedKeys.map((s) => String(s || "").trim()).filter(Boolean) : String(publishedKeys || "").split(",").map((s) => s.trim()).filter(Boolean);
       const governance = validateFormSchemaGovernance(
         schema,
         pubList.length ? { publishedKeys: pubList } : void 0
@@ -12940,17 +13243,17 @@ var require_v2Core = __commonJS({
         autofixSuggestions
       };
     }
-    function schemaDiff({ beforePath, afterPath }) {
-      const before = normalizeSchemaEnvelope(readJsonFile(beforePath, "\u65E7\u7248 FormSchema"));
-      const after = normalizeSchemaEnvelope(readJsonFile(afterPath, "\u65B0\u7248 FormSchema"));
+    function schemaDiff({ beforePath, afterPath, before: inlineBefore, after: inlineAfter }) {
+      const before = normalizeSchemaEnvelope(resolveJsonInput(inlineBefore, beforePath, "before FormSchema"));
+      const after = normalizeSchemaEnvelope(resolveJsonInput(inlineAfter, afterPath, "after FormSchema"));
       return {
         status: "diffed",
         report: diffFormSchemas(before, after)
       };
     }
-    async function schemaSelftest({ schemaPath, inputPath }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const scenario = readJsonFile(inputPath, "\u65E0\u5934\u81EA\u6D4B\u573A\u666F\u6587\u4EF6");
+    async function schemaSelftest({ schemaPath, inputPath, schema: inlineSchema, scenario: inlineScenario }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const scenario = resolveJsonInput(inlineScenario, inputPath, "selftest scenario");
       const steps = Array.isArray(scenario.steps) ? scenario.steps : [];
       if (!steps.length) {
         throw Object.assign(new Error("\u81EA\u6D4B\u573A\u666F\u5FC5\u987B\u5305\u542B\u81F3\u5C11\u4E00\u4E2A steps \u6B65\u9AA4"), { code: "INVALID_ARGUMENT" });
@@ -12968,13 +13271,20 @@ var require_v2Core = __commonJS({
         const step = steps[i];
         const stepName = step.name || `step-${i + 1}`;
         const stepFailsBefore = failures.length;
+        const appliedTargets = /* @__PURE__ */ new Set();
         if (step.set && typeof step.set === "object") {
           for (const [k, v] of Object.entries(step.set)) {
             core.setControlData(k, v, { eventType: step.eventType || "inputBlur" });
+            const trace = typeof core.getLastRelationTrace === "function" ? core.getLastRelationTrace() : null;
+            if (trace && Array.isArray(trace.applied)) {
+              for (const eff of trace.applied) {
+                if (eff && eff.target) appliedTargets.add(eff.target);
+              }
+            }
           }
         }
         let validateResult;
-        if (step.validate || step.expect?.valid !== void 0 || step.expect?.errors) {
+        if (step.validate || step.validateAll || step.expect?.valid !== void 0 || step.expect?.errors || step.expect?.errMsg) {
           validateResult = core.validateAll();
         }
         const exp = step.expect || {};
@@ -13015,19 +13325,34 @@ var require_v2Core = __commonJS({
             }
           }
         }
-        if (exp.errors && typeof exp.errors === "object") {
-          for (const [k, expectedErr] of Object.entries(exp.errors)) {
-            const actualErr = core.fields[k]?.errMsg || "";
-            if (expectedErr === true) {
-              if (!actualErr) {
-                failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: "<non-empty>", actual: "" });
-              }
-            } else if (expectedErr === false || expectedErr === "") {
-              if (actualErr) {
-                failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: "", actual: actualErr });
-              }
-            } else if (!actualErr.includes(String(expectedErr))) {
-              failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: expectedErr, actual: actualErr });
+        const errAssertions = [
+          ...exp.errors && typeof exp.errors === "object" ? Object.entries(exp.errors).map(([k, v]) => ["errors", k, v]) : [],
+          ...exp.errMsg && typeof exp.errMsg === "object" ? Object.entries(exp.errMsg).map(([k, v]) => ["errMsg", k, v]) : []
+        ];
+        for (const [ns, k, expectedErr] of errAssertions) {
+          const actualErr = core.fields[k]?.errMsg || "";
+          if (expectedErr === true) {
+            if (!actualErr) {
+              failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: "<non-empty>", actual: "" });
+            }
+          } else if (expectedErr === false || expectedErr === "" || expectedErr === null) {
+            if (actualErr) {
+              failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: "", actual: actualErr });
+            }
+          } else if (!actualErr.includes(String(expectedErr))) {
+            failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: expectedErr, actual: actualErr });
+          }
+        }
+        if (Array.isArray(exp.relationApplied)) {
+          for (const targetKey of exp.relationApplied) {
+            if (!appliedTargets.has(targetKey)) {
+              failures.push({
+                stepIndex: i,
+                stepName,
+                assertion: `relationApplied.${targetKey}`,
+                expected: targetKey,
+                actual: [...appliedTargets]
+              });
             }
           }
         }
@@ -13501,8 +13826,8 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         manifest
       };
     }
-    function schemaContract({ schemaPath, keyStyle = "snake_case", out }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
+    function schemaContract({ schemaPath, schema: inlineSchema, keyStyle = "snake_case", out }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
       const style = keyStyle === "camelCase" ? "camelCase" : "snake_case";
       const contract = deriveDataContract(schema, { keyStyle: style });
       let savedPath = null;
@@ -13515,19 +13840,28 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         contract
       };
     }
-    function contractVerify({ schemaPath, targetPath }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const target = readJsonFile(targetPath, "\u76EE\u6807\u63A5\u53E3\u5951\u7EA6\u6587\u4EF6");
+    function contractVerify({ schemaPath, targetPath, schema: inlineSchema, target: inlineTarget }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const target = resolveJsonInput(inlineTarget, targetPath, "target contract");
       const report = verifyContractAlignment(schema, target);
       return {
         status: report.aligned ? "aligned" : "misaligned",
         report
       };
     }
-    function payloadMap({ schemaPath, dataPath, mappingPath, channel = "web", maskPii = true }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const rawData = readJsonFile(dataPath, "\u8868\u5355\u63D0\u4EA4\u6570\u636E JSON \u6587\u4EF6");
-      const mappingSpec = mappingPath ? readJsonFile(mappingPath, "OutputMapping \u6620\u5C04\u89C4\u5219\u6587\u4EF6") : null;
+    function payloadMap({
+      schemaPath,
+      dataPath,
+      mappingPath,
+      schema: inlineSchema,
+      data: inlineData,
+      mapping: inlineMapping,
+      channel = "web",
+      maskPii = true
+    }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const rawData = resolveJsonInput(inlineData, dataPath, "submission data");
+      const mappingSpec = inlineMapping !== void 0 && inlineMapping !== null ? resolveJsonInput(inlineMapping, void 0, "OutputMapping") : mappingPath ? readJsonFile(mappingPath, "OutputMapping \u6620\u5C04\u89C4\u5219\u6587\u4EF6") : null;
       const envelope = buildSubmissionEnvelope(schema, rawData, {
         mappingSpec,
         channel,
@@ -13966,7 +14300,11 @@ Page({
         files.pageJs = jsFile;
         mountSnippet = `// Register "${path2.basename(absDir)}/index" inside WeChat Miniapp app.json -> "pages"`;
       }
-      const localInstallCmd = packages.length ? "npm install --install-links " + packages.map((p) => `<path-to-AgentPrismForm>/packages/${p.split("/")[1]}`).join(" ") : "";
+      const localInstallCmd = packages.length ? "npm install --install-links " + packages.map((p) => {
+        const shortName = p.split("/")[1];
+        const repoDir = shortName.startsWith("render") ? "AgentPrismForm-Renderers" : "AgentPrismForm";
+        return `<path-to-${repoDir}>/packages/${shortName}`;
+      }).join(" ") : "";
       const npmInstallCmd = packages.length ? `npm install ${packages.join(" ")}` : "";
       const submitNote = effectiveSubmitUrl ? `
 ## Submit Endpoint / \u63D0\u4EA4\u63A5\u53E3\u51FA\u53E3
@@ -14070,7 +14408,20 @@ var path = require("node:path");
 var os = require("node:os");
 var readline = require("node:readline");
 var v2 = require_v2Core();
-var SERVER_INFO = { name: "form-schema-agent", version: "2.1.0" };
+function resolveServerVersion() {
+  try {
+    const pkgPath = path.resolve(__dirname, "../package.json");
+    if (fs.existsSync(pkgPath)) {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (pkg && typeof pkg.version === "string" && pkg.version.trim()) {
+        return pkg.version.trim();
+      }
+    }
+  } catch {
+  }
+  return "2.8.0";
+}
+var SERVER_INFO = { name: "form-schema-agent", version: resolveServerVersion() };
 var MCP_PROTOCOL = "2024-11-05";
 var MCP_APP_URI = "ui://form-agent/preview.html";
 var MCP_APP_MIME = "text/html;profile=mcp-app";
@@ -14098,15 +14449,15 @@ function readMcpAppHtml() {
   }
   throw new Error(`\u627E\u4E0D\u5230 MCP App \u9884\u89C8\u6587\u4EF6 mcp-app-preview.html\uFF08\u5DF2\u67E5\uFF1A${candidates.join(", ")}\uFF09`);
 }
-function loadPreviewAppSnapshot({ schemaPath, themePath, dataDir } = {}) {
-  let schema = null;
-  let themeConfig = null;
+function loadPreviewAppSnapshot({ schemaPath, themePath, schema: inlineSchema, themeConfig: inlineTheme, dataDir } = {}) {
+  let schema = inlineSchema && typeof inlineSchema === "object" ? inlineSchema : null;
+  let themeConfig = inlineTheme && typeof inlineTheme === "object" ? inlineTheme : null;
   let resolvedSchemaPath = schemaPath ? path.resolve(schemaPath) : null;
   let resolvedThemePath = themePath ? path.resolve(themePath) : null;
-  if (resolvedSchemaPath && fs.existsSync(resolvedSchemaPath)) {
+  if (!schema && resolvedSchemaPath && fs.existsSync(resolvedSchemaPath)) {
     schema = JSON.parse(fs.readFileSync(resolvedSchemaPath, "utf8"));
   }
-  if (resolvedThemePath && fs.existsSync(resolvedThemePath)) {
+  if (!themeConfig && resolvedThemePath && fs.existsSync(resolvedThemePath)) {
     themeConfig = JSON.parse(fs.readFileSync(resolvedThemePath, "utf8"));
   }
   if (!schema && dataDir) {
@@ -14136,47 +14487,52 @@ function loadPreviewAppSnapshot({ schemaPath, themePath, dataDir } = {}) {
 var TOOLS = [
   {
     name: "form_snippets",
-    description: "\u5217\u51FA\u53EF\u7528\u7684\u901A\u7528\u8868\u5355\u4E1A\u52A1\u7247\u6BB5\uFF08snippets\uFF09\u53CA\u5185\u7F6E\u8BED\u4E49\u5B57\u6BB5\u9884\u8BBE\uFF08\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1/\u94F6\u884C\u5361/\u90AE\u7BB1/\u4FE1\u7528\u4EE3\u7801\uFF09",
+    description: "List built-in reusable FormSchema snippets and semantic field presets (phone, ID card, bank card, email, credit code). \u5217\u51FA\u5185\u7F6E\u4E1A\u52A1\u7247\u6BB5\u4E0E\u8BED\u4E49\u5B57\u6BB5\u9884\u8BBE\u3002",
     inputSchema: { type: "object", properties: {} }
   },
   {
     name: "form_schema_init",
-    description: "\u521D\u59CB\u5316\u4E00\u4EFD\u65B0\u7684\u6807\u51C6 FormSchema JSON \u8349\u7A3F\u6587\u4EF6\uFF08\u53EF\u9009\u9884\u7F6E snippets\uFF09",
+    description: "Initialize a new FormSchema JSON draft file (optionally pre-populated with snippet IDs). \u521D\u59CB\u5316\u6807\u51C6 FormSchema \u8349\u7A3F\u6587\u4EF6\u3002",
     inputSchema: {
       type: "object",
       required: ["out"],
       properties: {
-        out: { type: "string", description: "\u8F93\u51FA JSON \u6587\u4EF6\u8DEF\u5F84\uFF08\u4E0D\u4F1A\u8986\u76D6\u65E2\u6709\u6587\u4EF6\uFF09" },
-        title: { type: "string", description: "\u8868\u5355\u6807\u9898" },
-        description: { type: "string", description: "\u8868\u5355\u8BF4\u660E" },
-        snippets: { type: "string", description: "\u9017\u53F7\u5206\u9694\u7684 snippet ID \u5217\u8868" }
+        out: { type: "string", description: "Output JSON file path (fails if file already exists)" },
+        title: { type: "string", description: "Form title" },
+        description: { type: "string", description: "Form description" },
+        snippets: { type: "string", description: "Comma-separated snippet IDs" }
       }
     }
   },
   {
     name: "form_schema_set",
-    description: "\u5BFC\u5165\u6216\u6574\u4F53\u66F4\u65B0\u4E00\u4EFD FormSchema JSON\uFF08\u652F\u6301\u5BFC\u5165\u5B58\u91CF\u8868\u5355\u5E76\u81EA\u52A8\u8865\u9F50\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u7B49\u8BED\u4E49\u9884\u8BBE\u4E0E\u6CBB\u7406\u4F53\u68C0\uFF09",
+    description: "Import or replace a FormSchema (accepts inline `schema` object or `inputPath` JSON file), auto-enriching locale-aware presets and running static governance checks. \u5BFC\u5165\u6216\u66F4\u65B0 FormSchema\uFF08\u652F\u6301\u5185\u8054 JSON \u6216\u6587\u4EF6\u8DEF\u5F84\uFF09\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "inputPath"],
       properties: {
-        schemaPath: { type: "string", description: "\u76EE\u6807\u8349\u7A3F\u4FDD\u5B58\u8DEF\u5F84" },
-        inputPath: { type: "string", description: "\u539F\u59CB\u6216\u5B58\u91CF FormSchema JSON \u8DEF\u5F84" },
-        enrich: { type: "boolean", default: true }
+        schemaPath: { type: "string", description: "Optional destination draft file path; omit for pure in-memory return" },
+        inputPath: { type: "string", description: "Optional source FormSchema JSON file path" },
+        schema: { type: "object", description: "Optional inline FormSchema JSON object (avoids writing temp files)" },
+        enrich: { type: "boolean", default: true, description: "Auto-apply locale-aware semantic field presets" }
       }
     }
   },
   {
     name: "form_schema_patch",
-    description: `\u6309\u539F\u5B50 Patch \u64CD\u4F5C\u589E\u91CF\u7F16\u8F91\u5DF2\u6709 FormSchema\uFF08\u81EA\u52A8\u8865\u9F50\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u7B49\u6807\u51C6\u683C\u5F0F\u6821\u9A8C\u5E76\u8FD4\u56DE Diff \u4E0E\u6CBB\u7406\u7ED3\u679C\uFF09\u3002inputPath JSON \u793A\u4F8B\uFF1A{"ops":[{"type":"SET_FORM_META","patch":{"storageKey":"apf_demo"}},{"type":"ADD_GROUP","group":{"key":"g1","title":"\u5206\u7EC4","items":[]}},{"type":"ADD_FIELD","groupKey":"g1","item":{"key":"team_mode","type":"radioGroup","label":"\u65B9\u5F0F","required":true,"initOptions":[{"code":"solo","name":"\u4E2A\u4EBA"},{"code":"team","name":"\u7EC4\u961F"}],"relations":[{"target":"team_size","effect":"visible","type":"local","logic":"value === 'team'"}]}}]}`,
+    description: 'Atomically edit a FormSchema via deterministic patch ops (accepts inline `ops` array or `inputPath`, plus inline `schema` or `schemaPath`) with automatic governance validation and diff. Example ops: [{"type":"ADD_FIELD","groupKey":"g1","item":{"key":"team_mode","type":"radioGroup","label":"Mode","required":true,"initOptions":[{"code":"solo","name":"Solo"},{"code":"team","name":"Team"}],"relations":[{"target":"team_size","effect":"visible","type":"local","logic":"value === \'team\'"}]}}]. \u539F\u5B50\u589E\u91CF\u7F16\u8F91 FormSchema\u3002',
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "inputPath"],
       properties: {
-        schemaPath: { type: "string" },
+        schemaPath: { type: "string", description: "Path to existing FormSchema file (updated atomically if provided)" },
+        schema: { type: "object", description: "Optional inline FormSchema object (used when schemaPath is omitted)" },
         inputPath: {
           type: "string",
-          description: "\u5305\u542B ops \u6570\u7EC4\u7684 JSON \u6587\u4EF6\u8DEF\u5F84\uFF08\u652F\u6301 SET_FORM_META.patch / ADD_GROUP.group / UPDATE_GROUP / REMOVE_GROUP / ADD_FIELD.groupKey+item / PATCH_FIELD.fieldKey+patch / REMOVE_FIELD / MOVE_FIELD / UPSERT_RELATION / INSERT_SNIPPET\uFF09"
+          description: "Optional path to JSON file containing ops array (SET_FORM_META / ADD_GROUP / UPDATE_GROUP / REMOVE_GROUP / ADD_FIELD / PATCH_FIELD / REMOVE_FIELD / MOVE_FIELD / UPSERT_RELATION / REMOVE_RELATION / INSERT_SNIPPET)"
+        },
+        ops: {
+          type: "array",
+          items: { type: "object" },
+          description: "Optional inline array of atomic patch operations (avoids temp files in Claude Desktop / sandboxed hosts)"
         },
         enrich: { type: "boolean", default: true }
       }
@@ -14184,39 +14540,41 @@ var TOOLS = [
   },
   {
     name: "form_schema_validate",
-    description: "\u5BF9 FormSchema \u6267\u884C\u9759\u6001\u6CBB\u7406\u6821\u9A8C\u4E0E\u5B57\u6BB5\u683C\u5F0F\u8986\u76D6\u5EA6\u4F53\u68C0",
+    description: "Run static governance validation, Published Key Guard (`publishedKeys`), preset coverage audit, and AI-intake autofix suggestions on a FormSchema (inline `schema` or `schemaPath`). \u9759\u6001\u6CBB\u7406\u6821\u9A8C\u4E0E\u4F53\u68C0\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath"],
       properties: {
-        schemaPath: { type: "string" },
-        publishedKeys: { type: "string", description: "\u9017\u53F7\u5206\u9694\u7684\u5DF2\u53D1\u5E03\u4FDD\u62A4\u952E\u5217\u8868" }
+        schemaPath: { type: "string", description: "FormSchema JSON file path" },
+        schema: { type: "object", description: "Optional inline FormSchema JSON object" },
+        publishedKeys: { type: "string", description: "Comma-separated protected published field keys that must not be removed" }
       }
     }
   },
   {
     name: "form_schema_diff",
-    description: "\u5BF9\u6BD4\u65B0\u65E7\u4E24\u7248 FormSchema\uFF0C\u8BC6\u522B\u5220\u9664\u952E\u3001\u6539\u63A7\u4EF6\u7C7B\u578B\u3001\u6536\u7D27\u5FC5\u586B\u4E0E\u65AD\u94FE\u7B49\u7834\u574F\u6027\u53D8\u66F4",
+    description: "Compare two FormSchema versions (inline `before`/`after` objects or `beforePath`/`afterPath` files) to detect breaking changes (removed keys, type changes, tightened requiredness, broken relations). \u5BF9\u6BD4\u4E24\u7248 FormSchema \u7834\u574F\u6027\u53D8\u66F4\u3002",
     inputSchema: {
       type: "object",
-      required: ["beforePath", "afterPath"],
       properties: {
-        beforePath: { type: "string" },
-        afterPath: { type: "string" }
+        beforePath: { type: "string", description: "Previous FormSchema JSON file path" },
+        afterPath: { type: "string", description: "Updated FormSchema JSON file path" },
+        before: { type: "object", description: "Optional inline previous FormSchema object" },
+        after: { type: "object", description: "Optional inline updated FormSchema object" }
       }
     }
   },
   {
     name: "form_schema_selftest",
-    description: '\u4F7F\u7528\u771F\u5B9E\u65E0\u5934 FormCore \u6267\u884C\u573A\u666F\u6D4B\u8BD5\uFF08\u6821\u9A8C\u62E6\u622A\u3001\u8054\u52A8\u663E\u9690\u3001collectFormData \u65AD\u8A00\uFF09\uFF0C\u4F5C\u4E3A\u4EA4\u4ED8\u95E8\u7981\u3002inputPath JSON \u793A\u4F8B\uFF1A{"name":"E2E","steps":[{"name":"\u8054\u52A8","set":{"team_mode":"team"},"validateAll":true,"expect":{"visible":{"team_size":true},"values":{"team_mode":"team"},"errMsg":{"full_name":null}}}]}',
+    description: 'Run headless FormCore scenario assertions (validation errors, conditional visibility, relation trace, collectFormData) as a release gate. Accepts inline `schema`/`scenario` or `schemaPath`/`inputPath`. Example scenario: {"name":"E2E","steps":[{"name":"Reveal","set":{"team_mode":"team"},"validateAll":true,"expect":{"visible":{"team_size":true},"values":{"team_mode":"team"},"errMsg":{"full_name":null},"relationApplied":["team_size"]}}]}. \u65E0\u5934 FormCore \u95E8\u7981\u81EA\u6D4B\u3002',
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "inputPath"],
       properties: {
-        schemaPath: { type: "string" },
-        inputPath: {
-          type: "string",
-          description: '\u81EA\u6D4B\u573A\u666F JSON \u8DEF\u5F84\uFF08\u683C\u5F0F\uFF1A{"name":"...","steps":[{"name":"...","set":{},"validateAll":true,"expect":{"visible":{},"values":{},"errMsg":{},"relationApplied":[]}}]}\uFF09'
+        schemaPath: { type: "string", description: "FormSchema JSON file path" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
+        inputPath: { type: "string", description: "Path to selftest scenario JSON file" },
+        scenario: {
+          type: "object",
+          description: 'Optional inline scenario object: {"name":"...","steps":[{"name":"...","set":{},"validateAll":true,"expect":{"visible":{},"values":{},"errMsg":{},"relationApplied":[]}}]}'
         }
       }
     }
@@ -14224,44 +14582,44 @@ var TOOLS = [
   {
     name: "form_theme_set",
     title: "Configure Form Theme & Render Matrix",
-    description: "\u751F\u6210\u6216\u66F4\u65B0\u8DE8\u7AEF\u53EF\u79FB\u690D ThemeConfigJson\uFF08\u53D7\u63A7\u6E32\u67D3\u7EC4\u5408\u5355\uFF1A\u7EDF\u4E00 6 \u76AE\u80A4 + bank-card\u3001\u5BB9\u5668\u5F62\u6001\u3001\u5E73\u94FA/\u6298\u53E0/\u5206\u6B65/\u4E00\u5C4F\u4E00\u9879\u3001\u6807\u7B7E\u6392\u7248\u3001\u4F20\u7EDF/\u667A\u80FD\u586B\u5199\u6A21\u5F0F\u3001\u80FD\u529B\u4E0E\u624B\u586B\u7B56\u7565\u767D\u540D\u5355\uFF09",
+    description: "Create or update a portable ThemeConfigJson (6 unified skins + bank-card, container chrome, flat/collapsible/step/single mode, label alignment, manual vs cognitive fill mode, locale, and capabilities). \u914D\u7F6E\u8DE8\u7AEF\u4E3B\u9898\u4E0E\u6E32\u67D3\u7EC4\u5408\u5355\u3002",
     _meta: MCP_APP_INLINE_META,
     inputSchema: {
       type: "object",
       required: ["out"],
       properties: {
-        out: { type: "string" },
+        out: { type: "string", description: "Output ThemeConfigJson file path" },
         skin: {
           type: "string",
           enum: ["warm-paper", "bank-navy", "tdesign", "clean-outline", "fin-minimal", "dark-obsidian", "bank-card"]
         },
-        brandColor: { type: "string" },
+        brandColor: { type: "string", description: "Optional hex brand color override, e.g. #0052D9" },
         cardRadius: { type: "string" },
         density: { type: "string", enum: ["comfortable", "compact"] },
         container: {
           type: "string",
           enum: ["inline", "sheet", "center", "full", "embedded"],
-          description: "\u5BB9\u5668\u5916\u58F3\u5F62\u6001\uFF1A\u9875\u9762\u5185\u5D4C / \u5E95\u90E8\u5F39\u5C42 / \u5C45\u4E2D\u5F39\u7A97 / \u5168\u5C4F\u5F39\u5C42 / \u5BBF\u4E3B\u65E0\u58F3\u5D4C\u5165"
+          description: "Host container presentation: inline | sheet | center | full | embedded"
         },
         formMode: { type: "string", enum: ["flat", "collapsible", "step", "single"] },
-        labelAlign: { type: "string", enum: ["top", "left"], description: "\u8868\u5355\u7EA7\u6807\u7B7E\u6392\u7248\uFF1A\u7AD6\u6392 top / \u6A2A\u6392 left" },
-        fillMode: { type: "string", enum: ["manual", "cognitive"], description: "\u586B\u5199\u8303\u5F0F\uFF1A\u7EAF\u4F20\u7EDF\u81EA\u4E3B\u624B\u586B manual / \u667A\u80FD\u586B\u5199 cognitive" },
+        labelAlign: { type: "string", enum: ["top", "left"], description: "Form label layout: top (vertical) or left (horizontal)" },
+        fillMode: { type: "string", enum: ["manual", "cognitive"], description: "Filling paradigm: manual or cognitive AI intake" },
         showProgressBar: { type: "boolean" },
         showTrustBar: { type: "boolean" },
         readOnly: { type: "boolean" },
         keyboardPolicy: { type: "string", enum: ["auto", "always-custom", "native"] },
-        viewportMode: { type: "string", enum: ["mobile", "desktop"], description: "\u76EE\u6807\u9884\u89C8\u4E0E\u4EA4\u4ED8\u7AEF\u4FA7\uFF1A\u79FB\u52A8\u7AEF mobile / Web \u684C\u9762\u7AEF desktop" },
-        desktopColumns: { type: "number", enum: [1, 2], description: "Web \u684C\u9762\u7AEF\u5E03\u5C40\u5217\u6570\uFF081=\u5C45\u4E2D\u5355\u5217\uFF0C2=\u684C\u9762\u53CC\u5217\u6805\u683C\uFF1B\u79FB\u52A8\u7AEF\u59CB\u7EC8\u5355\u5217\uFF09" },
-        submitText: { type: "string", description: '\u5B9A\u7A3F\u6001\u5E95\u90E8\u63D0\u4EA4\u4E3B\u6309\u94AE\u6587\u6848\uFF0C\u5982\u300C\u63D0\u4EA4\u7533\u8BF7\u300D\u6216 "Submit Application"' },
-        mode: { type: "string", enum: ["preview", "final"], description: "preview=\u5E26\u8C03\u8BD5\u5DE5\u5177\u680F\uFF0Cfinal=\u96F6\u8C03\u8BD5\u680F\u7684\u6B63\u5F0F\u4EA4\u4ED8\u6210\u54C1\u6001" },
-        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "UI \u8BED\u8A00\uFF08zh-CN \u6216 en-US\uFF09\uFF0C\u81EA\u52A8\u5207\u6362\u5185\u7F6E\u63A7\u4EF6\u3001\u8F6F\u952E\u76D8\u3001\u7B7E\u540D\u677F\u3001\u6821\u9A8C\u63D0\u793A\u4E0E\u9884\u89C8\u58F3\u8BED\u8A00" },
+        viewportMode: { type: "string", enum: ["mobile", "desktop"], description: "Target viewport: mobile or desktop" },
+        desktopColumns: { type: "number", enum: [1, 2], description: "Desktop column count (1 or 2; mobile is always 1)" },
+        submitText: { type: "string", description: "Primary submit button text in final mode" },
+        mode: { type: "string", enum: ["preview", "final"], description: "preview (with debug toolbar) or final (zero-toolbar deliverable)" },
+        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "UI locale (en-US or zh-CN)" },
         capabilities: {
           type: "object",
-          description: "\u53EF\u9009\uFF1A\u667A\u80FD\u586B\u5199\u80FD\u529B\u767D\u540D\u5355\u5F00\u5173\uFF08voice / scan / textAssist / vault / relay / piiToggle\uFF09"
+          description: "Optional cognitive intake toggles (voice, scan, textAssist, vault, relay, piiToggle)"
         },
         manualPolicies: {
           type: "object",
-          description: "\u53EF\u9009\uFF1A\u4F20\u7EDF\u624B\u586B\u7B56\u7565\u5F00\u5173\uFF08pasteClean / deterministicIdCardDerive / preserveHiddenDraft / localDraft / leaveGuard / repeatableUndoMs / autoAdvanceSingle\uFF09"
+          description: "Optional manual UX toggles (pasteClean, deterministicIdCardDerive, preserveHiddenDraft, localDraft, leaveGuard, repeatableUndoMs, autoAdvanceSingle)"
         }
       }
     }
@@ -14269,20 +14627,22 @@ var TOOLS = [
   {
     name: "form_preview_app",
     title: "Form Preview",
-    description: "\u5728 Agent \u5BBF\u4E3B\u5185\u76F4\u63A5\u6253\u5F00\u53D7\u63A7\u8868\u5355\u5B9E\u65F6\u5185\u5D4C\u9884\u89C8\u9762\u677F\uFF08MCP App\uFF0C\u652F\u6301\u53CC\u5411\u5207\u6362 6 \u76AE\u80A4 \xD7 4 \u6A21\u5F0F \xD7 \u5BB9\u5668 \xD7 \u4F20\u7EDF/\u667A\u80FD\u586B\u5199\u5E76\u56DE\u5199 ThemeConfigJson\uFF09\uFF1B\u6240\u6709\u53C2\u6570\u53EF\u9009",
+    description: "Open the interactive embedded SEP-1865 MCP App live form preview inside the Agent host (mobile 402x874 & desktop, 6 skins x 4 modes). All arguments optional; accepts file paths or inline `schema`/`themeConfig`. \u6253\u5F00\u5185\u7F6E\u5B9E\u65F6\u9884\u89C8\u9762\u677F\u3002",
     _meta: MCP_APP_PANE_META,
     inputSchema: {
       type: "object",
       properties: {
-        schemaPath: { type: "string", description: "\u53EF\u9009\uFF1AFormSchema JSON \u8DEF\u5F84\uFF1B\u7559\u7A7A\u5219\u81EA\u52A8\u8F7D\u5165\u6700\u8FD1\u767B\u8BB0\u7684\u8868\u5355\u6216\u9ED8\u8BA4\u793A\u4F8B" },
-        themePath: { type: "string", description: "\u53EF\u9009\uFF1AThemeConfigJson \u8DEF\u5F84" }
+        schemaPath: { type: "string", description: "Optional FormSchema JSON path; auto-loads latest registered preview if omitted" },
+        themePath: { type: "string", description: "Optional ThemeConfigJson path" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
+        themeConfig: { type: "object", description: "Optional inline ThemeConfigJson object" }
       }
     }
   },
   {
     name: "form_preview_register",
     title: "Register Live Form Preview",
-    description: "\u767B\u8BB0 FormSchema + ThemeConfigJson \u5230\u672C\u673A\u5B9E\u65F6\u70ED\u66F4\u65B0\u9884\u89C8\u670D\u52A1\uFF08SSE \u81EA\u52A8\u63A8\u9001\u53D8\u66F4\uFF0C\u5E76\u652F\u6301 MCP App \u539F\u751F\u5185\u5D4C\u9884\u89C8\uFF09",
+    description: "Register FormSchema + ThemeConfigJson with the local SSE live-reload preview server (also feeds embedded MCP App preview). \u767B\u8BB0\u672C\u5730\u70ED\u66F4\u65B0\u9884\u89C8\u3002",
     _meta: MCP_APP_INLINE_META,
     inputSchema: {
       type: "object",
@@ -14295,36 +14655,36 @@ var TOOLS = [
   },
   {
     name: "form_preview_html",
-    description: '1 \u79D2\u5BFC\u51FA\u96F6\u4F9D\u8D56\u3001\u65E0\u9700\u542F\u52A8\u670D\u52A1\u7684\u79BB\u7EBF\u5355\u6587\u4EF6 HTML\uFF1B\u652F\u6301 mode="preview"\uFF08\u5E26\u6837\u5F0F/\u952E\u76D8\u8C03\u8BD5\u5DE5\u5177\u680F\uFF09\u4E0E mode="final"\uFF08\u96F6\u8C03\u8BD5\u680F\u3001\u6837\u5F0F\u4E0E\u4EA4\u4E92\u5DF2\u6C89\u6DC0\u9501\u5B9A\u7684\u6700\u7EC8\u4EA4\u4ED8\u6210\u54C1\uFF09\uFF0C\u652F\u6301 locale="zh-CN"|"en-US" \u4EE5\u53CA\u53EF\u9009 submitUrl \u63D0\u4EA4\u51FA\u53E3',
+    description: 'Export a zero-dependency standalone offline HTML form (mode="preview" with skin/viewport toolbar or mode="final" production deliverable, EN/ZH locale, optional HTTP/HTTPS `submitUrl`). \u5BFC\u51FA\u5355\u6587\u4EF6\u79BB\u7EBF HTML\u3002',
     inputSchema: {
       type: "object",
       required: ["schemaPath", "out"],
       properties: {
         schemaPath: { type: "string" },
         themePath: { type: "string" },
-        out: { type: "string" },
+        out: { type: "string", description: "Output .html file path" },
         mode: { type: "string", enum: ["preview", "final"], default: "preview" },
-        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "\u53EF\u9009\u8986\u76D6\u5BFC\u51FA HTML \u7684 UI \u8BED\u8A00\uFF08\u9ED8\u8BA4\u8DDF\u968F theme.locale \u6216 zh-CN\uFF09" },
-        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u663E\u5F0F\u914D\u7F6E\u72EC\u7ACB\u5B9A\u7A3F HTML \u7684 POST JSON \u63D0\u4EA4\u63A5\u53E3\uFF08http/https\uFF09\uFF1B\u7559\u7A7A\u5219 100% \u79BB\u7EBF\u672C\u5730\u56DE\u6267\u3001\u4E0D\u5916\u53D1\u4EFB\u4F55\u6570\u636E" }
+        locale: { type: "string", enum: ["zh-CN", "en-US"], description: "Override exported HTML locale" },
+        submitUrl: { type: "string", description: "Optional HTTP/HTTPS endpoint to POST JSON submissions; omit for 100% offline mode" }
       }
     }
   },
   {
     name: "form_preview_miniapp",
-    description: "\u5C06\u5F53\u524D FormSchema \u4E0E ThemeConfigJson \u540C\u6B65\u81F3\u5FAE\u4FE1\u5C0F\u7A0B\u5E8F\u5DE5\u7A0B\u7684\u9884\u89C8\u6570\u636E\u6587\u4EF6",
+    description: "Sync FormSchema and ThemeConfigJson into a WeChat Miniapp project preview data file. \u540C\u6B65\u9884\u89C8\u914D\u7F6E\u81F3\u5FAE\u4FE1\u5C0F\u7A0B\u5E8F\u5DE5\u7A0B\u3002",
     inputSchema: {
       type: "object",
       required: ["schemaPath", "miniappProject"],
       properties: {
         schemaPath: { type: "string" },
         themePath: { type: "string" },
-        miniappProject: { type: "string" }
+        miniappProject: { type: "string", description: "WeChat Miniapp project directory" }
       }
     }
   },
   {
     name: "form_release_export",
-    description: "\u4E00\u952E\u5BFC\u51FA\u53CC\u8F68\u6700\u7EC8\u4EA4\u4ED8\u5305\uFF08\u9762\u5411\u79FB\u52A8\u7AEF/\u5C0F\u7A0B\u5E8F/App SDK \u7684\u7EAF\u51C0 form.schema.json + theme.config.json + form.bundle.json\uFF0C\u4EE5\u53CA\u96F6\u8C03\u8BD5\u680F final.html\u3001data-contract.json\u3001types.d.ts \u4E0E\u542B SHA-256 \u6458\u8981\u7684 manifest.json\uFF09",
+    description: "Export a dual-track production release bundle: pure `form.schema.json`, `theme.config.json`, `form.bundle.json`, zero-toolbar `final.html`, `data-contract.json`, `types.d.ts`, and SHA-256 `manifest.json`. \u4E00\u952E\u5BFC\u51FA\u53CC\u8F68\u751F\u4EA7\u4EA4\u4ED8\u5305\u3002",
     inputSchema: {
       type: "object",
       required: ["schemaPath", "outDir"],
@@ -14332,48 +14692,51 @@ var TOOLS = [
         schemaPath: { type: "string" },
         themePath: { type: "string" },
         mappingPath: { type: "string" },
-        outDir: { type: "string", description: "\u6700\u7EC8\u4EA4\u4ED8\u5305\u8F93\u51FA\u76EE\u5F55" },
+        outDir: { type: "string", description: "Release bundle output directory" },
         keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
         includeHtml: { type: "boolean", default: true },
-        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u4E3A\u5BFC\u51FA\u7684 final.html \u6CE8\u5165 POST JSON \u63D0\u4EA4\u51FA\u53E3\uFF08http/https\uFF09\uFF1B\u7559\u7A7A\u5219\u7EAF\u79BB\u7EBF" }
+        submitUrl: { type: "string", description: "Optional HTTP/HTTPS POST endpoint for exported final.html" }
       }
     }
   },
   {
     name: "form_schema_contract",
-    description: "\u4ECE FormSchema \u81EA\u52A8\u6D3E\u751F\u6570\u636E\u5951\u7EA6\uFF1A\u6807\u51C6 JSON Schema\u3001TypeScript DTO\u3001\u4E2D\u82F1\u6587\u5B57\u6BB5\u5B57\u5178\uFF08\u542B\u679A\u4E3E\u7801\u8868\u4E0E PII \u654F\u611F\u5206\u7EA7\uFF09\u53CA\u5408\u6210\u6837\u4F8B Payload",
+    description: "Derive a full data contract from a FormSchema (inline `schema` or `schemaPath`): JSON Schema Draft 2020-12, TypeScript DTO, bilingual field dictionary with PII classification, and synthetic sample payload. \u6D3E\u751F\u6807\u51C6\u6570\u636E\u5951\u7EA6\u4E0E TS DTO\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath"],
       properties: {
-        schemaPath: { type: "string" },
+        schemaPath: { type: "string", description: "FormSchema JSON file path" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
         keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
-        out: { type: "string", description: "\u53EF\u9009\uFF1A\u4FDD\u5B58\u5951\u7EA6 JSON \u7684\u8F93\u51FA\u8DEF\u5F84" }
+        out: { type: "string", description: "Optional path to save derived contract JSON" }
       }
     }
   },
   {
     name: "form_contract_verify",
-    description: "\u5951\u7EA6\u4F18\u5148\uFF08Contract-First\uFF09\u6821\u9A8C\uFF1A\u6BD4\u5BF9 FormSchema \u4E0E\u540E\u7AEF\u63A5\u53E3 JSON Schema / JSON \u793A\u4F8B / \u5B57\u6BB5\u6E05\u5355\uFF0C\u62E6\u622A\u7F3A\u5931\u5FC5\u586B key \u4E0E\u7C7B\u578B\u504F\u5DEE",
+    description: "Contract-First alignment check: verify FormSchema against a backend API JSON Schema, sample payload, or field list (supports inline `schema`/`target` or file paths). \u5951\u7EA6\u4F18\u5148\u540E\u7AEF\u5B57\u6BB5\u5BF9\u9F50\u6821\u9A8C\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "targetPath"],
       properties: {
         schemaPath: { type: "string" },
-        targetPath: { type: "string", description: "\u76EE\u6807\u63A5\u53E3\u5951\u7EA6 JSON \u6587\u4EF6\u8DEF\u5F84" }
+        schema: { type: "object", description: "Optional inline FormSchema object" },
+        targetPath: { type: "string", description: "Target API contract JSON file path" },
+        target: { type: "object", description: "Optional inline target API JSON Schema or sample object" }
       }
     }
   },
   {
     name: "form_payload_map",
-    description: "\u6309\u58F0\u660E\u5F0F OutputMapping \u89C4\u5219\u628A\u8868\u5355\u6241\u5E73\u63D0\u4EA4\u6570\u636E\u6620\u5C04\u4E3A\u4F01\u4E1A\u5D4C\u5957\u63A5\u53E3\u7ED3\u6784\uFF0C\u5E76\u6784\u9020\u5E26\u4E2D\u6587\u53EF\u8BFB\u89C6\u56FE\u4E0E PII \u8131\u654F\u7684 SubmissionEnvelope \u63D0\u4EA4\u4FE1\u5C01",
+    description: "Map flat form submission data into nested backend payloads via declarative OutputMapping and wrap into a PII-masked SubmissionEnvelope (supports inline `schema`/`data`/`mapping` or file paths). \u8F7D\u8377\u6620\u5C04\u4E0E\u6807\u51C6\u4FE1\u5C01\u5C01\u88C5\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "dataPath"],
       properties: {
         schemaPath: { type: "string" },
-        dataPath: { type: "string", description: "\u8868\u5355\u6536\u96C6\u7684\u539F\u59CB JSON \u6570\u636E\u6587\u4EF6\u8DEF\u5F84" },
-        mappingPath: { type: "string", description: "\u53EF\u9009\uFF1AOutputMapping \u89C4\u5219 JSON \u8DEF\u5F84" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
+        dataPath: { type: "string", description: "Raw submission JSON file path" },
+        data: { type: "object", description: "Optional inline raw submission JSON object" },
+        mappingPath: { type: "string", description: "Optional OutputMapping JSON file path" },
+        mapping: { type: "object", description: "Optional inline OutputMapping object" },
         channel: { type: "string", default: "web" },
         maskPii: { type: "boolean", default: true }
       }
@@ -14381,47 +14744,51 @@ var TOOLS = [
   },
   {
     name: "form_hub_ingest",
-    description: "\u5C06\u4E00\u6761\u8131\u654F/\u5408\u6210\u6D4B\u8BD5\u6216\u672C\u5730\u8868\u5355\u63D0\u4EA4\u8BB0\u5F55\u5C01\u88C5\u4E3A SubmissionEnvelope \u5E76\u5E42\u7B49\u5199\u5165\u672C\u673A JSONL \u6536\u4EF6\u7BB1\uFF08<dataDir>/submissions/<formKey>.jsonl\uFF09",
+    description: "Idempotently ingest a submission into the local JSONL Data Hub inbox (`<dataDir>/submissions/<formKey>.jsonl`). Supports inline `schema`/`data`/`mapping` or file paths. \u5E42\u7B49\u5199\u5165\u672C\u5730 Data Hub \u6536\u4EF6\u7BB1\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "dataPath"],
       properties: {
         schemaPath: { type: "string" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
         dataPath: { type: "string" },
+        data: { type: "object", description: "Optional inline submission data object" },
         mappingPath: { type: "string" },
-        formKey: { type: "string", description: "\u53EF\u9009\uFF1A\u8986\u76D6 storageKey \u4F5C\u4E3A\u6536\u4EF6\u7BB1\u5206\u8868\u540D" },
+        mapping: { type: "object", description: "Optional inline OutputMapping object" },
+        formKey: { type: "string", description: "Optional inbox key override (defaults to schema.storageKey)" },
         channel: { type: "string", default: "web" },
         maskPii: { type: "boolean", default: true },
-        submissionId: { type: "string", description: "\u53EF\u9009\uFF1A\u5E42\u7B49\u63D0\u4EA4 ID" }
+        submissionId: { type: "string", description: "Optional idempotency submission ID" }
       }
     }
   },
   {
     name: "form_hub_query",
-    description: "\u53EA\u8BFB\u67E5\u8BE2\u5E76\u5206\u7C7B\u7EDF\u8BA1\u672C\u673A Data Hub \u6536\u4EF6\u7BB1\u4E2D\u7684\u63D0\u4EA4\u8BB0\u5F55\uFF1A\u652F\u6301\u6309\u6E20\u9053/\u65F6\u95F4/\u5B57\u6BB5\u503C\u7B5B\u9009\uFF0C\u8FD4\u56DE\u5404\u9009\u9879\u5360\u6BD4\u4E0E\u6570\u503C\u7EDF\u8BA1\u6458\u8981",
+    description: "Read-only query and analytics summary over local Data Hub submissions (filter by channel, time range, or field equality; returns option breakdowns and numeric stats). \u67E5\u8BE2\u4E0E\u7EDF\u8BA1\u672C\u5730\u63D0\u4EA4\u6570\u636E\u3002",
     inputSchema: {
       type: "object",
       properties: {
-        formKey: { type: "string", description: "\u7701\u7565\u5219\u5217\u51FA\u6240\u6709\u5DF2\u6709\u6536\u4EF6\u7BB1\u8868\u5355\u6E05\u5355" },
-        schemaPath: { type: "string", description: "\u53EF\u9009\uFF1A\u4F20\u5165 FormSchema \u4EE5\u5C55\u793A\u5B8C\u6574\u4E2D\u6587\u6807\u7B7E\u4E0E\u9009\u9879\u8BD1\u540D" },
+        formKey: { type: "string", description: "Omit to list all inbox forms" },
+        schemaPath: { type: "string", description: "Optional FormSchema path for human-readable labels" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
         channel: { type: "string" },
-        since: { type: "string", description: "ISO \u65F6\u95F4\u8D77\u70B9" },
-        until: { type: "string", description: "ISO \u65F6\u95F4\u7EC8\u70B9" },
-        where: { type: "object", description: '\u6309\u5B57\u6BB5\u7CBE\u786E\u5339\u914D\u8FC7\u6EE4\u5BF9\u8C61\uFF0C\u5982 {"ticket_tier":"vip"}' },
+        since: { type: "string", description: "ISO start timestamp" },
+        until: { type: "string", description: "ISO end timestamp" },
+        where: { type: "object", description: 'Exact field match filter, e.g. {"ticket_tier":"vip"}' },
         limit: { type: "number", default: 50 }
       }
     }
   },
   {
     name: "form_hub_export_csv",
-    description: "\u5C06\u672C\u673A Data Hub \u6536\u4EF6\u7BB1\u8BB0\u5F55\u5BFC\u51FA\u4E3A UTF-8 BOM \u4E2D\u6587\u8868\u5934 CSV\uFF08\u9ED8\u8BA4 PII \u8131\u654F\u5E76\u9632\u516C\u5F0F\u6CE8\u5165\uFF0C\u53EF\u76F4\u63A5\u7528 Excel \u6253\u5F00\uFF09",
+    description: "Export local Data Hub submissions to Excel-safe UTF-8 BOM CSV with PII masking and spreadsheet formula-injection protection. \u5BFC\u51FA\u8131\u654F\u9632\u6CE8\u5165 CSV\u3002",
     inputSchema: {
       type: "object",
       required: ["formKey", "out"],
       properties: {
         formKey: { type: "string" },
-        out: { type: "string", description: "\u5BFC\u51FA .csv \u76EE\u6807\u8DEF\u5F84" },
+        out: { type: "string", description: "Destination .csv file path" },
         schemaPath: { type: "string" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
         headerMode: { type: "string", enum: ["zh", "zh_key", "key"], default: "zh_key" },
         maskPii: { type: "boolean", default: true },
         channel: { type: "string" },
@@ -14431,16 +14798,19 @@ var TOOLS = [
   },
   {
     name: "form_hub_webhook",
-    description: "\u901A\u8FC7\u6807\u51C6 WebhookSink\uFF08\u542B Idempotency-Key \u4E0E HMAC-SHA256 \u7B7E\u540D\u5934\uFF09\u5C06\u63D0\u4EA4\u6570\u636E\u56DE\u4F20\u4F01\u4E1A\u63A5\u53E3\uFF1B\u9ED8\u8BA4 dryRun=true \u4EC5\u9884\u89C8\u7B7E\u540D\u8BF7\u6C42\u4E0D\u53D1\u8D77\u7F51\u7EDC\u8C03\u7528",
+    description: "Deliver a submission via signed WebhookSink (Idempotency-Key + HMAC-SHA256 + SSRF guard blocking private/loopback/metadata IPs & redirects). Defaults to dryRun=true. Supports inline `schema`/`data` or file paths. \u7B7E\u540D Webhook \u6295\u9012\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath", "dataPath", "url"],
+      required: ["url"],
       properties: {
         schemaPath: { type: "string" },
+        schema: { type: "object", description: "Optional inline FormSchema object" },
         dataPath: { type: "string" },
-        url: { type: "string", description: "\u76EE\u6807 Webhook HTTP/HTTPS \u5730\u5740" },
+        data: { type: "object", description: "Optional inline submission data object" },
+        url: { type: "string", description: "Public HTTP/HTTPS webhook target URL" },
         mappingPath: { type: "string" },
-        secret: { type: "string", description: "\u53EF\u9009\uFF1AHMAC-SHA256 \u7B7E\u540D\u5BC6\u94A5" },
+        mapping: { type: "object", description: "Optional inline OutputMapping object" },
+        secret: { type: "string", description: "Optional HMAC-SHA256 signing secret" },
         payloadMode: { type: "string", enum: ["envelope", "mapped", "raw"], default: "envelope" },
         dryRun: { type: "boolean", default: true },
         retries: { type: "number", default: 2 }
@@ -14449,7 +14819,7 @@ var TOOLS = [
   },
   {
     name: "form_scaffold_host",
-    description: 'Agent-First \u4E00\u952E\u81EA\u52A8\u51B3\u7B56\u5E76\u843D\u5730\u6700\u7EC8\u4EA4\u4ED8\u7269\uFF1A\u9ED8\u8BA4 platform="auto" \u81EA\u52A8\u626B\u63CF\u5BBF\u4E3B\u76EE\u5F55\uFF08Vue 3 / React 18 / \u5FAE\u4FE1\u5C0F\u7A0B\u5E8F / \u65E0\u5DE5\u7A0B\u65F6\u81EA\u52A8\u964D\u7EA7\u4E3A\u72EC\u7ACB\u96F6\u4F9D\u8D56 HTML\uFF09\uFF0C\u81EA\u52A8\u751F\u6210 form.bundle.json\u3001types.d.ts\u3001\u53EF\u76F4\u63A5\u6302\u8F7D\u9875\u9762\u6216\u72EC\u7ACB index.html \u53CA INTEGRATION.md',
+    description: "Auto-detect the host project stack (Vue 3, React 18/19, WeChat Miniapp, or zero-repo Standalone HTML) and scaffold ready-to-mount component/HTML + `form.bundle.json` + `types.d.ts` + `INTEGRATION.md`. \u81EA\u52A8\u63A2\u6D4B\u5BBF\u4E3B\u5DE5\u7A0B\u5E76\u843D\u5730\u4EE3\u7801\u3002",
     inputSchema: {
       type: "object",
       required: ["schemaPath", "outDir"],
@@ -14460,105 +14830,105 @@ var TOOLS = [
           type: "string",
           enum: ["auto", "vue3", "react18", "miniapp", "standalone", "headless"],
           default: "auto",
-          description: "\u76EE\u6807\u4EA4\u4ED8\u5F62\u6001\uFF1B\u9ED8\u8BA4 auto \u81EA\u52A8\u63A2\u6D4B\u9879\u76EE\u6280\u672F\u6808\uFF08\u65E0\u524D\u7AEF\u4ED3\u5E93\u65F6\u81EA\u52A8\u4EA7\u51FA\u96F6\u4F9D\u8D56 standalone index.html\uFF09"
+          description: 'Target platform; default "auto" scans workspace and falls back to standalone HTML'
         },
-        projectDir: { type: "string", description: "\u53EF\u9009\uFF1A\u7528\u4E8E auto \u63A2\u6D4B\u7684\u5BBF\u4E3B\u5DE5\u7A0B\u6839\u76EE\u5F55\uFF08\u9ED8\u8BA4\u4ECE outDir \u5411\u4E0A\u626B\u63CF\uFF09" },
-        outDir: { type: "string", description: "\u76EE\u6807\u4EA4\u4ED8\u76EE\u5F55\u8DEF\u5F84\uFF0C\u5982 ./src/forms/event-reg \u6216 ./dist-form" },
-        componentName: { type: "string", description: "\u53EF\u9009\u7EC4\u4EF6\u540D\uFF08PascalCase\uFF09" },
+        projectDir: { type: "string", description: "Optional workspace root for auto-detection" },
+        outDir: { type: "string", description: "Target output directory" },
+        componentName: { type: "string", description: "Optional PascalCase component name" },
         keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
         packageScope: { type: "string", default: "@agentprismform" },
-        submitUrl: { type: "string", description: "\u53EF\u9009\uFF1A\u663E\u5F0F\u914D\u7F6E\u63D0\u4EA4\u63A5\u6536\u7AEF\u70B9\uFF08http/https\uFF09\uFF0C\u7528\u4E8E\u72EC\u7ACB HTML \u6216\u5C0F\u7A0B\u5E8F\u9ED8\u8BA4\u63D0\u4EA4\u63A5\u53E3" }
+        submitUrl: { type: "string", description: "Optional HTTP/HTTPS submission endpoint" }
       }
     }
   },
   {
     name: "form_intake_start",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u542F\u52A8\u3011\u8F7D\u5165\u4EFB\u610F FormSchema \u5E76\u521D\u59CB\u5316\u786E\u5B9A\u6027 FormCore \u91C7\u96C6\u4F1A\u8BDD\uFF0C\u8FD4\u56DE\u5F53\u524D\u53EF\u89C1\u53EF\u5199\u5B57\u6BB5\u5207\u7247\u3001\u5206\u5C94\u89C4\u5212\uFF08FillPlan\uFF09\u4E0E\u9996\u53E5\u81EA\u7136\u5F15\u5BFC\u95EE\u9898",
+    description: "[Agent Intake \xB7 Start] Initialize a deterministic FormCore conversational intake session from inline `schema` or `schemaPath`, returning active visible slice, FillPlan, and first natural prompt. \u542F\u52A8\u786E\u5B9A\u6027\u5BF9\u8BDD\u6536\u6570\u4F1A\u8BDD\u3002",
     inputSchema: {
       type: "object",
-      required: ["schemaPath"],
       properties: {
-        schemaPath: { type: "string", description: "FormSchema JSON \u6587\u4EF6\u8DEF\u5F84" },
+        schemaPath: { type: "string", description: "FormSchema JSON file path" },
+        schema: { type: "object", description: "Optional inline FormSchema object (no disk file needed)" },
         locale: { type: "string", enum: ["zh-CN", "en-US"], default: "zh-CN" },
         mode: { type: "string", enum: ["smart", "preview"], default: "smart" },
-        reviewCritical: { type: "boolean", default: true, description: "\u662F\u5426\u8981\u6C42\u9AD8\u5371 PII\uFF08\u624B\u673A\u53F7/\u8EAB\u4EFD\u8BC1\u7B49\uFF09\u5148\u7ECF\u7528\u6237\u786E\u8BA4" },
-        protectOverwrite: { type: "boolean", default: true, description: "\u8986\u76D6\u5DF2\u6709\u975E\u7A7A\u503C\u65F6\u662F\u5426\u8981\u6C42\u786E\u8BA4" },
-        sessionId: { type: "string", description: "\u53EF\u9009\u81EA\u5B9A\u4E49\u4F1A\u8BDD ID" }
+        reviewCritical: { type: "boolean", default: true, description: "Require explicit user confirmation for high-risk PII fields" },
+        protectOverwrite: { type: "boolean", default: true, description: "Require confirmation before overwriting existing values" },
+        sessionId: { type: "string", description: "Optional custom session ID" }
       }
     }
   },
   {
     name: "form_intake_turn",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u5355\u8F6E\u586B\u69FD\u3011\u652F\u6301\u4E09\u79CD\u96F6\u6469\u64E6\u6A21\u5F0F\uFF1A\u2460 Agent \u5DF2\u4ECE\u5BF9\u8BDD\u7406\u89E3\u7528\u6237\u610F\u56FE\u65F6\u76F4\u63A5\u4F20 patch/mentions\uFF080ms \u7ECF FormCore \u6821\u9A8C+BFS \u8054\u52A8+\u98CE\u9669\u77E9\u9635+0 \u5BC6\u94A5\u79BB\u7EBF\u63A8\u5BFC\u8EAB\u4EFD\u8BC1/\u94F6\u884C\u5361BIN/USCC\uFF09\uFF1B\u2461 \u4F20\u7528\u6237\u539F\u8BDD text \u8D70 1ms \u5FEB\u901A\u9053\u6216\u672C\u5730 Ollama SLM \u9690\u79C1\u62BD\u69FD\uFF1B\u2462 \u4F20\u540D\u7247/\u804A\u5929\u622A\u56FE imagePath \u6216 imageBase64 \u8D70\u672C\u5730\u591A\u6A21\u6001\u89C6\u89C9\u6A21\u578B\u76F4\u51FA\u62BD\u69FD\u3002\u8FD4\u56DE\u5DF2\u843D\u4F4D\u9879\u3001\u5F85\u786E\u8BA4\u9879\u3001\u62E6\u622A\u9879\u3001\u7CBE\u51C6\u7F3A\u53E3\u3001cognitive.enrichmentRequests\uFF08\u7ECF PII \u8131\u654F\u7684\u5916\u90E8\u68C0\u7D22\u5EFA\u8BAE\uFF0C\u53EF\u76F4\u63A5\u8C03\u9AD8\u5FB7/\u767E\u5EA6/\u4F01\u67E5\u67E5 MCP \u540E\u56DE\u4F20\u7ED9 form_intake_enrich\uFF09\u4E0E nextQuestionForUser",
+    description: "[Agent Intake \xB7 Turn] Submit one intake turn via (A) structured `patch`/`mentions` from Agent understanding (0ms FormCore validation + BFS reveal + offline derivation), (B) raw user `text` (1ms Fast-Path / local Ollama SLM), or (C) `imagePath`/`imageBase64` multimodal vision extraction. Enforces Sovereign Red Lines and returns PII-masked `cognitive.enrichmentRequests` + `nextQuestionForUser`. \u5355\u8F6E\u5BF9\u8BDD/\u62CD\u56FE\u586B\u69FD\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId"],
       properties: {
         sessionId: { type: "string" },
-        patch: { type: "object", description: '\u65B9\u5F0F A\uFF08\u63A8\u8350\uFF09\uFF1AAgent \u76F4\u63A5\u8F93\u51FA\u7684\u7ED3\u6784\u5316\u7A00\u758F\u8865\u4E01\uFF0C\u5982 {"full_name":"\u6797\u5C0F\u79BE","team_mode":"team","team_size":4}' },
-        mentions: { type: "object", description: '\u65B9\u5F0F A \u53EF\u9009\uFF1A\u5927\u8BCD\u8868/\u5916\u90E8\u5B57\u5178\u539F\u8BDD\u6682\u5B58\uFF0C\u5982 {"edu":"\u672C\u79D1"}' },
-        text: { type: "string", description: "\u65B9\u5F0F B\uFF1A\u7528\u6237\u539F\u59CB\u53E3\u8BED\u6587\u672C\uFF08\u8D70 1ms \u5FEB\u901A\u9053\u6216\u672C\u5730 SLM \u9690\u79C1\u62BD\u69FD\uFF09" },
-        imagePath: { type: "string", description: "\u65B9\u5F0F C\uFF1A\u672C\u5730\u540D\u7247/\u622A\u56FE\u56FE\u7247\u8DEF\u5F84\uFF08\u8D70\u672C\u5730\u591A\u6A21\u6001\u89C6\u89C9\u6A21\u578B\u62BD\u69FD\uFF09" },
-        imageBase64: { type: "string", description: "\u65B9\u5F0F C\uFF1A\u540D\u7247/\u622A\u56FE Base64 \u6216 data:image/... URL" },
+        patch: { type: "object", description: 'Mode A (recommended): structured sparse field patch from Agent, e.g. {"full_name":"Alex","team_mode":"team"}' },
+        mentions: { type: "object", description: "Mode A optional: verbatim mentions for external dictionary fields" },
+        text: { type: "string", description: "Mode B: raw user utterance (1ms Fast-Path or local SLM)" },
+        imagePath: { type: "string", description: "Mode C: local image path for multimodal vision extraction" },
+        imageBase64: { type: "string", description: "Mode C: Base64 or data:image/... URL for vision extraction" },
         useLocalSlm: { type: "boolean", default: true },
-        model: { type: "string", description: "\u53EF\u9009\u672C\u5730 Ollama \u6A21\u578B\u540D\uFF08\u9ED8\u8BA4 qwen3.5:4b-q4_K_M\uFF09" },
-        visionModel: { type: "string", description: "\u53EF\u9009\u672C\u5730\u591A\u6A21\u6001\u89C6\u89C9\u6A21\u578B\u540D\uFF08\u9ED8\u8BA4\u4E0E model \u76F8\u540C\uFF09" }
+        model: { type: "string", description: "Optional local Ollama model (default qwen3.5:4b-q4_K_M)" },
+        visionModel: { type: "string", description: "Optional local Ollama vision model" }
       }
     }
   },
   {
     name: "form_intake_confirm",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u786E\u8BA4/\u5B57\u5178\u3011\u5728\u7528\u6237\u53E3\u5934\u6216\u70B9\u51FB\u786E\u8BA4\u540E\uFF0C\u63D0\u4EA4/\u4E22\u5F03\u5F85\u786E\u8BA4\u7684\u9AD8\u5371/\u8986\u5199/\u5916\u90E8\u8865\u5168\u5EFA\u8BAE\u9879\uFF0C\u6216\u52A0\u8F7D\u7248\u672C\u5316\u5B57\u5178\u89E3\u6790\u539F\u8BDD",
+    description: "[Agent Intake \xB7 Confirm] Confirm or reject pending high-risk PII, overwrite, or external enrichment proposals, or load a versioned dictionary bundle. \u786E\u8BA4\u6216\u4E22\u5F03\u5F85\u786E\u8BA4\u5EFA\u8BAE\u9879\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId"],
       properties: {
         sessionId: { type: "string" },
-        confirmKeys: { type: "array", items: { type: "string" }, description: "\u786E\u8BA4\u5199\u5165\u7684\u5B57\u6BB5 key \u5217\u8868\uFF08\u7701\u7565\u5219\u786E\u8BA4\u5168\u90E8\u5F85\u786E\u8BA4\u9879\uFF09" },
-        rejectKeys: { type: "array", items: { type: "string" }, description: "\u4E22\u5F03\u7684\u5F85\u786E\u8BA4\u5B57\u6BB5 key \u5217\u8868" },
-        dictionaryBundle: { type: "object", description: "\u53EF\u9009\uFF1A\u663E\u5F0F\u52A0\u8F7D\u7684\u7248\u672C\u5316\u5916\u90E8\u5B57\u5178\u5305" }
+        confirmKeys: { type: "array", items: { type: "string" }, description: "Field keys to confirm (omit to confirm all pending)" },
+        rejectKeys: { type: "array", items: { type: "string" }, description: "Field keys to reject" },
+        dictionaryBundle: { type: "object", description: "Optional versioned external dictionary bundle" }
       }
     }
   },
   {
     name: "form_intake_enrich",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u53CC\u5411\u77E5\u8BC6\u8865\u5168\u3011CIP 2.0 \u68C0\u7D22\u56DE\u586B\u901A\u9053\uFF1A\u2460 \u5BBF\u4E3B Agent \u6839\u636E cognitive.enrichmentRequests \u8C03\u7528\u81EA\u8EAB\u5DF2\u88C5\u7684\u9AD8\u5FB7\u5730\u56FE/\u767E\u5EA6\u5730\u56FE/\u4F01\u67E5\u67E5/\u5929\u773C\u67E5/Tavily MCP \u540E\uFF0C\u5C06\u67E5\u5F97\u7ED3\u679C\u4F5C\u4E3A patch \u56DE\u586B\u5165\u4F1A\u8BDD\uFF08\u9ED8\u8BA4\u751F\u6210\u5F85\u786E\u8BA4\u5EFA\u8BAE\u5E76\u9644\u6765\u6E90\u6EAF\u6E90\uFF0C\u7EDD\u4E0D\u81EA\u52A8\u5199\u5165\u534F\u8BAE/\u7B7E\u540D\uFF09\uFF1B\u2461 \u6216\u8BBE\u7F6E autoLookup:true \u89E6\u53D1\u5185\u7F6E 0 \u5BC6\u94A5\u79BB\u7EBF\u63A8\u5BFC\uFF08GB/T 2260 \u8BC1\u4EF6\u7C4D\u8D2F\u3001\u94F6\u8054 BIN \u53D1\u5361\u884C\u3001GB 32100 \u7EDF\u4E00\u793E\u4F1A\u4FE1\u7528\u4EE3\u7801\uFF09\u4E0E\u672C\u5730/\u5DF2\u914D\u7F6E\u5916\u90E8\u5B9E\u4F53\u5E93\u8865\u5168",
+    description: "[Agent Intake \xB7 Enrich] Bidirectional enrichment channel: write back facts fetched from external MCP tools (maps/company lookup/search) as provenance-tagged proposals, or set `autoLookup: true` for zero-key offline derivations (ID region, card BIN, credit code). \u53CC\u5411\u5916\u90E8\u77E5\u8BC6\u4E0E\u79BB\u7EBF\u63A8\u5BFC\u8865\u5168\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId"],
       properties: {
         sessionId: { type: "string" },
-        patch: { type: "object", description: '\u5BBF\u4E3B Agent \u4ECE\u5916\u90E8\u68C0\u7D22 MCP \u67E5\u5F97\u5E76\u6620\u5C04\u5230\u8868\u5355 key \u7684\u7A00\u758F\u8865\u4E01\uFF0C\u5982 {"company_address":"\u5317\u4EAC\u5E02\u897F\u57CE\u533A\u897F\u957F\u5B89\u885786\u53F7","indiv_emp_type":"20"}' },
-        sourceSummary: { type: "string", description: '\u6765\u6E90\u8BF4\u660E\uFF08\u5982 "\u9AD8\u5FB7\u5730\u56FE MCP" / "\u4F01\u67E5\u67E5 MCP" / "\u516C\u5F00\u5DE5\u5546\u68C0\u7D22"\uFF09' },
-        reason: { type: "string", description: "\u8865\u5168\u4F9D\u636E\u8BF4\u660E" },
-        confirmImmediately: { type: "boolean", default: false, description: "\u9ED8\u8BA4 false\uFF08\u751F\u6210\u5F85\u7528\u6237\u786E\u8BA4\u7684\u5EFA\u8BAE\u9879\uFF09\uFF1B\u8BBE\u4E3A true \u65F6\u4EC5\u5BF9\u975E\u4E3B\u6743\u975E\u9AD8\u5371\u5B57\u6BB5\u76F4\u63A5\u843D\u4F4D" },
-        autoLookup: { type: "boolean", default: false, description: "\u662F\u5426\u81EA\u52A8\u6267\u884C\u5185\u7F6E\u79BB\u7EBF\u786E\u5B9A\u6027\u63A8\u5BFC + \u672C\u5730\u5B9E\u4F53\u5E93\u8865\u5168" },
-        allowExternalLookup: { type: "boolean", default: false, description: "\u914D\u5408 autoLookup \u4F7F\u7528\uFF1A\u663E\u5F0F\u5141\u8BB8\u8C03\u7528\u73AF\u5883\u53D8\u91CF\u914D\u7F6E\u7684\u5916\u90E8 MCP / \u9AD8\u5FB7 / \u516C\u5F00\u68C0\u7D22\uFF08\u9ED8\u8BA4 false\uFF0C\u96F6\u9759\u9ED8\u5916\u7F51\u8BF7\u6C42\uFF09" }
+        patch: { type: "object", description: "Sparse enriched field patch mapped to FormSchema keys" },
+        sourceSummary: { type: "string", description: 'Human-readable source label, e.g. "Maps MCP" or "Company Registry"' },
+        reason: { type: "string", description: "Justification for the enrichment" },
+        confirmImmediately: { type: "boolean", default: false, description: "If true, commits non-sovereign non-PII fields directly; default creates pending proposal" },
+        autoLookup: { type: "boolean", default: false, description: "Run built-in zero-key offline derivations and local entity lookup" },
+        allowExternalLookup: { type: "boolean", default: false, description: "Explicit opt-in for configured external lookup providers (default false)" }
       }
     }
   },
   {
     name: "form_intake_handoff",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u6700\u5C0F\u6743\u9650\u591A\u4EBA\u534F\u4F5C\u79FB\u4EA4\u3011CIP 2.0 \u5B57\u6BB5\u7EA7\u9690\u79C1\u9694\u79BB\u59D4\u6D3E\uFF1Acreate \u7B7E\u53D1\u4EC5\u66B4\u9732\u6307\u5B9A\u975E\u4E3B\u6743\u5B57\u6BB5\u7684\u534F\u4F5C\u6388\u6743\u7801\uFF08\u7269\u7406\u5265\u79BB\u534F\u8BAE/\u7B7E\u540D\uFF09\uFF1Bget \u83B7\u53D6\u534F\u4F5C\u8005\u6700\u5C0F\u6743\u9650\u89C6\u56FE\uFF08\u7EDD\u4E0D\u6CC4\u9732\u4E3B\u4F1A\u8BDD\u5176\u4ED6\u5B57\u6BB5\u6216 PII\uFF09\uFF1Bsubmit \u63A5\u6536\u534F\u4F5C\u8005\u8865\u586B\u5E76\u7269\u7406\u62D2\u7EDD\u4EFB\u4F55\u8D8A\u6743\u5B57\u6BB5\u7BE1\u6539\uFF1Brevoke \u64A4\u9500\u6388\u6743\u7801",
+    description: "[Agent Intake \xB7 Scoped Handoff] Least-privilege collaborator delegation (`create | get | submit | revoke`): exposes only whitelisted non-sovereign fields, physically isolating agreements/signatures and primary session PII. \u6700\u5C0F\u6743\u9650\u591A\u4EBA\u534F\u4F5C\u79FB\u4EA4\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId", "action"],
       properties: {
         sessionId: { type: "string" },
         action: { type: "string", enum: ["create", "get", "submit", "revoke"] },
-        allowedKeys: { type: "array", items: { type: "string" }, description: "create \u5FC5\u586B\uFF1A\u5141\u8BB8\u534F\u4F5C\u8005\u8865\u586B\u7684\u5B57\u6BB5 key \u767D\u540D\u5355\uFF08\u81EA\u52A8\u5265\u79BB\u4E3B\u6743\u7EA2\u7EBF\u5B57\u6BB5\uFF09" },
-        assigneeHint: { type: "string", description: 'create \u53EF\u9009\uFF1A\u534F\u4F5C\u8005\u79F0\u547C\uFF08\u5982 "\u8D22\u52A1\u540C\u4E8B"\uFF09' },
-        note: { type: "string", description: "create \u53EF\u9009\uFF1A\u7ED9\u534F\u4F5C\u8005\u7684\u7559\u8A00\u5907\u6CE8" },
-        ttlMinutes: { type: "number", description: "create \u53EF\u9009\uFF1A\u6709\u6548\u671F\u5206\u949F\u6570\uFF08\u9ED8\u8BA4 1440\uFF09" },
-        grantId: { type: "string", description: "get / submit / revoke \u5FC5\u586B\uFF1A\u534F\u4F5C\u6388\u6743\u7801 grantId" },
-        values: { type: "object", description: "submit \u5FC5\u586B\uFF1A\u534F\u4F5C\u8005\u63D0\u4EA4\u7684\u5B57\u6BB5\u503C\uFF08\u767D\u540D\u5355\u5916\u5B57\u6BB5\u5C06\u88AB\u62D2\u7EDD\uFF09" },
-        actorLabel: { type: "string", description: "submit \u53EF\u9009\uFF1A\u534F\u4F5C\u8005\u7F72\u540D" }
+        allowedKeys: { type: "array", items: { type: "string" }, description: "Required for create: whitelisted field keys (sovereign fields stripped automatically)" },
+        assigneeHint: { type: "string", description: "Optional collaborator label for create" },
+        note: { type: "string", description: "Optional note for collaborator" },
+        ttlMinutes: { type: "number", description: "Grant TTL in minutes (default 1440)" },
+        grantId: { type: "string", description: "Required for get / submit / revoke" },
+        values: { type: "object", description: "Required for submit: collaborator field values (non-whitelisted keys rejected)" },
+        actorLabel: { type: "string", description: "Optional actor label for submit" }
       }
     }
   },
   {
     name: "form_intake_status",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u8FDB\u5EA6\u67E5\u8BE2\u3011\u53EA\u8BFB\u67E5\u770B\u5F53\u524D\u91C7\u96C6\u4F1A\u8BDD\u7684\u8131\u654F\u5DF2\u6536\u6458\u8981\u3001\u5F85\u786E\u8BA4\u9879\u3001\u5916\u90E8\u68C0\u7D22\u5EFA\u8BAE\uFF08enrichmentRequests\uFF09\u3001\u534F\u4F5C\u79FB\u4EA4\u72B6\u6001\u4E0E\u5269\u4F59\u5FC5\u586B\u7F3A\u53E3",
+    description: "[Agent Intake \xB7 Status] Read-only PII-masked progress summary, pending confirmations, enrichment requests, active handoffs, and remaining required gaps. \u53EA\u8BFB\u67E5\u8BE2\u8131\u654F\u6536\u6570\u8FDB\u5EA6\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId"],
@@ -14570,13 +14940,13 @@ var TOOLS = [
   },
   {
     name: "form_intake_finalize",
-    description: "\u3010Agent \u5B9E\u65F6\u4FE1\u606F\u6536\u96C6 \xB7 \u7EC8\u5C40\u5C01\u7BB1\u3011\u6267\u884C FormCore \u5168\u91CF\u95E8\u7981\u6821\u9A8C\uFF1B\u82E5\u6709\u7F3A\u9879/\u5F85\u786E\u8BA4/\u672A\u5B8C\u6210\u7684\u534F\u8BAE\u6216\u7B7E\u540D\u5219 fail-closed \u62E6\u622A\uFF0C\u5168\u90E8\u901A\u8FC7\u540E\u8F93\u51FA\u6807\u51C6 SubmissionEnvelope",
+    description: "[Agent Intake \xB7 Finalize] Fail-closed FormCore validation gate: blocks if any required field, confirmation, or sovereign agreement/signature is incomplete; returns standard SubmissionEnvelope on success and scrubs on-disk PII. \u7EC8\u5C40\u786E\u5B9A\u6027\u95E8\u7981\u5C01\u7BB1\u3002",
     inputSchema: {
       type: "object",
       required: ["sessionId"],
       properties: {
         sessionId: { type: "string" },
-        manualValues: { type: "object", description: "\u53EF\u9009\uFF1A\u8BB0\u5F55\u7ECF\u4EBA\u7C7B\u672C\u4EBA\u660E\u786E\u6388\u6743\u5B8C\u6210\u7684\u534F\u8BAE/\u7B7E\u540D\u503C" }
+        manualValues: { type: "object", description: "Optional explicit human-completed sovereign fields (agreements/signatures)" }
       }
     }
   }
@@ -14627,13 +14997,22 @@ async function callTool(name, args = {}) {
     case "form_payload_map":
       return v2.payloadMap(args);
     case "form_hub_ingest":
-      return v2.hubIngest({ ...args, dataDir });
+      return v2.hubIngest({
+        ...args,
+        ...args.data !== void 0 && args.rawData === void 0 ? { rawData: args.data } : {},
+        ...args.mapping !== void 0 && args.mappingSpec === void 0 ? { mappingSpec: args.mapping } : {},
+        dataDir
+      });
     case "form_hub_query":
       return v2.hubQuery({ ...args, dataDir });
     case "form_hub_export_csv":
       return v2.hubExportCsv({ ...args, dataDir });
     case "form_hub_webhook":
-      return await v2.hubWebhook(args);
+      return await v2.hubWebhook({
+        ...args,
+        ...args.data !== void 0 && args.rawData === void 0 ? { rawData: args.data } : {},
+        ...args.mapping !== void 0 && args.mappingSpec === void 0 ? { mappingSpec: args.mapping } : {}
+      });
     case "form_scaffold_host":
       return v2.scaffoldHost({ ...args, assetsDir });
     case "form_intake_start":
@@ -14770,6 +15149,11 @@ ${json}`);
       const resp = await handleRequest(msg);
       if (resp) writeResp(resp);
     } catch {
+      writeResp({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32700, message: "Parse error: invalid JSON-RPC payload" }
+      });
     }
   }
   let processing = Promise.resolve();

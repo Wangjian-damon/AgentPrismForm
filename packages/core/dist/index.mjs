@@ -1,4 +1,4 @@
-// output/oss-release/agentprismform-2.7.0/packages/core/src/expression/types.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/expression/types.ts
 var ExpressionError = class extends Error {
   constructor(code, message) {
     super(message);
@@ -9,7 +9,7 @@ var ExpressionError = class extends Error {
 var DEFAULT_MAX_LENGTH = 512;
 var DEFAULT_MAX_DEPTH = 32;
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/expression/safeV1.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/expression/safeV1.ts
 var BLOCKED_IDENTS = /* @__PURE__ */ new Set([
   "globalThis",
   "window",
@@ -286,39 +286,27 @@ var Parser = class {
     }
   }
 };
+var SAFE_V1_HELPERS = {
+  isEmpty: (v) => v == null || v === "" || Array.isArray(v) && v.length === 0,
+  len: (v) => typeof v === "string" || Array.isArray(v) ? v.length : 0,
+  includes: (hay, needle) => {
+    if (typeof hay === "string") return hay.includes(String(needle));
+    if (Array.isArray(hay)) return hay.includes(needle);
+    return false;
+  },
+  min: (...args) => Math.min(...args.map(Number)),
+  max: (...args) => Math.max(...args.map(Number)),
+  abs: (v) => Math.abs(Number(v)),
+  str: (v) => String(v ?? ""),
+  num: (v) => Number(v),
+  bool: (v) => v === "0" ? false : !!v
+};
 function callFn(name, args) {
-  switch (name) {
-    case "isEmpty": {
-      const v = args[0];
-      return v == null || v === "" || Array.isArray(v) && v.length === 0;
-    }
-    case "len": {
-      const v = args[0];
-      if (typeof v === "string" || Array.isArray(v)) return v.length;
-      return 0;
-    }
-    case "includes": {
-      const hay = args[0];
-      const needle = args[1];
-      if (typeof hay === "string") return hay.includes(String(needle));
-      if (Array.isArray(hay)) return hay.includes(needle);
-      return false;
-    }
-    case "min":
-      return Math.min(...args.map(Number));
-    case "max":
-      return Math.max(...args.map(Number));
-    case "abs":
-      return Math.abs(Number(args[0]));
-    case "str":
-      return String(args[0] ?? "");
-    case "num":
-      return Number(args[0]);
-    case "bool":
-      return args[0] === "0" ? false : !!args[0];
-    default:
-      throw new ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
+  const fn = SAFE_V1_HELPERS[name];
+  if (!fn) {
+    throw new ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
   }
+  return fn(...args);
 }
 function evalAst(node, context) {
   switch (node.kind) {
@@ -417,12 +405,13 @@ function isSafeV1Expression(expression, options) {
   }
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/expression/index.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/expression/index.ts
 function evalLegacyTrusted(expression, context) {
   const trimmed = String(expression).trim();
   const body = trimmed.startsWith("return") ? trimmed : `return ${trimmed}`;
-  const keys = Object.keys(context);
-  const values = Object.values(context);
+  const merged = { ...SAFE_V1_HELPERS, ...context };
+  const keys = Object.keys(merged);
+  const values = Object.values(merged);
   const fn = new Function(...keys, body);
   return fn(...values);
 }
@@ -543,7 +532,7 @@ function looksLikeExpr(value) {
   return /[!=<>]|&&|\|\||\?|:|return\s|function\s|\(/.test(value);
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/utils.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/utils.ts
 function generateFunctionFromStr(args, body) {
   try {
     const trimmed = body.trim();
@@ -618,7 +607,7 @@ function findNodePath(data, targetCode) {
   return [];
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/validate.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/validate.ts
 function isEmptyValue(value) {
   return value === void 0 || value === null || typeof value === "string" && value === "" || Array.isArray(value) && value.length === 0;
 }
@@ -786,7 +775,12 @@ function checkRule(rule, value, formValues, expressionOptions) {
   }
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/relations.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/relations.ts
+function normalizeRelationLogic(logic, expressionOptions) {
+  const isSafe = expressionOptions?.dialect === "safe-v1" || expressionOptions?.trust === "untrusted";
+  if (!isSafe) return logic;
+  return logic.replace(/^\s*value\s*=\s*(?!=)/, "");
+}
 function resolveRelations(input) {
   const { sourceKey, value, formSnapshot, relations, expressionOptions } = input;
   const results = [];
@@ -804,7 +798,11 @@ function resolveRelations(input) {
     if (rel.effect === "value") {
       if (rel.logic) {
         try {
-          const newVal = calculateValueFromLogicStr(injects, rel.logic, expressionOptions);
+          const newVal = calculateValueFromLogicStr(
+            injects,
+            normalizeRelationLogic(rel.logic, expressionOptions),
+            expressionOptions
+          );
           if (newVal !== void 0) {
             results.push({ target, effect: "value", newValue: newVal });
           }
@@ -815,7 +813,11 @@ function resolveRelations(input) {
     if (rel.effect === "visible") {
       if (rel.logic) {
         try {
-          const newVisible = calculateValueFromLogicStr(injects, rel.logic, expressionOptions);
+          const newVisible = calculateValueFromLogicStr(
+            injects,
+            normalizeRelationLogic(rel.logic, expressionOptions),
+            expressionOptions
+          );
           if (typeof newVisible === "boolean") {
             results.push({ target, effect: "visible", newValue: newVisible });
           }
@@ -826,7 +828,11 @@ function resolveRelations(input) {
     if (rel.effect === "disabled") {
       if (rel.logic) {
         try {
-          const newDisabled = calculateValueFromLogicStr(injects, rel.logic, expressionOptions);
+          const newDisabled = calculateValueFromLogicStr(
+            injects,
+            normalizeRelationLogic(rel.logic, expressionOptions),
+            expressionOptions
+          );
           if (typeof newDisabled === "boolean") {
             results.push({ target, effect: "disabled", newValue: newDisabled });
           }
@@ -875,7 +881,7 @@ function resolveRelationChain(sourceKey, value, allRelations, formSnapshot, expr
   return allEffects;
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/FormCore.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/FormCore.ts
 var noopStorage = {
   get: () => ({}),
   set: () => {
@@ -1038,7 +1044,8 @@ var FormCore = class {
           initVal = item.defaultValue;
           if (typeof initVal === "string" && item.defaultValueMode !== "literal") {
             try {
-              const expr = initVal.startsWith("return ") ? initVal : "return " + initVal;
+              const useSafe = this._expressionOptions.dialect === "safe-v1" || this._expressionOptions.trust === "untrusted";
+              const expr = useSafe ? initVal : initVal.startsWith("return ") ? initVal : "return " + initVal;
               const calcVal = this._evalLogic(
                 { ...this._global || {} },
                 expr
@@ -1691,7 +1698,8 @@ var FormCore = class {
       sourceKey,
       value,
       formSnapshot: snapshot,
-      relations: localRels
+      relations: localRels,
+      expressionOptions: this._expressionOptions
     });
     const applied = [];
     for (const rel of remoteRels) {
@@ -2059,11 +2067,11 @@ var FormCore = class {
   }
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/questionnaire.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/questionnaire.ts
 function buildValidation(rules) {
   const isSensitiveWordRule = (r) => {
     if (r.type !== "regex" || !r.regex) return false;
-    return r.regex.length > 200 && /\(\?:.*2奶|4风.*\)/.test(r.regex);
+    return r.regex.length > 200 && /^\(\?:/.test(r.regex);
   };
   const messages = rules.filter((r) => !isSensitiveWordRule(r) && r.type !== "required").map((r) => r.message);
   return messages.length > 0 ? messages.join("; ") : void 0;
@@ -2107,7 +2115,7 @@ function schemaToQuestionnaire(schema) {
   return groups;
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/core/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.8.0/packages/core/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -2314,28 +2322,28 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
     if (min !== void 0) {
       rules.push({
         type: "logic",
-        logic: `Number(value) >= ${min}`,
+        logic: `num(value) >= ${min}`,
         message: isZh ? `${label}\u4E0D\u80FD\u5C0F\u4E8E ${min}` : `${label} must be at least ${min}`
       });
     }
     if (typeof prop.exclusiveMinimum === "number") {
       rules.push({
         type: "logic",
-        logic: `Number(value) > ${prop.exclusiveMinimum}`,
+        logic: `num(value) > ${prop.exclusiveMinimum}`,
         message: isZh ? `${label}\u5FC5\u987B\u5927\u4E8E ${prop.exclusiveMinimum}` : `${label} must be greater than ${prop.exclusiveMinimum}`
       });
     }
     if (max !== void 0) {
       rules.push({
         type: "logic",
-        logic: `Number(value) <= ${max}`,
+        logic: `num(value) <= ${max}`,
         message: isZh ? `${label}\u4E0D\u80FD\u5927\u4E8E ${max}` : `${label} must be at most ${max}`
       });
     }
     if (typeof prop.exclusiveMaximum === "number") {
       rules.push({
         type: "logic",
-        logic: `Number(value) < ${prop.exclusiveMaximum}`,
+        logic: `num(value) < ${prop.exclusiveMaximum}`,
         message: isZh ? `${label}\u5FC5\u987B\u5C0F\u4E8E ${prop.exclusiveMaximum}` : `${label} must be less than ${prop.exclusiveMaximum}`
       });
     }
@@ -2404,7 +2412,7 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
       props.maxlength = prop.maxLength;
       rules.push({
         type: "logic",
-        logic: `String(value).length <= ${prop.maxLength}`,
+        logic: `len(str(value)) <= ${prop.maxLength}`,
         message: isZh ? `${label}\u4E0D\u80FD\u8D85\u8FC7 ${prop.maxLength} \u4E2A\u5B57\u7B26` : `${label} must be at most ${prop.maxLength} characters`
       });
     }
@@ -2412,7 +2420,7 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
       props.minlength = prop.minLength;
       rules.push({
         type: "logic",
-        logic: `String(value).length >= ${prop.minLength}`,
+        logic: `len(str(value)) >= ${prop.minLength}`,
         message: isZh ? `${label}\u81F3\u5C11\u9700\u8981 ${prop.minLength} \u4E2A\u5B57\u7B26` : `${label} must be at least ${prop.minLength} characters`
       });
     }
@@ -2473,14 +2481,15 @@ function applyConditionalIfThen(schema, itemIndex) {
     if (targetKeys.size === 0) continue;
     let logicExpr = "";
     if (condRule.const !== void 0) {
-      if (condRule.const === true) logicExpr = "Boolean(value)";
-      else if (condRule.const === false) logicExpr = "!Boolean(value)";
+      if (condRule.const === true) logicExpr = "bool(value)";
+      else if (condRule.const === false) logicExpr = "!bool(value)";
       else logicExpr = `value === ${JSON.stringify(condRule.const)}`;
     } else if (Array.isArray(condRule.enum) && condRule.enum.length > 0) {
       logicExpr = condRule.enum.map((v) => `value === ${JSON.stringify(v)}`).join(" || ");
     }
     if (!logicExpr) continue;
     triggerItem.relations = triggerItem.relations || [];
+    triggerItem.initRelationsAtStart = true;
     for (const targetKey of targetKeys) {
       const targetItem = itemIndex.get(targetKey);
       if (!targetItem) continue;

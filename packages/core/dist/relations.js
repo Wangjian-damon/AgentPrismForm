@@ -6,6 +6,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolveRelations = resolveRelations;
 exports.resolveRelationChain = resolveRelationChain;
 const utils_1 = require("./utils");
+function normalizeRelationLogic(logic, expressionOptions) {
+    const isSafe = expressionOptions?.dialect === 'safe-v1' || expressionOptions?.trust === 'untrusted';
+    if (!isSafe)
+        return logic;
+    // Safe-v1 forbids assignment, so strip the legacy FormSchema output prefix `value = <expr>`
+    // and evaluate only the pure RHS expression strictly inside safe-v1.
+    return logic.replace(/^\s*value\s*=\s*(?!=)/, '');
+}
 /**
  * 处理联动：给定一个字段变更，计算所有受影响的目标字段
  */
@@ -30,7 +38,7 @@ function resolveRelations(input) {
         if (rel.effect === 'value') {
             if (rel.logic) {
                 try {
-                    const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+                    const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
                     if (newVal !== undefined) {
                         results.push({ target, effect: 'value', newValue: newVal });
                     }
@@ -42,7 +50,7 @@ function resolveRelations(input) {
         if (rel.effect === 'visible') {
             if (rel.logic) {
                 try {
-                    const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+                    const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
                     if (typeof newVisible === 'boolean') {
                         results.push({ target, effect: 'visible', newValue: newVisible });
                     }
@@ -54,7 +62,7 @@ function resolveRelations(input) {
         if (rel.effect === 'disabled') {
             if (rel.logic) {
                 try {
-                    const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+                    const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
                     if (typeof newDisabled === 'boolean') {
                         results.push({ target, effect: 'disabled', newValue: newDisabled });
                     }

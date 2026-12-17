@@ -108,13 +108,13 @@ export type ValueType = 'string' | 'number' | 'boolean' | 'array' | 'object' | '
  *
  * 分类：
  *   TASKS（子表单）: card_info_auth | outside_authorize | contact_info | business_info | subForm
- *   TASKS（H5/WebView）: taxLink | standard_tianxun_paas_auth | tianxun_paas_auth | h5_jump
- *   TASKS（原生页面）: xinge_authorize | bank_bill_files | map | signature | checkCard | wxBill | signDoc | auth_contract
- *   TASKS（内联/API）: business_agency | company_seal | inqure_tax_administartion
- *   CUSTOMER_TASK（SDK）: re_credit_living | face_verify_sign
- *   inline: navigate_h5_tax_copy
+ *   TASKS（H5/WebView）: taxLink | external_paas_auth | provider_paas_auth | h5_jump
+ *   TASKS（原生页面）: external_msg_auth | bank_bill_files | map | signature | checkCard | wallet_bill | signDoc | auth_contract
+ *   TASKS（内联/API）: business_agency | company_seal | tax_record_query
+ *   CUSTOMER_TASK（SDK）: liveness_check | biometric_sign
+ *   inline: copy_auth_link
  */
-export type TaskType = 'card_info_auth' | 'outside_authorize' | 'contact_info' | 'business_info' | 'subForm' | 'taxLink' | 'standard_tianxun_paas_auth' | 'tianxun_paas_auth' | 'h5_jump' | 'xinge_authorize' | 'bank_bill_files' | 'map' | 'signature' | 'checkCard' | 'wxBill' | 'signDoc' | 'auth_contract' | 'business_agency' | 'company_seal' | 'inqure_tax_administartion' | 're_credit_living' | 'face_verify_sign' | 'navigate_h5_tax_copy';
+export type TaskType = 'card_info_auth' | 'outside_authorize' | 'contact_info' | 'business_info' | 'subForm' | 'taxLink' | 'external_paas_auth' | 'provider_paas_auth' | 'h5_jump' | 'external_msg_auth' | 'bank_bill_files' | 'map' | 'signature' | 'checkCard' | 'wallet_bill' | 'signDoc' | 'auth_contract' | 'business_agency' | 'company_seal' | 'tax_record_query' | 'liveness_check' | 'biometric_sign' | 'copy_auth_link';
 export interface ControlProps {
     maxlength?: number;
     minlength?: number;

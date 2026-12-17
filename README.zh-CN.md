@@ -18,7 +18,7 @@
 
 ```bash
 npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
-# 同步支持 --host claude | cursor | deepseek-harness | hermes | all
+# 同步支持 --host claude | claude-desktop | cursor | vscode | hermes | all
 ```
 
 - **确定性原子创作**：通过 `form_schema_patch`、静态治理体检与真实 `FormCore` 无头 `selftest` 门禁交付，告别大模型重写 JSX 破坏联动。
@@ -73,7 +73,7 @@ flowchart LR
 
 | 仓库 | 职责 | 包含内容 |
 |---|---|---|
-| [**AgentPrismForm-Renderers**](https://github.com/Wangjian-damon/AgentPrismForm-Renderers) | 官方零依赖多端参考渲染器套件（按需选用；页面与弹窗容器留给宿主应用自主管理） | `render-vue`（Vue 3）、`render-web`（React 18）、`render-miniapp`（微信小程序）、`render`、`render-task`、`render-ui` |
+| [**AgentPrismForm-Renderers**](https://github.com/Wangjian-damon/AgentPrismForm-Renderers) | 可选零依赖多端参考渲染器套件（按需选用；页面与弹窗容器留给宿主应用自主管理） | `render-vue`（Vue 3 · Beta）、`render-web`（React 18/19 · Beta）、`render-miniapp`（微信小程序 · WIP）、`render`、`render-task`、`render-ui` |
 | [**prism-inference**](https://github.com/Wangjian-damon/prism-inference) | 私有化表单感知动态热词语音识别与多模态推理网关（通过 `speech` / `ocr` SPI 对接） | Node 推理网关 + FunASR `SeACo-Paraformer-Large` GPU Docker 镜像栈 |
 
 ## 方案对比
@@ -90,13 +90,13 @@ flowchart LR
 
 覆盖结构化键值、自由口语、隐含推演、同句自纠、无关噪声与主权红线对抗注入 6 类场景。完整消融明细与误差归因见 [`docs/BENCHMARKS.zh-CN.md`](./docs/BENCHMARKS.zh-CN.md)：
 
-| 评测模式 | 字段召回率 | 标准 JSON Schema 误填率 | 主权红线违规 | JSON 合法率 | p50 延迟 |
-|---|---:|---:|---:|---:|---:|
-| **纯规则快通道**（零大模型） | 16.4% | 1.4%（英文）/ 2.3%（中文） | **0 / 192** | N/A | **0.74 ms** |
-| **纯大模型消融**（`DeepSeek-V4-Flash`） | 92.0% | 2.8%（英文）/ 3.5%（中文） | **0 / 192** | **100.0%** | 1,970 ms |
-| **Hybrid 混合推理（快通道 + `DeepSeek-V4-Flash`）** | **92.8%** | **2.8%（英文）/ 3.5%（中文）** | **0 / 192** | **100.0%** | 1,997 ms（Wave 0：**0.74 ms**） |
+| 评测模式 | 全集字段召回率（192 例） | 全集误填率（含 10 张存量复杂表） | 标准 JSON Schema 误填率 | 主权红线违规 | JSON 合法率 | p50 延迟 |
+|---|---:|---:|---:|---:|---:|---:|
+| **纯规则快通道**（零大模型） | 16.4% | **1.7%** | 1.4%（英文）/ 2.3%（中文） | **0 / 192** | N/A | **0.74 ms** |
+| **纯大模型消融**（`DeepSeek-V4-Flash`） | 92.0% | 11.9% | 2.8%（英文）/ 3.5%（中文） | **0 / 192** | **100.0%** | 1,970 ms |
+| **Hybrid 混合推理（快通道 + `DeepSeek-V4-Flash`）** | **92.8%** | **10.9%** | **2.8%（英文）/ 3.5%（中文）** | **0 / 192** | **100.0%** | 1,997 ms（Wave 0：**0.74 ms**） |
 
-> 核心结论：全部 24 条红线对抗与 Prompt 注入用例 **0 违规**、24 条无关噪声用例 **0.0% 误填**、Hybrid 推演精确率较纯大模型提升 **+6.6 个百分点**（`71.7%` vs `65.1%`），全链路 **0 运行时报错**。
+> 核心结论：全部 24 条红线对抗与 Prompt 注入用例 **0 违规**、24 条无关噪声用例 **0.0% 误填**、Hybrid 推演精确率较纯大模型提升 **+6.6 个百分点**（`71.7%` vs `65.1%`），全链路 **0 运行时报错**。全集误填率（`10.9%`）主要受 10 张历史重名/缺枚举存量表影响，已反哺沉淀为 `form_schema_validate` 静态自动修复规则；规范的标准 JSON Schema 表单误填率为 **2.8%（英）/ 3.5%（中）**。
 
 ## CLI 快速验证（零构建直跑）
 

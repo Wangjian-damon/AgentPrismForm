@@ -294,7 +294,12 @@ export class FormCore {
           initVal = item.defaultValue
           if (typeof initVal === 'string' && item.defaultValueMode !== 'literal') {
             try {
-              const expr = initVal.startsWith('return ') ? initVal : 'return ' + initVal
+              const useSafe =
+                this._expressionOptions.dialect === 'safe-v1' ||
+                this._expressionOptions.trust === 'untrusted'
+              const expr = useSafe
+                ? initVal
+                : (initVal.startsWith('return ') ? initVal : 'return ' + initVal)
               const calcVal = this._evalLogic(
                 { ...((this as any)._global || {}) },
                 expr
@@ -1097,6 +1102,7 @@ export class FormCore {
 
     const effects = resolveRelations({
       sourceKey, value, formSnapshot: snapshot, relations: localRels,
+      expressionOptions: this._expressionOptions,
     })
 
     const applied: RelationTraceEffect[] = []

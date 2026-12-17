@@ -1007,8 +1007,8 @@
   function evalSimpleAtom(expr, value){
     var s=String(expr||'').trim();
     if(!s) return true;
-    if(s==='Boolean(value)' || s==='!!value' || s==='value') return Boolean(value);
-    if(s==='!value') return !value;
+    if(s==='Boolean(value)' || s==='bool(value)' || s==='!!value' || s==='value') return value==='0' ? false : Boolean(value);
+    if(s==='!value' || s==='!Boolean(value)' || s==='!bool(value)') return value==='0' ? true : !value;
     var inc=s.match(/^\[([^\]]+)\]\.includes\(\s*value\s*\)$/);
     if(inc){
       var arr=inc[1].split(',').map(parseLiteral);
@@ -1016,9 +1016,9 @@
     }
     var arrInc=s.match(/^Array\.isArray\(value\)\s*&&\s*value\.includes\((.+)\)$/);
     if(arrInc) return Array.isArray(value) && value.indexOf(parseLiteral(arrInc[1]))!==-1;
-    var cmp=s.match(/^(?:Number\(value\)|value)\s*(===|!==|==|!=|>=|<=|>|<)\s*(.+)$/);
+    var cmp=s.match(/^(?:Number\(value\)|num\(value\)|value)\s*(===|!==|==|!=|>=|<=|>|<)\s*(.+)$/);
     if(cmp){
-      var op=cmp[1], rhs=parseLiteral(cmp[2]), lhs=s.indexOf('Number(')===0?Number(value):value;
+      var op=cmp[1], rhs=parseLiteral(cmp[2]), lhs=(s.indexOf('Number(')===0 || s.indexOf('num(')===0)?Number(value):value;
       if(op==='===') return lhs===rhs;
       if(op==='!==') return lhs!==rhs;
       if(op==='==') return lhs==rhs;
@@ -1287,7 +1287,7 @@
       ctl='<div class="vcode-row"><input class="f-in tnum'+(err?' err':'')+'" id="apf_f_'+esc(it.key)+'" name="'+esc(it.key)+'" data-in-key="'+esc(it.key)+'" data-in-type="verifyCode" value="'+esc(v==null?'':v)+'" placeholder="'+esc(it.placeholder||L('pleaseInput'))+'"><button type="button" class="mini-btn" data-vcode-key="'+esc(it.key)+'" data-mobile-key="'+esc(props.mobileKey||'')+'">'+esc(L('sendCode'))+'</button></div>';
     } else if(t==='list'){
       var rows=Array.isArray(v)?v:[{}];
-      var subFields=Array.isArray(it.items)&&it.items.length?it.items:(Array.isArray(props.items)&&props.items.length?props.items:[{key:'name',label:'名称',type:'input'},{key:'mobile',label:'手机号',type:'phone'}]);
+      var subFields=Array.isArray(it.subItems)&&it.subItems.length?it.subItems:(Array.isArray(it.items)&&it.items.length?it.items:(Array.isArray(props.items)&&props.items.length?props.items:[{key:'name',label:STATE.locale==='en-US'?'Name':'名称',type:'input'},{key:'mobile',label:STATE.locale==='en-US'?'Phone':'手机号',type:'phone'}]));
       var undoHtml=(STATE.undoRecord && STATE.undoRecord.key===it.key)?'<div class="undo-bar"><span>'+esc(L('removedItem'))+'</span><button type="button" data-list-undo="'+esc(it.key)+'"><svg class="ic"><use href="#ic-undo"/></svg>'+esc(L('undoDel'))+'</button></div>':'';
       ctl='<div class="list-box">'+rows.map(function(row, ri){
         return '<div class="list-row"><div class="list-row-head"><span>#'+(ri+1)+'</span><button type="button" class="list-del" data-list-del="'+esc(it.key)+'" data-list-idx="'+ri+'"><svg class="ic"><use href="#ic-trash"/></svg>'+esc(L('delItem'))+'</button></div>'+
@@ -1632,7 +1632,7 @@
       fetch(STATE.submitUrl, {
         method:'POST',
         headers:{'Content-Type':'application/json','Idempotency-Key':idem},
-        body:JSON.stringify({formKey:STATE.schema.storageKey||'form',title:STATE.schema.title||'',submittedAt:new Date().toISOString(),data:payload})
+        body:JSON.stringify({submissionId:idem,schemaVersion:STATE.schema.version||'1.0.0',storageKey:STATE.schema.storageKey||'form',formKey:STATE.schema.storageKey||'form',title:STATE.schema.title||'',submittedAt:new Date().toISOString(),channel:'web-standalone',data:payload})
       }).then(function(r){
         STATE.receipt={isError:!r.ok, title:r.ok?L('receiptSent'):L('receiptFail'), note:'HTTP '+r.status+' · '+STATE.submitUrl, payload:payload};
         render();

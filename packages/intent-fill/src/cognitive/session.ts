@@ -316,8 +316,12 @@ function evaluateTextGrounding(
 function evalSimpleRelationLogic(logic: string, triggerValue: unknown): boolean | null {
   const s = String(logic || '').trim()
   if (!s) return null
-  if (s === 'value === true' || s === '!!value' || s === 'Boolean(value)') return Boolean(triggerValue)
-  if (s === 'value === false' || s === '!value') return !triggerValue
+  if (s === 'value === true' || s === '!!value' || s === 'Boolean(value)' || s === 'bool(value)') {
+    return triggerValue === '0' ? false : Boolean(triggerValue)
+  }
+  if (s === 'value === false' || s === '!value' || s === '!Boolean(value)' || s === '!bool(value)') {
+    return triggerValue === '0' ? true : !triggerValue
+  }
   const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/)
   if (eq) return String(triggerValue ?? '') === eq[1]
   const neqAnd = s.match(/^value\s*!==?\s*['"]([^'"]+)['"]\s*&&\s*!!value$/)

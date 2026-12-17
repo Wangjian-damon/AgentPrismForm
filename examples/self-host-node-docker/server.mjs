@@ -11,10 +11,32 @@ const HTML_FILE = path.resolve(process.env.HTML_FILE || path.join(__dirname, 'fi
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'))
 const WEBHOOK_URL = (process.env.WEBHOOK_URL || '').trim()
 const WEBHOOK_SECRET = (process.env.WEBHOOK_SECRET || '').trim()
+const CORS_ORIGIN = (process.env.CORS_ORIGIN || '*').trim()
+const API_TOKEN = (process.env.API_TOKEN || '').trim()
 const MAX_BODY_BYTES = 256 * 1024
 
 fs.mkdirSync(DATA_DIR, { recursive: true })
 const inboxFile = path.join(DATA_DIR, 'submissions.jsonl')
+
+const seenIds = new Set()
+if (fs.existsSync(inboxFile)) {
+  for (const line of fs.readFileSync(inboxFile, 'utf8').split(/\r?\n/)) {
+    if (!line.trim()) continue
+    try {
+      const rec = JSON.parse(line)
+      if (rec && rec.submissionId) seenIds.add(String(rec.submissionId))
+    } catch {
+      /* ignore corrupt line */
+    }
+  }
+}
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': CORS_ORIGIN,
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, Idempotency-Key',
+  'Access-Control-Max-Age': '86400',
+}
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
@@ -40,29 +62,34 @@ function readJsonBody(req) {
   })
 }
 
-function hasSubmissionId(id) {
-  if (!fs.existsSync(inboxFile)) return false
-  const lines = fs.readFileSync(inboxFile, 'utf8').split(/\r?\n/)
-  return lines.some((line) => line.includes(`"submissionId":${JSON.stringify(id)}`))
-}
-
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`)
 
   if (url.pathname === '/health' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ ok: true, service: 'agentprismform-self-host', version: '2.7.0' }))
+    res.end(JSON.stringify({ ok: true, service: 'agentprismform-self-host', version: '2.8.0' }))
+    return
+  }
+
+  if (url.pathname === '/api/submit' && req.method === 'OPTIONS') {
+    res.writeHead(204, CORS_HEADERS)
+    res.end()
     return
   }
 
   if (url.pathname === '/api/submit' && req.method === 'POST') {
+    if (API_TOKEN && req.headers.authorization !== `Bearer ${API_TOKEN}`) {
+      res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS })
+      res.end(JSON.stringify({ ok: false, error: 'Unauthorized' }))
+      return
+    }
     try {
       const payload = await readJsonBody(req)
       const submissionId = String(
         req.headers['idempotency-key'] || payload.submissionId || `sub_${Date.now().toString(36)}`,
       )
-      if (hasSubmissionId(submissionId)) {
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+      if (seenIds.has(submissionId)) {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS })
         res.end(JSON.stringify({ ok: true, status: 'duplicate', submissionId }))
         return
       }
@@ -72,6 +99,7 @@ const server = http.createServer(async (req, res) => {
         receivedAt: new Date().toISOString(),
         ...payload,
       }
+      seenIds.add(submissionId)
       fs.appendFileSync(inboxFile, JSON.stringify(record) + '\n', 'utf8')
 
       let webhookStatus = null
@@ -88,14 +116,19 @@ const server = http.createServer(async (req, res) => {
           const digest = crypto.createHmac('sha256', WEBHOOK_SECRET).update(`${ts}.${body}`).digest('hex')
           headers['X-PrismForm-Signature'] = `t=${ts},v1=${digest}`
         }
-        const upstream = await fetch(WEBHOOK_URL, { method: 'POST', headers, body })
+        const upstream = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers,
+          body,
+          signal: AbortSignal.timeout(10000),
+        })
         webhookStatus = upstream.status
       }
 
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS })
       res.end(JSON.stringify({ ok: true, status: 'ingested', submissionId, webhookStatus }))
     } catch (err) {
-      res.writeHead(err?.status || 500, { 'Content-Type': 'application/json; charset=utf-8' })
+      res.writeHead(err?.status || 500, { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS })
       res.end(JSON.stringify({ ok: false, error: err?.message || 'Internal error' }))
     }
     return

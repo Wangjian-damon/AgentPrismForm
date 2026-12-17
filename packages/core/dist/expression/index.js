@@ -11,8 +11,10 @@ const types_1 = require("./types");
 function evalLegacyTrusted(expression, context) {
     const trimmed = String(expression).trim();
     const body = trimmed.startsWith('return') ? trimmed : `return ${trimmed}`;
-    const keys = Object.keys(context);
-    const values = Object.values(context);
+    // Provide safe-v1 helpers as non-shadowing defaults so safe-v1 is a strict subset of legacy.
+    const merged = { ...safeV1_1.SAFE_V1_HELPERS, ...context };
+    const keys = Object.keys(merged);
+    const values = Object.values(merged);
     // eslint-disable-next-line no-new-func
     const fn = new Function(...keys, body);
     return fn(...values);

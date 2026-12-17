@@ -181,7 +181,16 @@ export interface IntakeFinalizeInput {
   sessionId: string
   /** 仅用于接收明确由人类本人完成的协议勾选/签名等主权字段值 */
   manualValues?: Record<string, unknown>
+  /** 默认 false：终局后落盘文件自动脱敏 PII 字段并清除原话历史（返回值仍含完整 submission） */
+  persistRawSubmission?: boolean
   dataDir?: string
+}
+
+const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000
+
+function resolveSessionTtlMs(): number {
+  const raw = Number(process.env.FORM_SCHEMA_AGENT_SESSION_TTL_MS)
+  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SESSION_TTL_MS
 }
 
 function resolveSessionsDir(dataDir?: string): string {
@@ -189,8 +198,33 @@ function resolveSessionsDir(dataDir?: string): string {
     dataDir || process.env.FORM_SCHEMA_AGENT_DATA_DIR || path.join(os.homedir(), '.form-schema-agent'),
   )
   const dir = path.join(base, 'intake-sessions')
-  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+  try {
+    fs.chmodSync(dir, 0o700)
+  } catch {
+    // ignore on platforms without POSIX chmod
+  }
   return dir
+}
+
+function purgeExpiredSessions(dir: string, ttlMs = resolveSessionTtlMs()): void {
+  try {
+    const cutoff = Date.now() - ttlMs
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.endsWith('.json')) continue
+      const full = path.join(dir, name)
+      try {
+        const st = fs.statSync(full)
+        if (st.isFile() && st.mtimeMs < cutoff) {
+          fs.unlinkSync(full)
+        }
+      } catch {
+        // ignore race with concurrent deletion
+      }
+    }
+  } catch {
+    // ignore missing dir
+  }
 }
 
 function sessionFilePath(sessionId: string, dataDir?: string): string {
@@ -201,7 +235,12 @@ function sessionFilePath(sessionId: string, dataDir?: string): string {
 
 function writeJsonAtomic(filePath: string, payload: unknown): void {
   const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`
-  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf8')
+  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 })
+  try {
+    fs.chmodSync(tmp, 0o600)
+  } catch {
+    // ignore on platforms without POSIX chmod
+  }
   fs.renameSync(tmp, filePath)
 }
 
@@ -594,6 +633,7 @@ function loadPersistedRecord(sessionId: string, dataDir?: string): PersistedInta
  * 1) form_intake_start — 初始化一个面向 Agent 的确定性实时信息收集会话。
  */
 export async function intakeStart(input: IntakeStartInput) {
+  purgeExpiredSessions(resolveSessionsDir(input.dataDir))
   const schema = loadSchemaInput(input)
   const locale: FillLocale = input.locale === 'en-US' ? 'en-US' : 'zh-CN'
   const mode: FillMode = input.mode || 'smart'
@@ -1342,13 +1382,38 @@ export async function intakeFinalize(input: IntakeFinalizeInput) {
     data,
   }
 
+  const plan = session.getFillPlan()
+  let persistedFinalSubmission = finalSubmission
+  let persistedValuesOverride: Record<string, unknown> | undefined
+  if (!input.persistRawSubmission) {
+    const piiMasks = new Map<string, string>()
+    for (const f of plan.crystallizedFields) {
+      if (f.isPii && f.maskedDisplayValue) piiMasks.set(f.key, f.maskedDisplayValue)
+    }
+    const maskedData: Record<string, unknown> = { ...data }
+    for (const [k, masked] of piiMasks.entries()) {
+      if (k in maskedData) maskedData[k] = masked
+    }
+    persistedFinalSubmission = { ...finalSubmission, data: maskedData }
+    persistedValuesOverride = { ...record.values }
+    for (const k of Object.keys(core.fields)) {
+      const cur = core.fields[k]?.value
+      if (cur !== undefined && cur !== '' && cur !== null) {
+        persistedValuesOverride[k] = piiMasks.has(k) ? piiMasks.get(k) : cur
+      }
+    }
+  }
+
   const saved = snapshotRecordFromRuntime(record, core, session, {
     status: 'finalized',
-    finalSubmission,
+    finalSubmission: persistedFinalSubmission,
+    rawUtterances: input.persistRawSubmission ? record.rawUtterances : [],
   })
+  if (persistedValuesOverride) {
+    saved.values = persistedValuesOverride
+  }
   writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved)
 
-  const plan = session.getFillPlan()
   return {
     status: 'finalized',
     sessionId: record.sessionId,

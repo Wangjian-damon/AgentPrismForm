@@ -5,7 +5,7 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -212,28 +212,28 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
     if (min !== void 0) {
       rules.push({
         type: "logic",
-        logic: `Number(value) >= ${min}`,
+        logic: `num(value) >= ${min}`,
         message: isZh ? `${label}\u4E0D\u80FD\u5C0F\u4E8E ${min}` : `${label} must be at least ${min}`
       });
     }
     if (typeof prop.exclusiveMinimum === "number") {
       rules.push({
         type: "logic",
-        logic: `Number(value) > ${prop.exclusiveMinimum}`,
+        logic: `num(value) > ${prop.exclusiveMinimum}`,
         message: isZh ? `${label}\u5FC5\u987B\u5927\u4E8E ${prop.exclusiveMinimum}` : `${label} must be greater than ${prop.exclusiveMinimum}`
       });
     }
     if (max !== void 0) {
       rules.push({
         type: "logic",
-        logic: `Number(value) <= ${max}`,
+        logic: `num(value) <= ${max}`,
         message: isZh ? `${label}\u4E0D\u80FD\u5927\u4E8E ${max}` : `${label} must be at most ${max}`
       });
     }
     if (typeof prop.exclusiveMaximum === "number") {
       rules.push({
         type: "logic",
-        logic: `Number(value) < ${prop.exclusiveMaximum}`,
+        logic: `num(value) < ${prop.exclusiveMaximum}`,
         message: isZh ? `${label}\u5FC5\u987B\u5C0F\u4E8E ${prop.exclusiveMaximum}` : `${label} must be less than ${prop.exclusiveMaximum}`
       });
     }
@@ -302,7 +302,7 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
       props.maxlength = prop.maxLength;
       rules.push({
         type: "logic",
-        logic: `String(value).length <= ${prop.maxLength}`,
+        logic: `len(str(value)) <= ${prop.maxLength}`,
         message: isZh ? `${label}\u4E0D\u80FD\u8D85\u8FC7 ${prop.maxLength} \u4E2A\u5B57\u7B26` : `${label} must be at most ${prop.maxLength} characters`
       });
     }
@@ -310,7 +310,7 @@ function convertPropertyToItem(key, rawProp, required, root, locale, radioMaxOpt
       props.minlength = prop.minLength;
       rules.push({
         type: "logic",
-        logic: `String(value).length >= ${prop.minLength}`,
+        logic: `len(str(value)) >= ${prop.minLength}`,
         message: isZh ? `${label}\u81F3\u5C11\u9700\u8981 ${prop.minLength} \u4E2A\u5B57\u7B26` : `${label} must be at least ${prop.minLength} characters`
       });
     }
@@ -371,14 +371,15 @@ function applyConditionalIfThen(schema, itemIndex) {
     if (targetKeys.size === 0) continue;
     let logicExpr = "";
     if (condRule.const !== void 0) {
-      if (condRule.const === true) logicExpr = "Boolean(value)";
-      else if (condRule.const === false) logicExpr = "!Boolean(value)";
+      if (condRule.const === true) logicExpr = "bool(value)";
+      else if (condRule.const === false) logicExpr = "!bool(value)";
       else logicExpr = `value === ${JSON.stringify(condRule.const)}`;
     } else if (Array.isArray(condRule.enum) && condRule.enum.length > 0) {
       logicExpr = condRule.enum.map((v) => `value === ${JSON.stringify(v)}`).join(" || ");
     }
     if (!logicExpr) continue;
     triggerItem.relations = triggerItem.relations || [];
+    triggerItem.initRelationsAtStart = true;
     for (const targetKey of targetKeys) {
       const targetItem = itemIndex.get(targetKey);
       if (!targetItem) continue;
@@ -479,7 +480,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -830,7 +831,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/dictionaries.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/dictionaries.ts
 function createEpochId() {
   const gCrypto = globalThis.crypto;
   if (gCrypto && typeof gCrypto.randomUUID === "function") {
@@ -966,7 +967,7 @@ var DictionaryMatcher = class {
   }
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -1595,7 +1596,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -1921,7 +1922,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/fastPath.ts
 var MULTI_CLAUSE_RE = /[，,。；;、\n]|(?:改一下|换成|并且|而且|还有|以及|同时|我叫|我是)/;
 var YES_RE = /^(是|是的|对|需要|要|开的|开|开启|打开|有|yes|y|true)$/i;
 var NO_RE = /^(否|不是|不需要|不要|不用|不开|关闭|无|没有|no|n|false)$/i;
@@ -2059,7 +2060,7 @@ function tryFastPathExtract(text, activeBeat, slice) {
   return { matched: false, patch: {}, mentions: {} };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/session.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/session.ts
 function formatDisplayValue(item, value, locale) {
   if (isEmptyFieldValue(value)) return locale === "en-US" ? "Empty" : "\u672A\u586B\u5199";
   if (typeof value === "boolean") {
@@ -2704,7 +2705,7 @@ var IntentFillSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -2994,7 +2995,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/speedFill.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/speedFill.ts
 function isFieldFilled(item, value) {
   if (item.type === "agreement") return value === true || value === 1 || value === "1";
   return !isEmptyFieldValue(value);
@@ -3244,7 +3245,7 @@ function createSpeedFillController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -4495,7 +4496,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -4670,7 +4671,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
 function isFabricatedFieldRequest(item, coercedValue, rawText) {
@@ -4886,8 +4887,12 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
 function evalSimpleRelationLogic(logic, triggerValue) {
   const s = String(logic || "").trim();
   if (!s) return null;
-  if (s === "value === true" || s === "!!value" || s === "Boolean(value)") return Boolean(triggerValue);
-  if (s === "value === false" || s === "!value") return !triggerValue;
+  if (s === "value === true" || s === "!!value" || s === "Boolean(value)" || s === "bool(value)") {
+    return triggerValue === "0" ? false : Boolean(triggerValue);
+  }
+  if (s === "value === false" || s === "!value" || s === "!Boolean(value)" || s === "!bool(value)") {
+    return triggerValue === "0" ? true : !triggerValue;
+  }
   const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/);
   if (eq) return String(triggerValue ?? "") === eq[1];
   const neqAnd = s.match(/^value\s*!==?\s*['"]([^'"]+)['"]\s*&&\s*!!value$/);
@@ -6281,7 +6286,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -6418,7 +6423,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);
@@ -6730,7 +6735,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -6826,7 +6831,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -6996,7 +7001,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -7665,7 +7670,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -7952,7 +7957,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -7984,7 +7989,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -8174,7 +8179,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -8525,7 +8530,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -8705,7 +8710,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -8738,7 +8743,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -9061,7 +9066,7 @@ function createIntakeController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/server/prismProxy.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/server/prismProxy.ts
 var DEFAULT_PRISM_BFF_ALLOWED_PATHS = [
   "/v1/asr/transcribe",
   "/v1/asr/hotwords/from-schema",
@@ -9351,7 +9356,7 @@ function createPrismBffProxy(options) {
   return { forward, handleNodeRequest };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/mcpEnrichmentClient.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/mcpEnrichmentClient.ts
 import { spawn } from "node:child_process";
 function extractAddressAndTypeFromText(text) {
   const clean = stripHtmlFootnotes(text);
@@ -9650,7 +9655,7 @@ function createConfiguredEnrichmentLookup(options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.7.0/packages/intent-fill/src/intakeManager.ts
+// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/intakeManager.ts
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -9664,13 +9669,39 @@ function resolveFormCoreCtor() {
   const mod = __require(path.resolve(__dirname, "../../core/dist/index.js"));
   return mod.FormCore;
 }
+var DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1e3;
+function resolveSessionTtlMs() {
+  const raw = Number(process.env.FORM_SCHEMA_AGENT_SESSION_TTL_MS);
+  return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SESSION_TTL_MS;
+}
 function resolveSessionsDir(dataDir) {
   const base = path.resolve(
     dataDir || process.env.FORM_SCHEMA_AGENT_DATA_DIR || path.join(os.homedir(), ".form-schema-agent")
   );
   const dir = path.join(base, "intake-sessions");
-  fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(dir, { recursive: true, mode: 448 });
+  try {
+    fs.chmodSync(dir, 448);
+  } catch {
+  }
   return dir;
+}
+function purgeExpiredSessions(dir, ttlMs = resolveSessionTtlMs()) {
+  try {
+    const cutoff = Date.now() - ttlMs;
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.endsWith(".json")) continue;
+      const full = path.join(dir, name);
+      try {
+        const st = fs.statSync(full);
+        if (st.isFile() && st.mtimeMs < cutoff) {
+          fs.unlinkSync(full);
+        }
+      } catch {
+      }
+    }
+  } catch {
+  }
 }
 function sessionFilePath(sessionId, dataDir) {
   const safeId = String(sessionId || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -9679,7 +9710,11 @@ function sessionFilePath(sessionId, dataDir) {
 }
 function writeJsonAtomic(filePath, payload) {
   const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", "utf8");
+  fs.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", { encoding: "utf8", mode: 384 });
+  try {
+    fs.chmodSync(tmp, 384);
+  } catch {
+  }
   fs.renameSync(tmp, filePath);
 }
 function loadSchemaInput(input) {
@@ -9996,6 +10031,7 @@ function loadPersistedRecord(sessionId, dataDir) {
   return JSON.parse(fs.readFileSync(fp, "utf8"));
 }
 async function intakeStart(input) {
+  purgeExpiredSessions(resolveSessionsDir(input.dataDir));
   const schema = loadSchemaInput(input);
   const locale = input.locale === "en-US" ? "en-US" : "zh-CN";
   const mode = input.mode || "smart";
@@ -10620,12 +10656,36 @@ async function intakeFinalize(input) {
     schemaVersion: record.schema.version || "1.0.0",
     data
   };
+  const plan = session.getFillPlan();
+  let persistedFinalSubmission = finalSubmission;
+  let persistedValuesOverride;
+  if (!input.persistRawSubmission) {
+    const piiMasks = /* @__PURE__ */ new Map();
+    for (const f of plan.crystallizedFields) {
+      if (f.isPii && f.maskedDisplayValue) piiMasks.set(f.key, f.maskedDisplayValue);
+    }
+    const maskedData = { ...data };
+    for (const [k, masked] of piiMasks.entries()) {
+      if (k in maskedData) maskedData[k] = masked;
+    }
+    persistedFinalSubmission = { ...finalSubmission, data: maskedData };
+    persistedValuesOverride = { ...record.values };
+    for (const k of Object.keys(core.fields)) {
+      const cur = core.fields[k]?.value;
+      if (cur !== void 0 && cur !== "" && cur !== null) {
+        persistedValuesOverride[k] = piiMasks.has(k) ? piiMasks.get(k) : cur;
+      }
+    }
+  }
   const saved = snapshotRecordFromRuntime(record, core, session, {
     status: "finalized",
-    finalSubmission
+    finalSubmission: persistedFinalSubmission,
+    rawUtterances: input.persistRawSubmission ? record.rawUtterances : []
   });
+  if (persistedValuesOverride) {
+    saved.values = persistedValuesOverride;
+  }
   writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved);
-  const plan = session.getFillPlan();
   return {
     status: "finalized",
     sessionId: record.sessionId,

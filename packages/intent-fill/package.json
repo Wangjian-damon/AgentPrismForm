@@ -1,6 +1,6 @@
 {
   "name": "@agentprismform/intent-fill",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "[Agent-Managed Runtime · Intent-Fill] Model-agnostic conversational & multimodal Vision-to-Form runtime: 1ms fast-path, local/on-device SLM adapters, FormCore BFS reveal, sovereign red lines & zero-Node ./browser export",
   "main": "dist/index.js",
   "browser": "dist/browser.js",
@@ -58,7 +58,14 @@
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "README.zh-CN.md"
+  ],
+  "sideEffects": [
+    "./dist/browser.js",
+    "./dist/browser.mjs",
+    "./dist/ui.js",
+    "./dist/ui.mjs"
   ],
   "keywords": [
     "ai-form",
@@ -84,6 +91,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@agentprismform/core": "^2.7.0"
+    "@agentprismform/core": "^2.8.0"
   }
 }

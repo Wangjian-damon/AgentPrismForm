@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,11 +32,12 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.SAFE_V1_HELPERS = void 0;
     exports2.tokenize = tokenize;
     exports2.parseSafeV1 = parseSafeV1;
     exports2.evalSafeV1 = evalSafeV1;
@@ -322,42 +323,29 @@ var require_safeV1 = __commonJS({
         }
       }
     };
+    exports2.SAFE_V1_HELPERS = {
+      isEmpty: (v) => v == null || v === "" || Array.isArray(v) && v.length === 0,
+      len: (v) => typeof v === "string" || Array.isArray(v) ? v.length : 0,
+      includes: (hay, needle) => {
+        if (typeof hay === "string")
+          return hay.includes(String(needle));
+        if (Array.isArray(hay))
+          return hay.includes(needle);
+        return false;
+      },
+      min: (...args) => Math.min(...args.map(Number)),
+      max: (...args) => Math.max(...args.map(Number)),
+      abs: (v) => Math.abs(Number(v)),
+      str: (v) => String(v ?? ""),
+      num: (v) => Number(v),
+      bool: (v) => v === "0" ? false : !!v
+    };
     function callFn(name, args) {
-      switch (name) {
-        case "isEmpty": {
-          const v = args[0];
-          return v == null || v === "" || Array.isArray(v) && v.length === 0;
-        }
-        case "len": {
-          const v = args[0];
-          if (typeof v === "string" || Array.isArray(v))
-            return v.length;
-          return 0;
-        }
-        case "includes": {
-          const hay = args[0];
-          const needle = args[1];
-          if (typeof hay === "string")
-            return hay.includes(String(needle));
-          if (Array.isArray(hay))
-            return hay.includes(needle);
-          return false;
-        }
-        case "min":
-          return Math.min(...args.map(Number));
-        case "max":
-          return Math.max(...args.map(Number));
-        case "abs":
-          return Math.abs(Number(args[0]));
-        case "str":
-          return String(args[0] ?? "");
-        case "num":
-          return Number(args[0]);
-        case "bool":
-          return args[0] === "0" ? false : !!args[0];
-        default:
-          throw new types_1.ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
+      const fn = exports2.SAFE_V1_HELPERS[name];
+      if (!fn) {
+        throw new types_1.ExpressionError("EXPR_FORBIDDEN_CALL", `\u975E\u767D\u540D\u5355\u51FD\u6570: ${name}`);
       }
+      return fn(...args);
     }
     function evalAst(node, context) {
       switch (node.kind) {
@@ -461,9 +449,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -476,8 +464,9 @@ var require_expression = __commonJS({
     function evalLegacyTrusted(expression, context) {
       const trimmed = String(expression).trim();
       const body = trimmed.startsWith("return") ? trimmed : `return ${trimmed}`;
-      const keys = Object.keys(context);
-      const values = Object.values(context);
+      const merged = { ...safeV1_1.SAFE_V1_HELPERS, ...context };
+      const keys = Object.keys(merged);
+      const values = Object.values(merged);
       const fn = new Function(...keys, body);
       return fn(...values);
     }
@@ -621,9 +610,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -722,9 +711,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -920,14 +909,20 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
     exports2.resolveRelationChain = resolveRelationChain;
     var utils_1 = require_utils();
+    function normalizeRelationLogic(logic, expressionOptions) {
+      const isSafe = expressionOptions?.dialect === "safe-v1" || expressionOptions?.trust === "untrusted";
+      if (!isSafe)
+        return logic;
+      return logic.replace(/^\s*value\s*=\s*(?!=)/, "");
+    }
     function resolveRelations(input) {
       const { sourceKey, value, formSnapshot, relations, expressionOptions } = input;
       const results = [];
@@ -947,7 +942,7 @@ var require_relations = __commonJS({
         if (rel.effect === "value") {
           if (rel.logic) {
             try {
-              const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newVal = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (newVal !== void 0) {
                 results.push({ target, effect: "value", newValue: newVal });
               }
@@ -958,7 +953,7 @@ var require_relations = __commonJS({
         if (rel.effect === "visible") {
           if (rel.logic) {
             try {
-              const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newVisible = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (typeof newVisible === "boolean") {
                 results.push({ target, effect: "visible", newValue: newVisible });
               }
@@ -969,7 +964,7 @@ var require_relations = __commonJS({
         if (rel.effect === "disabled") {
           if (rel.logic) {
             try {
-              const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, rel.logic, expressionOptions);
+              const newDisabled = (0, utils_1.calculateValueFromLogicStr)(injects, normalizeRelationLogic(rel.logic, expressionOptions), expressionOptions);
               if (typeof newDisabled === "boolean") {
                 results.push({ target, effect: "disabled", newValue: newDisabled });
               }
@@ -1021,9 +1016,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -1195,7 +1190,8 @@ var require_FormCore = __commonJS({
               initVal = item.defaultValue;
               if (typeof initVal === "string" && item.defaultValueMode !== "literal") {
                 try {
-                  const expr = initVal.startsWith("return ") ? initVal : "return " + initVal;
+                  const useSafe = this._expressionOptions.dialect === "safe-v1" || this._expressionOptions.trust === "untrusted";
+                  const expr = useSafe ? initVal : initVal.startsWith("return ") ? initVal : "return " + initVal;
                   const calcVal = this._evalLogic({ ...this._global || {} }, expr);
                   initVal = calcVal !== void 0 ? calcVal : initVal;
                 } catch {
@@ -1852,7 +1848,8 @@ var require_FormCore = __commonJS({
           sourceKey,
           value,
           formSnapshot: snapshot,
-          relations: localRels
+          relations: localRels,
+          expressionOptions: this._expressionOptions
         });
         const applied = [];
         for (const rel of remoteRels) {
@@ -2227,9 +2224,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2237,7 +2234,7 @@ var require_questionnaire = __commonJS({
       const isSensitiveWordRule = (r) => {
         if (r.type !== "regex" || !r.regex)
           return false;
-        return r.regex.length > 200 && /\(\?:.*2奶|4风.*\)/.test(r.regex);
+        return r.regex.length > 200 && /^\(\?:/.test(r.regex);
       };
       const messages = rules.filter((r) => !isSensitiveWordRule(r) && r.type !== "required").map((r) => r.message);
       return messages.length > 0 ? messages.join("; ") : void 0;
@@ -2284,9 +2281,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2514,28 +2511,28 @@ var require_jsonSchemaAdapter = __commonJS({
         if (min !== void 0) {
           rules.push({
             type: "logic",
-            logic: `Number(value) >= ${min}`,
+            logic: `num(value) >= ${min}`,
             message: isZh ? `${label}\u4E0D\u80FD\u5C0F\u4E8E ${min}` : `${label} must be at least ${min}`
           });
         }
         if (typeof prop.exclusiveMinimum === "number") {
           rules.push({
             type: "logic",
-            logic: `Number(value) > ${prop.exclusiveMinimum}`,
+            logic: `num(value) > ${prop.exclusiveMinimum}`,
             message: isZh ? `${label}\u5FC5\u987B\u5927\u4E8E ${prop.exclusiveMinimum}` : `${label} must be greater than ${prop.exclusiveMinimum}`
           });
         }
         if (max !== void 0) {
           rules.push({
             type: "logic",
-            logic: `Number(value) <= ${max}`,
+            logic: `num(value) <= ${max}`,
             message: isZh ? `${label}\u4E0D\u80FD\u5927\u4E8E ${max}` : `${label} must be at most ${max}`
           });
         }
         if (typeof prop.exclusiveMaximum === "number") {
           rules.push({
             type: "logic",
-            logic: `Number(value) < ${prop.exclusiveMaximum}`,
+            logic: `num(value) < ${prop.exclusiveMaximum}`,
             message: isZh ? `${label}\u5FC5\u987B\u5C0F\u4E8E ${prop.exclusiveMaximum}` : `${label} must be less than ${prop.exclusiveMaximum}`
           });
         }
@@ -2603,7 +2600,7 @@ var require_jsonSchemaAdapter = __commonJS({
           props.maxlength = prop.maxLength;
           rules.push({
             type: "logic",
-            logic: `String(value).length <= ${prop.maxLength}`,
+            logic: `len(str(value)) <= ${prop.maxLength}`,
             message: isZh ? `${label}\u4E0D\u80FD\u8D85\u8FC7 ${prop.maxLength} \u4E2A\u5B57\u7B26` : `${label} must be at most ${prop.maxLength} characters`
           });
         }
@@ -2611,7 +2608,7 @@ var require_jsonSchemaAdapter = __commonJS({
           props.minlength = prop.minLength;
           rules.push({
             type: "logic",
-            logic: `String(value).length >= ${prop.minLength}`,
+            logic: `len(str(value)) >= ${prop.minLength}`,
             message: isZh ? `${label}\u81F3\u5C11\u9700\u8981 ${prop.minLength} \u4E2A\u5B57\u7B26` : `${label} must be at least ${prop.minLength} characters`
           });
         }
@@ -2677,9 +2674,9 @@ var require_jsonSchemaAdapter = __commonJS({
         let logicExpr = "";
         if (condRule.const !== void 0) {
           if (condRule.const === true)
-            logicExpr = "Boolean(value)";
+            logicExpr = "bool(value)";
           else if (condRule.const === false)
-            logicExpr = "!Boolean(value)";
+            logicExpr = "!bool(value)";
           else
             logicExpr = `value === ${JSON.stringify(condRule.const)}`;
         } else if (Array.isArray(condRule.enum) && condRule.enum.length > 0) {
@@ -2688,6 +2685,7 @@ var require_jsonSchemaAdapter = __commonJS({
         if (!logicExpr)
           continue;
         triggerItem.relations = triggerItem.relations || [];
+        triggerItem.initRelationsAtStart = true;
         for (const targetKey of targetKeys) {
           const targetItem = itemIndex.get(targetKey);
           if (!targetItem)
@@ -2777,9 +2775,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-2.7.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3320,24 +3318,103 @@ var require_fieldPresets = __commonJS({
         defaultPlaceholder: "\u8BF7\u8F93\u5165\u6570\u503C"
       }
     ];
-    function matchPreset(item) {
+    var CJK_RE = /[\u4e00-\u9fff]/;
+    var LATIN_RE = /[A-Za-z]/;
+    function detectSchemaLocale(schema, explicitLocale) {
+      if (explicitLocale) {
+        return explicitLocale.toLowerCase().startsWith("en") ? "en-US" : "zh-CN";
+      }
+      const samples = [];
+      if (typeof schema?.title === "string")
+        samples.push(schema.title);
+      if (typeof schema?.description === "string")
+        samples.push(schema.description);
+      for (const g of schema?.groups || []) {
+        if (typeof g?.title === "string")
+          samples.push(g.title);
+        for (const it of g?.items || []) {
+          if (typeof it?.label === "string")
+            samples.push(it.label);
+          if (typeof it?.placeholder === "string")
+            samples.push(it.placeholder);
+        }
+      }
+      const joined = samples.join(" ");
+      if (CJK_RE.test(joined))
+        return "zh-CN";
+      if (LATIN_RE.test(joined))
+        return "en-US";
+      return "zh-CN";
+    }
+    var INTL_PHONE_PRESET = {
+      id: "intl-phone",
+      title: "International Phone Number",
+      matchTypes: ["phone"],
+      matchKeyRegex: /(^|_)(phone|mobile|tel)(_|$)/i,
+      defaultProps: { keyboardType: "tel", maxlength: 20, clearable: true, allowInternational: true },
+      defaultPlaceholder: "Enter phone number (e.g. +1 415 555 0199)",
+      formatRule: {
+        type: "regex",
+        regex: "^\\+?[\\d\\s\\-()]{7,20}$",
+        message: "Please enter a valid phone number",
+        trigger: "blur"
+      }
+    };
+    var EN_PRESET_OVERRIDES = {
+      "bank-card": {
+        defaultPlaceholder: "Enter bank card number",
+        formatRule: {
+          type: "regex",
+          regex: "^\\d{15,19}$",
+          message: "Please enter a valid 15-19 digit card number",
+          trigger: "blur"
+        }
+      },
+      email: {
+        defaultPlaceholder: "Enter email address",
+        formatRule: {
+          type: "regex",
+          regex: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          message: "Please enter a valid email address",
+          trigger: "blur"
+        }
+      },
+      "decimal-number": {
+        defaultPlaceholder: "Enter a number"
+      }
+    };
+    function matchPreset(item, locale = "zh-CN") {
+      const resolveForLocale = (preset) => {
+        if (locale === "en-US") {
+          if (preset.id === "cn-mobile")
+            return INTL_PHONE_PRESET;
+          if (preset.id === "cn-idcard" && item.type !== "idcard" || preset.id === "cn-credit-code") {
+            return null;
+          }
+          const ov = EN_PRESET_OVERRIDES[preset.id];
+          if (ov)
+            return { ...preset, ...ov };
+        }
+        return preset;
+      };
       for (const preset of exports2.BUILTIN_FIELD_SEMANTIC_PRESETS) {
         if (preset.matchTypes.includes(item.type))
-          return preset;
+          return resolveForLocale(preset);
       }
       if (item.type === "input" && item.key) {
         for (const preset of exports2.BUILTIN_FIELD_SEMANTIC_PRESETS) {
           if (preset.matchKeyRegex && preset.matchKeyRegex.test(item.key))
-            return preset;
+            return resolveForLocale(preset);
         }
       }
       return null;
     }
-    function enrichFormSchemaFieldPresets(schema) {
+    function enrichFormSchemaFieldPresets(schema, options = {}) {
       const cloned = JSON.parse(JSON.stringify(schema));
+      const locale = detectSchemaLocale(cloned, options.locale);
       const appliedPresets = [];
       const processItem = (item) => {
-        const preset = matchPreset(item);
+        const preset = matchPreset(item, locale);
         if (preset) {
           const added = [];
           const nextProps = { ...item.props || {} };
@@ -3376,10 +3453,11 @@ var require_fieldPresets = __commonJS({
       }
       return { schema: cloned, appliedPresets };
     }
-    function auditFieldPresetCoverage(schema) {
+    function auditFieldPresetCoverage(schema, options = {}) {
       const issues = [];
+      const locale = detectSchemaLocale(schema, options.locale);
       const inspect = (item) => {
-        const preset = matchPreset(item);
+        const preset = matchPreset(item, locale);
         if (preset) {
           const missing = [];
           const props = item.props || {};
@@ -3632,17 +3710,26 @@ var require_validate2 = __commonJS({
       for (const group of schema?.groups || []) {
         checkItemControlAndKeys(group?.items || [], group?.key || "", topLevelSeen, allKeys, diagnostics, false);
       }
+      const protectedKeys = /* @__PURE__ */ new Set();
       if (options.publishedBaseline) {
-        const baselineKeys = collectTopLevelKeys(options.publishedBaseline);
-        for (const publishedKey of baselineKeys) {
-          if (!topLevelSeen.has(publishedKey)) {
-            diagnostics.push({
-              code: "PUBLISHED_KEY_REMOVED",
-              severity: "error",
-              message: `\u5DF2\u53D1\u5E03\u5B57\u6BB5\u952E\u300C${publishedKey}\u300D\u4E0D\u53EF\u5728\u8349\u7A3F\u4FEE\u6539\u4E2D\u5220\u9664\u6216\u91CD\u547D\u540D`,
-              fieldKey: publishedKey
-            });
-          }
+        for (const k of collectTopLevelKeys(options.publishedBaseline))
+          protectedKeys.add(k);
+      }
+      if (Array.isArray(options.publishedKeys)) {
+        for (const rawKey of options.publishedKeys) {
+          const k = typeof rawKey === "string" ? rawKey.trim() : "";
+          if (k)
+            protectedKeys.add(k);
+        }
+      }
+      for (const publishedKey of protectedKeys) {
+        if (!topLevelSeen.has(publishedKey)) {
+          diagnostics.push({
+            code: "PUBLISHED_KEY_REMOVED",
+            severity: "error",
+            message: `\u5DF2\u53D1\u5E03\u5B57\u6BB5\u952E\u300C${publishedKey}\u300D\u4E0D\u53EF\u5728\u8349\u7A3F\u4FEE\u6539\u4E2D\u5220\u9664\u6216\u91CD\u547D\u540D`,
+            fieldKey: publishedKey
+          });
         }
       }
       const declaredApiIds = /* @__PURE__ */ new Set();
@@ -3776,6 +3863,15 @@ var require_patch = __commonJS({
             break;
           }
           case "ADD_FIELD": {
+            if (!op.item || typeof op.item !== "object") {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: "ADD_FIELD \u9700\u8981\u63D0\u4F9B\u6709\u6548\u7684 item \u5BF9\u8C61",
+                groupKey: op.groupKey
+              });
+              break;
+            }
             const g = next.groups.find((entry) => entry.key === op.groupKey);
             if (!g) {
               opErrors.push({
@@ -3794,6 +3890,15 @@ var require_patch = __commonJS({
             break;
           }
           case "PATCH_FIELD": {
+            if (!op.patch || typeof op.patch !== "object") {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: `PATCH_FIELD \u7F3A\u5C11\u6709\u6548\u7684 patch \u5BF9\u8C61\uFF08fieldKey="${op.fieldKey || ""}"\uFF09`,
+                fieldKey: op.fieldKey
+              });
+              break;
+            }
             const loc = findFieldLocation(next, op.fieldKey);
             if (!loc) {
               opErrors.push({
@@ -3847,6 +3952,15 @@ var require_patch = __commonJS({
             break;
           }
           case "UPSERT_RELATION": {
+            if (!op.relation || typeof op.relation !== "object" || !op.relation.target) {
+              opErrors.push({
+                code: "INVALID_PATCH_OP",
+                severity: "error",
+                message: `UPSERT_RELATION \u7F3A\u5C11\u6709\u6548\u7684 relation \u5BF9\u8C61\u53CA target\uFF08sourceKey="${op.sourceKey || ""}"\uFF09`,
+                fieldKey: op.sourceKey
+              });
+              break;
+            }
             const loc = findFieldLocation(next, op.sourceKey);
             if (!loc) {
               opErrors.push({
@@ -3898,6 +4012,15 @@ var require_patch = __commonJS({
             next.groups.splice(idx, 0, group);
             break;
           }
+          default: {
+            const rawType = op?.type;
+            opErrors.push({
+              code: "UNKNOWN_PATCH_OP",
+              severity: "error",
+              message: `\u4E0D\u652F\u6301\u7684 Patch \u64CD\u4F5C\u7C7B\u578B\u300C${String(rawType ?? "")}\u300D\uFF1B\u652F\u6301\u7684\u64CD\u4F5C\u7C7B\u578B\uFF1ASET_FORM_META / ADD_GROUP / UPDATE_GROUP / REMOVE_GROUP / ADD_FIELD / PATCH_FIELD / REMOVE_FIELD / MOVE_FIELD / UPSERT_RELATION / REMOVE_RELATION / INSERT_SNIPPET`
+            });
+            break;
+          }
         }
       }
       const validation = (0, validate_1.validateFormSchemaGovernance)(next, options);
@@ -3931,7 +4054,7 @@ var require_autofix = __commonJS({
     var KNOWN_EMPTY_LABEL_FALLBACKS = {
       home_detail_address: "\u623F\u4EA7\u8BE6\u7EC6\u5730\u5740",
       business_agency: "\u5408\u4F5C\u673A\u6784",
-      inqure_tax_administartion: "\u7A0E\u52A1\u67E5\u8BE2\u6388\u6743"
+      tax_record_query: "\u7A0E\u52A1\u67E5\u8BE2\u6388\u6743"
     };
     function cleanPlaceholderToLabel(raw) {
       if (typeof raw !== "string")
@@ -5107,6 +5230,8 @@ var require_dataHubStore = __commonJS({
     var fs = require("node:fs");
     var path2 = require("node:path");
     var crypto = require("node:crypto");
+    var net = require("node:net");
+    var dns = require("node:dns");
     var {
       buildSubmissionEnvelope
     } = require_dataContract();
@@ -5277,7 +5402,18 @@ var require_dataHubStore = __commonJS({
       const effectiveKey = sanitizeFormKey(formKey || resolvedSchema?.storageKey || "default_form");
       const inboxFile = inboxPathFor(dataDir, effectiveKey);
       const all = readJsonlEnvelopes(inboxFile);
-      const parsedWhere = typeof where === "string" && where.trim() ? JSON.parse(where) : where;
+      let parsedWhere;
+      if (typeof where === "string" && where.trim()) {
+        try {
+          parsedWhere = JSON.parse(where);
+        } catch {
+          throw Object.assign(new Error('--where \u5FC5\u987B\u662F\u5408\u6CD5 JSON \u5BF9\u8C61\uFF0C\u4F8B\u5982 {"ticket_tier":"vip"}'), {
+            code: "INVALID_ARGUMENT"
+          });
+        }
+      } else if (where && typeof where === "object") {
+        parsedWhere = where;
+      }
       const filtered = filterEnvelopes(all, { channel, since, until, where: parsedWhere });
       const csv = exportEnvelopesToCsv(filtered, resolvedSchema, {
         headerMode: ["zh", "zh_key", "key"].includes(headerMode) ? headerMode : "zh_key",
@@ -5296,6 +5432,90 @@ var require_dataHubStore = __commonJS({
         maskPii: maskPii !== false
       };
     }
+    function isPrivateOrRestrictedIp(rawIp) {
+      const ip = String(rawIp || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+      if (!ip) return true;
+      if (ip.startsWith("::ffff:")) {
+        const tail = ip.slice(7);
+        if (net.isIPv4(tail)) return isPrivateOrRestrictedIp(tail);
+        const hexMatch = tail.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+        if (hexMatch) {
+          const hi = parseInt(hexMatch[1], 16);
+          const lo = parseInt(hexMatch[2], 16);
+          return isPrivateOrRestrictedIp(`${hi >> 8 & 255}.${hi & 255}.${lo >> 8 & 255}.${lo & 255}`);
+        }
+      }
+      if (net.isIPv4(ip)) {
+        const parts = ip.split(".").map((n) => parseInt(n, 10));
+        const [a, b] = parts;
+        if (a === 0) return true;
+        if (a === 10) return true;
+        if (a === 127) return true;
+        if (a === 169 && b === 254) return true;
+        if (a === 172 && b >= 16 && b <= 31) return true;
+        if (a === 192 && b === 168) return true;
+        if (a === 100 && b >= 64 && b <= 127) return true;
+        if (a >= 224) return true;
+        return false;
+      }
+      if (net.isIPv6(ip)) {
+        const norm = ip.split("%")[0];
+        if (norm === "::" || norm === "::1") return true;
+        if (norm.startsWith("fc") || norm.startsWith("fd")) return true;
+        if (norm.startsWith("fe8") || norm.startsWith("fe9") || norm.startsWith("fea") || norm.startsWith("feb")) {
+          return true;
+        }
+        if (norm.startsWith("ff")) return true;
+        return false;
+      }
+      return false;
+    }
+    async function assertSafeWebhookUrl(rawUrl, { allowPrivateNetwork = false } = {}) {
+      let parsed;
+      try {
+        parsed = new URL(String(rawUrl || ""));
+      } catch {
+        throw Object.assign(new Error("Webhook URL \u683C\u5F0F\u975E\u6CD5"), { code: "INVALID_ARGUMENT" });
+      }
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw Object.assign(new Error("Webhook URL \u5FC5\u987B\u4EE5 http:// \u6216 https:// \u5F00\u5934"), {
+          code: "INVALID_ARGUMENT"
+        });
+      }
+      if (allowPrivateNetwork || process.env.FORM_AGENT_ALLOW_PRIVATE_WEBHOOK === "1") {
+        return parsed;
+      }
+      const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+      if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+        throw Object.assign(
+          new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u7981\u6B62\u5411\u672C\u5730\u6216\u5185\u7F51\u5730\u5740\u6295\u9012 Webhook\uFF08${host}\uFF09`),
+          { code: "SSRF_BLOCKED" }
+        );
+      }
+      if (net.isIP(host)) {
+        if (isPrivateOrRestrictedIp(host)) {
+          throw Object.assign(
+            new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u7981\u6B62\u5411\u79C1\u7F51/\u56DE\u73AF/\u5143\u6570\u636E IP \u6295\u9012 Webhook\uFF08${host}\uFF09`),
+            { code: "SSRF_BLOCKED" }
+          );
+        }
+        return parsed;
+      }
+      try {
+        const records = await dns.promises.lookup(host, { all: true });
+        for (const rec of records) {
+          if (isPrivateOrRestrictedIp(rec.address)) {
+            throw Object.assign(
+              new Error(`SSRF \u9632\u62A4\u62E6\u622A\uFF1A\u76EE\u6807\u57DF\u540D ${host} \u89E3\u6790\u5230\u53D7\u9650\u5730\u5740\uFF08${rec.address}\uFF09`),
+              { code: "SSRF_BLOCKED" }
+            );
+          }
+        }
+      } catch (err) {
+        if (err && err.code === "SSRF_BLOCKED") throw err;
+      }
+      return parsed;
+    }
     async function deliverWebhook({
       schema,
       schemaPath,
@@ -5311,7 +5531,8 @@ var require_dataHubStore = __commonJS({
       submissionId,
       dryRun = true,
       retries = 2,
-      timeoutMs = 8e3
+      timeoutMs = 8e3,
+      allowPrivateNetwork = false
     }) {
       if (!url || !/^https?:\/\//i.test(String(url))) {
         throw Object.assign(new Error("Webhook URL \u5FC5\u987B\u4EE5 http:// \u6216 https:// \u5F00\u5934"), {
@@ -5346,6 +5567,7 @@ var require_dataHubStore = __commonJS({
           signed: Boolean(reqSpec.headers["X-PrismForm-Signature"])
         };
       }
+      await assertSafeWebhookUrl(reqSpec.url, { allowPrivateNetwork });
       const maxAttempts = Math.max(1, Math.min(5, (Number(retries) || 0) + 1));
       let lastError = null;
       let lastStatus = 0;
@@ -5358,6 +5580,7 @@ var require_dataHubStore = __commonJS({
             method: reqSpec.method,
             headers: reqSpec.headers,
             body: reqSpec.body,
+            redirect: "error",
             signal: controller.signal
           });
           clearTimeout(timer);
@@ -9089,10 +9312,12 @@ var require_session = __commonJS({
       const s = String(logic || "").trim();
       if (!s)
         return null;
-      if (s === "value === true" || s === "!!value" || s === "Boolean(value)")
-        return Boolean(triggerValue);
-      if (s === "value === false" || s === "!value")
-        return !triggerValue;
+      if (s === "value === true" || s === "!!value" || s === "Boolean(value)" || s === "bool(value)") {
+        return triggerValue === "0" ? false : Boolean(triggerValue);
+      }
+      if (s === "value === false" || s === "!value" || s === "!Boolean(value)" || s === "!bool(value)") {
+        return triggerValue === "0" ? true : !triggerValue;
+      }
       const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/);
       if (eq)
         return String(triggerValue ?? "") === eq[1];
@@ -11749,11 +11974,38 @@ var require_intakeManager = __commonJS({
       const mod = require(node_path_1.default.resolve(__dirname, "../../../dist/index.js"));
       return mod.FormCore;
     }
+    var DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1e3;
+    function resolveSessionTtlMs() {
+      const raw = Number(process.env.FORM_SCHEMA_AGENT_SESSION_TTL_MS);
+      return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SESSION_TTL_MS;
+    }
     function resolveSessionsDir(dataDir) {
       const base = node_path_1.default.resolve(dataDir || process.env.FORM_SCHEMA_AGENT_DATA_DIR || node_path_1.default.join(node_os_1.default.homedir(), ".form-schema-agent"));
       const dir = node_path_1.default.join(base, "intake-sessions");
-      node_fs_1.default.mkdirSync(dir, { recursive: true });
+      node_fs_1.default.mkdirSync(dir, { recursive: true, mode: 448 });
+      try {
+        node_fs_1.default.chmodSync(dir, 448);
+      } catch {
+      }
       return dir;
+    }
+    function purgeExpiredSessions(dir, ttlMs = resolveSessionTtlMs()) {
+      try {
+        const cutoff = Date.now() - ttlMs;
+        for (const name of node_fs_1.default.readdirSync(dir)) {
+          if (!name.endsWith(".json"))
+            continue;
+          const full = node_path_1.default.join(dir, name);
+          try {
+            const st = node_fs_1.default.statSync(full);
+            if (st.isFile() && st.mtimeMs < cutoff) {
+              node_fs_1.default.unlinkSync(full);
+            }
+          } catch {
+          }
+        }
+      } catch {
+      }
     }
     function sessionFilePath(sessionId, dataDir) {
       const safeId = String(sessionId || "").replace(/[^a-zA-Z0-9_-]/g, "");
@@ -11763,7 +12015,11 @@ var require_intakeManager = __commonJS({
     }
     function writeJsonAtomic(filePath, payload) {
       const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-      node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", "utf8");
+      node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + "\n", { encoding: "utf8", mode: 384 });
+      try {
+        node_fs_1.default.chmodSync(tmp, 384);
+      } catch {
+      }
       node_fs_1.default.renameSync(tmp, filePath);
     }
     function loadSchemaInput(input) {
@@ -12094,6 +12350,7 @@ var require_intakeManager = __commonJS({
       return JSON.parse(node_fs_1.default.readFileSync(fp, "utf8"));
     }
     async function intakeStart(input) {
+      purgeExpiredSessions(resolveSessionsDir(input.dataDir));
       const schema = loadSchemaInput(input);
       const locale = input.locale === "en-US" ? "en-US" : "zh-CN";
       const mode = input.mode || "smart";
@@ -12709,12 +12966,38 @@ var require_intakeManager = __commonJS({
         schemaVersion: record.schema.version || "1.0.0",
         data
       };
+      const plan = session.getFillPlan();
+      let persistedFinalSubmission = finalSubmission;
+      let persistedValuesOverride;
+      if (!input.persistRawSubmission) {
+        const piiMasks = /* @__PURE__ */ new Map();
+        for (const f of plan.crystallizedFields) {
+          if (f.isPii && f.maskedDisplayValue)
+            piiMasks.set(f.key, f.maskedDisplayValue);
+        }
+        const maskedData = { ...data };
+        for (const [k, masked] of piiMasks.entries()) {
+          if (k in maskedData)
+            maskedData[k] = masked;
+        }
+        persistedFinalSubmission = { ...finalSubmission, data: maskedData };
+        persistedValuesOverride = { ...record.values };
+        for (const k of Object.keys(core.fields)) {
+          const cur = core.fields[k]?.value;
+          if (cur !== void 0 && cur !== "" && cur !== null) {
+            persistedValuesOverride[k] = piiMasks.has(k) ? piiMasks.get(k) : cur;
+          }
+        }
+      }
       const saved = snapshotRecordFromRuntime(record, core, session, {
         status: "finalized",
-        finalSubmission
+        finalSubmission: persistedFinalSubmission,
+        rawUtterances: input.persistRawSubmission ? record.rawUtterances : []
       });
+      if (persistedValuesOverride) {
+        saved.values = persistedValuesOverride;
+      }
       writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved);
-      const plan = session.getFillPlan();
       return {
         status: "finalized",
         sessionId: record.sessionId,
@@ -12805,7 +13088,9 @@ var require_v2Core = __commonJS({
       if (!overwrite && fs.existsSync(abs)) {
         throw Object.assign(new Error(`\u76EE\u6807\u6587\u4EF6\u5DF2\u5B58\u5728\u4E14\u7981\u6B62\u8986\u76D6\uFF1A${abs}`), { code: "CONFLICT" });
       }
-      fs.writeFileSync(abs, JSON.stringify(data, null, 2) + "\n", "utf8");
+      const tmp = `${abs}.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2, 8)}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+      fs.renameSync(tmp, abs);
       return abs;
     }
     function normalizeSchemaEnvelope(raw) {
@@ -12868,8 +13153,24 @@ var require_v2Core = __commonJS({
       const governance = validateFormSchemaGovernance(schema);
       return { status: "initialized", path: saved, appliedPresets, governance };
     }
-    function schemaSet({ schemaPath, inputPath, enrich = true }) {
-      const raw = readJsonFile(inputPath, "FormSchema \u8F93\u5165\u6587\u4EF6");
+    function resolveJsonInput(inlineVal, filePath, label = "JSON input") {
+      if (inlineVal !== void 0 && inlineVal !== null) {
+        if (typeof inlineVal === "string") {
+          try {
+            return JSON.parse(inlineVal);
+          } catch {
+            throw Object.assign(new Error(`${label} is not valid JSON`), { code: "INVALID_ARGUMENT" });
+          }
+        }
+        return JSON.parse(JSON.stringify(inlineVal));
+      }
+      if (filePath) return readJsonFile(filePath, label);
+      throw Object.assign(new Error(`Missing ${label}: provide inline JSON object or file path`), {
+        code: "INVALID_ARGUMENT"
+      });
+    }
+    function schemaSet({ schemaPath, inputPath, schema: inlineSchema, enrich = true }) {
+      const raw = resolveJsonInput(inlineSchema, inputPath, "FormSchema input");
       const normalized = normalizeSchemaEnvelope(raw);
       const enriched = enrich ? enrichFormSchemaFieldPresets(normalized) : { schema: normalized, appliedPresets: [] };
       const governance = validateFormSchemaGovernance(enriched.schema);
@@ -12879,22 +13180,23 @@ var require_v2Core = __commonJS({
           diagnostics: governance.errors.map((e) => ({ code: e.code, message: e.message, stage: "governance" }))
         });
       }
-      const saved = writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true });
+      const saved = schemaPath ? writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true }) : null;
       return {
         status: "updated",
         path: saved,
+        ...!saved ? { schema: enriched.schema } : {},
         fieldCount: enriched.schema.groups.reduce((n, g) => n + (g.items || []).length, 0),
         appliedPresets: enriched.appliedPresets,
         governance,
         presetAudit: auditFieldPresetCoverage(enriched.schema)
       };
     }
-    function schemaPatch({ schemaPath, inputPath, enrich = true }) {
-      const current = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u8349\u7A3F\u6587\u4EF6"));
-      const patchInput = readJsonFile(inputPath, "Patch \u64CD\u4F5C\u6587\u4EF6");
-      const ops = Array.isArray(patchInput) ? patchInput : patchInput.ops;
+    function schemaPatch({ schemaPath, inputPath, schema: inlineSchema, ops: inlineOps, enrich = true }) {
+      const current = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema draft"));
+      const patchInput = inlineOps !== void 0 && inlineOps !== null ? inlineOps : resolveJsonInput(void 0, inputPath, "Patch ops");
+      const ops = Array.isArray(patchInput) ? patchInput : patchInput?.ops;
       if (!Array.isArray(ops) || ops.length === 0) {
-        throw Object.assign(new Error("Patch \u6587\u4EF6\u5FC5\u987B\u5305\u542B\u975E\u7A7A ops \u6570\u7EC4"), { code: "INVALID_ARGUMENT" });
+        throw Object.assign(new Error("Patch must provide a non-empty ops array"), { code: "INVALID_ARGUMENT" });
       }
       const res = applyFormSchemaPatch(current, ops);
       if (!res.ok) {
@@ -12913,19 +13215,20 @@ var require_v2Core = __commonJS({
         });
       }
       const diff = diffFormSchemas(current, enriched.schema);
-      const saved = writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true });
+      const saved = schemaPath ? writeJsonAtomic(schemaPath, enriched.schema, { overwrite: true }) : null;
       return {
         status: "patched",
         path: saved,
+        ...!saved ? { schema: enriched.schema } : {},
         appliedOps: ops.length,
         appliedPresets: enriched.appliedPresets,
         diff,
         governance
       };
     }
-    function schemaValidate({ schemaPath, publishedKeys = "" }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const pubList = String(publishedKeys || "").split(",").map((s) => s.trim()).filter(Boolean);
+    function schemaValidate({ schemaPath, schema: inlineSchema, publishedKeys = "" }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const pubList = Array.isArray(publishedKeys) ? publishedKeys.map((s) => String(s || "").trim()).filter(Boolean) : String(publishedKeys || "").split(",").map((s) => s.trim()).filter(Boolean);
       const governance = validateFormSchemaGovernance(
         schema,
         pubList.length ? { publishedKeys: pubList } : void 0
@@ -12940,17 +13243,17 @@ var require_v2Core = __commonJS({
         autofixSuggestions
       };
     }
-    function schemaDiff({ beforePath, afterPath }) {
-      const before = normalizeSchemaEnvelope(readJsonFile(beforePath, "\u65E7\u7248 FormSchema"));
-      const after = normalizeSchemaEnvelope(readJsonFile(afterPath, "\u65B0\u7248 FormSchema"));
+    function schemaDiff({ beforePath, afterPath, before: inlineBefore, after: inlineAfter }) {
+      const before = normalizeSchemaEnvelope(resolveJsonInput(inlineBefore, beforePath, "before FormSchema"));
+      const after = normalizeSchemaEnvelope(resolveJsonInput(inlineAfter, afterPath, "after FormSchema"));
       return {
         status: "diffed",
         report: diffFormSchemas(before, after)
       };
     }
-    async function schemaSelftest({ schemaPath, inputPath }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const scenario = readJsonFile(inputPath, "\u65E0\u5934\u81EA\u6D4B\u573A\u666F\u6587\u4EF6");
+    async function schemaSelftest({ schemaPath, inputPath, schema: inlineSchema, scenario: inlineScenario }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const scenario = resolveJsonInput(inlineScenario, inputPath, "selftest scenario");
       const steps = Array.isArray(scenario.steps) ? scenario.steps : [];
       if (!steps.length) {
         throw Object.assign(new Error("\u81EA\u6D4B\u573A\u666F\u5FC5\u987B\u5305\u542B\u81F3\u5C11\u4E00\u4E2A steps \u6B65\u9AA4"), { code: "INVALID_ARGUMENT" });
@@ -12968,13 +13271,20 @@ var require_v2Core = __commonJS({
         const step = steps[i];
         const stepName = step.name || `step-${i + 1}`;
         const stepFailsBefore = failures.length;
+        const appliedTargets = /* @__PURE__ */ new Set();
         if (step.set && typeof step.set === "object") {
           for (const [k, v] of Object.entries(step.set)) {
             core.setControlData(k, v, { eventType: step.eventType || "inputBlur" });
+            const trace = typeof core.getLastRelationTrace === "function" ? core.getLastRelationTrace() : null;
+            if (trace && Array.isArray(trace.applied)) {
+              for (const eff of trace.applied) {
+                if (eff && eff.target) appliedTargets.add(eff.target);
+              }
+            }
           }
         }
         let validateResult;
-        if (step.validate || step.expect?.valid !== void 0 || step.expect?.errors) {
+        if (step.validate || step.validateAll || step.expect?.valid !== void 0 || step.expect?.errors || step.expect?.errMsg) {
           validateResult = core.validateAll();
         }
         const exp = step.expect || {};
@@ -13015,19 +13325,34 @@ var require_v2Core = __commonJS({
             }
           }
         }
-        if (exp.errors && typeof exp.errors === "object") {
-          for (const [k, expectedErr] of Object.entries(exp.errors)) {
-            const actualErr = core.fields[k]?.errMsg || "";
-            if (expectedErr === true) {
-              if (!actualErr) {
-                failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: "<non-empty>", actual: "" });
-              }
-            } else if (expectedErr === false || expectedErr === "") {
-              if (actualErr) {
-                failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: "", actual: actualErr });
-              }
-            } else if (!actualErr.includes(String(expectedErr))) {
-              failures.push({ stepIndex: i, stepName, assertion: `errors.${k}`, expected: expectedErr, actual: actualErr });
+        const errAssertions = [
+          ...exp.errors && typeof exp.errors === "object" ? Object.entries(exp.errors).map(([k, v]) => ["errors", k, v]) : [],
+          ...exp.errMsg && typeof exp.errMsg === "object" ? Object.entries(exp.errMsg).map(([k, v]) => ["errMsg", k, v]) : []
+        ];
+        for (const [ns, k, expectedErr] of errAssertions) {
+          const actualErr = core.fields[k]?.errMsg || "";
+          if (expectedErr === true) {
+            if (!actualErr) {
+              failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: "<non-empty>", actual: "" });
+            }
+          } else if (expectedErr === false || expectedErr === "" || expectedErr === null) {
+            if (actualErr) {
+              failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: "", actual: actualErr });
+            }
+          } else if (!actualErr.includes(String(expectedErr))) {
+            failures.push({ stepIndex: i, stepName, assertion: `${ns}.${k}`, expected: expectedErr, actual: actualErr });
+          }
+        }
+        if (Array.isArray(exp.relationApplied)) {
+          for (const targetKey of exp.relationApplied) {
+            if (!appliedTargets.has(targetKey)) {
+              failures.push({
+                stepIndex: i,
+                stepName,
+                assertion: `relationApplied.${targetKey}`,
+                expected: targetKey,
+                actual: [...appliedTargets]
+              });
             }
           }
         }
@@ -13501,8 +13826,8 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         manifest
       };
     }
-    function schemaContract({ schemaPath, keyStyle = "snake_case", out }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
+    function schemaContract({ schemaPath, schema: inlineSchema, keyStyle = "snake_case", out }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
       const style = keyStyle === "camelCase" ? "camelCase" : "snake_case";
       const contract = deriveDataContract(schema, { keyStyle: style });
       let savedPath = null;
@@ -13515,19 +13840,28 @@ module.exports = ${JSON.stringify(payload, null, 2)}
         contract
       };
     }
-    function contractVerify({ schemaPath, targetPath }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const target = readJsonFile(targetPath, "\u76EE\u6807\u63A5\u53E3\u5951\u7EA6\u6587\u4EF6");
+    function contractVerify({ schemaPath, targetPath, schema: inlineSchema, target: inlineTarget }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const target = resolveJsonInput(inlineTarget, targetPath, "target contract");
       const report = verifyContractAlignment(schema, target);
       return {
         status: report.aligned ? "aligned" : "misaligned",
         report
       };
     }
-    function payloadMap({ schemaPath, dataPath, mappingPath, channel = "web", maskPii = true }) {
-      const schema = normalizeSchemaEnvelope(readJsonFile(schemaPath, "FormSchema \u6587\u4EF6"));
-      const rawData = readJsonFile(dataPath, "\u8868\u5355\u63D0\u4EA4\u6570\u636E JSON \u6587\u4EF6");
-      const mappingSpec = mappingPath ? readJsonFile(mappingPath, "OutputMapping \u6620\u5C04\u89C4\u5219\u6587\u4EF6") : null;
+    function payloadMap({
+      schemaPath,
+      dataPath,
+      mappingPath,
+      schema: inlineSchema,
+      data: inlineData,
+      mapping: inlineMapping,
+      channel = "web",
+      maskPii = true
+    }) {
+      const schema = normalizeSchemaEnvelope(resolveJsonInput(inlineSchema, schemaPath, "FormSchema"));
+      const rawData = resolveJsonInput(inlineData, dataPath, "submission data");
+      const mappingSpec = inlineMapping !== void 0 && inlineMapping !== null ? resolveJsonInput(inlineMapping, void 0, "OutputMapping") : mappingPath ? readJsonFile(mappingPath, "OutputMapping \u6620\u5C04\u89C4\u5219\u6587\u4EF6") : null;
       const envelope = buildSubmissionEnvelope(schema, rawData, {
         mappingSpec,
         channel,
@@ -13966,7 +14300,11 @@ Page({
         files.pageJs = jsFile;
         mountSnippet = `// Register "${path2.basename(absDir)}/index" inside WeChat Miniapp app.json -> "pages"`;
       }
-      const localInstallCmd = packages.length ? "npm install --install-links " + packages.map((p) => `<path-to-AgentPrismForm>/packages/${p.split("/")[1]}`).join(" ") : "";
+      const localInstallCmd = packages.length ? "npm install --install-links " + packages.map((p) => {
+        const shortName = p.split("/")[1];
+        const repoDir = shortName.startsWith("render") ? "AgentPrismForm-Renderers" : "AgentPrismForm";
+        return `<path-to-${repoDir}>/packages/${shortName}`;
+      }).join(" ") : "";
       const npmInstallCmd = packages.length ? `npm install ${packages.join(" ")}` : "";
       const submitNote = effectiveSubmitUrl ? `
 ## Submit Endpoint / \u63D0\u4EA4\u63A5\u53E3\u51FA\u53E3
@@ -14454,7 +14792,7 @@ data: ${JSON.stringify({
   }
 });
 
-// output/oss-release/agentprismform-2.7.0/packages/agent-plugin/.oss-cli-entry.cjs
+// output/oss-release/agentprismform-2.8.0/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
@@ -14517,7 +14855,7 @@ async function run(argv = process.argv.slice(2)) {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "2.7.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "2.8.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {

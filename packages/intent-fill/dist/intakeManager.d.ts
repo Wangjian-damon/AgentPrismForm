@@ -125,6 +125,8 @@ export interface IntakeFinalizeInput {
     sessionId: string;
     /** 仅用于接收明确由人类本人完成的协议勾选/签名等主权字段值 */
     manualValues?: Record<string, unknown>;
+    /** 默认 false：终局后落盘文件自动脱敏 PII 字段并清除原话历史（返回值仍含完整 submission） */
+    persistRawSubmission?: boolean;
     dataDir?: string;
 }
 /**

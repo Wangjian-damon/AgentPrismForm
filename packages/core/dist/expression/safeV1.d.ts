@@ -24,6 +24,7 @@ type AstNode = {
     name: string;
     args: AstNode[];
 };
+export declare const SAFE_V1_HELPERS: Record<string, (...args: any[]) => any>;
 export declare function parseSafeV1(expression: string, maxDepth?: number): AstNode;
 export declare function evalSafeV1(expression: string, context: Record<string, any>, options?: {
     maxLength?: number;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { createIntakeController, type IntakeControllerSnapshot } from '@agentprismform/intent-fill/browser'
 import { Button } from '@/components/ui/button'
@@ -8,20 +8,23 @@ import { Badge } from '@/components/ui/badge'
 
 const LoanLeadSchema = z.object({
   full_name: z.string().min(1).describe('Full Name'),
-  mobile: z.string().regex(/^1[3-9]\d{9}$/).describe('Mobile Phone'),
+  mobile: z.string().regex(/^\+?[\d\s\-()]{7,20}$/).describe('Mobile Phone'),
   email: z.string().email().describe('Work Email'),
   monthly_income: z.number().min(0).describe('Monthly Income (USD)'),
   agreement: z.boolean().describe('I accept the credit & privacy authorization'),
 })
 
 export function ShadcnZodIntakeForm({ onComplete }: { onComplete: (data: Record<string, unknown>) => void }) {
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
+
   const controller = useMemo(
     () =>
       createIntakeController({
         schema: z.toJSONSchema(LoanLeadSchema),
-        onComplete: (res) => onComplete(res.data),
+        onComplete: (res) => onCompleteRef.current(res.data),
       }),
-    [onComplete],
+    [],
   )
   const [snap, setSnap] = useState<IntakeControllerSnapshot>(() => controller.getSnapshot())
   const [utterance, setUtterance] = useState('')

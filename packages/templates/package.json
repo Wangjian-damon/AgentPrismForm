@@ -1,13 +1,15 @@
 {
   "name": "@agentprismform/templates",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "description": "[Starter Templates] Bilingual cross-industry starter FormSchema packs (Events, SaaS Onboarding, NPS Survey, HR Recruitment, Healthcare Booking)",
   "main": "index.js",
   "types": "index.d.ts",
   "files": [
     "index.js",
     "index.d.ts",
-    "schemas"
+    "schemas",
+    "README.md",
+    "README.zh-CN.md"
   ],
   "keywords": [
     "form-templates",

@@ -2,6 +2,24 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.8.0 (2026-12-17)
+
+### Security, Global MCP DX & Headless Hardening
+- **Global MCP DX & Zero-Filesystem Inline JSON (`@agentprismform/agent-plugin`)**:
+  - Upgraded all **28 MCP tools** with concise English-first bilingual descriptions and added an English Quick Reference to OSS `SKILL.md`.
+  - Enabled **inline JSON object inputs** (`schema`, `ops`, `before`, `after`, `scenario`, `target`, `data`, `mapping`, `themeConfig`) across 12 authoring, contract, hub, preview, and intake tools so Claude Desktop and sandboxed MCP hosts work with zero temp files; added JSON-RPC `-32700` parse-error handling.
+  - Added `claude-desktop` and `vscode` targets to `npx @agentprismform/agent-plugin install`.
+- **Eval-Free Sandbox & JSON Schema Alignment (`@agentprismform/core`)**:
+  - Fixed `FormCore._applyRelations` to forward `expressionOptions` into `resolveRelations`, closing a sandbox bypass when `{ trust: 'untrusted', dialect: 'safe-v1' }` is configured, and added safe `value = <expr>` prefix handling in `safe-v1`.
+  - Updated `fromJsonSchema()` to emit `safe-v1` compatible expressions (`num(value)`, `len(str(value))`, `bool(value)`), added `initRelationsAtStart: true` on `if/then` triggers, and made `safe-v1` helpers available as non-shadowing defaults in legacy mode.
+- **MCP Gate, Security & Privacy Hardening (`@agentprismform/agent-plugin` & `@agentprismform/intent-fill`)**:
+  - Aligned `form_schema_selftest` execution with documented `validateAll`, `expect.errMsg`, and `expect.relationApplied` assertions (fixing silent false-passes).
+  - Wired `publishedKeys` enforcement into `validateFormSchemaGovernance`, rejected unknown/malformed patch operations fail-closed in `applyFormSchemaPatch`, gated China-only mobile regex enrichment behind schema locale detection, and made `writeJsonAtomic` truly atomic via temp-file rename.
+  - Added SSRF protection (blocking loopback, RFC1918, cloud metadata `169.254.169.254`, IPv6 local/mapped ranges, DNS private lookups, and redirects) to `form_hub_webhook`, and hardened local `form_intake_*` sessions with `0700/0600` permissions, 24h TTL auto-purge, and post-finalization on-disk PII scrubbing.
+- **Bundle Slimming, Self-Host Hardening & Hygiene**:
+  - Removed prebuilt `mountCognitiveIntake` DOM UI from `@agentprismform/intent-fill/browser`, cutting the headless browser bundle by **44% gzip** (`176 KB → 98.7 KB gz`).
+  - Removed 1.32 MB of dead V1 studio preview assets from `@agentprismform/agent-plugin` (`3.1 MB → 1.8 MB`), synced `SERVER_INFO.version` & `SKILL.md`, shipped bilingual npm READMEs for all 4 core packages, added CORS / `OPTIONS` preflight / optional Bearer auth / 10s webhook timeouts to self-host Docker & Cloudflare Worker examples, added runnable `package.json` + `tsconfig.json` to `examples/shadcn-zod-headless`, and tightened `auditOssRelease` hygiene gates.
+
 ## v2.7.0 (2026-12-16)
 
 ### Changed & Added (3-Repo Architecture Decoupling + iPhone 18 Fixed Mobile Preview + Benchmarks + Shadcn/Zod Headless Example)
@@ -17,7 +35,7 @@
   - Published sanitized 192-case `IF-EVAL-v1` 3-arm ablation benchmark reports (`docs/BENCHMARKS.md` & `docs/BENCHMARKS.zh-CN.md`).
   - Unified metadata counts across manifests and docs (**28 MCP tools**, **6 unified skins**, **4 core packages**).
 
-## v2.6.0 (2026-12-16)
+## v2.6.0 (2026-12-08)
 
 ### Added (Speech/OCR Gateway SPI Hardening + Zero-Dependency BFF Proxy + Subpath Exports)
 - **Resilient Speech & OCR Provider SPI (`@agentprismform/intent-fill/providers`)**:
@@ -28,7 +46,7 @@
 - **Complete Subpath Exports & Legacy TypeScript Compatibility**:
   - Added `./ui/bundle`, `./providers`, `./server`, `"browser"` conditional root entry, and `typesVersions` so both modern `bundler`/`node16` and legacy `moduleResolution: "node"` consumers resolve cleanly.
 
-## v2.5.0 (2026-12-16)
+## v2.5.0 (2026-12-06)
 
 ### Added & Hardened (FormSchema AI-Intake Governance Autofix + Intake Precision & Anti-Fabrication Redlines)
 - **AI-Intake `FormSchema` Static Diagnostics & Non-Destructive Autofix (`schema-governance` & `@agentprismform/agent-plugin`)**:
@@ -39,7 +57,7 @@
   - **Wave 0 Self-Correction & Mention Isolation (`cognitive/derivations.ts`, `cognitive/session.ts`)**: Guarded Wave 0 against locking initial pre-correction values or broadcasting across duplicate slots, passed `dictionaryBundle` consistently across all `buildActiveContextSlice` & grounding paths, and strictly isolated `mention_only` values from `VERIFIED_FACT`.
   - **Clause-Level Anti-Fabrication Redlines & Reasoning Budget (`cognitive/session.ts`, `adapters.ts`)**: Blocked clauses requesting fabricated/fake/placeholder values while preserving legitimate clauses in the same utterance (`0` redline violations and `100%` JSON validity across 192 multi-domain eval cases, `92.8%` field recall, `~1.9s` p50 latency with `reasoningEffort: 'low'`).
 
-## v2.4.0 (2026-12-16)
+## v2.4.0 (2026-12-04)
 
 ### Added (Progressive Wave Streaming + 4-Tier Confidence UI + BYO Streaming LLM)
 - **Progressive Wave Streaming on Local Transport & Headless Controller (`@agentprismform/intent-fill/ui`)**:
@@ -51,7 +69,7 @@
 - **Playground BYO Model Engine**:
   - Upgraded Playground defaults to realistic freeform natural speech demonstrating all 4 confidence tiers immediately with zero backend, plus a clean **BYO LLM** panel supporting OpenAI-compatible APIs (OpenAI / DeepSeek / Qwen / Gemini / `prism-inference`) and local Ollama with browser-only `sessionStorage` keys and live Wave 0 → Wave 1 streaming telemetry.
 
-## v2.3.0 (2026-12-16)
+## v2.3.0 (2026-12-04)
 
 ### Added & Fixed (Mobile Ergonomics + All 5 Selectable Interaction Paradigms)
 - **Bottom-Pinned Mobile Input Dock (`输入框吸底`)**:
@@ -62,7 +80,7 @@
   - Added a first-class 5-paradigm mode bar across both Mobile (sticky horizontal strip) and Desktop: **Focus Flow** (`flow`), **Living Prose** (`prose`), **Classic Form** (`classic`, newly implemented inside embedded SDK shell), **Chat Intake** (`chat`, conversational assistant with quick-reply chips & inline Sovereign Red Line card driven by `createIntakeController()`), and **Headless HUD** (`headless`).
   - Added `setView(view)`, `getView()`, `editField(key, value)`, and `onViewChange` on `MountedCognitiveIntake` so switching across paradigms preserves live filled form state seamlessly.
 
-## v2.2.0 (2026-12-16)
+## v2.2.0 (2026-12-04)
 
 ### Added & Polished (Playground 2.0: Separate Native Mobile vs. Dark Obsidian 3-Act Desktop Architecture)
 - **Unified Flagship Playground 2.0 (`docs/playground/index.html`)**:
@@ -72,7 +90,7 @@
 - **Full Dark Obsidian Token Parity & English FocusDeck Localization (`@agentprismform/intent-fill/ui`)**:
   - Completed `.theme-dark` contrast coverage for empty/active inputs, option pills, chapter tabs, focus cards, embedded assist bars, and bottom sheets; localized `focusDeck` chapter labels and inline `Save` action for English schemas.
 
-## v2.1.0 (2026-12-16)
+## v2.1.0 (2026-12-04)
 
 ### Added (Standard JSON Schema / Zod v4 Native + 6-Skin Mobile Cognitive Intake & Zero-Backend Live Sandbox)
 - **Standard JSON Schema Adapter (`fromJsonSchema` / `isJsonSchema` / `ensureFormSchema` in `@agentprismform/core` & `@agentprismform/intent-fill`)**:
@@ -84,7 +102,7 @@
 - **Interactive Zero-Backend GitHub Pages Sandbox (`docs/playground/intake.html`)**:
   - Try 1-click simulated voice/text extraction, switch all 6 skins + brand colors + Mobile 390px vs Desktop + 100% Headless HUD, and edit/compile any Standard JSON Schema live in the browser with zero setup.
 
-## v2.0.0 (2026-12-16)
+## v2.0.0 (2026-11-30)
 
 ### Added (Dual-Track Conversational & Multimodal Intent-Fill + Agent Real-Time Intake)
 - **New 10th Package — `@agentprismform/intent-fill` (Model-Agnostic Intent-to-Form Runtime)**:
@@ -96,7 +114,7 @@
   - Added `form_intake_start`, `form_intake_turn` (supporting direct 0ms Agent `patch`/`mentions`, raw speech/text via Fast-Path or local SLM, AND `imagePath`/`imageBase64` multimodal vision extraction), `form_intake_confirm`, `form_intake_status` (PII-masked summary + `handoffRecommended`), and `form_intake_finalize` (fail-closed `FormCore` gate emitting a standard `SubmissionEnvelope`).
   - Shared persisted session store enables seamless **Agent → Human Handoff** (Agent collects conversational fields in chat, human reviews the live Pass Card and completes sovereign agreement + handwritten signature).
 
-## v1.4.0 (2026-12-16)
+## v1.4.0 (2026-11-30)
 
 ### Added (Agent-First Closed-Loop Delivery)
 - **Auto-Detecting `form_scaffold_host` / `scaffold-host` (`platform: "auto"` default)**:
@@ -110,7 +128,7 @@
 - **Agent-First Principles & npm Org Noise Reduction**:
   - Published bilingual [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md), upgraded the OSS `SKILL.md` with reverse-authoring (PRD / OpenAPI / SQL / TS → FormSchema) and auto-delivery guidance, and clearly tagged npm package descriptions as `[PRIMARY ENTRY]` (`@agentprismform/agent-plugin`), `[Agent-Managed Runtime]` (3 platform renderers), and `[Internal Runtime]` (auto-installed engine layers).
 
-## v1.3.1 (2026-12-16)
+## v1.3.1 (2026-11-30)
 
 ### Fixed (End-to-End Dogfooding Bugfixes)
 - **Dynamic Conditional Visibility Fixed Across All 3 Runtimes**:
@@ -120,7 +138,7 @@
 - **Clean Agent Authoring DX**: Stripped dead internal V1 instructions from the OSS `SKILL.md`, embedded copy-pasteable JSON contracts for `schema-patch`, `relations`, and `schema-selftest`, enriched MCP tool descriptions, and hardened `applyFormSchemaPatch` against malformed `SET_FORM_META` / `ADD_GROUP` inputs.
 - **UI & i18n Polish**: Auto-hid empty runtime groups in React 18, stacked React header title/description vertically, unified EN error badge copy (`1 issue` / `4 issues`), translated default `字段不能为空` errors in EN mode, prevented mixed EN/ZH select placeholders, moved Final HTML toast to the bottom so it never overlaps the progress bar, and increased mobile footer clearance.
 
-## v1.3.0 (2026-12-16)
+## v1.3.0 (2026-11-30)
 
 ### Developer Experience (DX) Polish
 - **One-Package, 5-Line `<PrismForm>` Facade (Vue 3 & React 18)**:
@@ -132,7 +150,7 @@
 - **Dual ESM + CJS Across All Headless Packages**: `@agentprismform/core`, `@agentprismform/render-task`, and `@agentprismform/render` now ship both `dist/index.mjs` (ESM) and `dist/index.js` (CJS) with conditional `exports`.
 - **One-Command `npx @agentprismform/agent-plugin install`**: Supports direct `npx` installation without global install, automatically persisting the self-contained plugin into `~/.agentprismform/agent-plugin` when invoked from an ephemeral `_npx` cache.
 
-## v1.2.0 (2026-12-16)
+## v1.2.0 (2026-11-30)
 
 ### Added & Fixed (Last-Mile Host Integration)
 - **Precompiled `dist/` Across All Renderers**: `@agentprismform/render-ui`, `@agentprismform/render-vue`, and `@agentprismform/render-web` now ship prebuilt ESM (`dist/index.mjs`), CJS (`dist/index.cjs`), TypeScript declarations (`dist/index.d.ts`), standalone CSS (`./style.css`), proper `exports` maps, and npm registry metadata (`repository`, `homepage`, `bugs`).
@@ -140,7 +158,7 @@
 - **Zero-Broken-Import Hygiene Gate**: Fixed missing `resolve-control.ts` & brand-neutral `sampleData.ts` in `render-ui`, removed internal TDesign-only contract files, and added automated `auditRelativeImports` validation into `auditOssRelease`.
 - **Automated npm Publishing Workflow & Zero-404 Install Guides**: Added `.github/workflows/publish-npm.yml` (with npm `--provenance` attestation support) plus immediate local-clone installation paths that work before npm publication.
 
-## v1.1.0 (2026-12-16)
+## v1.1.0 (2026-11-30)
 
 ### Added
 - **Full Bilingual Support (`en-US` / `zh-CN`)**: Zero-dependency i18n dictionary (`MODERN_LOCALE_KEY`) across Modern UI 24 controls, algorithmic validators, keypad, Retina signature pad, Agent Preview Shell, CLI/MCP `--locale`, 5 cross-industry bilingual starter packs, Pure Prism Showcase (`EN / 中文` live switch + root redirect), dual-language screenshots, and 100% parity bilingual repository docs & examples.
@@ -149,7 +167,7 @@
   - **React 18 (`@agentprismform/render-web`)**: Added `customControls` map and `renderControl` render-prop hook on `<FormRender>` plus `data-has-error="1"` / `data-custom-control="1"` DOM markers.
   - **Headless Starter**: Added [`examples/custom-renderer-headless/`](./examples/custom-renderer-headless/) demonstrating ~65-line BYO-UI integration with `@agentprismform/core` + `@agentprismform/render`.
 
-## v1.0.0 (2026-12-16)
+## v1.0.0 (2026-11-30)
 
 ### Highlights
 - **Framework-Agnostic Core (`@agentprismform/core`)**: Reactive `FormCore`, BFS relation graph, eval-free safe expression engine, and validation runtime.

@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.SAFE_V1_HELPERS = void 0;
 exports.tokenize = tokenize;
 exports.parseSafeV1 = parseSafeV1;
 exports.evalSafeV1 = evalSafeV1;
@@ -287,42 +288,29 @@ class Parser {
         }
     }
 }
+exports.SAFE_V1_HELPERS = {
+    isEmpty: (v) => v == null || v === '' || (Array.isArray(v) && v.length === 0),
+    len: (v) => (typeof v === 'string' || Array.isArray(v) ? v.length : 0),
+    includes: (hay, needle) => {
+        if (typeof hay === 'string')
+            return hay.includes(String(needle));
+        if (Array.isArray(hay))
+            return hay.includes(needle);
+        return false;
+    },
+    min: (...args) => Math.min(...args.map(Number)),
+    max: (...args) => Math.max(...args.map(Number)),
+    abs: (v) => Math.abs(Number(v)),
+    str: (v) => String(v ?? ''),
+    num: (v) => Number(v),
+    bool: (v) => (v === '0' ? false : !!v),
+};
 function callFn(name, args) {
-    switch (name) {
-        case 'isEmpty': {
-            const v = args[0];
-            return v == null || v === '' || (Array.isArray(v) && v.length === 0);
-        }
-        case 'len': {
-            const v = args[0];
-            if (typeof v === 'string' || Array.isArray(v))
-                return v.length;
-            return 0;
-        }
-        case 'includes': {
-            const hay = args[0];
-            const needle = args[1];
-            if (typeof hay === 'string')
-                return hay.includes(String(needle));
-            if (Array.isArray(hay))
-                return hay.includes(needle);
-            return false;
-        }
-        case 'min':
-            return Math.min(...args.map(Number));
-        case 'max':
-            return Math.max(...args.map(Number));
-        case 'abs':
-            return Math.abs(Number(args[0]));
-        case 'str':
-            return String(args[0] ?? '');
-        case 'num':
-            return Number(args[0]);
-        case 'bool':
-            return args[0] === '0' ? false : !!args[0];
-        default:
-            throw new types_1.ExpressionError('EXPR_FORBIDDEN_CALL', `非白名单函数: ${name}`);
+    const fn = exports.SAFE_V1_HELPERS[name];
+    if (!fn) {
+        throw new types_1.ExpressionError('EXPR_FORBIDDEN_CALL', `非白名单函数: ${name}`);
     }
+    return fn(...args);
 }
 function evalAst(node, context) {
     switch (node.kind) {

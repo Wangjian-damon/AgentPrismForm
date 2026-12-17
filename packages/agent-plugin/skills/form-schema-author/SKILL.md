@@ -1,9 +1,9 @@
 ---
 name: form-schema-author
-description: 在 Antigravity / Claude Code / DeepSeek Harness / Agent Host / Hermes / Cursor 等 Agent 宿主中，根据自然语言新建、编辑、自测、内置 Web/移动端实时预览（SEP-1865 MCP App）并导出受控表单（FormSchema + ThemeConfigJson），支持纯 Schema 给外部自研 FormRender 或带皮肤 Bundle 交付；零 Emoji、不填写真实个人数据、不保存提交数据。
+description: 在 Antigravity / Claude Code / Cursor / Hermes 等 Agent 宿主中，根据自然语言新建、编辑、自测、内置 Web/移动端实时预览（SEP-1865 MCP App）并导出受控表单（FormSchema + ThemeConfigJson），支持纯 Schema 给外部自研 FormRender 或带皮肤 Bundle 交付；零 Emoji、创作模式不保存提交数据，显式启用本地 form_intake_* 收数会话时采用 0600 本机私有存储、24h TTL 自动过期与终局 PII 脱敏。
 when_to_use: 用户要做一张表、修改存量表单配置、在 Web 与移动端之间切换皮肤/容器/布局预览、跑自测断言或导出纯 FormSchema / Bundle 配置时使用。
 metadata:
-  version: "2.6.0"
+  version: "2.8.0"
   product: agentprismform
 ---
 
@@ -71,6 +71,14 @@ metadata:
    - **双轨归档包导出**：`release-export --schema form.json --theme theme.json [--mapping map.json] --out-dir dist/release`（MCP: `form_release_export`），一次输出 `form.schema.json`、`theme.config.json`、`form.bundle.json`、`data-contract.json`、`types.d.ts`、`final.html` 与 `manifest.json`；
    - **轻量导出**：`schema-export --schema form.json --out dist/form.schema.json --theme theme.json --theme-out dist/theme.config.json`。
 9. **多宿主一键接入**：能力包同级内置 `bin/form-agent-mcp.cjs`（标准 stdio MCP Server + SEP-1865 MCP App）与 `bin/install-host.cjs`（支持 `--host antigravity|claude|deepseek-harness|Agent Host|hermes|cursor|all` 一键接入；Antigravity 自动生成标准 Plugin 目录，其余宿主自动安装 Skill 与标准 stdio MCP 配置）。
+
+## English Quick Reference (Global MCP Clients)
+
+- **28 Zero-Dependency MCP Tools** work in Antigravity, Claude Code, Claude Desktop, Cursor, VS Code, and Hermes.
+- **Inline JSON Support (No Temp Files Needed)**: `form_schema_set`, `form_schema_patch`, `form_schema_validate`, `form_schema_diff`, `form_schema_selftest`, `form_schema_contract`, `form_contract_verify`, `form_payload_map`, `form_hub_ingest`, `form_hub_webhook`, `form_intake_start`, and `form_preview_app` accept inline JSON objects (`schema`, `ops`, `scenario`, `data`, `target`) as well as file paths.
+- **Deterministic Gate**: Always run `form_schema_validate` and `form_schema_selftest` (`validateAll: true`, `expect.visible`, `expect.errMsg`, `expect.relationApplied`) before delivery.
+- **Privacy & Security**: Authoring tools never persist submission data. Explicit `form_intake_*` sessions use owner-only (`0700`/`0600`) local storage, 24h TTL auto-purge, and post-finalization PII masking. `form_hub_webhook` enforces SSRF protection and defaults to `dryRun: true`.
+
 
 ## Agent-First 端到端交付决策流（不预设用户职业）
 

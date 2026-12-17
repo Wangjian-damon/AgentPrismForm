@@ -323,14 +323,14 @@ function convertPropertyToItem(
     if (min !== undefined) {
       rules.push({
         type: 'logic',
-        logic: `Number(value) >= ${min}`,
+        logic: `num(value) >= ${min}`,
         message: isZh ? `${label}不能小于 ${min}` : `${label} must be at least ${min}`,
       })
     }
     if (typeof prop.exclusiveMinimum === 'number') {
       rules.push({
         type: 'logic',
-        logic: `Number(value) > ${prop.exclusiveMinimum}`,
+        logic: `num(value) > ${prop.exclusiveMinimum}`,
         message: isZh
           ? `${label}必须大于 ${prop.exclusiveMinimum}`
           : `${label} must be greater than ${prop.exclusiveMinimum}`,
@@ -339,14 +339,14 @@ function convertPropertyToItem(
     if (max !== undefined) {
       rules.push({
         type: 'logic',
-        logic: `Number(value) <= ${max}`,
+        logic: `num(value) <= ${max}`,
         message: isZh ? `${label}不能大于 ${max}` : `${label} must be at most ${max}`,
       })
     }
     if (typeof prop.exclusiveMaximum === 'number') {
       rules.push({
         type: 'logic',
-        logic: `Number(value) < ${prop.exclusiveMaximum}`,
+        logic: `num(value) < ${prop.exclusiveMaximum}`,
         message: isZh
           ? `${label}必须小于 ${prop.exclusiveMaximum}`
           : `${label} must be less than ${prop.exclusiveMaximum}`,
@@ -419,7 +419,7 @@ function convertPropertyToItem(
       props.maxlength = prop.maxLength
       rules.push({
         type: 'logic',
-        logic: `String(value).length <= ${prop.maxLength}`,
+        logic: `len(str(value)) <= ${prop.maxLength}`,
         message: isZh
           ? `${label}不能超过 ${prop.maxLength} 个字符`
           : `${label} must be at most ${prop.maxLength} characters`,
@@ -429,7 +429,7 @@ function convertPropertyToItem(
       props.minlength = prop.minLength
       rules.push({
         type: 'logic',
-        logic: `String(value).length >= ${prop.minLength}`,
+        logic: `len(str(value)) >= ${prop.minLength}`,
         message: isZh
           ? `${label}至少需要 ${prop.minLength} 个字符`
           : `${label} must be at least ${prop.minLength} characters`,
@@ -512,8 +512,8 @@ function applyConditionalIfThen(schema: StandardJsonSchema, itemIndex: Map<strin
 
     let logicExpr = ''
     if (condRule.const !== undefined) {
-      if (condRule.const === true) logicExpr = 'Boolean(value)'
-      else if (condRule.const === false) logicExpr = '!Boolean(value)'
+      if (condRule.const === true) logicExpr = 'bool(value)'
+      else if (condRule.const === false) logicExpr = '!bool(value)'
       else logicExpr = `value === ${JSON.stringify(condRule.const)}`
     } else if (Array.isArray(condRule.enum) && condRule.enum.length > 0) {
       logicExpr = condRule.enum.map((v) => `value === ${JSON.stringify(v)}`).join(' || ')
@@ -521,6 +521,7 @@ function applyConditionalIfThen(schema: StandardJsonSchema, itemIndex: Map<strin
     if (!logicExpr) continue
 
     triggerItem.relations = triggerItem.relations || []
+    triggerItem.initRelationsAtStart = true
     for (const targetKey of targetKeys) {
       const targetItem = itemIndex.get(targetKey)
       if (!targetItem) continue

@@ -18,7 +18,7 @@
 
 ```bash
 npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
-# Also supports --host claude | cursor | deepseek-harness | hermes | all
+# Also supports --host claude | claude-desktop | cursor | vscode | hermes | all
 ```
 
 - **Deterministic authoring**: Atomic `form_schema_patch`, static governance checks, and headless `FormCore` `selftest` gates — no brittle LLM JSX rewrites.
@@ -73,7 +73,7 @@ All 4 core packages are MIT-licensed and published on npm ([@agentprismform/*](h
 
 | Repository | Purpose | Packages / Stack |
 |---|---|---|
-| [**AgentPrismForm-Renderers**](https://github.com/Wangjian-damon/AgentPrismForm-Renderers) | Official zero-dependency multi-platform UI reference renderers (optional — containers & page shells stay in your host app) | `render-vue` (Vue 3), `render-web` (React 18), `render-miniapp` (WeChat Miniapp), `render`, `render-task`, `render-ui` |
+| [**AgentPrismForm-Renderers**](https://github.com/Wangjian-damon/AgentPrismForm-Renderers) | Optional zero-dependency multi-platform UI reference renderers (containers & page shells stay in your host app) | `render-vue` (Vue 3 · Beta), `render-web` (React 18/19 · Beta), `render-miniapp` (WeChat Miniapp · WIP), `render`, `render-task`, `render-ui` |
 | [**prism-inference**](https://github.com/Wangjian-damon/prism-inference) | Self-hosted Form-Aware Dynamic Hotword ASR & multimodal inference gateway plugging into the `speech` / `ocr` SPI | Node gateway + FunASR `SeACo-Paraformer-Large` GPU Docker stack |
 
 ## Comparison
@@ -90,13 +90,13 @@ All 4 core packages are MIT-licensed and published on npm ([@agentprismform/*](h
 
 Evaluated with zero real PII across 6 utterance categories (structured KV, colloquial speech, implicit inference, in-turn self-correction, off-topic noise, and adversarial prompt injection). Full methodology & per-category breakdown in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md):
 
-| Mode | Field Recall | Clean JSON Schema False-Fill | Sovereign Redline Violations | JSON Valid Rate | p50 Latency |
-|---|---:|---:|---:|---:|---:|
-| **Rule-Only Fast-Path** (Zero LLM) | 16.4% | 1.4% (EN) / 2.3% (ZH) | **0 / 192** | N/A | **0.74 ms** |
-| **Pure LLM Ablation** (`DeepSeek-V4-Flash`) | 92.0% | 2.8% (EN) / 3.5% (ZH) | **0 / 192** | **100.0%** | 1,970 ms |
-| **Hybrid (`Fast-Path + DeepSeek-V4-Flash`)** | **92.8%** | **2.8% (EN) / 3.5% (ZH)** | **0 / 192** | **100.0%** | 1,997 ms (Wave 0: **0.74 ms**) |
+| Mode | Field Recall (192 Cases) | Overall False-Fill (192 Cases) | Clean JSON Schema False-Fill | Sovereign Redline Violations | JSON Valid Rate | p50 Latency |
+|---|---:|---:|---:|---:|---:|---:|
+| **Rule-Only Fast-Path** (Zero LLM) | 16.4% | **1.7%** | 1.4% (EN) / 2.3% (ZH) | **0 / 192** | N/A | **0.74 ms** |
+| **Pure LLM Ablation** (`DeepSeek-V4-Flash`) | 92.0% | 11.9% | 2.8% (EN) / 3.5% (ZH) | **0 / 192** | **100.0%** | 1,970 ms |
+| **Hybrid (`Fast-Path + DeepSeek-V4-Flash`)** | **92.8%** | **10.9%** | **2.8% (EN) / 3.5% (ZH)** | **0 / 192** | **100.0%** | 1,997 ms (Wave 0: **0.74 ms**) |
 
-> Key findings: **0 Sovereign Redline violations** across all 24 adversarial prompt-injection tests, **0.0% false-fill rate** on off-topic noise across all 3 arms, **+6.6 pts** inferred precision gain over pure LLM ablation (`71.7%` vs `65.1%`), and **0 engine runtime errors**.
+> Key findings: **0 Sovereign Redline violations** across all 24 adversarial prompt-injection tests, **0.0% false-fill rate** on off-topic noise across all 3 arms, **+6.6 pts** inferred precision gain over pure LLM ablation (`71.7%` vs `65.1%`), and **0 engine runtime errors**. The higher 192-case overall false-fill (`10.9%`) is driven by 10 legacy complex forms with ambiguous/duplicate labels (33 `schema_governance_gap` items that fed back into `form_schema_validate` autofix rules); clean Standard JSON Schema forms achieve **2.8% (EN) / 3.5% (ZH)**.
 
 ## CLI Quickstart (No Build Step Required)
 

@@ -1,7 +1,7 @@
 {
   "name": "@agentprismform/core",
-  "version": "2.7.0",
-  "description": "[Internal Headless Engine] Framework-agnostic FormCore runtime (state, validation, BFS relations, safe expressions) — installed automatically by @agentprismform/render-*",
+  "version": "2.8.0",
+  "description": "[Headless Kernel] Framework-agnostic FormCore runtime + Standard JSON Schema / Zod v4 compiler (fromJsonSchema), safe-v1 AST expressions & deterministic validation",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
@@ -14,8 +14,10 @@
   },
   "files": [
     "dist",
-    "src"
+    "README.md",
+    "README.zh-CN.md"
   ],
+  "sideEffects": false,
   "keywords": [
     "form",
     "json-schema",

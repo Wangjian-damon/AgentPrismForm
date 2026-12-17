@@ -298,10 +298,12 @@ function evalSimpleRelationLogic(logic, triggerValue) {
     const s = String(logic || '').trim();
     if (!s)
         return null;
-    if (s === 'value === true' || s === '!!value' || s === 'Boolean(value)')
-        return Boolean(triggerValue);
-    if (s === 'value === false' || s === '!value')
-        return !triggerValue;
+    if (s === 'value === true' || s === '!!value' || s === 'Boolean(value)' || s === 'bool(value)') {
+        return triggerValue === '0' ? false : Boolean(triggerValue);
+    }
+    if (s === 'value === false' || s === '!value' || s === '!Boolean(value)' || s === '!bool(value)') {
+        return triggerValue === '0' ? true : !triggerValue;
+    }
     const eq = s.match(/^value\s*===?\s*['"]([^'"]+)['"]$/);
     if (eq)
         return String(triggerValue ?? '') === eq[1];

@@ -174,7 +174,11 @@ class FormCore {
                     initVal = item.defaultValue;
                     if (typeof initVal === 'string' && item.defaultValueMode !== 'literal') {
                         try {
-                            const expr = initVal.startsWith('return ') ? initVal : 'return ' + initVal;
+                            const useSafe = this._expressionOptions.dialect === 'safe-v1' ||
+                                this._expressionOptions.trust === 'untrusted';
+                            const expr = useSafe
+                                ? initVal
+                                : (initVal.startsWith('return ') ? initVal : 'return ' + initVal);
                             const calcVal = this._evalLogic({ ...(this._global || {}) }, expr);
                             initVal = calcVal !== undefined ? calcVal : initVal;
                         }
@@ -907,6 +911,7 @@ class FormCore {
         }
         const effects = (0, relations_1.resolveRelations)({
             sourceKey, value, formSnapshot: snapshot, relations: localRels,
+            expressionOptions: this._expressionOptions,
         });
         const applied = [];
         // 远端联动结果直接写入目标字段

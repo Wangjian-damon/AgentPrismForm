@@ -331,39 +331,28 @@ class Parser {
   }
 }
 
+export const SAFE_V1_HELPERS: Record<string, (...args: any[]) => any> = {
+  isEmpty: (v: any) => v == null || v === '' || (Array.isArray(v) && v.length === 0),
+  len: (v: any) => (typeof v === 'string' || Array.isArray(v) ? v.length : 0),
+  includes: (hay: any, needle: any) => {
+    if (typeof hay === 'string') return hay.includes(String(needle))
+    if (Array.isArray(hay)) return hay.includes(needle)
+    return false
+  },
+  min: (...args: any[]) => Math.min(...args.map(Number)),
+  max: (...args: any[]) => Math.max(...args.map(Number)),
+  abs: (v: any) => Math.abs(Number(v)),
+  str: (v: any) => String(v ?? ''),
+  num: (v: any) => Number(v),
+  bool: (v: any) => (v === '0' ? false : !!v),
+}
+
 function callFn(name: string, args: any[]): any {
-  switch (name) {
-    case 'isEmpty': {
-      const v = args[0]
-      return v == null || v === '' || (Array.isArray(v) && v.length === 0)
-    }
-    case 'len': {
-      const v = args[0]
-      if (typeof v === 'string' || Array.isArray(v)) return v.length
-      return 0
-    }
-    case 'includes': {
-      const hay = args[0]
-      const needle = args[1]
-      if (typeof hay === 'string') return hay.includes(String(needle))
-      if (Array.isArray(hay)) return hay.includes(needle)
-      return false
-    }
-    case 'min':
-      return Math.min(...args.map(Number))
-    case 'max':
-      return Math.max(...args.map(Number))
-    case 'abs':
-      return Math.abs(Number(args[0]))
-    case 'str':
-      return String(args[0] ?? '')
-    case 'num':
-      return Number(args[0])
-    case 'bool':
-      return args[0] === '0' ? false : !!args[0]
-    default:
-      throw new ExpressionError('EXPR_FORBIDDEN_CALL', `非白名单函数: ${name}`)
+  const fn = SAFE_V1_HELPERS[name]
+  if (!fn) {
+    throw new ExpressionError('EXPR_FORBIDDEN_CALL', `非白名单函数: ${name}`)
   }
+  return fn(...args)
 }
 
 function evalAst(node: AstNode, context: Record<string, any>): any {

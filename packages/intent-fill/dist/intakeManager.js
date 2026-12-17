@@ -35,11 +35,44 @@ function resolveFormCoreCtor() {
     const mod = require(node_path_1.default.resolve(__dirname, '../../core/dist/index.js'));
     return mod.FormCore;
 }
+const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+function resolveSessionTtlMs() {
+    const raw = Number(process.env.FORM_SCHEMA_AGENT_SESSION_TTL_MS);
+    return Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_SESSION_TTL_MS;
+}
 function resolveSessionsDir(dataDir) {
     const base = node_path_1.default.resolve(dataDir || process.env.FORM_SCHEMA_AGENT_DATA_DIR || node_path_1.default.join(node_os_1.default.homedir(), '.form-schema-agent'));
     const dir = node_path_1.default.join(base, 'intake-sessions');
-    node_fs_1.default.mkdirSync(dir, { recursive: true });
+    node_fs_1.default.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    try {
+        node_fs_1.default.chmodSync(dir, 0o700);
+    }
+    catch {
+        // ignore on platforms without POSIX chmod
+    }
     return dir;
+}
+function purgeExpiredSessions(dir, ttlMs = resolveSessionTtlMs()) {
+    try {
+        const cutoff = Date.now() - ttlMs;
+        for (const name of node_fs_1.default.readdirSync(dir)) {
+            if (!name.endsWith('.json'))
+                continue;
+            const full = node_path_1.default.join(dir, name);
+            try {
+                const st = node_fs_1.default.statSync(full);
+                if (st.isFile() && st.mtimeMs < cutoff) {
+                    node_fs_1.default.unlinkSync(full);
+                }
+            }
+            catch {
+                // ignore race with concurrent deletion
+            }
+        }
+    }
+    catch {
+        // ignore missing dir
+    }
 }
 function sessionFilePath(sessionId, dataDir) {
     const safeId = String(sessionId || '').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -49,7 +82,13 @@ function sessionFilePath(sessionId, dataDir) {
 }
 function writeJsonAtomic(filePath, payload) {
     const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-    node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+    node_fs_1.default.writeFileSync(tmp, JSON.stringify(payload, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 });
+    try {
+        node_fs_1.default.chmodSync(tmp, 0o600);
+    }
+    catch {
+        // ignore on platforms without POSIX chmod
+    }
     node_fs_1.default.renameSync(tmp, filePath);
 }
 function loadSchemaInput(input) {
@@ -411,6 +450,7 @@ function loadPersistedRecord(sessionId, dataDir) {
  * 1) form_intake_start — 初始化一个面向 Agent 的确定性实时信息收集会话。
  */
 async function intakeStart(input) {
+    purgeExpiredSessions(resolveSessionsDir(input.dataDir));
     const schema = loadSchemaInput(input);
     const locale = input.locale === 'en-US' ? 'en-US' : 'zh-CN';
     const mode = input.mode || 'smart';
@@ -1085,12 +1125,38 @@ async function intakeFinalize(input) {
         schemaVersion: record.schema.version || '1.0.0',
         data,
     };
+    const plan = session.getFillPlan();
+    let persistedFinalSubmission = finalSubmission;
+    let persistedValuesOverride;
+    if (!input.persistRawSubmission) {
+        const piiMasks = new Map();
+        for (const f of plan.crystallizedFields) {
+            if (f.isPii && f.maskedDisplayValue)
+                piiMasks.set(f.key, f.maskedDisplayValue);
+        }
+        const maskedData = { ...data };
+        for (const [k, masked] of piiMasks.entries()) {
+            if (k in maskedData)
+                maskedData[k] = masked;
+        }
+        persistedFinalSubmission = { ...finalSubmission, data: maskedData };
+        persistedValuesOverride = { ...record.values };
+        for (const k of Object.keys(core.fields)) {
+            const cur = core.fields[k]?.value;
+            if (cur !== undefined && cur !== '' && cur !== null) {
+                persistedValuesOverride[k] = piiMasks.has(k) ? piiMasks.get(k) : cur;
+            }
+        }
+    }
     const saved = snapshotRecordFromRuntime(record, core, session, {
         status: 'finalized',
-        finalSubmission,
+        finalSubmission: persistedFinalSubmission,
+        rawUtterances: input.persistRawSubmission ? record.rawUtterances : [],
     });
+    if (persistedValuesOverride) {
+        saved.values = persistedValuesOverride;
+    }
     writeJsonAtomic(sessionFilePath(record.sessionId, input.dataDir), saved);
-    const plan = session.getFillPlan();
     return {
         status: 'finalized',
         sessionId: record.sessionId,

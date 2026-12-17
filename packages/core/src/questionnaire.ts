@@ -45,7 +45,7 @@ export interface QuestionnaireGroup {
 function buildValidation(rules: FormRule[]): string | undefined {
   const isSensitiveWordRule = (r: FormRule): boolean => {
     if (r.type !== 'regex' || !r.regex) return false
-    return r.regex.length > 200 && /\(\?:.*2奶|4风.*\)/.test(r.regex)
+    return r.regex.length > 200 && /^\(\?:/.test(r.regex)
   }
 
   const messages = rules

@@ -3,9 +3,9 @@ const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
 
-const VALID_HOSTS = ['antigravity', 'claude', 'deepseek-harness', 'hermes', 'cursor', 'all']
+const VALID_HOSTS = ['antigravity', 'claude', 'claude-desktop', 'cursor', 'vscode', 'hermes', 'all']
 const PLUGIN_NAME = 'agentprismform'
-const PLUGIN_VERSION = '2.7.0'
+const PLUGIN_VERSION = '2.8.0'
 const FALLBACK_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none"><rect x="12" y="12" width="104" height="104" rx="24" fill="#1E3A8A"/><path d="M36 33C36 29.6863 38.6863 27 42 27H71L92 48V95C92 98.3137 89.3137 101 86 101H42C38.6863 101 36 98.3137 36 95V33Z" fill="#FFFFFF"/><path d="M71 27L92 48H77C73.6863 48 71 45.3137 71 42V27Z" fill="#38BDF8"/><rect x="46" y="55" width="36" height="6" rx="3" fill="#1E3A8A"/><rect x="46" y="68" width="24" height="6" rx="3" fill="#2563EB"/><path d="M74 79.5L78.5 84L87 74.5" stroke="#0F766E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n'
 
 function parse(argv) {
@@ -59,19 +59,24 @@ function resolveInstallRoot(opts) {
   return { pkg: targetDir, persisted: true }
 }
 
-function expand(h) { return h === 'all' ? ['antigravity', 'claude', 'deepseek-harness', 'hermes', 'cursor'] : [h] }
+function expand(h) { return h === 'all' ? ['antigravity', 'claude', 'claude-desktop', 'cursor', 'vscode', 'hermes'] : [h] }
 function skillRoot(h, s, home) {
   const base = s === 'user' ? home : process.cwd()
   if (h === 'antigravity') return path.join(base, '.agents/skills')
-  if (h === 'deepseek-harness') return path.join(base, '.dsh/skills')
-  if (h === 'claude') return path.join(base, '.claude/skills')
+  if (h === 'claude' || h === 'claude-desktop') return path.join(base, '.claude/skills')
   if (h === 'hermes') return path.join(base, '.hermes/skills')
+  if (h === 'vscode') return path.join(base, '.vscode/skills')
   return path.join(base, '.cursor/skills')
 }
 function mcpPath(h, s, home) {
   if (h === 'antigravity') return path.join(home, '.gemini/config/mcp_config.json')
-  if (h === 'deepseek-harness') return path.join(home, '.dsh/mcp.json')
   if (h === 'claude') return s === 'project' ? path.resolve('.mcp.json') : path.join(home, '.claude.json')
+  if (h === 'claude-desktop') {
+    if (process.platform === 'darwin') return path.join(home, 'Library/Application Support/Claude/claude_desktop_config.json')
+    if (process.platform === 'win32') return path.join(process.env.APPDATA || path.join(home, 'AppData/Roaming'), 'Claude/claude_desktop_config.json')
+    return path.join(home, '.config/Claude/claude_desktop_config.json')
+  }
+  if (h === 'vscode') return s === 'project' ? path.resolve('.vscode/mcp.json') : path.join(home, '.vscode/mcp.json')
   if (h === 'hermes') return s === 'project' ? path.resolve('.hermes/config.yaml') : path.join(home, '.hermes/config.yaml')
   return s === 'project' ? path.resolve('.cursor/mcp.json') : path.join(home, '.cursor/mcp.json')
 }
@@ -189,36 +194,14 @@ function main() {
     if (opts.writeMcp && !opts.dryRun) {
       if (h === 'hermes') {
         mergeHermesYaml(mp, mcp, pkg, appHtml, opts.dryRun)
+      } else if (h === 'vscode') {
+        const prev = fs.existsSync(mp) ? JSON.parse(fs.readFileSync(mp, 'utf8') || '{}') : {}
+        fs.mkdirSync(path.dirname(mp), { recursive: true })
+        fs.writeFileSync(mp, JSON.stringify({ ...prev, servers: { ...(prev.servers || {}), 'form-schema-agent': { type: 'stdio', ...entry } } }, null, 2) + '\n')
       } else {
         const prev = fs.existsSync(mp) ? JSON.parse(fs.readFileSync(mp, 'utf8') || '{}') : {}
         fs.mkdirSync(path.dirname(mp), { recursive: true })
         fs.writeFileSync(mp, JSON.stringify({ ...prev, mcpServers: { ...(prev.mcpServers || {}), 'form-schema-agent': entry } }, null, 2) + '\n')
-      }
-      if (h === 'deepseek-harness') {
-        const block = [
-          '- id: mcp-form-schema-agent',
-          '  name: "@deepseek-ai/dsh-mcp-client"',
-          '  config:',
-          '    serverName: form-schema-agent',
-          '    transport: stdio',
-          '    command: node',
-          '    args:',
-          '      - ' + JSON.stringify(mcp),
-          '    env:',
-          '      FORM_AGENT_HOME: ' + JSON.stringify(pkg),
-          ...(fs.existsSync(appHtml) ? ['      FORM_AGENT_APP_HTML: ' + JSON.stringify(appHtml)] : []),
-          '',
-        ].join('\n')
-        for (const prof of ['desktop', 'web']) {
-          const patchFile = path.join(opts.home, '.dsh/profiles', prof, 'cordis.patch.yml')
-          if (!fs.existsSync(patchFile)) continue
-          const raw = fs.readFileSync(patchFile, 'utf8')
-          const hasEntry = /(?:^|\n)\s*-\s*id:\s*mcp-form-schema-agent\b/.test(raw)
-          if (!hasEntry) {
-            fs.writeFileSync(patchFile, (raw.endsWith('\n') ? raw : raw + '\n') + block, 'utf8')
-          }
-          mcpConfigs.push({ host: h, profile: prof, path: patchFile, written: !hasEntry, alreadyPresent: hasEntry })
-        }
       }
     }
     mcpConfigs.push({ host: h, path: mp, written: Boolean(opts.writeMcp && !opts.dryRun) })
