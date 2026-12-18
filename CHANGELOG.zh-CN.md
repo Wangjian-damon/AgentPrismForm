@@ -2,6 +2,16 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.9.1 (2026-12-18)
+
+### 运行时与认知填表核心稳定性修复（`@agentprismform/core` & `@agentprismform/intent-fill`）
+- **隐藏字段异步校验语义对齐（`@agentprismform/core`）**：
+  - 修复 `FormCore.collectFormDataAsync()` 在字段 `visible === false` 且 `collectWhenHidden: true` 时仍执行必填与格式校验的问题，使其与 `validateAll()`、`collectFormData()` 行为严格一致，同时保留隐藏字段入参收集；并在 `serverValidate` 重试通过后主动清空 `field.errMsg`。
+- **实体检索触发、结构化选项与服务端重试恢复修复（`@agentprismform/intent-fill`）**：
+  - 修复 `CognitiveIntakeSession` 在处理 `mention_only` 检索线索时，被最终字段值正则提前拦杀导致无法触发 `EntityResolver` 远程联想的问题（同时继续严格执行 `forbidden`、抗编造与 PII 脱敏护栏）。
+  - 修复 `finalizeAsync()` 在 `serverValidate` 首次拒绝后残留错误导致服务端恢复后二次提交永久死锁的问题。
+  - 修复 `coerceValueForItem` 在 `select`/`radioGroup` 接收 `{ code, name }` 结构化选项值时被误转为 `"[object Object]"` 丢值的问题。
+
 ## v2.9.0 (2026-12-18)
 
 ### 可插拔领域适配包 SPI、远程数据拓展与无头原位桥接器（`@agentprismform/intent-fill`）

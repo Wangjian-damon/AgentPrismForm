@@ -588,7 +588,7 @@ class FormCore {
                 continue;
             if (item.submittable === false)
                 continue;
-            if (!opts?.skipVerify) {
+            if (!opts?.skipVerify && field.visible) {
                 // check submit-only rules
                 if (field._pendingErrMsg) {
                     field.errMsg = field._pendingErrMsg;
@@ -618,6 +618,7 @@ class FormCore {
                                 field.errMsg = svResult.msg || '服务端校验不通过';
                                 throw new Error(`字段校验失败: ${key}, ${field.errMsg}`);
                             }
+                            field.errMsg = '';
                         }
                     }
                     catch (e) {

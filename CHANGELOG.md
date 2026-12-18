@@ -2,6 +2,16 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.9.1 (2026-12-18)
+
+### Runtime & Cognitive Intake Hardening (`@agentprismform/core` & `@agentprismform/intent-fill`)
+- **Hidden-Field Async Validation Parity (`@agentprismform/core`)**:
+  - Updated `FormCore.collectFormDataAsync()` so hidden fields (`visible === false`) skip validation even when `collectWhenHidden: true`, matching `validateAll()` and `collectFormData()` while preserving hidden-value submission; cleared `field.errMsg` when `serverValidate` succeeds on retry.
+- **EntityResolver, Structured Select & Retry Recovery Fixes (`@agentprismform/intent-fill`)**:
+  - Fixed `CognitiveIntakeSession` `mention_only` ingestion so short search queries reach configured `EntityResolver` plugins instead of being prematurely dropped by the target field's final-value regex rules (while strictly preserving `forbidden`, anti-fabrication, and PII-stripper guards).
+  - Fixed `finalizeAsync()` retry deadlock after a transient `serverValidate` rejection by tracking and clearing only prior server-validation error keys before re-running synchronous & asynchronous gates.
+  - Fixed `coerceValueForItem` on `select`/`radioGroup` controls to extract `.code` from structured `{ code, name }` option values instead of coercing them to `"[object Object]"`.
+
 ## v2.9.0 (2026-12-18)
 
 ### Pluggable Domain Adapter SPI, Remote Data Extensions & Headless Co-pilot Bridge (`@agentprismform/intent-fill`)

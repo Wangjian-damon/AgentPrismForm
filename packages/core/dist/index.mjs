@@ -1,4 +1,4 @@
-// output/oss-release/agentprismform-2.9.0/packages/core/src/expression/types.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/expression/types.ts
 var ExpressionError = class extends Error {
   constructor(code, message) {
     super(message);
@@ -9,7 +9,7 @@ var ExpressionError = class extends Error {
 var DEFAULT_MAX_LENGTH = 512;
 var DEFAULT_MAX_DEPTH = 32;
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/expression/safeV1.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/expression/safeV1.ts
 var BLOCKED_IDENTS = /* @__PURE__ */ new Set([
   "globalThis",
   "window",
@@ -405,7 +405,7 @@ function isSafeV1Expression(expression, options) {
   }
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/expression/index.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/expression/index.ts
 function evalLegacyTrusted(expression, context) {
   const trimmed = String(expression).trim();
   const body = trimmed.startsWith("return") ? trimmed : `return ${trimmed}`;
@@ -532,7 +532,7 @@ function looksLikeExpr(value) {
   return /[!=<>]|&&|\|\||\?|:|return\s|function\s|\(/.test(value);
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/utils.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/utils.ts
 function generateFunctionFromStr(args, body) {
   try {
     const trimmed = body.trim();
@@ -607,7 +607,7 @@ function findNodePath(data, targetCode) {
   return [];
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/validate.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/validate.ts
 function isEmptyValue(value) {
   return value === void 0 || value === null || typeof value === "string" && value === "" || Array.isArray(value) && value.length === 0;
 }
@@ -775,7 +775,7 @@ function checkRule(rule, value, formValues, expressionOptions) {
   }
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/relations.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/relations.ts
 function normalizeRelationLogic(logic, expressionOptions) {
   const isSafe = expressionOptions?.dialect === "safe-v1" || expressionOptions?.trust === "untrusted";
   if (!isSafe) return logic;
@@ -881,7 +881,7 @@ function resolveRelationChain(sourceKey, value, allRelations, formSnapshot, expr
   return allEffects;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/FormCore.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/FormCore.ts
 var noopStorage = {
   get: () => ({}),
   set: () => {
@@ -1403,7 +1403,7 @@ var FormCore = class {
       if (!item) continue;
       if (!field.visible && !item.collectWhenHidden) continue;
       if (item.submittable === false) continue;
-      if (!opts?.skipVerify) {
+      if (!opts?.skipVerify && field.visible) {
         if (field._pendingErrMsg) {
           field.errMsg = field._pendingErrMsg;
           delete field._pendingErrMsg;
@@ -1435,6 +1435,7 @@ var FormCore = class {
                 field.errMsg = svResult.msg || "\u670D\u52A1\u7AEF\u6821\u9A8C\u4E0D\u901A\u8FC7";
                 throw new Error(`\u5B57\u6BB5\u6821\u9A8C\u5931\u8D25: ${key}, ${field.errMsg}`);
               }
+              field.errMsg = "";
             }
           } catch (e) {
             if (e.message?.includes("\u5B57\u6BB5\u6821\u9A8C\u5931\u8D25")) throw e;
@@ -2067,7 +2068,7 @@ var FormCore = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/questionnaire.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/questionnaire.ts
 function buildValidation(rules) {
   const isSensitiveWordRule = (r) => {
     if (r.type !== "regex" || !r.regex) return false;
@@ -2115,7 +2116,7 @@ function schemaToQuestionnaire(schema) {
   return groups;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/core/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.9.1/packages/core/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",

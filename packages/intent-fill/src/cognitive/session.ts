@@ -242,7 +242,10 @@ function coerceValueForItem(
   }
   const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField)
   if ((item.type === 'select' || item.type === 'radioGroup') && opts && opts.length > 0) {
-    const str = String(rawVal ?? '').trim()
+    const str =
+      rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal) && 'code' in (rawVal as Record<string, unknown>)
+        ? String((rawVal as Record<string, unknown>).code ?? '').trim()
+        : String(rawVal ?? '').trim()
     const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
     const hit =
       opts.find((o) => o.code === str || o.name === str) ||
@@ -442,6 +445,7 @@ export class CognitiveIntakeSession {
   private readonly hypotheses = new Map<string, FieldClaim>()
   private readonly conflicts = new Map<string, FieldClaim>()
   private readonly partialAddressHints = new Map<string, { prefix: string; raw: string }>()
+  private readonly serverValidateFailedKeys = new Set<string>()
   private readonly activeHandoffs: ScopedHandoffGrant[] = []
   private shadowVisibleKeys = new Set<string>()
   private lastRawText = ''
@@ -1688,14 +1692,6 @@ export class CognitiveIntakeSession {
       if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k)) continue
       const item = this.itemsByKey.get(k)
       if (!item || this.getEffectivePolicy(item) === 'forbidden') continue
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k))
-      if (!coerced.ok) continue
-      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
-        continue
-      }
-      const mentionStr = String(coerced.value ?? '').trim()
-      if (!mentionStr) continue
-      pendingEntityMentions[k] = mentionStr
       const hasEntityResolver = this.entityResolvers.some((r) => {
         try {
           return r.supports(item)
@@ -1703,6 +1699,28 @@ export class CognitiveIntakeSession {
           return false
         }
       })
+      let mentionVal: unknown
+      let mentionStr: string
+      if (hasEntityResolver) {
+        // 原始检索线索（如“蜀芯半导体”“成都武侯区”）属于搜索查询词而非最终落库值，
+        // 不应被最终字段的最小长度/格式正则提前拦杀，否则会阻断 EntityResolver 调用。
+        mentionStr = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : ''
+        if (!mentionStr) continue
+        if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, mentionStr, input.text)) {
+          continue
+        }
+        mentionVal = mentionStr
+      } else {
+        const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k))
+        if (!coerced.ok) continue
+        if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+          continue
+        }
+        mentionStr = String(coerced.value ?? '').trim()
+        if (!mentionStr) continue
+        mentionVal = coerced.value
+      }
+      pendingEntityMentions[k] = mentionStr
       if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === 'person.address') {
         this.handleExtractedPersonAddress(item, mentionStr, ev, input.text)
         continue
@@ -1710,7 +1728,7 @@ export class CognitiveIntakeSession {
       this.applyDerivationProposal(
         {
           key: k,
-          value: coerced.value,
+          value: mentionVal,
           tier: 'DERIVED_HYPOTHESIS',
           derivationKind: 'direct_input',
           sourceEvidenceIds: [ev.evidenceId],
@@ -2443,14 +2461,31 @@ export class CognitiveIntakeSession {
    * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
    */
   async finalizeAsync(): Promise<CognitiveFinalizeResult> {
+    // 清理上一轮 serverValidate 残留的异步错误，防止服务端恢复通过后重试永久死锁；
+    // 随后的 this.finalize() 会重新执行完整前端同步校验，绝不放过本地格式错误。
+    for (const k of this.serverValidateFailedKeys) {
+      if (this.core.fields[k]) {
+        this.core.fields[k].errMsg = ''
+      }
+    }
+    this.serverValidateFailedKeys.clear()
+
     const syncResult = this.finalize()
     if (!syncResult.ok) return syncResult
 
-    const hasServerValidate = [...this.itemsByKey.values()].some(
-      (it) => Boolean((it as any).serverValidate) && this.shadowVisibleKeys.has(it.key),
-    )
-    if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== 'function') {
+    const serverValidateKeys = [...this.itemsByKey.values()]
+      .filter((it) => Boolean((it as any).serverValidate) && this.shadowVisibleKeys.has(it.key))
+      .map((it) => it.key)
+    if (!this.runServerValidate || serverValidateKeys.length === 0 || typeof this.core.collectFormDataAsync !== 'function') {
       return syncResult
+    }
+
+    const recordServerValidateErrors = () => {
+      for (const k of serverValidateKeys) {
+        if (this.core.fields[k]?.errMsg) {
+          this.serverValidateFailedKeys.add(k)
+        }
+      }
     }
 
     try {
@@ -2458,6 +2493,7 @@ export class CognitiveIntakeSession {
       // 检查 FormCore 是否在异步校验中标记了字段错误
       const postDirective = this.computeSurfaceDirective()
       if (postDirective.validationErrors.length > 0) {
+        recordServerValidateErrors()
         return {
           ok: false,
           status: 'blocked',
@@ -2471,6 +2507,7 @@ export class CognitiveIntakeSession {
         directive: postDirective,
       }
     } catch (err: any) {
+      recordServerValidateErrors()
       const postDirective = this.computeSurfaceDirective()
       const msg = err?.message ? String(err.message) : '服务端校验失败'
       return {

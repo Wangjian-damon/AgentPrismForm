@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui.ts
 import { FormCore } from "@agentprismform/core";
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -483,7 +483,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/fastPath.ts
 var CN_DIGITS = {
   \u96F6: 0,
   "\u3007": 0,
@@ -536,7 +536,7 @@ function parseSimpleNumber(raw) {
   return null;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -935,7 +935,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -1244,7 +1244,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -2507,7 +2507,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -2687,7 +2687,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -2708,7 +2708,7 @@ function maskSensitiveValue(item, display) {
   return { isPii: false, masked: raw };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
 function isFabricatedFieldRequest(item, coercedValue, rawText) {
@@ -2845,7 +2845,7 @@ function coerceValueForItem(item, rawVal, dictionaryBundle, runtimeField, allowS
   }
   const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
-    const str2 = String(rawVal ?? "").trim();
+    const str2 = rawVal && typeof rawVal === "object" && !Array.isArray(rawVal) && "code" in rawVal ? String(rawVal.code ?? "").trim() : String(rawVal ?? "").trim();
     const dictOpts2 = dictionaryBundle?.dictionaries?.[item.key]?.options;
     const hit = opts.find((o) => o.code === str2 || o.name === str2) || (Array.isArray(dictOpts2) ? dictOpts2.find((o) => (o.aliases || []).includes(str2)) : void 0);
     return hit ? { ok: true, value: hit.code } : { ok: false };
@@ -2983,6 +2983,7 @@ var CognitiveIntakeSession = class {
     this.hypotheses = /* @__PURE__ */ new Map();
     this.conflicts = /* @__PURE__ */ new Map();
     this.partialAddressHints = /* @__PURE__ */ new Map();
+    this.serverValidateFailedKeys = /* @__PURE__ */ new Set();
     this.activeHandoffs = [];
     this.shadowVisibleKeys = /* @__PURE__ */ new Set();
     this.lastRawText = "";
@@ -3990,14 +3991,6 @@ var CognitiveIntakeSession = class {
       if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k)) continue;
       const item = this.itemsByKey.get(k);
       if (!item || this.getEffectivePolicy(item) === "forbidden") continue;
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
-      if (!coerced.ok) continue;
-      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
-        continue;
-      }
-      const mentionStr = String(coerced.value ?? "").trim();
-      if (!mentionStr) continue;
-      pendingEntityMentions[k] = mentionStr;
       const hasEntityResolver = this.entityResolvers.some((r) => {
         try {
           return r.supports(item);
@@ -4005,6 +3998,26 @@ var CognitiveIntakeSession = class {
           return false;
         }
       });
+      let mentionVal;
+      let mentionStr;
+      if (hasEntityResolver) {
+        mentionStr = typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
+        if (!mentionStr) continue;
+        if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, mentionStr, input.text)) {
+          continue;
+        }
+        mentionVal = mentionStr;
+      } else {
+        const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
+        if (!coerced.ok) continue;
+        if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+          continue;
+        }
+        mentionStr = String(coerced.value ?? "").trim();
+        if (!mentionStr) continue;
+        mentionVal = coerced.value;
+      }
+      pendingEntityMentions[k] = mentionStr;
       if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
         this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
         continue;
@@ -4012,7 +4025,7 @@ var CognitiveIntakeSession = class {
       this.applyDerivationProposal(
         {
           key: k,
-          value: coerced.value,
+          value: mentionVal,
           tier: "DERIVED_HYPOTHESIS",
           derivationKind: "direct_input",
           sourceEvidenceIds: [ev.evidenceId],
@@ -4667,18 +4680,30 @@ var CognitiveIntakeSession = class {
    * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
    */
   async finalizeAsync() {
+    for (const k of this.serverValidateFailedKeys) {
+      if (this.core.fields[k]) {
+        this.core.fields[k].errMsg = "";
+      }
+    }
+    this.serverValidateFailedKeys.clear();
     const syncResult = this.finalize();
     if (!syncResult.ok) return syncResult;
-    const hasServerValidate = [...this.itemsByKey.values()].some(
-      (it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key)
-    );
-    if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== "function") {
+    const serverValidateKeys = [...this.itemsByKey.values()].filter((it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key)).map((it) => it.key);
+    if (!this.runServerValidate || serverValidateKeys.length === 0 || typeof this.core.collectFormDataAsync !== "function") {
       return syncResult;
     }
+    const recordServerValidateErrors = () => {
+      for (const k of serverValidateKeys) {
+        if (this.core.fields[k]?.errMsg) {
+          this.serverValidateFailedKeys.add(k);
+        }
+      }
+    };
     try {
       const asyncData = await this.core.collectFormDataAsync();
       const postDirective = this.computeSurfaceDirective();
       if (postDirective.validationErrors.length > 0) {
+        recordServerValidateErrors();
         return {
           ok: false,
           status: "blocked",
@@ -4692,6 +4717,7 @@ var CognitiveIntakeSession = class {
         directive: postDirective
       };
     } catch (err) {
+      recordServerValidateErrors();
       const postDirective = this.computeSurfaceDirective();
       const msg = err?.message ? String(err.message) : "\u670D\u52A1\u7AEF\u6821\u9A8C\u5931\u8D25";
       return {
@@ -4885,7 +4911,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -5022,7 +5048,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);
@@ -5334,7 +5360,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -5504,7 +5530,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -6173,7 +6199,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -6269,7 +6295,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -6556,7 +6582,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -6588,7 +6614,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -6778,7 +6804,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -6958,7 +6984,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -7309,7 +7335,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -7632,7 +7658,7 @@ function createIntakeController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/styles.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/styles.ts
 var CIP_UI_STYLES = `
 :root {
   --bg: #f7f6f2;
@@ -9846,7 +9872,7 @@ function ensureCipStyles(doc) {
   targetDoc.head.appendChild(style);
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/icons.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/icons.ts
 var PATHS = {
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
@@ -9900,7 +9926,7 @@ function uiIcon(name, opts = {}) {
   return `<svg class="apf-ico${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -9933,7 +9959,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/mountCognitiveIntake.ts
 function esc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -13383,7 +13409,7 @@ function mountCognitiveIntake(container, options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -14012,7 +14038,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BUILT_IN_SKIN_PRESETS,

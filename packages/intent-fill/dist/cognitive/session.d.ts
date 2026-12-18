@@ -40,6 +40,7 @@ export declare class CognitiveIntakeSession {
     private readonly hypotheses;
     private readonly conflicts;
     private readonly partialAddressHints;
+    private readonly serverValidateFailedKeys;
     private readonly activeHandoffs;
     private shadowVisibleKeys;
     private lastRawText;

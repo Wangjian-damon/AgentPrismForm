@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SAFE_V1_HELPERS = void 0;
@@ -449,9 +449,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -610,9 +610,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -711,9 +711,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -909,9 +909,9 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1016,9 +1016,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -1546,7 +1546,7 @@ var require_FormCore = __commonJS({
             continue;
           if (item.submittable === false)
             continue;
-          if (!opts?.skipVerify) {
+          if (!opts?.skipVerify && field.visible) {
             if (field._pendingErrMsg) {
               field.errMsg = field._pendingErrMsg;
               delete field._pendingErrMsg;
@@ -1576,6 +1576,7 @@ var require_FormCore = __commonJS({
                     field.errMsg = svResult.msg || "\u670D\u52A1\u7AEF\u6821\u9A8C\u4E0D\u901A\u8FC7";
                     throw new Error(`\u5B57\u6BB5\u6821\u9A8C\u5931\u8D25: ${key}, ${field.errMsg}`);
                   }
+                  field.errMsg = "";
                 }
               } catch (e) {
                 if (e.message?.includes("\u5B57\u6BB5\u6821\u9A8C\u5931\u8D25"))
@@ -2224,9 +2225,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2281,9 +2282,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2775,9 +2776,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.9.1/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-2.9.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.1/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -9298,7 +9299,7 @@ var require_session = __commonJS({
       }
       const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
-        const str2 = String(rawVal ?? "").trim();
+        const str2 = rawVal && typeof rawVal === "object" && !Array.isArray(rawVal) && "code" in rawVal ? String(rawVal.code ?? "").trim() : String(rawVal ?? "").trim();
         const dictOpts2 = dictionaryBundle?.dictionaries?.[item.key]?.options;
         const hit = opts.find((o) => o.code === str2 || o.name === str2) || (Array.isArray(dictOpts2) ? dictOpts2.find((o) => (o.aliases || []).includes(str2)) : void 0);
         return hit ? { ok: true, value: hit.code } : { ok: false };
@@ -9464,6 +9465,7 @@ var require_session = __commonJS({
         this.hypotheses = /* @__PURE__ */ new Map();
         this.conflicts = /* @__PURE__ */ new Map();
         this.partialAddressHints = /* @__PURE__ */ new Map();
+        this.serverValidateFailedKeys = /* @__PURE__ */ new Set();
         this.activeHandoffs = [];
         this.shadowVisibleKeys = /* @__PURE__ */ new Set();
         this.lastRawText = "";
@@ -10487,16 +10489,6 @@ var require_session = __commonJS({
           const item = this.itemsByKey.get(k);
           if (!item || this.getEffectivePolicy(item) === "forbidden")
             continue;
-          const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
-          if (!coerced.ok)
-            continue;
-          if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
-            continue;
-          }
-          const mentionStr = String(coerced.value ?? "").trim();
-          if (!mentionStr)
-            continue;
-          pendingEntityMentions[k] = mentionStr;
           const hasEntityResolver = this.entityResolvers.some((r) => {
             try {
               return r.supports(item);
@@ -10504,13 +10496,36 @@ var require_session = __commonJS({
               return false;
             }
           });
+          let mentionVal;
+          let mentionStr;
+          if (hasEntityResolver) {
+            mentionStr = typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "";
+            if (!mentionStr)
+              continue;
+            if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, mentionStr, input.text)) {
+              continue;
+            }
+            mentionVal = mentionStr;
+          } else {
+            const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
+            if (!coerced.ok)
+              continue;
+            if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+              continue;
+            }
+            mentionStr = String(coerced.value ?? "").trim();
+            if (!mentionStr)
+              continue;
+            mentionVal = coerced.value;
+          }
+          pendingEntityMentions[k] = mentionStr;
           if (!hasEntityResolver && (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
             this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
             continue;
           }
           this.applyDerivationProposal({
             key: k,
-            value: coerced.value,
+            value: mentionVal,
             tier: "DERIVED_HYPOTHESIS",
             derivationKind: "direct_input",
             sourceEvidenceIds: [ev.evidenceId],
@@ -11183,17 +11198,31 @@ var require_session = __commonJS({
        * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
        */
       async finalizeAsync() {
+        for (const k of this.serverValidateFailedKeys) {
+          if (this.core.fields[k]) {
+            this.core.fields[k].errMsg = "";
+          }
+        }
+        this.serverValidateFailedKeys.clear();
         const syncResult = this.finalize();
         if (!syncResult.ok)
           return syncResult;
-        const hasServerValidate = [...this.itemsByKey.values()].some((it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key));
-        if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== "function") {
+        const serverValidateKeys = [...this.itemsByKey.values()].filter((it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key)).map((it) => it.key);
+        if (!this.runServerValidate || serverValidateKeys.length === 0 || typeof this.core.collectFormDataAsync !== "function") {
           return syncResult;
         }
+        const recordServerValidateErrors = () => {
+          for (const k of serverValidateKeys) {
+            if (this.core.fields[k]?.errMsg) {
+              this.serverValidateFailedKeys.add(k);
+            }
+          }
+        };
         try {
           const asyncData = await this.core.collectFormDataAsync();
           const postDirective = this.computeSurfaceDirective();
           if (postDirective.validationErrors.length > 0) {
+            recordServerValidateErrors();
             return {
               ok: false,
               status: "blocked",
@@ -11207,6 +11236,7 @@ var require_session = __commonJS({
             directive: postDirective
           };
         } catch (err) {
+          recordServerValidateErrors();
           const postDirective = this.computeSurfaceDirective();
           const msg = err?.message ? String(err.message) : "\u670D\u52A1\u7AEF\u6821\u9A8C\u5931\u8D25";
           return {
@@ -15682,7 +15712,7 @@ data: ${JSON.stringify({
   }
 });
 
-// output/oss-release/agentprismform-2.9.0/packages/agent-plugin/.oss-cli-entry.cjs
+// output/oss-release/agentprismform-2.9.1/packages/agent-plugin/.oss-cli-entry.cjs
 var path = require("node:path");
 var os = require("node:os");
 var { spawnSync } = require("node:child_process");
@@ -15745,7 +15775,7 @@ async function run(argv = process.argv.slice(2)) {
   const assetsDir = path.resolve(flags["--assets-dir"] || path.join(__dirname, "../preview"));
   let result;
   if (command === "describe") {
-    result = { name: "@agentprismform/agent-plugin", version: "2.9.0", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
+    result = { name: "@agentprismform/agent-plugin", version: "2.9.1", protocolVersion, v2Supported: true, v2Loop: Object.keys(commands) };
   } else if (command === "snippets") {
     result = v2.listSnippetsAndPresets();
   } else if (command === "schema-init") {
