@@ -17,7 +17,7 @@ const ORG_HINT_RE = /(company|employer|enterprise|merchant|vendor|org|unit|work_
  * 严禁包含主权红线项（协议/签名/上传/验证码）与单次交易项（评分/日期/人数等）。
  */
 function inferSemanticSlot(item, options = {}) {
-    const policy = (0, slicer_1.classifyFieldPolicy)(item);
+    const policy = (0, slicer_1.classifyFieldPolicy)(item, new Set(), null, { policyResolver: options.policyResolver });
     if (policy === 'forbidden')
         return null;
     if (item.type === 'switch' || item.type === 'slider' || item.type === 'checkboxGroup' || item.type === 'dateRange') {
@@ -30,6 +30,15 @@ function inferSemanticSlot(item, options = {}) {
         return null;
     if (TRANSACTION_SPECIFIC_RE.test(combined))
         return null;
+    // 领域扩展语义槽推断器（位于高敏红线与交易项拦截之后，确保零敏感泄露）
+    if (Array.isArray(options.slotResolvers)) {
+        for (const resolver of options.slotResolvers) {
+            const custom = resolver(item);
+            if (typeof custom === 'string' && /^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(custom.trim())) {
+                return custom.trim();
+            }
+        }
+    }
     if (SPOUSE_HINT_RE.test(combined))
         return null;
     const isEmergency = EMERGENCY_HINT_RE.test(combined);
@@ -115,19 +124,20 @@ function passesItemRegex(item, value) {
  * 跨表值对齐：即使表 A 用码值 "20"（大学本科）、表 B 用码值 "bachelor"（本科）或纯文本框，
  * 也能在 0ms 内零大模型准确映射为目标表单合法值。
  */
-function resolveProfileValueForItem(item, entry, dictionaryBundle) {
+function resolveProfileValueForItem(item, entry, dictionaryBundle, runtimeField) {
     if (!entry || (0, slicer_1.isEmptyFieldValue)(entry.value))
         return null;
     const rawVal = entry.value;
     const rawStr = String(rawVal).trim();
     const labelStr = String(entry.displayLabel || '').trim();
-    const opts = (0, slicer_1.extractStaticOptions)(item);
-    // 1) 目标字段有静态选项（select / radioGroup）
+    const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
+    // 1) 目标字段有运行时动态选项 / 静态选项 / 外部字典（select / radioGroup）
     if (opts && opts.length > 0) {
         const exactCode = opts.find((o) => o.code === rawStr);
         if (exactCode)
             return { value: exactCode.code, displayValue: exactCode.name };
         const candidates = [labelStr, rawStr].filter(Boolean);
+        const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
         for (const c of candidates) {
             const nc = normalizeTextForMatch(c);
             if (!nc)
@@ -135,6 +145,11 @@ function resolveProfileValueForItem(item, entry, dictionaryBundle) {
             const exactName = opts.find((o) => normalizeTextForMatch(o.name) === nc);
             if (exactName)
                 return { value: exactName.code, displayValue: exactName.name };
+            if (Array.isArray(dictOpts)) {
+                const aliasHit = dictOpts.find((o) => (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc));
+                if (aliasHit)
+                    return { value: aliasHit.code, displayValue: aliasHit.name };
+            }
         }
         // 语义子串对齐（例如 "大学本科" <-> "本科"，"民营/私营企业" <-> "私营企业"）
         for (const c of candidates) {
@@ -149,21 +164,6 @@ function resolveProfileValueForItem(item, entry, dictionaryBundle) {
                 return { value: fuzzy[0].code, displayValue: fuzzy[0].name };
         }
         return null;
-    }
-    // 2) 目标字段挂了外部字典包（DictionaryBundle）
-    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
-    if (Array.isArray(dictOpts) && dictOpts.length > 0) {
-        const byCode = dictOpts.find((o) => o.code === rawStr);
-        if (byCode)
-            return { value: byCode.code, displayValue: byCode.name };
-        const candidates = [labelStr, rawStr].filter(Boolean);
-        for (const c of candidates) {
-            const nc = normalizeTextForMatch(c);
-            const hit = dictOpts.find((o) => normalizeTextForMatch(o.name) === nc ||
-                (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc));
-            if (hit)
-                return { value: hit.code, displayValue: hit.name };
-        }
     }
     // 3) 数值型字段
     if (item.type === 'number' || item.type === 'stepper') {
@@ -217,6 +217,8 @@ class SemanticProfileVault {
         this.storage = options.storage || getDefaultStorage();
         this.storageKey = options.storageKey || DEFAULT_VAULT_STORAGE_KEY;
         this.allowHighSensitivity = Boolean(options.allowHighSensitivity);
+        this.slotResolvers = options.slotResolvers ? [...options.slotResolvers] : [];
+        this.policyResolver = options.policyResolver;
     }
     snapshot() {
         try {
@@ -260,33 +262,39 @@ class SemanticProfileVault {
         const snap = this.snapshot();
         const now = new Date().toISOString();
         let updated = 0;
+        const combinedSlotResolvers = [...this.slotResolvers, ...(options.slotResolvers || [])];
+        const effectivePolicyResolver = options.policyResolver || this.policyResolver;
         for (const item of (0, slicer_1.collectSchemaItems)(schema)) {
             const val = values[item.key];
             if ((0, slicer_1.isEmptyFieldValue)(val))
                 continue;
-            const policy = (0, slicer_1.classifyFieldPolicy)(item);
+            const runtimeField = options.runtimeFields?.[item.key];
+            const policy = (0, slicer_1.classifyFieldPolicy)(item, new Set(), options.dictionaryBundle, {
+                runtimeField,
+                policyResolver: effectivePolicyResolver,
+                schema,
+            });
             if (policy === 'forbidden')
                 continue;
             if (!passesItemRegex(item, val))
                 continue;
-            const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+            const slot = inferSemanticSlot(item, {
+                allowHighSensitivity: this.allowHighSensitivity,
+                slotResolvers: combinedSlotResolvers,
+                policyResolver: effectivePolicyResolver,
+            });
             const combined = `${item.key} ${item.label || ''}`;
             if (!slot && (HIGH_SENSITIVITY_RE.test(combined) || TRANSACTION_SPECIFIC_RE.test(combined))) {
                 continue;
             }
             let displayLabel = options.dictionaryLabelMap?.get(item.key);
             if (!displayLabel) {
-                const opts = (0, slicer_1.extractStaticOptions)(item);
+                const opts = (0, slicer_1.resolveSliceFieldOptions)(item, options.dictionaryBundle, runtimeField);
                 if (opts) {
                     const hit = opts.find((o) => o.code === String(val));
                     if (hit)
                         displayLabel = hit.name;
                 }
-            }
-            if (!displayLabel && options.dictionaryBundle?.dictionaries?.[item.key]) {
-                const hit = options.dictionaryBundle.dictionaries[item.key].options.find((o) => o.code === String(val));
-                if (hit)
-                    displayLabel = hit.name;
             }
             const entry = {
                 value: val,
@@ -309,17 +317,27 @@ class SemanticProfileVault {
     previewRecall(schema, runtimeFields, options = {}) {
         const snap = this.snapshot();
         const items = [];
+        const combinedSlotResolvers = [...this.slotResolvers, ...(options.slotResolvers || [])];
+        const effectivePolicyResolver = options.policyResolver || this.policyResolver;
         for (const item of (0, slicer_1.collectSchemaItems)(schema)) {
-            const policy = (0, slicer_1.classifyFieldPolicy)(item);
+            const f = runtimeFields[item.key];
+            const policy = (0, slicer_1.classifyFieldPolicy)(item, new Set(), options.dictionaryBundle, {
+                runtimeField: f,
+                policyResolver: effectivePolicyResolver,
+                schema,
+            });
             if (policy === 'forbidden')
                 continue;
-            const f = runtimeFields[item.key];
             if (f?.disabled || item.readonly)
                 continue;
             const curVal = f ? f.value : undefined;
             if (!(0, slicer_1.isEmptyFieldValue)(curVal))
                 continue;
-            const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+            const slot = inferSemanticSlot(item, {
+                allowHighSensitivity: this.allowHighSensitivity,
+                slotResolvers: combinedSlotResolvers,
+                policyResolver: effectivePolicyResolver,
+            });
             let matchedEntry;
             let matchedBy = 'semantic';
             if (slot && snap.slots[slot]) {
@@ -332,7 +350,7 @@ class SemanticProfileVault {
             }
             if (!matchedEntry)
                 continue;
-            const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle);
+            const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle, f);
             if (!resolved)
                 continue;
             items.push({

@@ -72,10 +72,49 @@ fc.setControlData('email', 'dev@example.com')
 assert.equal(fc.validateAll(), true, 'Valid email should pass validation')
 assert.equal(fc.collectFormData().email, 'dev@example.com')
 
-// 3. Verify Intent-Fill exports & Templates
+// 3. Verify Intent-Fill exports, Domain Plugin SPI, Headless Bridge & Templates
 const intentFill = require(path.join(root, 'packages/intent-fill'))
 assert.equal(typeof intentFill.IntentFillSession, 'function')
+assert.equal(typeof intentFill.CognitiveIntakeSession, 'function')
+assert.equal(typeof intentFill.createFormCoreIntakeBridge, 'function')
 assert.equal(typeof intentFill.createIntakeController, 'function')
+{
+  const spiSchema = {
+    version: '2.0',
+    title: 'SPI Smoke',
+    groups: [{
+      key: 'g1',
+      title: 'Main',
+      items: [
+        { key: 'role', type: 'select', label: 'Role', required: true, initOptions: [] },
+        { key: 'ext_auth', type: 'input', label: 'Auth', required: true, props: { taskType: 'external_auth' } },
+      ],
+    }],
+  }
+  const spiCore = new core.FormCore(JSON.parse(JSON.stringify(spiSchema)), {
+    get: () => undefined,
+    set: () => {},
+    remove: () => {},
+  })
+  await spiCore.init({})
+  const bridge = intentFill.createFormCoreIntakeBridge({
+    schema: spiSchema,
+    core: spiCore,
+    adapter: { name: 'smoke', async extract() { return { patch: { role: 'eng', ext_auth: 'BLOCKED' }, mentions: {}, elapsedMs: 1 } } },
+    plugins: [{
+      id: 'smoke-domain',
+      classifyFieldPolicy: (it) => (it.props?.taskType ? 'forbidden' : undefined),
+      optionsProvider: { id: 'smoke-opts', resolveOptions: async () => [{ code: 'eng', name: 'Engineer' }] },
+    }],
+  })
+  await bridge.ingestText('Role is Engineer')
+  assert.equal(spiCore.fields.role.value, 'eng', 'RemoteOptionsProvider should unlock select extraction')
+  assert.ok(!spiCore.fields.ext_auth.value, 'Plugin classifyFieldPolicy should block forbidden task field')
+  await bridge.completeSovereignAction('ext_auth', { ok: true }, { receiptId: 'rcpt_smoke' })
+  const fin = await bridge.finalizeAsync()
+  assert.equal(fin.ok, true, 'completeSovereignAction + finalizeAsync should succeed')
+  bridge.dispose()
+}
 const templates = require(path.join(root, 'packages/templates'))
 assert.ok(templates.listIndustryTemplates().length >= 5)
 

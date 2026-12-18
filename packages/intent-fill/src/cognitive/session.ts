@@ -5,10 +5,24 @@ import {
   buildActiveContextSlice,
   classifyFieldPolicy,
   collectSchemaItems,
-  extractStaticOptions,
   isEmptyFieldValue,
+  resolveSliceFieldOptions,
 } from '../slicer'
-import type { DictionaryBundle, FillLocale, FormCoreLike, ImageExtractionOptions, IntentModelAdapter } from '../types'
+import type {
+  ActiveOptionItem,
+  DictionaryBundle,
+  EntityCandidate,
+  EntityResolver,
+  ExtractionPolicy,
+  FieldPolicyResolver,
+  FieldRiskResolver,
+  FillLocale,
+  FormCoreLike,
+  ImageExtractionOptions,
+  IntentModelAdapter,
+  RemoteOptionsProvider,
+} from '../types'
+import type { SemanticSlotResolver } from '../profileVault'
 import {
   buildEnrichmentRequests,
   buildLandmarkAddressEnrichmentRequests,
@@ -18,6 +32,7 @@ import {
   extractSpokenAddressMention,
   extractVerbatimWave0Facts,
   normalizeChinaAddress,
+  sanitizeEntityForEnrichment,
 } from './derivations'
 
 /**
@@ -71,10 +86,12 @@ import type {
   EvidenceKind,
   ExceptionItem,
   FieldClaim,
+  IntakeDomainPlugin,
   ProvenanceLedgerEntry,
   ScopedHandoffFieldView,
   ScopedHandoffGrant,
   ScopedHandoffView,
+  SovereignActionCompletionOptions,
   SurfaceDirective,
   SurfaceMode,
 } from './types'
@@ -89,12 +106,43 @@ function isFilledForItem(item: FormItem, value: unknown): boolean {
   return !isEmptyFieldValue(value)
 }
 
+function formatStructuredValue(value: unknown): string {
+  if (Array.isArray(value)) {
+    const parts = value
+      .map((entry) => {
+        if (entry && typeof entry === 'object') {
+          const obj = entry as Record<string, unknown>
+          return String(obj.name ?? obj.label ?? obj.title ?? obj.text ?? obj.code ?? '').trim()
+        }
+        return String(entry ?? '').trim()
+      })
+      .filter(Boolean)
+    return parts.join(' / ')
+  }
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    const primary = obj.name ?? obj.label ?? obj.displayValue ?? obj.address ?? obj.title ?? obj.text ?? obj.value ?? obj.code
+    if (primary !== undefined && primary !== null && String(primary).trim()) {
+      return String(primary).trim()
+    }
+    try {
+      return JSON.stringify(value)
+    } catch {
+      return ''
+    }
+  }
+  return String(value ?? '')
+}
+
 function formatClaimDisplay(
   item: FormItem,
   value: unknown,
   locale: FillLocale,
   dictionaryBundle?: DictionaryBundle | null,
+  runtimeField?: any,
+  displayOverride?: string,
 ): string {
+  if (displayOverride && displayOverride.trim()) return displayOverride.trim()
   if (!isFilledForItem(item, value)) return ''
   if (item.type === 'imageUpload' || item.type === 'fileUpload') {
     if (Array.isArray(value) && value.length > 0) {
@@ -106,27 +154,35 @@ function formatClaimDisplay(
   if (item.type === 'agreement') return locale === 'en-US' ? 'Agreed' : '已同意'
   if (item.type === 'signature') return locale === 'en-US' ? 'Signed' : '已签名'
   if (typeof value === 'boolean') return value ? (locale === 'en-US' ? 'Yes' : '是') : locale === 'en-US' ? 'No' : '否'
-  const opts = extractStaticOptions(item)
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField)
   if (opts) {
     if (Array.isArray(value)) {
-      return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join('、')
+      const isCodeArr = value.every((v) => typeof v === 'string' || typeof v === 'number')
+      if (isCodeArr) {
+        return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join('、')
+      }
+    } else if (typeof value === 'string' || typeof value === 'number') {
+      const hit = opts.find((o) => o.code === String(value))
+      if (hit) return hit.name
     }
-    const hit = opts.find((o) => o.code === String(value))
-    if (hit) return hit.name
-  }
-  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
-  if (Array.isArray(dictOpts)) {
-    const hit = dictOpts.find((o) => o.code === String(value))
-    if (hit) return hit.name
   }
   if (item.type === 'dateRange' && Array.isArray(value)) {
     return value.filter(Boolean).join(' 至 ')
+  }
+  if (value && typeof value === 'object') {
+    return formatStructuredValue(value)
   }
   const sfx = (item as any).props?.suffix || (item as any).props?.unit ? String((item as any).props?.suffix || (item as any).props?.unit) : ''
   return `${Array.isArray(value) ? value.join(', ') : String(value)}${sfx}`
 }
 
-function coerceValueForItem(item: FormItem, rawVal: unknown, dictionaryBundle?: DictionaryBundle | null): { ok: true; value: unknown } | { ok: false } {
+function coerceValueForItem(
+  item: FormItem,
+  rawVal: unknown,
+  dictionaryBundle?: DictionaryBundle | null,
+  runtimeField?: any,
+  allowStructured = false,
+): { ok: true; value: unknown } | { ok: false } {
   if (item.type === 'imageUpload' || item.type === 'fileUpload') {
     if (Array.isArray(rawVal) && rawVal.length > 0) return { ok: true, value: rawVal }
     return { ok: false }
@@ -142,7 +198,7 @@ function coerceValueForItem(item: FormItem, rawVal: unknown, dictionaryBundle?: 
     return { ok: false }
   }
   if (item.type === 'checkboxGroup') {
-    const opts = extractStaticOptions(item) || []
+    const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) || []
     const arr = Array.isArray(rawVal) ? rawVal : typeof rawVal === 'string' ? rawVal.split(/[,，、\s]+/).filter(Boolean) : []
     const mapped = arr
       .map((v) => {
@@ -167,10 +223,30 @@ function coerceValueForItem(item: FormItem, rawVal: unknown, dictionaryBundle?: 
     if (n < min || n > max) return { ok: false }
     return { ok: true, value: n }
   }
-  const opts = extractStaticOptions(item)
+  const acceptsStructured =
+    allowStructured ||
+    item.type === 'address' ||
+    item.type === 'address5' ||
+    item.type === 'addressPinyin' ||
+    item.type === 'cascader' ||
+    item.type === 'search' ||
+    item.type === 'task' ||
+    item.type === 'signature' ||
+    item.valueType === 'object' ||
+    item.valueType === 'array'
+  if (acceptsStructured && rawVal && typeof rawVal === 'object') {
+    if (Array.isArray(rawVal) ? rawVal.length > 0 : Object.keys(rawVal as Record<string, unknown>).length > 0) {
+      return { ok: true, value: rawVal }
+    }
+    return { ok: false }
+  }
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField)
   if ((item.type === 'select' || item.type === 'radioGroup') && opts && opts.length > 0) {
     const str = String(rawVal ?? '').trim()
-    const hit = opts.find((o) => o.code === str || o.name === str)
+    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
+    const hit =
+      opts.find((o) => o.code === str || o.name === str) ||
+      (Array.isArray(dictOpts) ? dictOpts.find((o) => (o.aliases || []).includes(str)) : undefined)
     return hit ? { ok: true, value: hit.code } : { ok: false }
   }
   const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
@@ -237,16 +313,12 @@ function evaluateTextGrounding(
   rawText: string | undefined,
   dictionaryBundle?: DictionaryBundle | null,
   providedQuote?: string,
+  runtimeField?: any,
 ): { grounded: boolean; quote?: string } {
   const txt = String(rawText || '').trim()
   if (!txt) return { grounded: true, quote: providedQuote }
 
-  const opts =
-    extractStaticOptions(item) ||
-    dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
-      code: String(o.code),
-      name: String(o.name),
-    }))
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField)
   if ((item.type === 'select' || item.type === 'radioGroup' || item.type === 'cascader') && opts && opts.length > 0) {
     const hit = opts.find((o) => o.code === String(coercedValue))
     if (!hit) return { grounded: false }
@@ -349,9 +421,19 @@ export class CognitiveIntakeSession {
   readonly profileVault: SemanticProfileVault | null
   readonly dictionaryBundle: DictionaryBundle | null
   readonly locale: FillLocale
+  readonly plugins: readonly IntakeDomainPlugin[]
   private readonly itemsByKey = new Map<string, FormItem>()
   private readonly providers: DerivationProvider[]
+  private readonly policyResolver?: FieldPolicyResolver
+  private readonly riskResolver?: FieldRiskResolver
+  private readonly optionsProviders: RemoteOptionsProvider[]
+  private readonly entityResolvers: EntityResolver[]
+  private readonly slotResolvers: SemanticSlotResolver[]
+  private readonly runServerValidate: boolean
   private readonly createShadowCore?: () => Promise<FormCoreLike>
+  private readonly dynamicOptionsCache = new Map<string, ActiveOptionItem[]>()
+  private readonly remoteOptionsTtlCache = new Map<string, { expiresAt: number; options: ActiveOptionItem[] }>()
+  private readonly entityTtlCache = new Map<string, { expiresAt: number; candidates: EntityCandidate[] }>()
 
   revision = 0
   forceAllFieldsView: boolean
@@ -365,7 +447,20 @@ export class CognitiveIntakeSession {
   private lastRawText = ''
 
   constructor(options: CognitiveIntakeSessionOptions) {
-    this.schema = options.schema
+    const plugins = Array.isArray(options.plugins) ? [...options.plugins] : []
+    this.plugins = plugins
+
+    // 1) 领域适配包 Schema 无副作用前置归一化（不污染调用方原始对象）
+    let normalizedSchema: FormSchema = options.schema
+    if (plugins.some((p) => typeof p.normalizeSchema === 'function')) {
+      normalizedSchema = JSON.parse(JSON.stringify(options.schema))
+      for (const p of plugins) {
+        if (typeof p.normalizeSchema === 'function') {
+          normalizedSchema = p.normalizeSchema(normalizedSchema)
+        }
+      }
+    }
+    this.schema = normalizedSchema
     this.core = options.core
     this.adapter = options.adapter
     this.profileVault = options.profileVault === undefined ? null : options.profileVault
@@ -373,18 +468,338 @@ export class CognitiveIntakeSession {
     this.locale = options.locale === 'en-US' ? 'en-US' : 'zh-CN'
     this.createShadowCore = options.createShadowCore
     this.forceAllFieldsView = Boolean(options.forceAllFieldsView)
+    this.runServerValidate = options.runServerValidate !== false
+
+    // 2) 组合可插拔策略与风险分类器（直接传入项优先，其次按 plugins 注册顺序）
+    const policyResolvers: FieldPolicyResolver[] = [
+      ...(options.policyResolver ? [options.policyResolver] : []),
+      ...plugins.map((p) => p.classifyFieldPolicy).filter((fn): fn is FieldPolicyResolver => typeof fn === 'function'),
+    ]
+    if (policyResolvers.length > 0) {
+      this.policyResolver = (item, ctx) => {
+        for (const fn of policyResolvers) {
+          const r = fn(item, ctx)
+          if (r === 'extractable' || r === 'mention_only' || r === 'forbidden') return r
+        }
+        return undefined
+      }
+    }
+
+    const riskResolvers: FieldRiskResolver[] = [
+      ...(options.riskResolver ? [options.riskResolver] : []),
+      ...plugins.map((p) => p.classifyFieldRisk).filter((fn): fn is FieldRiskResolver => typeof fn === 'function'),
+    ]
+    if (riskResolvers.length > 0) {
+      this.riskResolver = (item, ctx) => {
+        for (const fn of riskResolvers) {
+          const r = fn(item, ctx)
+          if (r === 'CRITICAL' || r === 'NORMAL') return r
+        }
+        return undefined
+      }
+    }
+
+    // 3) 组合远程选项提供者、实体解析器、语义槽扩展与衍生提供者
+    this.optionsProviders = [
+      ...(options.optionsProviders || []),
+      ...plugins.map((p) => p.optionsProvider).filter((p): p is RemoteOptionsProvider => Boolean(p)),
+    ]
+    this.entityResolvers = [
+      ...(options.entityResolvers || []),
+      ...plugins.flatMap((p) => p.entityResolvers || []),
+    ]
+    this.slotResolvers = plugins
+      .map((p) => p.inferSemanticSlot)
+      .filter((fn): fn is SemanticSlotResolver => typeof fn === 'function')
 
     for (const item of collectSchemaItems(this.schema)) {
       this.itemsByKey.set(item.key, item)
     }
 
-    this.providers = options.derivationProviders || [
+    const pluginDerivations = plugins.flatMap((p) => p.derivationProviders || [])
+    const baseProviders = options.derivationProviders || [
       createDeterministicDerivationProvider(),
       createSemanticCorrelationProvider(),
       createLocalEntityEnrichmentProvider(),
     ]
+    this.providers = [...baseProviders, ...pluginDerivations]
 
     this.refreshShadowVisibilitySync()
+  }
+
+  private getEffectiveRuntimeField(key: string): any {
+    const base = this.core.fields[key]
+    const cachedOpts = this.dynamicOptionsCache.get(key)
+    if (cachedOpts && cachedOpts.length > 0 && (!Array.isArray(base?.options) || base.options.length === 0)) {
+      return { ...(base || {}), options: cachedOpts }
+    }
+    return base
+  }
+
+  private getEffectivePolicy(item: FormItem): ExtractionPolicy {
+    return classifyFieldPolicy(item, new Set(), this.dictionaryBundle, {
+      runtimeField: this.getEffectiveRuntimeField(item.key),
+      policyResolver: this.policyResolver,
+      schema: this.schema,
+    })
+  }
+
+  private getEffectiveOptions(item: FormItem): ActiveOptionItem[] | undefined {
+    return resolveSliceFieldOptions(item, this.dictionaryBundle, this.getEffectiveRuntimeField(item.key))
+  }
+
+  private getRuntimeValuesSnapshot(): Record<string, unknown> {
+    const out: Record<string, unknown> = {}
+    for (const [k, f] of Object.entries(this.core.fields || {})) {
+      if (f && !isEmptyFieldValue(f.value)) out[k] = f.value
+    }
+    for (const [k, c] of this.facts.entries()) {
+      out[k] = c.value
+    }
+    return out
+  }
+
+  /**
+   * 通用远程/级联选项刷新（通过注册的 RemoteOptionsProvider SPI 按需拉取并同步到 FormCore）：
+   * - 支持 TTL 缓存与超时 fail-open（绝不阻塞主流程）；
+   * - 传 targetKeys 时仅刷新指定字段；省略时刷新所有当前可见且尚无选项（或存在依赖变更）的远程字典字段。
+   */
+  async refreshRemoteOptions(targetKeys?: string[]): Promise<Record<string, ActiveOptionItem[]>> {
+    const refreshed: Record<string, ActiveOptionItem[]> = {}
+    if (this.optionsProviders.length === 0) return refreshed
+
+    const runtimeValues = this.getRuntimeValuesSnapshot()
+    const keysToCheck =
+      targetKeys && targetKeys.length > 0
+        ? targetKeys
+        : [...this.itemsByKey.keys()].filter((k) => this.shadowVisibleKeys.has(k))
+
+    for (const key of keysToCheck) {
+      const item = this.itemsByKey.get(key)
+      if (!item) continue
+      const existingOpts = this.getEffectiveOptions(item)
+      for (const provider of this.optionsProviders) {
+        const supports =
+          typeof provider.supports === 'function'
+            ? provider.supports(item)
+            : (item.type === 'select' ||
+                item.type === 'radioGroup' ||
+                item.type === 'checkboxGroup' ||
+                item.type === 'cascader') &&
+              (!existingOpts || existingOpts.length === 0)
+        if (!supports) continue
+
+        const deps = typeof provider.dependsOn === 'function' ? provider.dependsOn(item) : []
+        const depSnapshot = deps.map((dk) => [dk, runtimeValues[dk] ?? null])
+        // 若显式传入 targetKeys（如上游依赖变更触发）则允许覆盖已有选项，否则若无依赖且已有选项则跳过重复请求
+        if (!targetKeys && deps.length === 0 && existingOpts && existingOpts.length > 0) continue
+
+        const cacheKey = `${provider.id}::${key}::${JSON.stringify(depSnapshot)}`
+        const now = Date.now()
+        const cached = this.remoteOptionsTtlCache.get(cacheKey)
+        let opts: ActiveOptionItem[] | null | undefined = null
+
+        if (cached && cached.expiresAt > now) {
+          opts = cached.options
+        } else {
+          const timeoutMs = provider.timeoutMs ?? 2800
+          const ttlMs = provider.cacheTtlMs ?? 5 * 60 * 1000
+          const ac = typeof AbortController !== 'undefined' ? new AbortController() : null
+          let timerId: ReturnType<typeof setTimeout> | undefined
+          try {
+            const timeoutPromise = new Promise<null>((resolve) => {
+              timerId = setTimeout(() => {
+                try {
+                  ac?.abort()
+                } catch {}
+                resolve(null)
+              }, timeoutMs)
+              if (timerId && typeof (timerId as any).unref === 'function') (timerId as any).unref()
+            })
+            opts = await Promise.race([
+              Promise.resolve(
+                provider.resolveOptions({
+                  item,
+                  key,
+                  schema: this.schema,
+                  runtimeValues,
+                  core: this.core,
+                  signal: ac?.signal,
+                }),
+              ).catch(() => null),
+              timeoutPromise,
+            ])
+            if (Array.isArray(opts) && opts.length > 0) {
+              const normalized = opts
+                .filter((o) => o && String(o.code ?? '').trim())
+                .map((o) => ({ code: String(o.code).trim(), name: String(o.name ?? o.code).trim() }))
+              if (normalized.length > 0) {
+                this.remoteOptionsTtlCache.set(cacheKey, { expiresAt: now + ttlMs, options: normalized })
+                opts = normalized
+              }
+            }
+          } finally {
+            if (timerId !== undefined) clearTimeout(timerId)
+          }
+        }
+
+        if (Array.isArray(opts) && opts.length > 0) {
+          this.dynamicOptionsCache.set(key, opts)
+          if (typeof this.core.setControlOptions === 'function') {
+            try {
+              this.core.setControlOptions(key, opts)
+            } catch {}
+          } else if (this.core.fields[key]) {
+            this.core.fields[key].options = opts
+          }
+          refreshed[key] = opts
+          break
+        }
+      }
+    }
+
+    return refreshed
+  }
+
+  private async refreshDependentRemoteOptions(changedKeys: string[]): Promise<void> {
+    if (this.optionsProviders.length === 0 || changedKeys.length === 0) return
+    const changedSet = new Set(changedKeys)
+    const dependents: string[] = []
+    for (const item of this.itemsByKey.values()) {
+      for (const provider of this.optionsProviders) {
+        const deps = typeof provider.dependsOn === 'function' ? provider.dependsOn(item) : []
+        if (deps.some((dk) => changedSet.has(dk))) {
+          dependents.push(item.key)
+          break
+        }
+      }
+    }
+    if (dependents.length > 0) {
+      await this.refreshRemoteOptions([...new Set(dependents)])
+    }
+  }
+
+  /**
+   * 执行结构化实体解析 SPI（针对 mention_only 或 EntityResolver.supports 匹配的字段）：
+   * - 强制经过 sanitizeEntityForEnrichment PII Stripper 脱敏护栏；
+   * - 将返回的 EntityCandidate[] 升级为含 alternatives 与 sideEffects 的 DERIVED_HYPOTHESIS。
+   */
+  private async resolveMentionEntities(
+    mentions: Record<string, string>,
+    ev: EvidenceItem,
+    expectedRevision: number,
+  ): Promise<void> {
+    if (this.entityResolvers.length === 0) return
+    const entries = Object.entries(mentions || {}).filter(([, v]) => Boolean(String(v ?? '').trim()))
+    if (entries.length === 0) return
+    const runtimeValues = this.getRuntimeValuesSnapshot()
+
+    for (const [key, rawVal] of entries) {
+      if (this.revision !== expectedRevision) return
+      if (this.facts.has(key) || this.conflicts.has(key)) continue
+      const item = this.itemsByKey.get(key)
+      if (!item || this.getEffectivePolicy(item) === 'forbidden') continue
+
+      const matchingResolvers = this.entityResolvers.filter((r) => {
+        try {
+          return r.supports(item)
+        } catch {
+          return false
+        }
+      })
+      if (matchingResolvers.length === 0) continue
+
+      const rawMention = String(rawVal).trim()
+      const sanitizedQuery = sanitizeEntityForEnrichment(rawMention)
+      if (!sanitizedQuery) continue
+
+      for (const resolver of matchingResolvers) {
+        const cacheKey = `${resolver.id}::${key}::${sanitizedQuery.toLowerCase()}`
+        const now = Date.now()
+        const cached = this.entityTtlCache.get(cacheKey)
+        let candidates: EntityCandidate[] = []
+
+        if (cached && cached.expiresAt > now) {
+          candidates = cached.candidates
+        } else {
+          const timeoutMs = resolver.timeoutMs ?? 2800
+          const ttlMs = resolver.cacheTtlMs ?? 5 * 60 * 1000
+          const ac = typeof AbortController !== 'undefined' ? new AbortController() : null
+          let timerId: ReturnType<typeof setTimeout> | undefined
+          try {
+            const timeoutPromise = new Promise<EntityCandidate[]>((resolve) => {
+              timerId = setTimeout(() => {
+                try {
+                  ac?.abort()
+                } catch {}
+                resolve([])
+              }, timeoutMs)
+              if (timerId && typeof (timerId as any).unref === 'function') (timerId as any).unref()
+            })
+            const res = await Promise.race([
+              Promise.resolve(
+                resolver.resolve({
+                  item,
+                  key,
+                  rawMention,
+                  sanitizedQuery,
+                  schema: this.schema,
+                  runtimeValues,
+                  core: this.core,
+                  locale: this.locale,
+                  signal: ac?.signal,
+                }),
+              ).catch(() => []),
+              timeoutPromise,
+            ])
+            if (Array.isArray(res) && res.length > 0) {
+              candidates = res
+              this.entityTtlCache.set(cacheKey, { expiresAt: now + ttlMs, candidates })
+            }
+          } finally {
+            if (timerId !== undefined) clearTimeout(timerId)
+          }
+        }
+
+        if (this.revision !== expectedRevision) return
+        if (candidates.length > 0) {
+          const top = candidates[0]
+          const alternatives: ClaimAlternative[] = candidates.map((c) => ({
+            value: c.value,
+            displayValue: c.displayValue,
+            ...(c.sourceHint ? { sourceHint: c.sourceHint } : {}),
+            evidenceId: ev.evidenceId,
+            ...(c.sideEffects ? { sideEffects: c.sideEffects } : {}),
+          }))
+          // 清除低置信原始 mention 暂存，升级为结构化实体候选推演
+          const existingH = this.hypotheses.get(key)
+          if (existingH && existingH.confidenceBand === 'low') {
+            this.hypotheses.delete(key)
+          }
+          this.applyDerivationProposal(
+            {
+              key,
+              value: top.value,
+              displayValue: top.displayValue,
+              tier: 'DERIVED_HYPOTHESIS',
+              derivationKind: 'entity_enrichment',
+              sourceEvidenceIds: [ev.evidenceId],
+              sourceSummary: top.sourceHint || resolver.id,
+              reason:
+                top.reason ||
+                (candidates.length > 1
+                  ? `按「${sanitizedQuery}」匹配到 ${candidates.length} 个候选，请确认`
+                  : `按「${sanitizedQuery}」解析到标准实体「${top.displayValue}」，请确认`),
+              confidenceBand: top.confidenceBand || (candidates.length === 1 ? 'high' : 'medium'),
+              alternatives,
+              ...(top.sideEffects ? { sideEffects: top.sideEffects } : {}),
+            },
+            ev,
+          )
+          break
+        }
+      }
+    }
   }
 
   private isArtifactUploadBindable(item: FormItem, proposal: DerivationProposal): boolean {
@@ -399,6 +814,7 @@ export class CognitiveIntakeSession {
   private buildFieldClaim(args: {
     item: FormItem
     value: unknown
+    displayValueOverride?: string
     tier: FieldClaim['tier']
     derivationKind: DerivationKind
     sourceEvidenceIds: string[]
@@ -408,8 +824,16 @@ export class CognitiveIntakeSession {
     evidenceQuote?: string
     confidenceBand: ConfidenceBand
     alternatives?: ClaimAlternative[]
+    sideEffects?: Record<string, unknown>
   }): FieldClaim {
-    const displayValue = formatClaimDisplay(args.item, args.value, this.locale, this.dictionaryBundle)
+    const displayValue = formatClaimDisplay(
+      args.item,
+      args.value,
+      this.locale,
+      this.dictionaryBundle,
+      this.getEffectiveRuntimeField(args.item.key),
+      args.displayValueOverride,
+    )
     const { isPii, masked } = maskSensitiveValue(args.item, displayValue)
     return {
       claimId: genId('clm'),
@@ -428,6 +852,7 @@ export class CognitiveIntakeSession {
       ...(args.evidenceQuote ? { evidenceQuote: args.evidenceQuote } : {}),
       confidenceBand: args.confidenceBand,
       ...(args.alternatives?.length ? { alternatives: args.alternatives } : {}),
+      ...(args.sideEffects && Object.keys(args.sideEffects).length > 0 ? { sideEffects: args.sideEffects } : {}),
       status: args.tier === 'VERIFIED_FACT' ? 'confirmed' : 'active',
       updatedAt: new Date().toISOString(),
     }
@@ -503,7 +928,7 @@ export class CognitiveIntakeSession {
   private buildSpeculativeRuntimeFields(): Record<string, any> {
     const out: Record<string, any> = {}
     for (const [k, item] of this.itemsByKey.entries()) {
-      const base = this.core.fields[k] || {}
+      const base = this.getEffectiveRuntimeField(k) || {}
       const h = this.hypotheses.get(k)
       out[k] = {
         ...base,
@@ -579,6 +1004,7 @@ export class CognitiveIntakeSession {
   private applyVerifiedFact(args: {
     key: string
     value: unknown
+    displayValueOverride?: string
     derivationKind: DerivationKind
     evidence: EvidenceItem
     reason: string
@@ -586,17 +1012,35 @@ export class CognitiveIntakeSession {
     derivedFromKeys?: string[]
     allowOverwriteWithoutConflict?: boolean
     allowArtifactUpload?: boolean
+    allowSovereignCompletion?: boolean
+    allowManualDirectEdit?: boolean
+    allowStructured?: boolean
   }): FieldClaim | null {
     const item = this.itemsByKey.get(args.key)
     if (!item) return null
-    const policy = classifyFieldPolicy(item)
-    if (policy === 'forbidden' && !args.allowArtifactUpload && args.derivationKind !== 'direct_input') {
+    const runtimeField = this.getEffectiveRuntimeField(args.key)
+    const policy = this.getEffectivePolicy(item)
+    if (
+      policy === 'forbidden' &&
+      !args.allowArtifactUpload &&
+      !args.allowSovereignCompletion &&
+      !args.allowManualDirectEdit
+    ) {
       return null
     }
-    const coerced =
-      args.derivationKind === 'direct_input' && (item.type === 'agreement' || item.type === 'signature')
-        ? { ok: true as const, value: args.value }
-        : coerceValueForItem(item, args.value, this.dictionaryBundle)
+    const bypassCoercion =
+      args.allowSovereignCompletion ||
+      args.derivationKind === 'sovereign_action' ||
+      (args.allowManualDirectEdit && (item.type === 'agreement' || item.type === 'signature'))
+    const coerced = bypassCoercion
+      ? { ok: true as const, value: args.value }
+      : coerceValueForItem(
+          item,
+          args.value,
+          this.dictionaryBundle,
+          runtimeField,
+          Boolean(args.allowStructured || args.derivationKind === 'entity_enrichment'),
+        )
     if (!coerced.ok) return null
 
     const existing = this.facts.get(args.key)
@@ -616,7 +1060,14 @@ export class CognitiveIntakeSession {
         sourceHint: existing.sourceSummary,
         evidenceId: existing.sourceEvidenceIds[0],
       }
-      const newDisplay = formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)
+      const newDisplay = formatClaimDisplay(
+        item,
+        coerced.value,
+        this.locale,
+        this.dictionaryBundle,
+        runtimeField,
+        args.displayValueOverride,
+      )
       const altB: ClaimAlternative = {
         value: coerced.value,
         displayValue: newDisplay,
@@ -626,6 +1077,7 @@ export class CognitiveIntakeSession {
       const conflictClaim = this.buildFieldClaim({
         item,
         value: coerced.value,
+        displayValueOverride: args.displayValueOverride,
         tier: 'CONFLICT',
         derivationKind: args.derivationKind,
         sourceEvidenceIds: [...existing.sourceEvidenceIds, args.evidence.evidenceId],
@@ -641,7 +1093,7 @@ export class CognitiveIntakeSession {
 
     // 写入真实 FormCore（若字段当前因上游还在 HYPOTHESIS 阶段而暂未可见，先暂存 fact，待上游确认后两趟落位）
     const f = this.core.fields[args.key]
-    if (f && (f.visible !== false || args.derivationKind === 'direct_input')) {
+    if (f && (f.visible !== false || args.derivationKind === 'direct_input' || args.derivationKind === 'sovereign_action')) {
       try {
         this.core.setControlData(args.key, coerced.value)
       } catch {
@@ -652,6 +1104,7 @@ export class CognitiveIntakeSession {
     const claim = this.buildFieldClaim({
       item,
       value: coerced.value,
+      displayValueOverride: args.displayValueOverride,
       tier: 'VERIFIED_FACT',
       derivationKind: args.derivationKind,
       sourceEvidenceIds: [args.evidence.evidenceId],
@@ -670,7 +1123,8 @@ export class CognitiveIntakeSession {
   private applyDerivationProposal(prop: DerivationProposal, latestEvidence?: EvidenceItem): boolean {
     const item = this.itemsByKey.get(prop.key)
     if (!item) return false
-    const policy = classifyFieldPolicy(item)
+    const runtimeField = this.getEffectiveRuntimeField(prop.key)
+    const policy = this.getEffectivePolicy(item)
     const isArtifactBind = this.isArtifactUploadBindable(item, prop)
     if (policy === 'forbidden' && !isArtifactBind) return false
 
@@ -680,7 +1134,13 @@ export class CognitiveIntakeSession {
     // 仅允许对真实可见或影子预演可见的字段生成主张
     if (!this.shadowVisibleKeys.has(prop.key) && !isArtifactBind) return false
 
-    const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle)
+    const coerced = coerceValueForItem(
+      item,
+      prop.value,
+      this.dictionaryBundle,
+      runtimeField,
+      prop.derivationKind === 'entity_enrichment',
+    )
     if (!coerced.ok) return false
 
     if (prop.tier === 'VERIFIED_FACT') {
@@ -693,17 +1153,19 @@ export class CognitiveIntakeSession {
       }
       const groundedQuote =
         prop.derivationKind === 'direct_input'
-          ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle).quote
+          ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle, undefined, runtimeField).quote
           : undefined
       const created = this.applyVerifiedFact({
         key: prop.key,
         value: coerced.value,
+        displayValueOverride: prop.displayValue,
         derivationKind: prop.derivationKind,
         evidence: ev,
         reason: groundedQuote ? `原话：“${groundedQuote}”` : prop.reason,
         evidenceQuote: groundedQuote,
         derivedFromKeys: prop.derivedFromKeys,
         allowArtifactUpload: isArtifactBind,
+        allowStructured: prop.derivationKind === 'entity_enrichment',
       })
       return Boolean(created)
     }
@@ -718,6 +1180,7 @@ export class CognitiveIntakeSession {
     const claim = this.buildFieldClaim({
       item,
       value: coerced.value,
+      displayValueOverride: prop.displayValue,
       tier: 'DERIVED_HYPOTHESIS',
       derivationKind: prop.derivationKind,
       sourceEvidenceIds: prop.sourceEvidenceIds || (latestEvidence ? [latestEvidence.evidenceId] : []),
@@ -726,6 +1189,7 @@ export class CognitiveIntakeSession {
       reason: prop.reason,
       confidenceBand: prop.confidenceBand,
       alternatives: prop.alternatives,
+      sideEffects: prop.sideEffects,
     })
     this.hypotheses.set(prop.key, claim)
     return true
@@ -749,6 +1213,8 @@ export class CognitiveIntakeSession {
       const slice = buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
         dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver,
       })
       let progressed = false
 
@@ -766,6 +1232,9 @@ export class CognitiveIntakeSession {
             depth,
             locale: this.locale,
             profileVault: this.profileVault,
+            dictionaryBundle: this.dictionaryBundle,
+            runtimeFields: specFields,
+            policyResolver: this.policyResolver,
           }
           const runPromise = Promise.resolve(provider.derive(ctx))
           let timerId: ReturnType<typeof setTimeout> | undefined
@@ -815,7 +1284,12 @@ export class CognitiveIntakeSession {
     for (const [k, claim] of this.facts.entries()) {
       values[k] = claim.value
     }
-    this.profileVault.captureFromSchema(this.schema, values, { dictionaryBundle: this.dictionaryBundle })
+    this.profileVault.captureFromSchema(this.schema, values, {
+      dictionaryBundle: this.dictionaryBundle,
+      runtimeFields: this.buildSpeculativeRuntimeFields(),
+      slotResolvers: this.slotResolvers,
+      policyResolver: this.policyResolver,
+    })
   }
 
   /**
@@ -864,11 +1338,17 @@ export class CognitiveIntakeSession {
 
     const startRevision = ++this.revision
     await this.refreshShadowVisibility()
+    if (this.optionsProviders.length > 0) {
+      await this.refreshRemoteOptions()
+      if (this.revision !== startRevision) return this.computeSurfaceDirective()
+    }
     const initialShadowVisible = new Set(this.shadowVisibleKeys)
     let specFields = this.buildSpeculativeRuntimeFields()
     let slice = buildActiveContextSlice(this.schema, specFields, {
       locale: this.locale,
       dictionaryBundle: this.dictionaryBundle,
+      policyResolver: this.policyResolver,
+      riskResolver: this.riskResolver,
     })
 
     // 0) 可选 Wave 0（~5–15ms 极速首屏预填）：先落地逐字显式事实 + Layer 1/2 本地推演并推送首帧
@@ -886,6 +1366,9 @@ export class CognitiveIntakeSession {
         depth: 0,
         locale: this.locale,
         profileVault: this.profileVault,
+        dictionaryBundle: this.dictionaryBundle,
+        runtimeFields: specFields,
+        policyResolver: this.policyResolver,
       }
       for (const prop of extractVerbatimWave0Facts(wave0Ctx)) {
         this.applyDerivationProposal(prop, ev)
@@ -896,7 +1379,7 @@ export class CognitiveIntakeSession {
         const normAddr = normalizeChinaAddress(spokenAddrMention)
         if (normAddr.needsStreetDetail) {
           for (const it of this.itemsByKey.values()) {
-            if (inferSemanticSlot(it) === 'person.address' && !this.facts.has(it.key)) {
+            if (inferSemanticSlot(it, { policyResolver: this.policyResolver }) === 'person.address' && !this.facts.has(it.key)) {
               this.partialAddressHints.set(it.key, { prefix: normAddr.normalized, raw: normAddr.raw })
             }
           }
@@ -905,12 +1388,16 @@ export class CognitiveIntakeSession {
       await this.runDerivationWave(['deterministic', 'semantic_correlation'], ev, input.text, startRevision)
       await this.refreshShadowVisibility()
       // 若影子 BFS 解锁了新条件字段（如 work_status -> company/work_start_time），再补一趟 0ms 确定性提取
+      const specFieldsWave0Pass2 = this.buildSpeculativeRuntimeFields()
       const wave0Ctx2 = {
         ...wave0Ctx,
-        activeSlice: buildActiveContextSlice(this.schema, this.buildSpeculativeRuntimeFields(), {
+        activeSlice: buildActiveContextSlice(this.schema, specFieldsWave0Pass2, {
           locale: this.locale,
           dictionaryBundle: this.dictionaryBundle,
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver,
         }),
+        runtimeFields: specFieldsWave0Pass2,
         depth: 1,
       }
       for (const prop of extractVerbatimWave0Facts(wave0Ctx2)) {
@@ -933,6 +1420,8 @@ export class CognitiveIntakeSession {
       const refreshedSlice = buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
         dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver,
       })
       const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text)
       if (!isCorrection) {
@@ -995,8 +1484,9 @@ export class CognitiveIntakeSession {
         ? (k: string, v: unknown) => {
             if (this.revision !== startRevision) return
             const item = this.itemsByKey.get(k)
-            if (!item || classifyFieldPolicy(item) === 'forbidden') return
-            const coerced = coerceValueForItem(item, v, this.dictionaryBundle)
+            if (!item || this.getEffectivePolicy(item) === 'forbidden') return
+            const runtimeField = this.getEffectiveRuntimeField(k)
+            const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField)
             if (!coerced.ok) return
             // 窄切片防幻觉与抗编造护栏：拒绝把人名张冠李戴成配偶单位、无依据猜住况或迎合口头造假指令
             const valStr = String(coerced.value ?? '').trim()
@@ -1031,7 +1521,7 @@ export class CognitiveIntakeSession {
               })
               return
             }
-            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle)
+            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, undefined, runtimeField)
             let updated = false
             if (grounding.grounded) {
               const applied = this.applyVerifiedFact({
@@ -1052,7 +1542,7 @@ export class CognitiveIntakeSession {
                   derivationKind: 'semantic_inference',
                   sourceEvidenceIds: [ev.evidenceId],
                   sourceSummary: '语境推演',
-                  reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}」`,
+                  reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}」`,
                   confidenceBand: 'medium',
                 },
                 ev,
@@ -1095,7 +1585,7 @@ export class CognitiveIntakeSession {
 
     const tryApply = (k: string, v: unknown, allowDefer: boolean, extraQuotes?: Record<string, string>) => {
       const item = this.itemsByKey.get(k)
-      if (!item) return
+      if (!item || this.getEffectivePolicy(item) === 'forbidden') return
       const f = this.core.fields[k]
       const isVis = this.shadowVisibleKeys.has(k) || (f ? f.visible !== false : item.visible !== false)
       if (!isVis) {
@@ -1129,7 +1619,8 @@ export class CognitiveIntakeSession {
         return
       }
 
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle)
+      const runtimeField = this.getEffectiveRuntimeField(k)
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField)
       if (!coerced.ok) return
       if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
         return
@@ -1144,24 +1635,24 @@ export class CognitiveIntakeSession {
           return
         }
         if (
-          inferSemanticSlot(item) === 'person.housing' &&
+          inferSemanticSlot(item, { policyResolver: this.policyResolver }) === 'person.housing' &&
           !EXPLICIT_HOUSING_TENURE_RE.test(input.text || '')
         ) {
           return
         }
-        if (inferSemanticSlot(item) === 'person.address') {
+        if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === 'person.address') {
           this.handleExtractedPersonAddress(item, valStr, ev, input.text)
           return
         }
       }
       const providedQuote = (extraQuotes && extraQuotes[k]) || extractedQuotes[k]
       if (shouldCheckTextGrounding) {
-        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote)
+        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote, runtimeField)
         if (!grounding.grounded) {
           demotedModelGuesses.push({
             key: k,
             value: coerced.value,
-            reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}」`,
+            reason: `根据口述上下文推测为「${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}」`,
             confidence: 'medium',
           })
           return
@@ -1192,18 +1683,27 @@ export class CognitiveIntakeSession {
     for (const [k, v] of deferred) tryApply(k, v, false)
 
     // 2.5) mention_only 字段的原话暂存隔离写入 weakSuggestions（confidenceBand='low'）
+    const pendingEntityMentions: Record<string, string> = {}
     for (const [k, v] of Object.entries(extractedMentions)) {
       if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k)) continue
       const item = this.itemsByKey.get(k)
-      if (!item || classifyFieldPolicy(item) === 'forbidden') continue
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle)
+      if (!item || this.getEffectivePolicy(item) === 'forbidden') continue
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k))
       if (!coerced.ok) continue
       if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
         continue
       }
       const mentionStr = String(coerced.value ?? '').trim()
       if (!mentionStr) continue
-      if (inferSemanticSlot(item) === 'person.address') {
+      pendingEntityMentions[k] = mentionStr
+      const hasEntityResolver = this.entityResolvers.some((r) => {
+        try {
+          return r.supports(item)
+        } catch {
+          return false
+        }
+      })
+      if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === 'person.address') {
         this.handleExtractedPersonAddress(item, mentionStr, ev, input.text)
         continue
       }
@@ -1310,8 +1810,8 @@ export class CognitiveIntakeSession {
         if (initialShadowVisible.has(k)) return false
         if (this.facts.has(k) || this.conflicts.has(k) || this.hypotheses.has(k)) return false
         const it = this.itemsByKey.get(k)
-        if (!it || classifyFieldPolicy(it) === 'forbidden') return false
-        const slot = inferSemanticSlot(it)
+        if (!it || this.getEffectivePolicy(it) === 'forbidden') return false
+        const slot = inferSemanticSlot(it, { policyResolver: this.policyResolver })
         if (hasOrgName && (slot === 'org.address' || slot === 'org.type')) return false
         if (slot === 'person.workStartYear' && !hasFourDigitYear) return false
         return true
@@ -1322,6 +1822,8 @@ export class CognitiveIntakeSession {
         const fullSlice2 = buildActiveContextSlice(this.schema, specFields2, {
           locale: this.locale,
           dictionaryBundle: this.dictionaryBundle,
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver,
         })
         const narrowSlice = {
           ...fullSlice2,
@@ -1370,12 +1872,14 @@ export class CognitiveIntakeSession {
       }
     }
 
-    // 4) 若调用方要求同波执行实体发散（如同步测试/无 SSE 环境），一并执行 Layer 3；否则由调用方异步触发 runAsyncEnrichment()
+    // 4) 若调用方要求同波执行实体发散（如同步测试/无 SSE 环境），一并执行 Layer 3 与 EntityResolver SPI；否则由调用方异步触发 runAsyncEnrichment()
     if (input.runEntityEnrichmentInline !== false) {
+      await this.resolveMentionEntities(pendingEntityMentions, ev, startRevision)
       await this.runDerivationWave(['entity_enrichment', 'semantic_correlation'], ev, input.text, startRevision)
     }
 
     this.syncFactsToCoreTwoPass()
+    await this.refreshDependentRemoteOptions([...this.facts.keys()])
     this.captureProfileVault()
     const finalDirective = this.computeSurfaceDirective()
     input.onProgress?.({
@@ -1387,11 +1891,20 @@ export class CognitiveIntakeSession {
   }
 
   /**
-   * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全，受 Revision-Ticket 保护。
+   * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全与 EntityResolver，受 Revision-Ticket 保护。
    */
   async runAsyncEnrichment(): Promise<SurfaceDirective> {
     const ticketRev = this.revision
     const latest = this.evidenceList[this.evidenceList.length - 1]
+    if (latest && this.entityResolvers.length > 0) {
+      const pendingMentions: Record<string, string> = {}
+      for (const [k, h] of this.hypotheses.entries()) {
+        if (h.status === 'active' && h.confidenceBand === 'low' && typeof h.value === 'string' && h.value.trim()) {
+          pendingMentions[k] = h.value.trim()
+        }
+      }
+      await this.resolveMentionEntities(pendingMentions, latest, ticketRev)
+    }
     await this.runDerivationWave(['entity_enrichment', 'semantic_correlation'], latest, this.lastRawText, ticketRev)
     return this.computeSurfaceDirective()
   }
@@ -1410,6 +1923,8 @@ export class CognitiveIntakeSession {
     }
     const { applied } = this.profileVault.applyRecallToCore(this.schema, this.core, {
       dictionaryBundle: this.dictionaryBundle,
+      slotResolvers: this.slotResolvers,
+      policyResolver: this.policyResolver,
     })
     if (applied.length > 0) {
       this.evidenceList.push(ev)
@@ -1464,6 +1979,7 @@ export class CognitiveIntakeSession {
         evidence: ev,
         reason: '本人直接确认/填写',
         allowOverwriteWithoutConflict: true,
+        allowManualDirectEdit: true,
       })
       if (!applied) {
         this.facts.delete(key)
@@ -1480,14 +1996,16 @@ export class CognitiveIntakeSession {
     // 清理因条件分支关闭而不再可见的推演项
     this.pruneHiddenHypotheses()
     this.syncFactsToCoreTwoPass()
+    await this.refreshDependentRemoteOptions([key])
     this.captureProfileVault()
     return this.computeSurfaceDirective()
   }
 
   /**
    * 批量或单项确认 DERIVED_HYPOTHESIS（默认仅批确认 high/medium 项；low 弱建议必须显式指定 key 才会采用！）。
+   * 若被确认的推演或所选候选携带 sideEffects，则原子回写所有非红线附属字段并完整记入 ProvenanceLedger。
    */
-  async confirmHypotheses(keys?: string[]): Promise<SurfaceDirective> {
+  async confirmHypotheses(keys?: string[], overrides?: Record<string, unknown>): Promise<SurfaceDirective> {
     const targetKeys =
       keys && keys.length > 0
         ? keys
@@ -1506,25 +2024,146 @@ export class CognitiveIntakeSession {
     }
     this.evidenceList.push(confirmEv)
 
+    const changedKeys: string[] = []
     for (const k of targetKeys) {
       const h = this.hypotheses.get(k)
       if (!h || h.status !== 'active') continue
       const item = this.itemsByKey.get(k)
       if (!item) continue
-      const confirmed: FieldClaim = {
-        ...h,
+
+      const hasOverride = overrides !== undefined && Object.prototype.hasOwnProperty.call(overrides, k)
+      const chosenRawValue = hasOverride ? overrides![k] : h.value
+      const matchedAlt = hasOverride
+        ? h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(chosenRawValue))
+        : h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(h.value))
+      const chosenDisplay = matchedAlt?.displayValue || (hasOverride ? undefined : h.displayValue)
+      const chosenSideEffects = matchedAlt?.sideEffects ?? (!hasOverride ? h.sideEffects : undefined)
+
+      const confirmed: FieldClaim = this.buildFieldClaim({
+        item,
+        value: chosenRawValue,
+        displayValueOverride: chosenDisplay,
         tier: 'VERIFIED_FACT',
-        status: 'confirmed',
+        derivationKind: h.derivationKind,
         sourceEvidenceIds: [...h.sourceEvidenceIds, confirmEv.evidenceId],
+        sourceSummary: matchedAlt?.sourceHint || h.sourceSummary,
+        derivedFromKeys: h.derivedFromKeys,
         reason: `${h.reason}（已确认）`,
-        updatedAt: new Date().toISOString(),
-      }
+        evidenceQuote: h.evidenceQuote,
+        confidenceBand: 'high',
+      })
       this.facts.set(k, confirmed)
       this.hypotheses.delete(k)
+      this.partialAddressHints.delete(k)
+      changedKeys.push(k)
+
+      if (chosenSideEffects && typeof chosenSideEffects === 'object') {
+        for (const [sideKey, sideVal] of Object.entries(chosenSideEffects)) {
+          if (sideKey === k || isEmptyFieldValue(sideVal)) continue
+          const sideItem = this.itemsByKey.get(sideKey)
+          if (!sideItem || this.getEffectivePolicy(sideItem) === 'forbidden') continue
+          const appliedSide = this.applyVerifiedFact({
+            key: sideKey,
+            value: sideVal,
+            derivationKind: 'entity_enrichment',
+            evidence: confirmEv,
+            derivedFromKeys: [k],
+            reason: `由「${item.label || k}」选定候选关联回写`,
+            allowOverwriteWithoutConflict: true,
+            allowStructured: true,
+          })
+          if (appliedSide) changedKeys.push(sideKey)
+        }
+      }
     }
 
     this.syncFactsToCoreTwoPass()
     await this.refreshShadowVisibility()
+    await this.refreshDependentRemoteOptions(changedKeys)
+    this.captureProfileVault()
+    return this.computeSurfaceDirective()
+  }
+
+  /**
+   * 选定某条推演的多候选之一（按索引或目标值匹配）并原子触发 sideEffects 关联回写。
+   */
+  async confirmHypothesisAlternative(key: string, choiceIndexOrValue: number | unknown): Promise<SurfaceDirective> {
+    const h = this.hypotheses.get(key)
+    if (!h || h.status !== 'active') return this.computeSurfaceDirective()
+    let targetValue: unknown = choiceIndexOrValue
+    if (
+      typeof choiceIndexOrValue === 'number' &&
+      Array.isArray(h.alternatives) &&
+      choiceIndexOrValue >= 0 &&
+      choiceIndexOrValue < h.alternatives.length
+    ) {
+      targetValue = h.alternatives[choiceIndexOrValue].value
+    }
+    return this.confirmHypotheses([key], { [key]: targetValue })
+  }
+
+  /**
+   * 外部宿主完成主权动作/外跳任务（如协议勾选、手写签名、活体核身、税务/第三方授权、地图选点）后的标准回执入口：
+   * - 记录 sovereign_receipt 证据与可选 receiptId 流水号；
+   * - 解除该字段在 sovereignActions 中的阻塞，支持附带 sideEffects 多字段回写，并完整进入 ProvenanceLedger。
+   */
+  async completeSovereignAction(
+    key: string,
+    value: unknown,
+    options?: SovereignActionCompletionOptions,
+  ): Promise<SurfaceDirective> {
+    const item = this.itemsByKey.get(key)
+    if (!item) return this.computeSurfaceDirective()
+    this.revision++
+    const ev: EvidenceItem = {
+      evidenceId: genId('ev'),
+      kind: 'sovereign_receipt',
+      actorId: options?.actorId || 'user',
+      createdAt: new Date().toISOString(),
+      summary: options?.sourceSummary || `宿主主权完成（${item.label || item.key}）`,
+      ...(options?.receiptId ? { excerpt: `receipt:${options.receiptId}` } : {}),
+    }
+    this.evidenceList.push(ev)
+    this.partialAddressHints.delete(key)
+
+    const changedKeys: string[] = []
+    const applied = this.applyVerifiedFact({
+      key,
+      value,
+      displayValueOverride: options?.displayValue,
+      derivationKind: 'sovereign_action',
+      evidence: ev,
+      reason:
+        options?.reason ||
+        (options?.receiptId ? `本人已完成外部动作（回执 ${options.receiptId}）` : '本人已完成主权动作'),
+      allowOverwriteWithoutConflict: true,
+      allowSovereignCompletion: true,
+      allowStructured: true,
+    })
+    if (applied) changedKeys.push(key)
+
+    if (options?.sideEffects && typeof options.sideEffects === 'object') {
+      for (const [sideKey, sideVal] of Object.entries(options.sideEffects)) {
+        if (sideKey === key || isEmptyFieldValue(sideVal)) continue
+        const sideItem = this.itemsByKey.get(sideKey)
+        if (!sideItem || this.getEffectivePolicy(sideItem) === 'forbidden') continue
+        const sideClaim = this.applyVerifiedFact({
+          key: sideKey,
+          value: sideVal,
+          derivationKind: 'sovereign_action',
+          evidence: ev,
+          derivedFromKeys: [key],
+          reason: `由「${item.label || key}」主权动作回执写入`,
+          allowOverwriteWithoutConflict: true,
+          allowStructured: true,
+        })
+        if (sideClaim) changedKeys.push(sideKey)
+      }
+    }
+
+    this.syncFactsToCoreTwoPass()
+    await this.refreshShadowVisibility()
+    await this.refreshDependentRemoteOptions(changedKeys)
     this.captureProfileVault()
     return this.computeSurfaceDirective()
   }
@@ -1572,6 +2211,7 @@ export class CognitiveIntakeSession {
       evidence: ev,
       reason: '经本人裁决确认',
       allowOverwriteWithoutConflict: true,
+      allowManualDirectEdit: true,
     })
     this.syncFactsToCoreTwoPass()
     await this.refreshShadowVisibility()
@@ -1591,7 +2231,7 @@ export class CognitiveIntakeSession {
   ): ScopedHandoffGrant {
     const cleanKeys = [...new Set(allowedKeys)].filter((k) => {
       const item = this.itemsByKey.get(k)
-      return item && classifyFieldPolicy(item) !== 'forbidden'
+      return item && this.getEffectivePolicy(item) !== 'forbidden'
     })
     const ttlMs = Math.max(5, options?.ttlMinutes ?? 24 * 60) * 60 * 1000
     const grant: ScopedHandoffGrant = {
@@ -1618,7 +2258,7 @@ export class CognitiveIntakeSession {
     const fields: ScopedHandoffFieldView[] = []
     for (const key of grant.allowedKeys) {
       const item = this.itemsByKey.get(key)
-      if (!item || classifyFieldPolicy(item) === 'forbidden') continue
+      if (!item || this.getEffectivePolicy(item) === 'forbidden') continue
       const fact = this.facts.get(key)
       fields.push({
         key: item.key,
@@ -1626,7 +2266,7 @@ export class CognitiveIntakeSession {
         type: item.type,
         required: Boolean(item.required),
         placeholder: item.placeholder || '',
-        options: extractStaticOptions(item) || null,
+        options: this.getEffectiveOptions(item) || null,
         props: (item as any).props || {},
         ...(fact ? { currentValue: fact.value } : {}),
       })
@@ -1681,7 +2321,7 @@ export class CognitiveIntakeSession {
 
     for (const [k, v] of Object.entries(input.values || {})) {
       const item = this.itemsByKey.get(k)
-      if (!allowedSet.has(k) || !item || classifyFieldPolicy(item) === 'forbidden') {
+      if (!allowedSet.has(k) || !item || this.getEffectivePolicy(item) === 'forbidden') {
         rejectedKeys.push(k)
         continue
       }
@@ -1799,6 +2439,50 @@ export class CognitiveIntakeSession {
   }
 
   /**
+   * 异步终局确定性门禁（支持 FormCore.collectFormDataAsync 执行 serverValidate 远程校验）：
+   * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
+   */
+  async finalizeAsync(): Promise<CognitiveFinalizeResult> {
+    const syncResult = this.finalize()
+    if (!syncResult.ok) return syncResult
+
+    const hasServerValidate = [...this.itemsByKey.values()].some(
+      (it) => Boolean((it as any).serverValidate) && this.shadowVisibleKeys.has(it.key),
+    )
+    if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== 'function') {
+      return syncResult
+    }
+
+    try {
+      const asyncData = await this.core.collectFormDataAsync()
+      // 检查 FormCore 是否在异步校验中标记了字段错误
+      const postDirective = this.computeSurfaceDirective()
+      if (postDirective.validationErrors.length > 0) {
+        return {
+          ok: false,
+          status: 'blocked',
+          reason: postDirective.validationErrors[0]?.message || '服务端校验未通过',
+          directive: postDirective,
+        }
+      }
+      return {
+        ...syncResult,
+        data: asyncData ?? syncResult.data,
+        directive: postDirective,
+      }
+    } catch (err: any) {
+      const postDirective = this.computeSurfaceDirective()
+      const msg = err?.message ? String(err.message) : '服务端校验失败'
+      return {
+        ok: false,
+        status: 'blocked',
+        reason: postDirective.validationErrors[0]?.message || msg,
+        directive: postDirective,
+      }
+    }
+  }
+
+  /**
    * 确定性计算当前最优 SurfaceDirective（供 2.0 界面或 A2UI/MCP Elicitation 渲染消费）。
    */
   computeSurfaceDirective(): SurfaceDirective {
@@ -1821,14 +2505,15 @@ export class CognitiveIntakeSession {
       if (!this.shadowVisibleKeys.has(item.key)) continue
       const f = this.core.fields[item.key] || {}
       const required = Boolean(f.required ?? item.required)
-      const policy = classifyFieldPolicy(item)
+      const policy = this.getEffectivePolicy(item)
+      const itemOptions = this.getEffectiveOptions(item) || null
       const fact = this.facts.get(item.key)
       const hypo = pendingHypotheses.find((h) => h.key === item.key)
       const currentVal = fact ? fact.value : f.value
       const hasSatisfied = Boolean(fact) || isFilledForItem(item, currentVal)
 
       let itemRuleErr = ''
-      if (!isEmptyFieldValue(currentVal) && Array.isArray(item.rules)) {
+      if (!isEmptyFieldValue(currentVal) && typeof currentVal !== 'object' && Array.isArray(item.rules)) {
         for (const r of item.rules as any[]) {
           if (r && r.type === 'regex' && r.regex) {
             try {
@@ -1857,7 +2542,7 @@ export class CognitiveIntakeSession {
           blocking: true,
           message: effectiveErr,
           placeholder: item.placeholder || '',
-          options: extractStaticOptions(item) || null,
+          options: itemOptions,
           currentValue: currentVal,
         })
       }
@@ -1891,7 +2576,7 @@ export class CognitiveIntakeSession {
             ? `已按「${partialAddr.raw}」反解析为「${partialAddr.prefix}」，请继续补充区县与街道门牌`
             : `请补充「${item.label || item.key}」`,
           placeholder: item.placeholder || '',
-          options: extractStaticOptions(item) || null,
+          options: itemOptions,
           min: typeof (item as any).props?.min === 'number' ? (item as any).props.min : undefined,
           max: typeof (item as any).props?.max === 'number' ? (item as any).props.max : undefined,
           suffix: (item as any).props?.suffix || '',
@@ -1904,12 +2589,12 @@ export class CognitiveIntakeSession {
     const topicHints = (this.schema.groups || [])
       .filter(
         (g: { title?: string; items?: FormItem[] }) =>
-          Boolean(g.title) && (g.items || []).some((i: FormItem) => classifyFieldPolicy(i) !== 'forbidden'),
+          Boolean(g.title) && (g.items || []).some((i: FormItem) => this.getEffectivePolicy(i) !== 'forbidden'),
       )
       .map((g: { title?: string }) => String(g.title))
     if (topicHints.length === 0) {
       const topLabels = allItems
-        .filter((i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== 'forbidden')
+        .filter((i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== 'forbidden')
         .slice(0, 4)
         .map((i) => i.label || i.key)
       topicHints.push(...topLabels)
@@ -1932,7 +2617,7 @@ export class CognitiveIntakeSession {
 
     // 修订后的精准首屏形态判定（短表永不被投递台挡路！仅中长表 >= 9 项或含强证据材料上传才进入 evidence_canvas）
     const nonSovereignVisibleCount = allItems.filter(
-      (i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== 'forbidden',
+      (i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== 'forbidden',
     ).length
     const isLightDirectSchema = nonSovereignVisibleCount <= 8 && !hasEvidenceDocUpload
     const hasAnyProgress =
@@ -1959,16 +2644,22 @@ export class CognitiveIntakeSession {
       mode = 'review_and_exceptions'
     }
 
+    const specFields = this.buildSpeculativeRuntimeFields()
     const recallPreview = this.profileVault
-      ? this.profileVault.previewRecall(this.schema, this.core.fields, { dictionaryBundle: this.dictionaryBundle })
+      ? this.profileVault.previewRecall(this.schema, specFields, {
+          dictionaryBundle: this.dictionaryBundle,
+          slotResolvers: this.slotResolvers,
+          policyResolver: this.policyResolver,
+        })
       : []
 
-    const specFields = this.buildSpeculativeRuntimeFields()
     const enrCtx = {
       schema: this.schema,
       activeSlice: buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
         dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver,
       }),
       facts: this.facts,
       activeHypotheses: this.hypotheses,
@@ -1976,6 +2667,9 @@ export class CognitiveIntakeSession {
       depth: 0,
       locale: this.locale,
       profileVault: this.profileVault,
+      dictionaryBundle: this.dictionaryBundle,
+      runtimeFields: specFields,
+      policyResolver: this.policyResolver,
     }
     const enrichmentRequests = [
       ...buildEnrichmentRequests(enrCtx),

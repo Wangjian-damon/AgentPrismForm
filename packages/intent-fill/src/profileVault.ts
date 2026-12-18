@@ -1,6 +1,6 @@
 import type { FormItem, FormSchema } from '@agentprismform/core'
-import { classifyFieldPolicy, collectSchemaItems, extractStaticOptions, isEmptyFieldValue } from './slicer'
-import type { DictionaryBundle, FormCoreLike } from './types'
+import { classifyFieldPolicy, collectSchemaItems, isEmptyFieldValue, resolveSliceFieldOptions } from './slicer'
+import type { DictionaryBundle, FieldPolicyResolver, FormCoreLike } from './types'
 
 export type SemanticSlotId =
   | 'person.name'
@@ -24,6 +24,11 @@ export type SemanticSlotId =
   | 'emergency.phone'
   | 'emergency.relation'
 
+/** 领域适配包可扩展的命名空间语义槽标识（如 `fintech.credit_code`、`healthcare.allergy`） */
+export type CustomSemanticSlotId = `${string}.${string}`
+export type AnySemanticSlotId = SemanticSlotId | CustomSemanticSlotId
+export type SemanticSlotResolver = (item: FormItem) => AnySemanticSlotId | string | null | undefined
+
 export interface StoredProfileEntry {
   value: unknown
   displayLabel?: string
@@ -32,7 +37,7 @@ export interface StoredProfileEntry {
 
 export interface SemanticProfileSnapshot {
   version: 1
-  slots: Partial<Record<SemanticSlotId, StoredProfileEntry>>
+  slots: Partial<Record<AnySemanticSlotId, StoredProfileEntry>>
   exactKeys: Record<string, StoredProfileEntry>
 }
 
@@ -47,7 +52,7 @@ export interface RecallPreviewItem {
   label: string
   value: unknown
   displayValue: string
-  slot: SemanticSlotId | null
+  slot: AnySemanticSlotId | null
   matchedBy: 'semantic' | 'exact_key'
   currentlyVisible: boolean
 }
@@ -57,6 +62,10 @@ export interface SemanticProfileVaultOptions {
   storageKey?: string
   /** 默认 false：严禁把身份证号/银行卡号/密码等高敏感凭证存入通用跨表记忆 */
   allowHighSensitivity?: boolean
+  /** 领域包扩展语义槽推断器（仍受高敏红线与 forbidden 拦截保护） */
+  slotResolvers?: SemanticSlotResolver[]
+  /** 可选自定义字段策略分类器（用于过滤领域自定义主权红线项） */
+  policyResolver?: FieldPolicyResolver
 }
 
 const DEFAULT_VAULT_STORAGE_KEY = 'apf_semantic_profile_vault_v1'
@@ -78,9 +87,13 @@ const ORG_HINT_RE = /(company|employer|enterprise|merchant|vendor|org|unit|work_
  */
 export function inferSemanticSlot(
   item: FormItem,
-  options: { allowHighSensitivity?: boolean } = {},
-): SemanticSlotId | null {
-  const policy = classifyFieldPolicy(item)
+  options: {
+    allowHighSensitivity?: boolean
+    slotResolvers?: SemanticSlotResolver[]
+    policyResolver?: FieldPolicyResolver
+  } = {},
+): AnySemanticSlotId | null {
+  const policy = classifyFieldPolicy(item, new Set(), null, { policyResolver: options.policyResolver })
   if (policy === 'forbidden') return null
   if (item.type === 'switch' || item.type === 'slider' || item.type === 'checkboxGroup' || item.type === 'dateRange') {
     return null
@@ -92,6 +105,17 @@ export function inferSemanticSlot(
 
   if (!options.allowHighSensitivity && HIGH_SENSITIVITY_RE.test(combined)) return null
   if (TRANSACTION_SPECIFIC_RE.test(combined)) return null
+
+  // 领域扩展语义槽推断器（位于高敏红线与交易项拦截之后，确保零敏感泄露）
+  if (Array.isArray(options.slotResolvers)) {
+    for (const resolver of options.slotResolvers) {
+      const custom = resolver(item)
+      if (typeof custom === 'string' && /^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(custom.trim())) {
+        return custom.trim() as AnySemanticSlotId
+      }
+    }
+  }
+
   if (SPOUSE_HINT_RE.test(combined)) return null
 
   const isEmergency = EMERGENCY_HINT_RE.test(combined)
@@ -172,24 +196,30 @@ export function resolveProfileValueForItem(
   item: FormItem,
   entry: StoredProfileEntry,
   dictionaryBundle?: DictionaryBundle | null,
+  runtimeField?: any,
 ): { value: unknown; displayValue: string } | null {
   if (!entry || isEmptyFieldValue(entry.value)) return null
   const rawVal = entry.value
   const rawStr = String(rawVal).trim()
   const labelStr = String(entry.displayLabel || '').trim()
-  const opts = extractStaticOptions(item)
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField)
 
-  // 1) 目标字段有静态选项（select / radioGroup）
+  // 1) 目标字段有运行时动态选项 / 静态选项 / 外部字典（select / radioGroup）
   if (opts && opts.length > 0) {
     const exactCode = opts.find((o) => o.code === rawStr)
     if (exactCode) return { value: exactCode.code, displayValue: exactCode.name }
 
     const candidates = [labelStr, rawStr].filter(Boolean)
+    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
     for (const c of candidates) {
       const nc = normalizeTextForMatch(c)
       if (!nc) continue
       const exactName = opts.find((o) => normalizeTextForMatch(o.name) === nc)
       if (exactName) return { value: exactName.code, displayValue: exactName.name }
+      if (Array.isArray(dictOpts)) {
+        const aliasHit = dictOpts.find((o) => (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc))
+        if (aliasHit) return { value: aliasHit.code, displayValue: aliasHit.name }
+      }
     }
     // 语义子串对齐（例如 "大学本科" <-> "本科"，"民营/私营企业" <-> "私营企业"）
     for (const c of candidates) {
@@ -202,23 +232,6 @@ export function resolveProfileValueForItem(
       if (fuzzy.length === 1) return { value: fuzzy[0].code, displayValue: fuzzy[0].name }
     }
     return null
-  }
-
-  // 2) 目标字段挂了外部字典包（DictionaryBundle）
-  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
-  if (Array.isArray(dictOpts) && dictOpts.length > 0) {
-    const byCode = dictOpts.find((o) => o.code === rawStr)
-    if (byCode) return { value: byCode.code, displayValue: byCode.name }
-    const candidates = [labelStr, rawStr].filter(Boolean)
-    for (const c of candidates) {
-      const nc = normalizeTextForMatch(c)
-      const hit = dictOpts.find(
-        (o) =>
-          normalizeTextForMatch(o.name) === nc ||
-          (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc),
-      )
-      if (hit) return { value: hit.code, displayValue: hit.name }
-    }
   }
 
   // 3) 数值型字段
@@ -271,11 +284,15 @@ export class SemanticProfileVault {
   private readonly storage: ProfileStorageAdapter
   private readonly storageKey: string
   private readonly allowHighSensitivity: boolean
+  private readonly slotResolvers: SemanticSlotResolver[]
+  private readonly policyResolver?: FieldPolicyResolver
 
   constructor(options: SemanticProfileVaultOptions = {}) {
     this.storage = options.storage || getDefaultStorage()
     this.storageKey = options.storageKey || DEFAULT_VAULT_STORAGE_KEY
     this.allowHighSensitivity = Boolean(options.allowHighSensitivity)
+    this.slotResolvers = options.slotResolvers ? [...options.slotResolvers] : []
+    this.policyResolver = options.policyResolver
   }
 
   snapshot(): SemanticProfileSnapshot {
@@ -318,20 +335,37 @@ export class SemanticProfileVault {
   captureFromSchema(
     schema: FormSchema,
     values: Record<string, unknown>,
-    options: { dictionaryLabelMap?: ReadonlyMap<string, string>; dictionaryBundle?: DictionaryBundle | null } = {},
+    options: {
+      dictionaryLabelMap?: ReadonlyMap<string, string>
+      dictionaryBundle?: DictionaryBundle | null
+      runtimeFields?: Record<string, any>
+      slotResolvers?: SemanticSlotResolver[]
+      policyResolver?: FieldPolicyResolver
+    } = {},
   ): number {
     const snap = this.snapshot()
     const now = new Date().toISOString()
     let updated = 0
+    const combinedSlotResolvers = [...this.slotResolvers, ...(options.slotResolvers || [])]
+    const effectivePolicyResolver = options.policyResolver || this.policyResolver
 
     for (const item of collectSchemaItems(schema)) {
       const val = values[item.key]
       if (isEmptyFieldValue(val)) continue
-      const policy = classifyFieldPolicy(item)
+      const runtimeField = options.runtimeFields?.[item.key]
+      const policy = classifyFieldPolicy(item, new Set(), options.dictionaryBundle, {
+        runtimeField,
+        policyResolver: effectivePolicyResolver,
+        schema,
+      })
       if (policy === 'forbidden') continue
       if (!passesItemRegex(item, val)) continue
 
-      const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity })
+      const slot = inferSemanticSlot(item, {
+        allowHighSensitivity: this.allowHighSensitivity,
+        slotResolvers: combinedSlotResolvers,
+        policyResolver: effectivePolicyResolver,
+      })
       const combined = `${item.key} ${item.label || ''}`
       if (!slot && (HIGH_SENSITIVITY_RE.test(combined) || TRANSACTION_SPECIFIC_RE.test(combined))) {
         continue
@@ -339,15 +373,11 @@ export class SemanticProfileVault {
 
       let displayLabel = options.dictionaryLabelMap?.get(item.key)
       if (!displayLabel) {
-        const opts = extractStaticOptions(item)
+        const opts = resolveSliceFieldOptions(item, options.dictionaryBundle, runtimeField)
         if (opts) {
           const hit = opts.find((o) => o.code === String(val))
           if (hit) displayLabel = hit.name
         }
-      }
-      if (!displayLabel && options.dictionaryBundle?.dictionaries?.[item.key]) {
-        const hit = options.dictionaryBundle.dictionaries[item.key].options.find((o) => o.code === String(val))
-        if (hit) displayLabel = hit.name
       }
 
       const entry: StoredProfileEntry = {
@@ -373,20 +403,34 @@ export class SemanticProfileVault {
   previewRecall(
     schema: FormSchema,
     runtimeFields: Record<string, any>,
-    options: { dictionaryBundle?: DictionaryBundle | null } = {},
+    options: {
+      dictionaryBundle?: DictionaryBundle | null
+      slotResolvers?: SemanticSlotResolver[]
+      policyResolver?: FieldPolicyResolver
+    } = {},
   ): RecallPreviewItem[] {
     const snap = this.snapshot()
     const items: RecallPreviewItem[] = []
+    const combinedSlotResolvers = [...this.slotResolvers, ...(options.slotResolvers || [])]
+    const effectivePolicyResolver = options.policyResolver || this.policyResolver
 
     for (const item of collectSchemaItems(schema)) {
-      const policy = classifyFieldPolicy(item)
-      if (policy === 'forbidden') continue
       const f = runtimeFields[item.key]
+      const policy = classifyFieldPolicy(item, new Set(), options.dictionaryBundle, {
+        runtimeField: f,
+        policyResolver: effectivePolicyResolver,
+        schema,
+      })
+      if (policy === 'forbidden') continue
       if (f?.disabled || (item as any).readonly) continue
       const curVal = f ? f.value : undefined
       if (!isEmptyFieldValue(curVal)) continue
 
-      const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity })
+      const slot = inferSemanticSlot(item, {
+        allowHighSensitivity: this.allowHighSensitivity,
+        slotResolvers: combinedSlotResolvers,
+        policyResolver: effectivePolicyResolver,
+      })
       let matchedEntry: StoredProfileEntry | undefined
       let matchedBy: 'semantic' | 'exact_key' = 'semantic'
 
@@ -399,7 +443,7 @@ export class SemanticProfileVault {
       }
       if (!matchedEntry) continue
 
-      const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle)
+      const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle, f)
       if (!resolved) continue
 
       items.push({
@@ -423,7 +467,12 @@ export class SemanticProfileVault {
   applyRecallToCore(
     schema: FormSchema,
     core: FormCoreLike,
-    options: { dictionaryBundle?: DictionaryBundle | null; onAppliedKey?: (key: string, value: unknown) => void } = {},
+    options: {
+      dictionaryBundle?: DictionaryBundle | null
+      slotResolvers?: SemanticSlotResolver[]
+      policyResolver?: FieldPolicyResolver
+      onAppliedKey?: (key: string, value: unknown) => void
+    } = {},
   ): { applied: RecallPreviewItem[]; skippedHiddenCount: number } {
     const candidates = this.previewRecall(schema, core.fields, options)
     const applied: RecallPreviewItem[] = []

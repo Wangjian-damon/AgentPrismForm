@@ -16,7 +16,9 @@ import type {
   DictionaryBundle,
   DictionaryFieldState,
   ExtractionTicket,
+  FieldPolicyResolver,
   FieldProposalItem,
+  FieldRiskResolver,
   FillLocale,
   FillMode,
   FillPlan,
@@ -146,6 +148,8 @@ export class IntentFillSession {
   private readonly reviewCritical: boolean
   private readonly protectOverwrite: boolean
   private readonly enableFastPath: boolean
+  private readonly policyResolver?: FieldPolicyResolver
+  private readonly riskResolver?: FieldRiskResolver
 
   mode: FillMode
   locale: FillLocale
@@ -167,16 +171,26 @@ export class IntentFillSession {
     this.reviewCritical = options.reviewCritical !== false
     this.protectOverwrite = options.protectOverwrite !== false
     this.enableFastPath = options.enableFastPath !== false
+    this.policyResolver = options.policyResolver
+    this.riskResolver = options.riskResolver
 
     const items = collectSchemaItems(this.schema)
     const mentionKeys: string[] = [...this.dictionaryFieldSet]
     for (const item of items) {
       this.itemsByKey.set(item.key, item)
-      if (classifyFieldPolicy(item, this.dictionaryFieldSet) === 'mention_only') {
+      if (this.classifyItemPolicy(item) === 'mention_only') {
         mentionKeys.push(item.key)
       }
     }
     this.dictionaries = new DictionaryMatcher(mentionKeys)
+  }
+
+  private classifyItemPolicy(item: FormItem) {
+    return classifyFieldPolicy(item, this.dictionaryFieldSet, null, {
+      runtimeField: this.core.fields[item.key],
+      policyResolver: this.policyResolver,
+      schema: this.schema,
+    })
   }
 
   setMode(mode: FillMode): void {
@@ -313,6 +327,8 @@ export class IntentFillSession {
       locale: this.locale,
       dictionaryFields: [...this.dictionaryFieldSet],
       criticalFields: [...this.criticalFieldSet],
+      policyResolver: this.policyResolver,
+      riskResolver: this.riskResolver,
     })
   }
 
@@ -493,7 +509,7 @@ export class IntentFillSession {
     // 1) 先处理原话暂存字段（mentions）
     for (const [mKey, mRaw] of Object.entries(rawResult.mentions || {})) {
       const item = this.itemsByKey.get(mKey)
-      if (!item || classifyFieldPolicy(item, this.dictionaryFieldSet) !== 'mention_only') {
+      if (!item || this.classifyItemPolicy(item) !== 'mention_only') {
         rejected.push({
           key: `${mKey}_raw`,
           value: mRaw,
@@ -527,7 +543,7 @@ export class IntentFillSession {
         })
         return
       }
-      const policy = classifyFieldPolicy(item, this.dictionaryFieldSet)
+      const policy = this.classifyItemPolicy(item)
       if (policy === 'forbidden') {
         rejected.push({
           key,
@@ -699,7 +715,7 @@ export class IntentFillSession {
       if (!visible) continue
       const required = Boolean(f?.required ?? item.required)
       const value = f?.value
-      const policy = classifyFieldPolicy(item, this.dictionaryFieldSet)
+      const policy = this.classifyItemPolicy(item)
       const isFilled =
         item.type === 'agreement'
           ? value === true || value === 1 || value === '1'

@@ -1,7 +1,7 @@
 import type { FormSchema } from '@agentprismform/core';
 import { SemanticProfileVault } from '../profileVault';
-import type { DictionaryBundle, FillLocale, FormCoreLike, ImageExtractionOptions, IntentModelAdapter } from '../types';
-import type { CognitiveFinalizeResult, CognitiveIntakeSessionOptions, EvidenceAttachmentRef, EvidenceItem, EvidenceKind, ScopedHandoffGrant, ScopedHandoffView, SurfaceDirective } from './types';
+import type { ActiveOptionItem, DictionaryBundle, FillLocale, FormCoreLike, ImageExtractionOptions, IntentModelAdapter } from '../types';
+import type { CognitiveFinalizeResult, CognitiveIntakeSessionOptions, EvidenceAttachmentRef, EvidenceItem, EvidenceKind, IntakeDomainPlugin, ScopedHandoffGrant, ScopedHandoffView, SovereignActionCompletionOptions, SurfaceDirective } from './types';
 /**
  * CognitiveIntakeSession（CIP v1.0 核心状态机，100% 零 Node 依赖）：
  * 实现全部 7 条协议不变量：
@@ -20,9 +20,19 @@ export declare class CognitiveIntakeSession {
     readonly profileVault: SemanticProfileVault | null;
     readonly dictionaryBundle: DictionaryBundle | null;
     readonly locale: FillLocale;
+    readonly plugins: readonly IntakeDomainPlugin[];
     private readonly itemsByKey;
     private readonly providers;
+    private readonly policyResolver?;
+    private readonly riskResolver?;
+    private readonly optionsProviders;
+    private readonly entityResolvers;
+    private readonly slotResolvers;
+    private readonly runServerValidate;
     private readonly createShadowCore?;
+    private readonly dynamicOptionsCache;
+    private readonly remoteOptionsTtlCache;
+    private readonly entityTtlCache;
     revision: number;
     forceAllFieldsView: boolean;
     readonly evidenceList: EvidenceItem[];
@@ -34,6 +44,23 @@ export declare class CognitiveIntakeSession {
     private shadowVisibleKeys;
     private lastRawText;
     constructor(options: CognitiveIntakeSessionOptions);
+    private getEffectiveRuntimeField;
+    private getEffectivePolicy;
+    private getEffectiveOptions;
+    private getRuntimeValuesSnapshot;
+    /**
+     * 通用远程/级联选项刷新（通过注册的 RemoteOptionsProvider SPI 按需拉取并同步到 FormCore）：
+     * - 支持 TTL 缓存与超时 fail-open（绝不阻塞主流程）；
+     * - 传 targetKeys 时仅刷新指定字段；省略时刷新所有当前可见且尚无选项（或存在依赖变更）的远程字典字段。
+     */
+    refreshRemoteOptions(targetKeys?: string[]): Promise<Record<string, ActiveOptionItem[]>>;
+    private refreshDependentRemoteOptions;
+    /**
+     * 执行结构化实体解析 SPI（针对 mention_only 或 EntityResolver.supports 匹配的字段）：
+     * - 强制经过 sanitizeEntityForEnrichment PII Stripper 脱敏护栏；
+     * - 将返回的 EntityCandidate[] 升级为含 alternatives 与 sideEffects 的 DERIVED_HYPOTHESIS。
+     */
+    private resolveMentionEntities;
     private isArtifactUploadBindable;
     private buildFieldClaim;
     /**
@@ -85,7 +112,7 @@ export declare class CognitiveIntakeSession {
         }) => void;
     }): Promise<SurfaceDirective>;
     /**
-     * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全，受 Revision-Ticket 保护。
+     * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全与 EntityResolver，受 Revision-Ticket 保护。
      */
     runAsyncEnrichment(): Promise<SurfaceDirective>;
     /**
@@ -101,8 +128,19 @@ export declare class CognitiveIntakeSession {
     setManualField(key: string, value: unknown): Promise<SurfaceDirective>;
     /**
      * 批量或单项确认 DERIVED_HYPOTHESIS（默认仅批确认 high/medium 项；low 弱建议必须显式指定 key 才会采用！）。
+     * 若被确认的推演或所选候选携带 sideEffects，则原子回写所有非红线附属字段并完整记入 ProvenanceLedger。
      */
-    confirmHypotheses(keys?: string[]): Promise<SurfaceDirective>;
+    confirmHypotheses(keys?: string[], overrides?: Record<string, unknown>): Promise<SurfaceDirective>;
+    /**
+     * 选定某条推演的多候选之一（按索引或目标值匹配）并原子触发 sideEffects 关联回写。
+     */
+    confirmHypothesisAlternative(key: string, choiceIndexOrValue: number | unknown): Promise<SurfaceDirective>;
+    /**
+     * 外部宿主完成主权动作/外跳任务（如协议勾选、手写签名、活体核身、税务/第三方授权、地图选点）后的标准回执入口：
+     * - 记录 sovereign_receipt 证据与可选 receiptId 流水号；
+     * - 解除该字段在 sovereignActions 中的阻塞，支持附带 sideEffects 多字段回写，并完整进入 ProvenanceLedger。
+     */
+    completeSovereignAction(key: string, value: unknown, options?: SovereignActionCompletionOptions): Promise<SurfaceDirective>;
     /**
      * 拒绝一条或多条推演：若被拒绝字段是某条件分支上游，其派生的影子子推演也会级联撤销！
      */
@@ -149,6 +187,11 @@ export declare class CognitiveIntakeSession {
      * 只要存在任何未确认的 high/medium 推演、冲突、必填缺口或未完成主权项，严格拒绝封箱。
      */
     finalize(): CognitiveFinalizeResult;
+    /**
+     * 异步终局确定性门禁（支持 FormCore.collectFormDataAsync 执行 serverValidate 远程校验）：
+     * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
+     */
+    finalizeAsync(): Promise<CognitiveFinalizeResult>;
     /**
      * 确定性计算当前最优 SurfaceDirective（供 2.0 界面或 A2UI/MCP Elicitation 渲染消费）。
      */

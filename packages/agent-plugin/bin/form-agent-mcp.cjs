@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SAFE_V1_HELPERS = void 0;
@@ -449,9 +449,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -610,9 +610,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -711,9 +711,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -909,9 +909,9 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1016,9 +1016,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2224,9 +2224,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2281,9 +2281,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2775,9 +2775,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.9.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-2.8.0/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.9.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -5634,6 +5634,7 @@ var require_slicer = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyFieldValue = isEmptyFieldValue;
     exports2.extractStaticOptions = extractStaticOptions;
+    exports2.extractRuntimeOptions = extractRuntimeOptions;
     exports2.resolveSliceFieldOptions = resolveSliceFieldOptions;
     exports2.classifyFieldPolicy = classifyFieldPolicy;
     exports2.classifyFieldRisk = classifyFieldRisk;
@@ -5677,7 +5678,25 @@ var require_slicer = __commonJS({
       }
       return out.length > 0 ? out : void 0;
     }
-    function resolveSliceFieldOptions(item, dictionaryBundle) {
+    function extractRuntimeOptions(runtimeField) {
+      const raw = runtimeField?.options;
+      if (!Array.isArray(raw) || raw.length === 0)
+        return void 0;
+      const out = [];
+      for (const opt of raw) {
+        if (!opt || typeof opt !== "object")
+          continue;
+        const code = String(opt.code ?? opt.value ?? "").trim();
+        const name = String(opt.name ?? opt.label ?? code).trim();
+        if (code)
+          out.push({ code, name });
+      }
+      return out.length > 0 ? out : void 0;
+    }
+    function resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) {
+      const runtimeOpts = extractRuntimeOptions(runtimeField);
+      if (runtimeOpts && runtimeOpts.length > 0)
+        return runtimeOpts;
       const staticOpts = extractStaticOptions(item);
       if (staticOpts && staticOpts.length > 0)
         return staticOpts;
@@ -5695,9 +5714,22 @@ var require_slicer = __commonJS({
       }
       return out.length > 0 ? out : void 0;
     }
-    function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle) {
+    function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle, options) {
       if (item.extractable === false)
         return "forbidden";
+      const resolvedOptions = resolveSliceFieldOptions(item, dictionaryBundle, options?.runtimeField);
+      if (options?.policyResolver) {
+        const ctx = {
+          schema: options.schema,
+          runtimeField: options.runtimeField,
+          dictionaryBundle,
+          resolvedOptions
+        };
+        const custom = options.policyResolver(item, ctx);
+        if (custom === "extractable" || custom === "mention_only" || custom === "forbidden") {
+          return custom;
+        }
+      }
       if (FORBIDDEN_TYPES.has(item.type))
         return "forbidden";
       if (item.type === "slider") {
@@ -5709,14 +5741,23 @@ var require_slicer = __commonJS({
         return "mention_only";
       if (MENTION_ONLY_TYPES.has(item.type))
         return "mention_only";
-      if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolveSliceFieldOptions(item, dictionaryBundle)) {
+      if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolvedOptions) {
         return "mention_only";
       }
       if (item.type === "list")
         return "forbidden";
       return "extractable";
     }
-    function classifyFieldRisk(item, criticalFields = /* @__PURE__ */ new Set()) {
+    function classifyFieldRisk(item, criticalFields = /* @__PURE__ */ new Set(), options) {
+      if (options?.riskResolver) {
+        const custom = options.riskResolver(item, {
+          schema: options.schema,
+          runtimeField: options.runtimeField,
+          dictionaryBundle: options.dictionaryBundle
+        });
+        if (custom === "CRITICAL" || custom === "NORMAL")
+          return custom;
+      }
       if (item.risk === "CRITICAL" || criticalFields.has(item.key))
         return "CRITICAL";
       if (item.type === "phone")
@@ -5765,7 +5806,11 @@ var require_slicer = __commonJS({
         const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+          runtimeField: f,
+          policyResolver: options.policyResolver,
+          schema
+        });
         if (policy === "forbidden" || disabled || readonly)
           continue;
         const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
@@ -5785,8 +5830,17 @@ var require_slicer = __commonJS({
         const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
-        const risk = classifyFieldRisk(item, critSet);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+          runtimeField: f,
+          policyResolver: options.policyResolver,
+          schema
+        });
+        const risk = classifyFieldRisk(item, critSet, {
+          runtimeField: f,
+          riskResolver: options.riskResolver,
+          dictionaryBundle: options.dictionaryBundle,
+          schema
+        });
         const currentValue = f !== void 0 ? f.value : item.defaultValue;
         const required = Boolean(f?.required ?? item.required);
         if (policy === "forbidden") {
@@ -5821,7 +5875,7 @@ var require_slicer = __commonJS({
           hasValue: !isEmptyFieldValue(currentValue),
           placeholder: item.placeholder,
           help: item.help || item.description,
-          options: resolveSliceFieldOptions(item, options.dictionaryBundle),
+          options: resolveSliceFieldOptions(item, options.dictionaryBundle, f),
           min: typeof item.props?.min === "number" ? item.props.min : void 0,
           max: typeof item.props?.max === "number" ? item.props.max : void 0,
           triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0,
@@ -6854,7 +6908,7 @@ var require_profileVault = __commonJS({
     var SPOUSE_HINT_RE = /(spouse|partner|wife|husband|配偶|伴侣|爱人)/i;
     var ORG_HINT_RE = /(company|employer|enterprise|merchant|vendor|org|unit|work_?unit|firm|公司|单位|企业|商户|机构)/i;
     function inferSemanticSlot(item, options = {}) {
-      const policy = (0, slicer_1.classifyFieldPolicy)(item);
+      const policy = (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), null, { policyResolver: options.policyResolver });
       if (policy === "forbidden")
         return null;
       if (item.type === "switch" || item.type === "slider" || item.type === "checkboxGroup" || item.type === "dateRange") {
@@ -6867,6 +6921,14 @@ var require_profileVault = __commonJS({
         return null;
       if (TRANSACTION_SPECIFIC_RE.test(combined))
         return null;
+      if (Array.isArray(options.slotResolvers)) {
+        for (const resolver of options.slotResolvers) {
+          const custom = resolver(item);
+          if (typeof custom === "string" && /^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(custom.trim())) {
+            return custom.trim();
+          }
+        }
+      }
       if (SPOUSE_HINT_RE.test(combined))
         return null;
       const isEmergency = EMERGENCY_HINT_RE.test(combined);
@@ -6938,18 +7000,19 @@ var require_profileVault = __commonJS({
       }
       return true;
     }
-    function resolveProfileValueForItem(item, entry, dictionaryBundle) {
+    function resolveProfileValueForItem(item, entry, dictionaryBundle, runtimeField) {
       if (!entry || (0, slicer_1.isEmptyFieldValue)(entry.value))
         return null;
       const rawVal = entry.value;
       const rawStr = String(rawVal).trim();
       const labelStr = String(entry.displayLabel || "").trim();
-      const opts = (0, slicer_1.extractStaticOptions)(item);
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if (opts && opts.length > 0) {
         const exactCode = opts.find((o) => o.code === rawStr);
         if (exactCode)
           return { value: exactCode.code, displayValue: exactCode.name };
         const candidates = [labelStr, rawStr].filter(Boolean);
+        const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
         for (const c of candidates) {
           const nc = normalizeTextForMatch(c);
           if (!nc)
@@ -6957,6 +7020,11 @@ var require_profileVault = __commonJS({
           const exactName = opts.find((o) => normalizeTextForMatch(o.name) === nc);
           if (exactName)
             return { value: exactName.code, displayValue: exactName.name };
+          if (Array.isArray(dictOpts)) {
+            const aliasHit = dictOpts.find((o) => (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc));
+            if (aliasHit)
+              return { value: aliasHit.code, displayValue: aliasHit.name };
+          }
         }
         for (const c of candidates) {
           const nc = normalizeTextForMatch(c);
@@ -6970,19 +7038,6 @@ var require_profileVault = __commonJS({
             return { value: fuzzy[0].code, displayValue: fuzzy[0].name };
         }
         return null;
-      }
-      const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
-      if (Array.isArray(dictOpts) && dictOpts.length > 0) {
-        const byCode = dictOpts.find((o) => o.code === rawStr);
-        if (byCode)
-          return { value: byCode.code, displayValue: byCode.name };
-        const candidates = [labelStr, rawStr].filter(Boolean);
-        for (const c of candidates) {
-          const nc = normalizeTextForMatch(c);
-          const hit = dictOpts.find((o) => normalizeTextForMatch(o.name) === nc || (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc));
-          if (hit)
-            return { value: hit.code, displayValue: hit.name };
-        }
       }
       if (item.type === "number" || item.type === "stepper") {
         const num = typeof rawVal === "number" ? rawVal : Number(rawStr);
@@ -7028,6 +7083,8 @@ var require_profileVault = __commonJS({
         this.storage = options.storage || getDefaultStorage();
         this.storageKey = options.storageKey || DEFAULT_VAULT_STORAGE_KEY;
         this.allowHighSensitivity = Boolean(options.allowHighSensitivity);
+        this.slotResolvers = options.slotResolvers ? [...options.slotResolvers] : [];
+        this.policyResolver = options.policyResolver;
       }
       snapshot() {
         try {
@@ -7065,33 +7122,39 @@ var require_profileVault = __commonJS({
         const snap = this.snapshot();
         const now = (/* @__PURE__ */ new Date()).toISOString();
         let updated = 0;
+        const combinedSlotResolvers = [...this.slotResolvers, ...options.slotResolvers || []];
+        const effectivePolicyResolver = options.policyResolver || this.policyResolver;
         for (const item of (0, slicer_1.collectSchemaItems)(schema)) {
           const val = values[item.key];
           if ((0, slicer_1.isEmptyFieldValue)(val))
             continue;
-          const policy = (0, slicer_1.classifyFieldPolicy)(item);
+          const runtimeField = options.runtimeFields?.[item.key];
+          const policy = (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), options.dictionaryBundle, {
+            runtimeField,
+            policyResolver: effectivePolicyResolver,
+            schema
+          });
           if (policy === "forbidden")
             continue;
           if (!passesItemRegex(item, val))
             continue;
-          const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+          const slot = inferSemanticSlot(item, {
+            allowHighSensitivity: this.allowHighSensitivity,
+            slotResolvers: combinedSlotResolvers,
+            policyResolver: effectivePolicyResolver
+          });
           const combined = `${item.key} ${item.label || ""}`;
           if (!slot && (HIGH_SENSITIVITY_RE.test(combined) || TRANSACTION_SPECIFIC_RE.test(combined))) {
             continue;
           }
           let displayLabel = options.dictionaryLabelMap?.get(item.key);
           if (!displayLabel) {
-            const opts = (0, slicer_1.extractStaticOptions)(item);
+            const opts = (0, slicer_1.resolveSliceFieldOptions)(item, options.dictionaryBundle, runtimeField);
             if (opts) {
               const hit = opts.find((o) => o.code === String(val));
               if (hit)
                 displayLabel = hit.name;
             }
-          }
-          if (!displayLabel && options.dictionaryBundle?.dictionaries?.[item.key]) {
-            const hit = options.dictionaryBundle.dictionaries[item.key].options.find((o) => o.code === String(val));
-            if (hit)
-              displayLabel = hit.name;
           }
           const entry = {
             value: val,
@@ -7114,17 +7177,27 @@ var require_profileVault = __commonJS({
       previewRecall(schema, runtimeFields, options = {}) {
         const snap = this.snapshot();
         const items = [];
+        const combinedSlotResolvers = [...this.slotResolvers, ...options.slotResolvers || []];
+        const effectivePolicyResolver = options.policyResolver || this.policyResolver;
         for (const item of (0, slicer_1.collectSchemaItems)(schema)) {
-          const policy = (0, slicer_1.classifyFieldPolicy)(item);
+          const f = runtimeFields[item.key];
+          const policy = (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), options.dictionaryBundle, {
+            runtimeField: f,
+            policyResolver: effectivePolicyResolver,
+            schema
+          });
           if (policy === "forbidden")
             continue;
-          const f = runtimeFields[item.key];
           if (f?.disabled || item.readonly)
             continue;
           const curVal = f ? f.value : void 0;
           if (!(0, slicer_1.isEmptyFieldValue)(curVal))
             continue;
-          const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+          const slot = inferSemanticSlot(item, {
+            allowHighSensitivity: this.allowHighSensitivity,
+            slotResolvers: combinedSlotResolvers,
+            policyResolver: effectivePolicyResolver
+          });
           let matchedEntry;
           let matchedBy = "semantic";
           if (slot && snap.slots[slot]) {
@@ -7136,7 +7209,7 @@ var require_profileVault = __commonJS({
           }
           if (!matchedEntry)
             continue;
-          const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle);
+          const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle, f);
           if (!resolved)
             continue;
           items.push({
@@ -7630,8 +7703,8 @@ var require_derivations = __commonJS({
     function normalizeMatch(s) {
       return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
     }
-    function matchOptionCode(item, keywords) {
-      const opts = (0, slicer_1.extractStaticOptions)(item);
+    function matchOptionCode(item, keywords, ctx) {
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
       if (!opts || opts.length === 0)
         return null;
       for (const kw of keywords) {
@@ -7655,11 +7728,18 @@ var require_derivations = __commonJS({
       }
       return null;
     }
+    function isForbiddenInContext(item, ctx) {
+      return (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+        runtimeField: ctx.runtimeFields?.[item.key],
+        policyResolver: ctx.policyResolver,
+        schema: ctx.schema
+      }) === "forbidden";
+    }
     function findItemsBySlot(ctx, slot) {
       return (0, slicer_1.collectSchemaItems)(ctx.schema).filter((item) => {
-        if ((0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+        if (isForbiddenInContext(item, ctx))
           return false;
-        return (0, profileVault_1.inferSemanticSlot)(item) === slot;
+        return (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: ctx.policyResolver }) === slot;
       });
     }
     function hasFactOrHypothesis(ctx, key) {
@@ -7726,7 +7806,7 @@ var require_derivations = __commonJS({
             for (const target of items) {
               if (hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key))
                 continue;
-              if ((0, slicer_1.classifyFieldPolicy)(target) === "forbidden")
+              if (isForbiddenInContext(target, ctx))
                 continue;
               const combined = `${target.key} ${target.label || ""}`;
               if (/(birth|dob|出生日期|出生年月|生日)/i.test(combined) && !/(place|地)/i.test(combined)) {
@@ -7743,7 +7823,7 @@ var require_derivations = __commonJS({
                   confidenceBand: "high"
                 });
               } else if (/(gender|sex|性别)/i.test(combined)) {
-                const opt = matchOptionCode(target, [genderBit, genderBit === "\u7537" ? "male" : "female"]);
+                const opt = matchOptionCode(target, [genderBit, genderBit === "\u7537" ? "male" : "female"], ctx);
                 pushProposal({
                   key: target.key,
                   value: opt ? opt.code : genderBit,
@@ -7756,7 +7836,7 @@ var require_derivations = __commonJS({
                   confidenceBand: "high"
                 });
               } else if (adminRegion && /(hometown|native_?place|domicile|household_?reg|birth_?place|id_?region|户籍|籍贯|出生地)/i.test(combined)) {
-                const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)]);
+                const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)], ctx);
                 pushProposal({
                   key: target.key,
                   value: opt ? opt.code : adminRegion,
@@ -7784,11 +7864,11 @@ var require_derivations = __commonJS({
             for (const target of items) {
               if (target.key === item.key || hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key))
                 continue;
-              if ((0, slicer_1.classifyFieldPolicy)(target) === "forbidden")
+              if (isForbiddenInContext(target, ctx))
                 continue;
               const combined = `${target.key} ${target.label || ""}`;
               if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
-                const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")]);
+                const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")], ctx);
                 pushProposal({
                   key: target.key,
                   value: opt ? opt.code : bankName,
@@ -7837,7 +7917,7 @@ var require_derivations = __commonJS({
                   continue;
                 const combined = `${target.key} ${target.label || ""}`;
                 if (/(reg_?region|reg_?city|registered_?area|registered_?addr|注册地|登记地|注册城市)/i.test(combined)) {
-                  const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)]);
+                  const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)], ctx);
                   pushProposal({
                     key: target.key,
                     value: opt ? opt.code : usccParsed.region,
@@ -8368,7 +8448,7 @@ var require_derivations = __commonJS({
       }
       if (!hasSelfCorrection) {
         for (const hItem of findItemsBySlot(ctx, "person.housing")) {
-          const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
+          const opts = (0, slicer_1.resolveSliceFieldOptions)(hItem, ctx.dictionaryBundle, ctx.runtimeFields?.[hItem.key]) || [];
           for (const o of opts) {
             const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
             const hitKw = kws.find((kw) => rawTxt.includes(kw));
@@ -8406,7 +8486,12 @@ var require_derivations = __commonJS({
           }
         }
         for (const it of items) {
-          if ((0, slicer_1.classifyFieldPolicy)(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+          const itPolicy = (0, slicer_1.classifyFieldPolicy)(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+            runtimeField: ctx.runtimeFields?.[it.key],
+            policyResolver: ctx.policyResolver,
+            schema: ctx.schema
+          });
+          if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
             continue;
           const combined = `${it.key} ${it.label || ""}`;
           if (/(ticket|票种)/i.test(combined)) {
@@ -8509,8 +8594,8 @@ var require_enrichment = __commonJS({
     function normalizeMatch(s) {
       return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
     }
-    function matchOptionCode(item, keywords) {
-      const opts = (0, slicer_1.extractStaticOptions)(item);
+    function matchOptionCode(item, keywords, ctx) {
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
       if (!opts || opts.length === 0)
         return null;
       for (const kw of keywords) {
@@ -8557,9 +8642,14 @@ var require_enrichment = __commonJS({
     }
     function findItemsBySlot(ctx, slot) {
       return (0, slicer_1.collectSchemaItems)(ctx.schema).filter((item) => {
-        if ((0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+        const policy = (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+          runtimeField: ctx.runtimeFields?.[item.key],
+          policyResolver: ctx.policyResolver,
+          schema: ctx.schema
+        });
+        if (policy === "forbidden")
           return false;
-        return (0, profileVault_1.inferSemanticSlot)(item) === slot;
+        return (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: ctx.policyResolver }) === slot;
       });
     }
     function hasFactOrHypothesis(ctx, key) {
@@ -8645,7 +8735,7 @@ var require_enrichment = __commonJS({
                 }
                 if (typeKeywords.length > 0) {
                   for (const typeItem of needType) {
-                    const opt = matchOptionCode(typeItem, typeKeywords);
+                    const opt = matchOptionCode(typeItem, typeKeywords, ctx);
                     if (opt) {
                       proposals.push({
                         key: typeItem.key,
@@ -9088,7 +9178,34 @@ var require_session = __commonJS({
         return value === true || value === 1 || value === "1";
       return !(0, slicer_1.isEmptyFieldValue)(value);
     }
-    function formatClaimDisplay(item, value, locale, dictionaryBundle) {
+    function formatStructuredValue(value) {
+      if (Array.isArray(value)) {
+        const parts = value.map((entry) => {
+          if (entry && typeof entry === "object") {
+            const obj = entry;
+            return String(obj.name ?? obj.label ?? obj.title ?? obj.text ?? obj.code ?? "").trim();
+          }
+          return String(entry ?? "").trim();
+        }).filter(Boolean);
+        return parts.join(" / ");
+      }
+      if (value && typeof value === "object") {
+        const obj = value;
+        const primary = obj.name ?? obj.label ?? obj.displayValue ?? obj.address ?? obj.title ?? obj.text ?? obj.value ?? obj.code;
+        if (primary !== void 0 && primary !== null && String(primary).trim()) {
+          return String(primary).trim();
+        }
+        try {
+          return JSON.stringify(value);
+        } catch {
+          return "";
+        }
+      }
+      return String(value ?? "");
+    }
+    function formatClaimDisplay(item, value, locale, dictionaryBundle, runtimeField, displayOverride) {
+      if (displayOverride && displayOverride.trim())
+        return displayOverride.trim();
       if (!isFilledForItem(item, value))
         return "";
       if (item.type === "imageUpload" || item.type === "fileUpload") {
@@ -9104,28 +9221,29 @@ var require_session = __commonJS({
         return locale === "en-US" ? "Signed" : "\u5DF2\u7B7E\u540D";
       if (typeof value === "boolean")
         return value ? locale === "en-US" ? "Yes" : "\u662F" : locale === "en-US" ? "No" : "\u5426";
-      const opts = (0, slicer_1.extractStaticOptions)(item);
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if (opts) {
         if (Array.isArray(value)) {
-          return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join("\u3001");
+          const isCodeArr = value.every((v) => typeof v === "string" || typeof v === "number");
+          if (isCodeArr) {
+            return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join("\u3001");
+          }
+        } else if (typeof value === "string" || typeof value === "number") {
+          const hit = opts.find((o) => o.code === String(value));
+          if (hit)
+            return hit.name;
         }
-        const hit = opts.find((o) => o.code === String(value));
-        if (hit)
-          return hit.name;
-      }
-      const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
-      if (Array.isArray(dictOpts)) {
-        const hit = dictOpts.find((o) => o.code === String(value));
-        if (hit)
-          return hit.name;
       }
       if (item.type === "dateRange" && Array.isArray(value)) {
         return value.filter(Boolean).join(" \u81F3 ");
       }
+      if (value && typeof value === "object") {
+        return formatStructuredValue(value);
+      }
       const sfx = item.props?.suffix || item.props?.unit ? String(item.props?.suffix || item.props?.unit) : "";
       return `${Array.isArray(value) ? value.join(", ") : String(value)}${sfx}`;
     }
-    function coerceValueForItem(item, rawVal, dictionaryBundle) {
+    function coerceValueForItem(item, rawVal, dictionaryBundle, runtimeField, allowStructured = false) {
       if (item.type === "imageUpload" || item.type === "fileUpload") {
         if (Array.isArray(rawVal) && rawVal.length > 0)
           return { ok: true, value: rawVal };
@@ -9143,7 +9261,7 @@ var require_session = __commonJS({
         return { ok: false };
       }
       if (item.type === "checkboxGroup") {
-        const opts2 = (0, slicer_1.extractStaticOptions)(item) || [];
+        const opts2 = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField) || [];
         const arr = Array.isArray(rawVal) ? rawVal : typeof rawVal === "string" ? rawVal.split(/[,，、\s]+/).filter(Boolean) : [];
         const mapped = arr.map((v) => {
           const s = String(v).trim();
@@ -9171,10 +9289,18 @@ var require_session = __commonJS({
           return { ok: false };
         return { ok: true, value: n };
       }
-      const opts = (0, slicer_1.extractStaticOptions)(item);
+      const acceptsStructured = allowStructured || item.type === "address" || item.type === "address5" || item.type === "addressPinyin" || item.type === "cascader" || item.type === "search" || item.type === "task" || item.type === "signature" || item.valueType === "object" || item.valueType === "array";
+      if (acceptsStructured && rawVal && typeof rawVal === "object") {
+        if (Array.isArray(rawVal) ? rawVal.length > 0 : Object.keys(rawVal).length > 0) {
+          return { ok: true, value: rawVal };
+        }
+        return { ok: false };
+      }
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
         const str2 = String(rawVal ?? "").trim();
-        const hit = opts.find((o) => o.code === str2 || o.name === str2);
+        const dictOpts2 = dictionaryBundle?.dictionaries?.[item.key]?.options;
+        const hit = opts.find((o) => o.code === str2 || o.name === str2) || (Array.isArray(dictOpts2) ? dictOpts2.find((o) => (o.aliases || []).includes(str2)) : void 0);
         return hit ? { ok: true, value: hit.code } : { ok: false };
       }
       const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
@@ -9233,14 +9359,11 @@ var require_session = __commonJS({
         end++;
       return txt.slice(start, end).trim();
     }
-    function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote) {
+    function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote, runtimeField) {
       const txt = String(rawText || "").trim();
       if (!txt)
         return { grounded: true, quote: providedQuote };
-      const opts = (0, slicer_1.extractStaticOptions)(item) || dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
-        code: String(o.code),
-        name: String(o.name)
-      }));
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
         const hit = opts.find((o) => o.code === String(coercedValue));
         if (!hit)
@@ -9332,6 +9455,9 @@ var require_session = __commonJS({
     var CognitiveIntakeSession = class {
       constructor(options) {
         this.itemsByKey = /* @__PURE__ */ new Map();
+        this.dynamicOptionsCache = /* @__PURE__ */ new Map();
+        this.remoteOptionsTtlCache = /* @__PURE__ */ new Map();
+        this.entityTtlCache = /* @__PURE__ */ new Map();
         this.revision = 0;
         this.evidenceList = [];
         this.facts = /* @__PURE__ */ new Map();
@@ -9341,7 +9467,18 @@ var require_session = __commonJS({
         this.activeHandoffs = [];
         this.shadowVisibleKeys = /* @__PURE__ */ new Set();
         this.lastRawText = "";
-        this.schema = options.schema;
+        const plugins = Array.isArray(options.plugins) ? [...options.plugins] : [];
+        this.plugins = plugins;
+        let normalizedSchema = options.schema;
+        if (plugins.some((p) => typeof p.normalizeSchema === "function")) {
+          normalizedSchema = JSON.parse(JSON.stringify(options.schema));
+          for (const p of plugins) {
+            if (typeof p.normalizeSchema === "function") {
+              normalizedSchema = p.normalizeSchema(normalizedSchema);
+            }
+          }
+        }
+        this.schema = normalizedSchema;
         this.core = options.core;
         this.adapter = options.adapter;
         this.profileVault = options.profileVault === void 0 ? null : options.profileVault;
@@ -9349,21 +9486,308 @@ var require_session = __commonJS({
         this.locale = options.locale === "en-US" ? "en-US" : "zh-CN";
         this.createShadowCore = options.createShadowCore;
         this.forceAllFieldsView = Boolean(options.forceAllFieldsView);
+        this.runServerValidate = options.runServerValidate !== false;
+        const policyResolvers = [
+          ...options.policyResolver ? [options.policyResolver] : [],
+          ...plugins.map((p) => p.classifyFieldPolicy).filter((fn) => typeof fn === "function")
+        ];
+        if (policyResolvers.length > 0) {
+          this.policyResolver = (item, ctx) => {
+            for (const fn of policyResolvers) {
+              const r = fn(item, ctx);
+              if (r === "extractable" || r === "mention_only" || r === "forbidden")
+                return r;
+            }
+            return void 0;
+          };
+        }
+        const riskResolvers = [
+          ...options.riskResolver ? [options.riskResolver] : [],
+          ...plugins.map((p) => p.classifyFieldRisk).filter((fn) => typeof fn === "function")
+        ];
+        if (riskResolvers.length > 0) {
+          this.riskResolver = (item, ctx) => {
+            for (const fn of riskResolvers) {
+              const r = fn(item, ctx);
+              if (r === "CRITICAL" || r === "NORMAL")
+                return r;
+            }
+            return void 0;
+          };
+        }
+        this.optionsProviders = [
+          ...options.optionsProviders || [],
+          ...plugins.map((p) => p.optionsProvider).filter((p) => Boolean(p))
+        ];
+        this.entityResolvers = [
+          ...options.entityResolvers || [],
+          ...plugins.flatMap((p) => p.entityResolvers || [])
+        ];
+        this.slotResolvers = plugins.map((p) => p.inferSemanticSlot).filter((fn) => typeof fn === "function");
         for (const item of (0, slicer_1.collectSchemaItems)(this.schema)) {
           this.itemsByKey.set(item.key, item);
         }
-        this.providers = options.derivationProviders || [
+        const pluginDerivations = plugins.flatMap((p) => p.derivationProviders || []);
+        const baseProviders = options.derivationProviders || [
           (0, derivations_1.createDeterministicDerivationProvider)(),
           (0, derivations_1.createSemanticCorrelationProvider)(),
           (0, derivations_1.createLocalEntityEnrichmentProvider)()
         ];
+        this.providers = [...baseProviders, ...pluginDerivations];
         this.refreshShadowVisibilitySync();
+      }
+      getEffectiveRuntimeField(key) {
+        const base = this.core.fields[key];
+        const cachedOpts = this.dynamicOptionsCache.get(key);
+        if (cachedOpts && cachedOpts.length > 0 && (!Array.isArray(base?.options) || base.options.length === 0)) {
+          return { ...base || {}, options: cachedOpts };
+        }
+        return base;
+      }
+      getEffectivePolicy(item) {
+        return (0, slicer_1.classifyFieldPolicy)(item, /* @__PURE__ */ new Set(), this.dictionaryBundle, {
+          runtimeField: this.getEffectiveRuntimeField(item.key),
+          policyResolver: this.policyResolver,
+          schema: this.schema
+        });
+      }
+      getEffectiveOptions(item) {
+        return (0, slicer_1.resolveSliceFieldOptions)(item, this.dictionaryBundle, this.getEffectiveRuntimeField(item.key));
+      }
+      getRuntimeValuesSnapshot() {
+        const out = {};
+        for (const [k, f] of Object.entries(this.core.fields || {})) {
+          if (f && !(0, slicer_1.isEmptyFieldValue)(f.value))
+            out[k] = f.value;
+        }
+        for (const [k, c] of this.facts.entries()) {
+          out[k] = c.value;
+        }
+        return out;
+      }
+      /**
+       * 通用远程/级联选项刷新（通过注册的 RemoteOptionsProvider SPI 按需拉取并同步到 FormCore）：
+       * - 支持 TTL 缓存与超时 fail-open（绝不阻塞主流程）；
+       * - 传 targetKeys 时仅刷新指定字段；省略时刷新所有当前可见且尚无选项（或存在依赖变更）的远程字典字段。
+       */
+      async refreshRemoteOptions(targetKeys) {
+        const refreshed = {};
+        if (this.optionsProviders.length === 0)
+          return refreshed;
+        const runtimeValues = this.getRuntimeValuesSnapshot();
+        const keysToCheck = targetKeys && targetKeys.length > 0 ? targetKeys : [...this.itemsByKey.keys()].filter((k) => this.shadowVisibleKeys.has(k));
+        for (const key of keysToCheck) {
+          const item = this.itemsByKey.get(key);
+          if (!item)
+            continue;
+          const existingOpts = this.getEffectiveOptions(item);
+          for (const provider of this.optionsProviders) {
+            const supports = typeof provider.supports === "function" ? provider.supports(item) : (item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && (!existingOpts || existingOpts.length === 0);
+            if (!supports)
+              continue;
+            const deps = typeof provider.dependsOn === "function" ? provider.dependsOn(item) : [];
+            const depSnapshot = deps.map((dk) => [dk, runtimeValues[dk] ?? null]);
+            if (!targetKeys && deps.length === 0 && existingOpts && existingOpts.length > 0)
+              continue;
+            const cacheKey = `${provider.id}::${key}::${JSON.stringify(depSnapshot)}`;
+            const now = Date.now();
+            const cached = this.remoteOptionsTtlCache.get(cacheKey);
+            let opts = null;
+            if (cached && cached.expiresAt > now) {
+              opts = cached.options;
+            } else {
+              const timeoutMs = provider.timeoutMs ?? 2800;
+              const ttlMs = provider.cacheTtlMs ?? 5 * 60 * 1e3;
+              const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+              let timerId;
+              try {
+                const timeoutPromise = new Promise((resolve) => {
+                  timerId = setTimeout(() => {
+                    try {
+                      ac?.abort();
+                    } catch {
+                    }
+                    resolve(null);
+                  }, timeoutMs);
+                  if (timerId && typeof timerId.unref === "function")
+                    timerId.unref();
+                });
+                opts = await Promise.race([
+                  Promise.resolve(provider.resolveOptions({
+                    item,
+                    key,
+                    schema: this.schema,
+                    runtimeValues,
+                    core: this.core,
+                    signal: ac?.signal
+                  })).catch(() => null),
+                  timeoutPromise
+                ]);
+                if (Array.isArray(opts) && opts.length > 0) {
+                  const normalized = opts.filter((o) => o && String(o.code ?? "").trim()).map((o) => ({ code: String(o.code).trim(), name: String(o.name ?? o.code).trim() }));
+                  if (normalized.length > 0) {
+                    this.remoteOptionsTtlCache.set(cacheKey, { expiresAt: now + ttlMs, options: normalized });
+                    opts = normalized;
+                  }
+                }
+              } finally {
+                if (timerId !== void 0)
+                  clearTimeout(timerId);
+              }
+            }
+            if (Array.isArray(opts) && opts.length > 0) {
+              this.dynamicOptionsCache.set(key, opts);
+              if (typeof this.core.setControlOptions === "function") {
+                try {
+                  this.core.setControlOptions(key, opts);
+                } catch {
+                }
+              } else if (this.core.fields[key]) {
+                this.core.fields[key].options = opts;
+              }
+              refreshed[key] = opts;
+              break;
+            }
+          }
+        }
+        return refreshed;
+      }
+      async refreshDependentRemoteOptions(changedKeys) {
+        if (this.optionsProviders.length === 0 || changedKeys.length === 0)
+          return;
+        const changedSet = new Set(changedKeys);
+        const dependents = [];
+        for (const item of this.itemsByKey.values()) {
+          for (const provider of this.optionsProviders) {
+            const deps = typeof provider.dependsOn === "function" ? provider.dependsOn(item) : [];
+            if (deps.some((dk) => changedSet.has(dk))) {
+              dependents.push(item.key);
+              break;
+            }
+          }
+        }
+        if (dependents.length > 0) {
+          await this.refreshRemoteOptions([...new Set(dependents)]);
+        }
+      }
+      /**
+       * 执行结构化实体解析 SPI（针对 mention_only 或 EntityResolver.supports 匹配的字段）：
+       * - 强制经过 sanitizeEntityForEnrichment PII Stripper 脱敏护栏；
+       * - 将返回的 EntityCandidate[] 升级为含 alternatives 与 sideEffects 的 DERIVED_HYPOTHESIS。
+       */
+      async resolveMentionEntities(mentions, ev, expectedRevision) {
+        if (this.entityResolvers.length === 0)
+          return;
+        const entries = Object.entries(mentions || {}).filter(([, v]) => Boolean(String(v ?? "").trim()));
+        if (entries.length === 0)
+          return;
+        const runtimeValues = this.getRuntimeValuesSnapshot();
+        for (const [key, rawVal] of entries) {
+          if (this.revision !== expectedRevision)
+            return;
+          if (this.facts.has(key) || this.conflicts.has(key))
+            continue;
+          const item = this.itemsByKey.get(key);
+          if (!item || this.getEffectivePolicy(item) === "forbidden")
+            continue;
+          const matchingResolvers = this.entityResolvers.filter((r) => {
+            try {
+              return r.supports(item);
+            } catch {
+              return false;
+            }
+          });
+          if (matchingResolvers.length === 0)
+            continue;
+          const rawMention = String(rawVal).trim();
+          const sanitizedQuery = (0, derivations_1.sanitizeEntityForEnrichment)(rawMention);
+          if (!sanitizedQuery)
+            continue;
+          for (const resolver of matchingResolvers) {
+            const cacheKey = `${resolver.id}::${key}::${sanitizedQuery.toLowerCase()}`;
+            const now = Date.now();
+            const cached = this.entityTtlCache.get(cacheKey);
+            let candidates = [];
+            if (cached && cached.expiresAt > now) {
+              candidates = cached.candidates;
+            } else {
+              const timeoutMs = resolver.timeoutMs ?? 2800;
+              const ttlMs = resolver.cacheTtlMs ?? 5 * 60 * 1e3;
+              const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+              let timerId;
+              try {
+                const timeoutPromise = new Promise((resolve) => {
+                  timerId = setTimeout(() => {
+                    try {
+                      ac?.abort();
+                    } catch {
+                    }
+                    resolve([]);
+                  }, timeoutMs);
+                  if (timerId && typeof timerId.unref === "function")
+                    timerId.unref();
+                });
+                const res = await Promise.race([
+                  Promise.resolve(resolver.resolve({
+                    item,
+                    key,
+                    rawMention,
+                    sanitizedQuery,
+                    schema: this.schema,
+                    runtimeValues,
+                    core: this.core,
+                    locale: this.locale,
+                    signal: ac?.signal
+                  })).catch(() => []),
+                  timeoutPromise
+                ]);
+                if (Array.isArray(res) && res.length > 0) {
+                  candidates = res;
+                  this.entityTtlCache.set(cacheKey, { expiresAt: now + ttlMs, candidates });
+                }
+              } finally {
+                if (timerId !== void 0)
+                  clearTimeout(timerId);
+              }
+            }
+            if (this.revision !== expectedRevision)
+              return;
+            if (candidates.length > 0) {
+              const top = candidates[0];
+              const alternatives = candidates.map((c) => ({
+                value: c.value,
+                displayValue: c.displayValue,
+                ...c.sourceHint ? { sourceHint: c.sourceHint } : {},
+                evidenceId: ev.evidenceId,
+                ...c.sideEffects ? { sideEffects: c.sideEffects } : {}
+              }));
+              const existingH = this.hypotheses.get(key);
+              if (existingH && existingH.confidenceBand === "low") {
+                this.hypotheses.delete(key);
+              }
+              this.applyDerivationProposal({
+                key,
+                value: top.value,
+                displayValue: top.displayValue,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "entity_enrichment",
+                sourceEvidenceIds: [ev.evidenceId],
+                sourceSummary: top.sourceHint || resolver.id,
+                reason: top.reason || (candidates.length > 1 ? `\u6309\u300C${sanitizedQuery}\u300D\u5339\u914D\u5230 ${candidates.length} \u4E2A\u5019\u9009\uFF0C\u8BF7\u786E\u8BA4` : `\u6309\u300C${sanitizedQuery}\u300D\u89E3\u6790\u5230\u6807\u51C6\u5B9E\u4F53\u300C${top.displayValue}\u300D\uFF0C\u8BF7\u786E\u8BA4`),
+                confidenceBand: top.confidenceBand || (candidates.length === 1 ? "high" : "medium"),
+                alternatives,
+                ...top.sideEffects ? { sideEffects: top.sideEffects } : {}
+              }, ev);
+              break;
+            }
+          }
+        }
       }
       isArtifactUploadBindable(item, proposal) {
         return (item.type === "imageUpload" || item.type === "fileUpload") && proposal.tier === "VERIFIED_FACT" && proposal.derivationKind === "deterministic_rule" && Array.isArray(proposal.value);
       }
       buildFieldClaim(args) {
-        const displayValue = formatClaimDisplay(args.item, args.value, this.locale, this.dictionaryBundle);
+        const displayValue = formatClaimDisplay(args.item, args.value, this.locale, this.dictionaryBundle, this.getEffectiveRuntimeField(args.item.key), args.displayValueOverride);
         const { isPii, masked } = (0, planner_1.maskSensitiveValue)(args.item, displayValue);
         return {
           claimId: genId("clm"),
@@ -9382,6 +9806,7 @@ var require_session = __commonJS({
           ...args.evidenceQuote ? { evidenceQuote: args.evidenceQuote } : {},
           confidenceBand: args.confidenceBand,
           ...args.alternatives?.length ? { alternatives: args.alternatives } : {},
+          ...args.sideEffects && Object.keys(args.sideEffects).length > 0 ? { sideEffects: args.sideEffects } : {},
           status: args.tier === "VERIFIED_FACT" ? "confirmed" : "active",
           updatedAt: (/* @__PURE__ */ new Date()).toISOString()
         };
@@ -9460,7 +9885,7 @@ var require_session = __commonJS({
       buildSpeculativeRuntimeFields() {
         const out = {};
         for (const [k, item] of this.itemsByKey.entries()) {
-          const base = this.core.fields[k] || {};
+          const base = this.getEffectiveRuntimeField(k) || {};
           const h = this.hypotheses.get(k);
           out[k] = {
             ...base,
@@ -9515,11 +9940,13 @@ var require_session = __commonJS({
         const item = this.itemsByKey.get(args.key);
         if (!item)
           return null;
-        const policy = (0, slicer_1.classifyFieldPolicy)(item);
-        if (policy === "forbidden" && !args.allowArtifactUpload && args.derivationKind !== "direct_input") {
+        const runtimeField = this.getEffectiveRuntimeField(args.key);
+        const policy = this.getEffectivePolicy(item);
+        if (policy === "forbidden" && !args.allowArtifactUpload && !args.allowSovereignCompletion && !args.allowManualDirectEdit) {
           return null;
         }
-        const coerced = args.derivationKind === "direct_input" && (item.type === "agreement" || item.type === "signature") ? { ok: true, value: args.value } : coerceValueForItem(item, args.value, this.dictionaryBundle);
+        const bypassCoercion = args.allowSovereignCompletion || args.derivationKind === "sovereign_action" || args.allowManualDirectEdit && (item.type === "agreement" || item.type === "signature");
+        const coerced = bypassCoercion ? { ok: true, value: args.value } : coerceValueForItem(item, args.value, this.dictionaryBundle, runtimeField, Boolean(args.allowStructured || args.derivationKind === "entity_enrichment"));
         if (!coerced.ok)
           return null;
         const existing = this.facts.get(args.key);
@@ -9533,7 +9960,7 @@ var require_session = __commonJS({
             sourceHint: existing.sourceSummary,
             evidenceId: existing.sourceEvidenceIds[0]
           };
-          const newDisplay = formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle);
+          const newDisplay = formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField, args.displayValueOverride);
           const altB = {
             value: coerced.value,
             displayValue: newDisplay,
@@ -9543,6 +9970,7 @@ var require_session = __commonJS({
           const conflictClaim = this.buildFieldClaim({
             item,
             value: coerced.value,
+            displayValueOverride: args.displayValueOverride,
             tier: "CONFLICT",
             derivationKind: args.derivationKind,
             sourceEvidenceIds: [...existing.sourceEvidenceIds, args.evidence.evidenceId],
@@ -9556,7 +9984,7 @@ var require_session = __commonJS({
           return conflictClaim;
         }
         const f = this.core.fields[args.key];
-        if (f && (f.visible !== false || args.derivationKind === "direct_input")) {
+        if (f && (f.visible !== false || args.derivationKind === "direct_input" || args.derivationKind === "sovereign_action")) {
           try {
             this.core.setControlData(args.key, coerced.value);
           } catch {
@@ -9565,6 +9993,7 @@ var require_session = __commonJS({
         const claim = this.buildFieldClaim({
           item,
           value: coerced.value,
+          displayValueOverride: args.displayValueOverride,
           tier: "VERIFIED_FACT",
           derivationKind: args.derivationKind,
           sourceEvidenceIds: [args.evidence.evidenceId],
@@ -9583,7 +10012,8 @@ var require_session = __commonJS({
         const item = this.itemsByKey.get(prop.key);
         if (!item)
           return false;
-        const policy = (0, slicer_1.classifyFieldPolicy)(item);
+        const runtimeField = this.getEffectiveRuntimeField(prop.key);
+        const policy = this.getEffectivePolicy(item);
         const isArtifactBind = this.isArtifactUploadBindable(item, prop);
         if (policy === "forbidden" && !isArtifactBind)
           return false;
@@ -9591,7 +10021,7 @@ var require_session = __commonJS({
           return false;
         if (!this.shadowVisibleKeys.has(prop.key) && !isArtifactBind)
           return false;
-        const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle);
+        const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle, runtimeField, prop.derivationKind === "entity_enrichment");
         if (!coerced.ok)
           return false;
         if (prop.tier === "VERIFIED_FACT") {
@@ -9602,16 +10032,18 @@ var require_session = __commonJS({
             createdAt: (/* @__PURE__ */ new Date()).toISOString(),
             summary: prop.sourceSummary || "\u786E\u5B9A\u6027\u63A8\u5BFC"
           };
-          const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle).quote : void 0;
+          const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
           const created = this.applyVerifiedFact({
             key: prop.key,
             value: coerced.value,
+            displayValueOverride: prop.displayValue,
             derivationKind: prop.derivationKind,
             evidence: ev,
             reason: groundedQuote ? `\u539F\u8BDD\uFF1A\u201C${groundedQuote}\u201D` : prop.reason,
             evidenceQuote: groundedQuote,
             derivedFromKeys: prop.derivedFromKeys,
-            allowArtifactUpload: isArtifactBind
+            allowArtifactUpload: isArtifactBind,
+            allowStructured: prop.derivationKind === "entity_enrichment"
           });
           return Boolean(created);
         }
@@ -9624,6 +10056,7 @@ var require_session = __commonJS({
         const claim = this.buildFieldClaim({
           item,
           value: coerced.value,
+          displayValueOverride: prop.displayValue,
           tier: "DERIVED_HYPOTHESIS",
           derivationKind: prop.derivationKind,
           sourceEvidenceIds: prop.sourceEvidenceIds || (latestEvidence ? [latestEvidence.evidenceId] : []),
@@ -9631,7 +10064,8 @@ var require_session = __commonJS({
           derivedFromKeys: prop.derivedFromKeys,
           reason: prop.reason,
           confidenceBand: prop.confidenceBand,
-          alternatives: prop.alternatives
+          alternatives: prop.alternatives,
+          sideEffects: prop.sideEffects
         });
         this.hypotheses.set(prop.key, claim);
         return true;
@@ -9648,7 +10082,9 @@ var require_session = __commonJS({
           const specFields = this.buildSpeculativeRuntimeFields();
           const slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
             locale: this.locale,
-            dictionaryBundle: this.dictionaryBundle
+            dictionaryBundle: this.dictionaryBundle,
+            policyResolver: this.policyResolver,
+            riskResolver: this.riskResolver
           });
           let progressed = false;
           for (const provider of activeProviders) {
@@ -9664,7 +10100,10 @@ var require_session = __commonJS({
                 rawText: rawText ?? this.lastRawText,
                 depth,
                 locale: this.locale,
-                profileVault: this.profileVault
+                profileVault: this.profileVault,
+                dictionaryBundle: this.dictionaryBundle,
+                runtimeFields: specFields,
+                policyResolver: this.policyResolver
               };
               const runPromise = Promise.resolve(provider.derive(ctx));
               let timerId;
@@ -9713,7 +10152,12 @@ var require_session = __commonJS({
         for (const [k, claim] of this.facts.entries()) {
           values[k] = claim.value;
         }
-        this.profileVault.captureFromSchema(this.schema, values, { dictionaryBundle: this.dictionaryBundle });
+        this.profileVault.captureFromSchema(this.schema, values, {
+          dictionaryBundle: this.dictionaryBundle,
+          runtimeFields: this.buildSpeculativeRuntimeFields(),
+          slotResolvers: this.slotResolvers,
+          policyResolver: this.policyResolver
+        });
       }
       /**
        * 投递证据（支持文本/口述、图片/营业执照、结构化 patch 或外部 MCP 工具回传）
@@ -9737,11 +10181,18 @@ var require_session = __commonJS({
 ` : ""}${input.text.trim()}`;
         const startRevision = ++this.revision;
         await this.refreshShadowVisibility();
+        if (this.optionsProviders.length > 0) {
+          await this.refreshRemoteOptions();
+          if (this.revision !== startRevision)
+            return this.computeSurfaceDirective();
+        }
         const initialShadowVisible = new Set(this.shadowVisibleKeys);
         let specFields = this.buildSpeculativeRuntimeFields();
         let slice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
           locale: this.locale,
-          dictionaryBundle: this.dictionaryBundle
+          dictionaryBundle: this.dictionaryBundle,
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver
         });
         let ranFastWave0 = false;
         if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
@@ -9756,7 +10207,10 @@ var require_session = __commonJS({
             rawText: input.text.trim(),
             depth: 0,
             locale: this.locale,
-            profileVault: this.profileVault
+            profileVault: this.profileVault,
+            dictionaryBundle: this.dictionaryBundle,
+            runtimeFields: specFields,
+            policyResolver: this.policyResolver
           };
           for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx)) {
             this.applyDerivationProposal(prop, ev);
@@ -9766,7 +10220,7 @@ var require_session = __commonJS({
             const normAddr = (0, derivations_1.normalizeChinaAddress)(spokenAddrMention);
             if (normAddr.needsStreetDetail) {
               for (const it of this.itemsByKey.values()) {
-                if ((0, profileVault_1.inferSemanticSlot)(it) === "person.address" && !this.facts.has(it.key)) {
+                if ((0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "person.address" && !this.facts.has(it.key)) {
                   this.partialAddressHints.set(it.key, { prefix: normAddr.normalized, raw: normAddr.raw });
                 }
               }
@@ -9774,12 +10228,16 @@ var require_session = __commonJS({
           }
           await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
           await this.refreshShadowVisibility();
+          const specFieldsWave0Pass2 = this.buildSpeculativeRuntimeFields();
           const wave0Ctx2 = {
             ...wave0Ctx,
-            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, this.buildSpeculativeRuntimeFields(), {
+            activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFieldsWave0Pass2, {
               locale: this.locale,
-              dictionaryBundle: this.dictionaryBundle
+              dictionaryBundle: this.dictionaryBundle,
+              policyResolver: this.policyResolver,
+              riskResolver: this.riskResolver
             }),
+            runtimeFields: specFieldsWave0Pass2,
             depth: 1
           };
           for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx2)) {
@@ -9800,7 +10258,9 @@ var require_session = __commonJS({
           specFields = this.buildSpeculativeRuntimeFields();
           const refreshedSlice = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
             locale: this.locale,
-            dictionaryBundle: this.dictionaryBundle
+            dictionaryBundle: this.dictionaryBundle,
+            policyResolver: this.policyResolver,
+            riskResolver: this.riskResolver
           });
           const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text);
           if (!isCorrection) {
@@ -9857,9 +10317,10 @@ var require_session = __commonJS({
             if (this.revision !== startRevision)
               return;
             const item = this.itemsByKey.get(k);
-            if (!item || (0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+            if (!item || this.getEffectivePolicy(item) === "forbidden")
               return;
-            const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+            const runtimeField = this.getEffectiveRuntimeField(k);
+            const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
             if (!coerced.ok)
               return;
             const valStr = String(coerced.value ?? "").trim();
@@ -9887,7 +10348,7 @@ var require_session = __commonJS({
               });
               return;
             }
-            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle);
+            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, void 0, runtimeField);
             let updated = false;
             if (grounding.grounded) {
               const applied = this.applyVerifiedFact({
@@ -9907,7 +10368,7 @@ var require_session = __commonJS({
                 derivationKind: "semantic_inference",
                 sourceEvidenceIds: [ev.evidenceId],
                 sourceSummary: "\u8BED\u5883\u63A8\u6F14",
-                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}\u300D`,
+                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
                 confidenceBand: "medium"
               }, ev);
             }
@@ -9940,7 +10401,7 @@ var require_session = __commonJS({
         const shouldCheckTextGrounding = !input.patch && (input.kind === "utterance" || input.kind === "document_text") && Boolean(input.text?.trim());
         const tryApply = (k, v, allowDefer, extraQuotes) => {
           const item = this.itemsByKey.get(k);
-          if (!item)
+          if (!item || this.getEffectivePolicy(item) === "forbidden")
             return;
           const f = this.core.fields[k];
           const isVis = this.shadowVisibleKeys.has(k) || (f ? f.visible !== false : item.visible !== false);
@@ -9963,7 +10424,8 @@ var require_session = __commonJS({
             }, ev);
             return;
           }
-          const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+          const runtimeField = this.getEffectiveRuntimeField(k);
+          const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
           if (!coerced.ok)
             return;
           if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
@@ -9974,22 +10436,22 @@ var require_session = __commonJS({
             if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+            if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item) === "person.address") {
+            if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
               this.handleExtractedPersonAddress(item, valStr, ev, input.text);
               return;
             }
           }
           const providedQuote = extraQuotes && extraQuotes[k] || extractedQuotes[k];
           if (shouldCheckTextGrounding) {
-            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote);
+            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote, runtimeField);
             if (!grounding.grounded) {
               demotedModelGuesses.push({
                 key: k,
                 value: coerced.value,
-                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}\u300D`,
+                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
                 confidence: "medium"
               });
               return;
@@ -10018,13 +10480,14 @@ var require_session = __commonJS({
         await this.refreshShadowVisibility();
         for (const [k, v] of deferred)
           tryApply(k, v, false);
+        const pendingEntityMentions = {};
         for (const [k, v] of Object.entries(extractedMentions)) {
           if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k))
             continue;
           const item = this.itemsByKey.get(k);
-          if (!item || (0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+          if (!item || this.getEffectivePolicy(item) === "forbidden")
             continue;
-          const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+          const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
           if (!coerced.ok)
             continue;
           if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
@@ -10033,7 +10496,15 @@ var require_session = __commonJS({
           const mentionStr = String(coerced.value ?? "").trim();
           if (!mentionStr)
             continue;
-          if ((0, profileVault_1.inferSemanticSlot)(item) === "person.address") {
+          pendingEntityMentions[k] = mentionStr;
+          const hasEntityResolver = this.entityResolvers.some((r) => {
+            try {
+              return r.supports(item);
+            } catch {
+              return false;
+            }
+          });
+          if (!hasEntityResolver && (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
             this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
             continue;
           }
@@ -10120,9 +10591,9 @@ var require_session = __commonJS({
             if (this.facts.has(k) || this.conflicts.has(k) || this.hypotheses.has(k))
               return false;
             const it = this.itemsByKey.get(k);
-            if (!it || (0, slicer_1.classifyFieldPolicy)(it) === "forbidden")
+            if (!it || this.getEffectivePolicy(it) === "forbidden")
               return false;
-            const slot = (0, profileVault_1.inferSemanticSlot)(it);
+            const slot = (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver });
             if (hasOrgName && (slot === "org.address" || slot === "org.type"))
               return false;
             if (slot === "person.workStartYear" && !hasFourDigitYear)
@@ -10134,7 +10605,9 @@ var require_session = __commonJS({
             const specFields2 = this.buildSpeculativeRuntimeFields();
             const fullSlice2 = (0, slicer_1.buildActiveContextSlice)(this.schema, specFields2, {
               locale: this.locale,
-              dictionaryBundle: this.dictionaryBundle
+              dictionaryBundle: this.dictionaryBundle,
+              policyResolver: this.policyResolver,
+              riskResolver: this.riskResolver
             });
             const narrowSlice = {
               ...fullSlice2,
@@ -10183,9 +10656,11 @@ var require_session = __commonJS({
           }
         }
         if (input.runEntityEnrichmentInline !== false) {
+          await this.resolveMentionEntities(pendingEntityMentions, ev, startRevision);
           await this.runDerivationWave(["entity_enrichment", "semantic_correlation"], ev, input.text, startRevision);
         }
         this.syncFactsToCoreTwoPass();
+        await this.refreshDependentRemoteOptions([...this.facts.keys()]);
         this.captureProfileVault();
         const finalDirective = this.computeSurfaceDirective();
         input.onProgress?.({
@@ -10196,11 +10671,20 @@ var require_session = __commonJS({
         return finalDirective;
       }
       /**
-       * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全，受 Revision-Ticket 保护。
+       * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全与 EntityResolver，受 Revision-Ticket 保护。
        */
       async runAsyncEnrichment() {
         const ticketRev = this.revision;
         const latest = this.evidenceList[this.evidenceList.length - 1];
+        if (latest && this.entityResolvers.length > 0) {
+          const pendingMentions = {};
+          for (const [k, h] of this.hypotheses.entries()) {
+            if (h.status === "active" && h.confidenceBand === "low" && typeof h.value === "string" && h.value.trim()) {
+              pendingMentions[k] = h.value.trim();
+            }
+          }
+          await this.resolveMentionEntities(pendingMentions, latest, ticketRev);
+        }
         await this.runDerivationWave(["entity_enrichment", "semantic_correlation"], latest, this.lastRawText, ticketRev);
         return this.computeSurfaceDirective();
       }
@@ -10218,7 +10702,9 @@ var require_session = __commonJS({
           summary: "\u672C\u673A\u8BED\u4E49\u6863\u6848"
         };
         const { applied } = this.profileVault.applyRecallToCore(this.schema, this.core, {
-          dictionaryBundle: this.dictionaryBundle
+          dictionaryBundle: this.dictionaryBundle,
+          slotResolvers: this.slotResolvers,
+          policyResolver: this.policyResolver
         });
         if (applied.length > 0) {
           this.evidenceList.push(ev);
@@ -10272,7 +10758,8 @@ var require_session = __commonJS({
             derivationKind: "direct_input",
             evidence: ev,
             reason: "\u672C\u4EBA\u76F4\u63A5\u786E\u8BA4/\u586B\u5199",
-            allowOverwriteWithoutConflict: true
+            allowOverwriteWithoutConflict: true,
+            allowManualDirectEdit: true
           });
           if (!applied) {
             this.facts.delete(key);
@@ -10288,13 +10775,15 @@ var require_session = __commonJS({
         }
         this.pruneHiddenHypotheses();
         this.syncFactsToCoreTwoPass();
+        await this.refreshDependentRemoteOptions([key]);
         this.captureProfileVault();
         return this.computeSurfaceDirective();
       }
       /**
        * 批量或单项确认 DERIVED_HYPOTHESIS（默认仅批确认 high/medium 项；low 弱建议必须显式指定 key 才会采用！）。
+       * 若被确认的推演或所选候选携带 sideEffects，则原子回写所有非红线附属字段并完整记入 ProvenanceLedger。
        */
-      async confirmHypotheses(keys) {
+      async confirmHypotheses(keys, overrides) {
         const targetKeys = keys && keys.length > 0 ? keys : [...this.hypotheses.values()].filter((h) => h.status === "active" && h.confidenceBand !== "low").map((h) => h.key);
         if (targetKeys.length === 0)
           return this.computeSurfaceDirective();
@@ -10307,6 +10796,7 @@ var require_session = __commonJS({
           summary: "\u7528\u6237\u786E\u8BA4\u63A8\u6F14"
         };
         this.evidenceList.push(confirmEv);
+        const changedKeys = [];
         for (const k of targetKeys) {
           const h = this.hypotheses.get(k);
           if (!h || h.status !== "active")
@@ -10314,19 +10804,127 @@ var require_session = __commonJS({
           const item = this.itemsByKey.get(k);
           if (!item)
             continue;
-          const confirmed = {
-            ...h,
+          const hasOverride = overrides !== void 0 && Object.prototype.hasOwnProperty.call(overrides, k);
+          const chosenRawValue = hasOverride ? overrides[k] : h.value;
+          const matchedAlt = hasOverride ? h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(chosenRawValue)) : h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(h.value));
+          const chosenDisplay = matchedAlt?.displayValue || (hasOverride ? void 0 : h.displayValue);
+          const chosenSideEffects = matchedAlt?.sideEffects ?? (!hasOverride ? h.sideEffects : void 0);
+          const confirmed = this.buildFieldClaim({
+            item,
+            value: chosenRawValue,
+            displayValueOverride: chosenDisplay,
             tier: "VERIFIED_FACT",
-            status: "confirmed",
+            derivationKind: h.derivationKind,
             sourceEvidenceIds: [...h.sourceEvidenceIds, confirmEv.evidenceId],
+            sourceSummary: matchedAlt?.sourceHint || h.sourceSummary,
+            derivedFromKeys: h.derivedFromKeys,
             reason: `${h.reason}\uFF08\u5DF2\u786E\u8BA4\uFF09`,
-            updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-          };
+            evidenceQuote: h.evidenceQuote,
+            confidenceBand: "high"
+          });
           this.facts.set(k, confirmed);
           this.hypotheses.delete(k);
+          this.partialAddressHints.delete(k);
+          changedKeys.push(k);
+          if (chosenSideEffects && typeof chosenSideEffects === "object") {
+            for (const [sideKey, sideVal] of Object.entries(chosenSideEffects)) {
+              if (sideKey === k || (0, slicer_1.isEmptyFieldValue)(sideVal))
+                continue;
+              const sideItem = this.itemsByKey.get(sideKey);
+              if (!sideItem || this.getEffectivePolicy(sideItem) === "forbidden")
+                continue;
+              const appliedSide = this.applyVerifiedFact({
+                key: sideKey,
+                value: sideVal,
+                derivationKind: "entity_enrichment",
+                evidence: confirmEv,
+                derivedFromKeys: [k],
+                reason: `\u7531\u300C${item.label || k}\u300D\u9009\u5B9A\u5019\u9009\u5173\u8054\u56DE\u5199`,
+                allowOverwriteWithoutConflict: true,
+                allowStructured: true
+              });
+              if (appliedSide)
+                changedKeys.push(sideKey);
+            }
+          }
         }
         this.syncFactsToCoreTwoPass();
         await this.refreshShadowVisibility();
+        await this.refreshDependentRemoteOptions(changedKeys);
+        this.captureProfileVault();
+        return this.computeSurfaceDirective();
+      }
+      /**
+       * 选定某条推演的多候选之一（按索引或目标值匹配）并原子触发 sideEffects 关联回写。
+       */
+      async confirmHypothesisAlternative(key, choiceIndexOrValue) {
+        const h = this.hypotheses.get(key);
+        if (!h || h.status !== "active")
+          return this.computeSurfaceDirective();
+        let targetValue = choiceIndexOrValue;
+        if (typeof choiceIndexOrValue === "number" && Array.isArray(h.alternatives) && choiceIndexOrValue >= 0 && choiceIndexOrValue < h.alternatives.length) {
+          targetValue = h.alternatives[choiceIndexOrValue].value;
+        }
+        return this.confirmHypotheses([key], { [key]: targetValue });
+      }
+      /**
+       * 外部宿主完成主权动作/外跳任务（如协议勾选、手写签名、活体核身、税务/第三方授权、地图选点）后的标准回执入口：
+       * - 记录 sovereign_receipt 证据与可选 receiptId 流水号；
+       * - 解除该字段在 sovereignActions 中的阻塞，支持附带 sideEffects 多字段回写，并完整进入 ProvenanceLedger。
+       */
+      async completeSovereignAction(key, value, options) {
+        const item = this.itemsByKey.get(key);
+        if (!item)
+          return this.computeSurfaceDirective();
+        this.revision++;
+        const ev = {
+          evidenceId: genId("ev"),
+          kind: "sovereign_receipt",
+          actorId: options?.actorId || "user",
+          createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+          summary: options?.sourceSummary || `\u5BBF\u4E3B\u4E3B\u6743\u5B8C\u6210\uFF08${item.label || item.key}\uFF09`,
+          ...options?.receiptId ? { excerpt: `receipt:${options.receiptId}` } : {}
+        };
+        this.evidenceList.push(ev);
+        this.partialAddressHints.delete(key);
+        const changedKeys = [];
+        const applied = this.applyVerifiedFact({
+          key,
+          value,
+          displayValueOverride: options?.displayValue,
+          derivationKind: "sovereign_action",
+          evidence: ev,
+          reason: options?.reason || (options?.receiptId ? `\u672C\u4EBA\u5DF2\u5B8C\u6210\u5916\u90E8\u52A8\u4F5C\uFF08\u56DE\u6267 ${options.receiptId}\uFF09` : "\u672C\u4EBA\u5DF2\u5B8C\u6210\u4E3B\u6743\u52A8\u4F5C"),
+          allowOverwriteWithoutConflict: true,
+          allowSovereignCompletion: true,
+          allowStructured: true
+        });
+        if (applied)
+          changedKeys.push(key);
+        if (options?.sideEffects && typeof options.sideEffects === "object") {
+          for (const [sideKey, sideVal] of Object.entries(options.sideEffects)) {
+            if (sideKey === key || (0, slicer_1.isEmptyFieldValue)(sideVal))
+              continue;
+            const sideItem = this.itemsByKey.get(sideKey);
+            if (!sideItem || this.getEffectivePolicy(sideItem) === "forbidden")
+              continue;
+            const sideClaim = this.applyVerifiedFact({
+              key: sideKey,
+              value: sideVal,
+              derivationKind: "sovereign_action",
+              evidence: ev,
+              derivedFromKeys: [key],
+              reason: `\u7531\u300C${item.label || key}\u300D\u4E3B\u6743\u52A8\u4F5C\u56DE\u6267\u5199\u5165`,
+              allowOverwriteWithoutConflict: true,
+              allowStructured: true
+            });
+            if (sideClaim)
+              changedKeys.push(sideKey);
+          }
+        }
+        this.syncFactsToCoreTwoPass();
+        await this.refreshShadowVisibility();
+        await this.refreshDependentRemoteOptions(changedKeys);
         this.captureProfileVault();
         return this.computeSurfaceDirective();
       }
@@ -10372,7 +10970,8 @@ var require_session = __commonJS({
           derivationKind: "direct_input",
           evidence: ev,
           reason: "\u7ECF\u672C\u4EBA\u88C1\u51B3\u786E\u8BA4",
-          allowOverwriteWithoutConflict: true
+          allowOverwriteWithoutConflict: true,
+          allowManualDirectEdit: true
         });
         this.syncFactsToCoreTwoPass();
         await this.refreshShadowVisibility();
@@ -10387,7 +10986,7 @@ var require_session = __commonJS({
       createScopedHandoff(allowedKeys, assigneeHint, options) {
         const cleanKeys = [...new Set(allowedKeys)].filter((k) => {
           const item = this.itemsByKey.get(k);
-          return item && (0, slicer_1.classifyFieldPolicy)(item) !== "forbidden";
+          return item && this.getEffectivePolicy(item) !== "forbidden";
         });
         const ttlMs = Math.max(5, options?.ttlMinutes ?? 24 * 60) * 60 * 1e3;
         const grant = {
@@ -10414,7 +11013,7 @@ var require_session = __commonJS({
         const fields = [];
         for (const key of grant.allowedKeys) {
           const item = this.itemsByKey.get(key);
-          if (!item || (0, slicer_1.classifyFieldPolicy)(item) === "forbidden")
+          if (!item || this.getEffectivePolicy(item) === "forbidden")
             continue;
           const fact = this.facts.get(key);
           fields.push({
@@ -10423,7 +11022,7 @@ var require_session = __commonJS({
             type: item.type,
             required: Boolean(item.required),
             placeholder: item.placeholder || "",
-            options: (0, slicer_1.extractStaticOptions)(item) || null,
+            options: this.getEffectiveOptions(item) || null,
             props: item.props || {},
             ...fact ? { currentValue: fact.value } : {}
           });
@@ -10471,7 +11070,7 @@ var require_session = __commonJS({
         this.revision++;
         for (const [k, v] of Object.entries(input.values || {})) {
           const item = this.itemsByKey.get(k);
-          if (!allowedSet.has(k) || !item || (0, slicer_1.classifyFieldPolicy)(item) === "forbidden") {
+          if (!allowedSet.has(k) || !item || this.getEffectivePolicy(item) === "forbidden") {
             rejectedKeys.push(k);
             continue;
           }
@@ -10580,6 +11179,45 @@ var require_session = __commonJS({
         };
       }
       /**
+       * 异步终局确定性门禁（支持 FormCore.collectFormDataAsync 执行 serverValidate 远程校验）：
+       * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
+       */
+      async finalizeAsync() {
+        const syncResult = this.finalize();
+        if (!syncResult.ok)
+          return syncResult;
+        const hasServerValidate = [...this.itemsByKey.values()].some((it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key));
+        if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== "function") {
+          return syncResult;
+        }
+        try {
+          const asyncData = await this.core.collectFormDataAsync();
+          const postDirective = this.computeSurfaceDirective();
+          if (postDirective.validationErrors.length > 0) {
+            return {
+              ok: false,
+              status: "blocked",
+              reason: postDirective.validationErrors[0]?.message || "\u670D\u52A1\u7AEF\u6821\u9A8C\u672A\u901A\u8FC7",
+              directive: postDirective
+            };
+          }
+          return {
+            ...syncResult,
+            data: asyncData ?? syncResult.data,
+            directive: postDirective
+          };
+        } catch (err) {
+          const postDirective = this.computeSurfaceDirective();
+          const msg = err?.message ? String(err.message) : "\u670D\u52A1\u7AEF\u6821\u9A8C\u5931\u8D25";
+          return {
+            ok: false,
+            status: "blocked",
+            reason: postDirective.validationErrors[0]?.message || msg,
+            directive: postDirective
+          };
+        }
+      }
+      /**
        * 确定性计算当前最优 SurfaceDirective（供 2.0 界面或 A2UI/MCP Elicitation 渲染消费）。
        */
       computeSurfaceDirective() {
@@ -10598,13 +11236,14 @@ var require_session = __commonJS({
             continue;
           const f = this.core.fields[item.key] || {};
           const required = Boolean(f.required ?? item.required);
-          const policy = (0, slicer_1.classifyFieldPolicy)(item);
+          const policy = this.getEffectivePolicy(item);
+          const itemOptions = this.getEffectiveOptions(item) || null;
           const fact = this.facts.get(item.key);
           const hypo = pendingHypotheses.find((h) => h.key === item.key);
           const currentVal = fact ? fact.value : f.value;
           const hasSatisfied = Boolean(fact) || isFilledForItem(item, currentVal);
           let itemRuleErr = "";
-          if (!(0, slicer_1.isEmptyFieldValue)(currentVal) && Array.isArray(item.rules)) {
+          if (!(0, slicer_1.isEmptyFieldValue)(currentVal) && typeof currentVal !== "object" && Array.isArray(item.rules)) {
             for (const r of item.rules) {
               if (r && r.type === "regex" && r.regex) {
                 try {
@@ -10633,7 +11272,7 @@ var require_session = __commonJS({
               blocking: true,
               message: effectiveErr,
               placeholder: item.placeholder || "",
-              options: (0, slicer_1.extractStaticOptions)(item) || null,
+              options: itemOptions,
               currentValue: currentVal
             });
           }
@@ -10663,7 +11302,7 @@ var require_session = __commonJS({
               blocking: true,
               message: partialAddr ? `\u5DF2\u6309\u300C${partialAddr.raw}\u300D\u53CD\u89E3\u6790\u4E3A\u300C${partialAddr.prefix}\u300D\uFF0C\u8BF7\u7EE7\u7EED\u8865\u5145\u533A\u53BF\u4E0E\u8857\u9053\u95E8\u724C` : `\u8BF7\u8865\u5145\u300C${item.label || item.key}\u300D`,
               placeholder: item.placeholder || "",
-              options: (0, slicer_1.extractStaticOptions)(item) || null,
+              options: itemOptions,
               min: typeof item.props?.min === "number" ? item.props.min : void 0,
               max: typeof item.props?.max === "number" ? item.props.max : void 0,
               suffix: item.props?.suffix || "",
@@ -10671,9 +11310,9 @@ var require_session = __commonJS({
             });
           }
         }
-        const topicHints = (this.schema.groups || []).filter((g) => Boolean(g.title) && (g.items || []).some((i) => (0, slicer_1.classifyFieldPolicy)(i) !== "forbidden")).map((g) => String(g.title));
+        const topicHints = (this.schema.groups || []).filter((g) => Boolean(g.title) && (g.items || []).some((i) => this.getEffectivePolicy(i) !== "forbidden")).map((g) => String(g.title));
         if (topicHints.length === 0) {
-          const topLabels = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && (0, slicer_1.classifyFieldPolicy)(i) !== "forbidden").slice(0, 4).map((i) => i.label || i.key);
+          const topLabels = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== "forbidden").slice(0, 4).map((i) => i.label || i.key);
           topicHints.push(...topLabels);
         }
         const hasEvidenceDocUpload = allItems.some((i) => i.type === "fileUpload" || i.type === "imageUpload" && (i.required === true || /(license|营业执照|resume|简历|cert|证件|id_?card|invoice|发票|contract|合同|card|名片)/i.test(`${i.key} ${i.label || ""}`)));
@@ -10686,7 +11325,7 @@ var require_session = __commonJS({
           suggestedArtifacts.push("\u540D\u7247\u6216\u4E00\u6BB5\u5DE5\u4F5C\u7B80\u4ECB");
         if (suggestedArtifacts.length === 0)
           suggestedArtifacts.push("\u4E00\u6BB5\u53E3\u8FF0\u3001\u5FAE\u4FE1\u6587\u5B57\u6216\u76F8\u5173\u622A\u56FE");
-        const nonSovereignVisibleCount = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && (0, slicer_1.classifyFieldPolicy)(i) !== "forbidden").length;
+        const nonSovereignVisibleCount = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== "forbidden").length;
         const isLightDirectSchema = nonSovereignVisibleCount <= 8 && !hasEvidenceDocUpload;
         const hasAnyProgress = verifiedClaims.length > 0 || pendingHypotheses.length > 0 || weakSuggestions.length > 0 || conflicts.length > 0 || this.partialAddressHints.size > 0;
         let mode;
@@ -10699,20 +11338,29 @@ var require_session = __commonJS({
         } else {
           mode = "review_and_exceptions";
         }
-        const recallPreview = this.profileVault ? this.profileVault.previewRecall(this.schema, this.core.fields, { dictionaryBundle: this.dictionaryBundle }) : [];
         const specFields = this.buildSpeculativeRuntimeFields();
+        const recallPreview = this.profileVault ? this.profileVault.previewRecall(this.schema, specFields, {
+          dictionaryBundle: this.dictionaryBundle,
+          slotResolvers: this.slotResolvers,
+          policyResolver: this.policyResolver
+        }) : [];
         const enrCtx = {
           schema: this.schema,
           activeSlice: (0, slicer_1.buildActiveContextSlice)(this.schema, specFields, {
             locale: this.locale,
-            dictionaryBundle: this.dictionaryBundle
+            dictionaryBundle: this.dictionaryBundle,
+            policyResolver: this.policyResolver,
+            riskResolver: this.riskResolver
           }),
           facts: this.facts,
           activeHypotheses: this.hypotheses,
           evidenceList: this.evidenceList,
           depth: 0,
           locale: this.locale,
-          profileVault: this.profileVault
+          profileVault: this.profileVault,
+          dictionaryBundle: this.dictionaryBundle,
+          runtimeFields: specFields,
+          policyResolver: this.policyResolver
         };
         const enrichmentRequests = [
           ...(0, derivations_1.buildEnrichmentRequests)(enrCtx),
@@ -10751,6 +11399,236 @@ var require_session = __commonJS({
   }
 });
 
+// packages/form-intent-fill/dist/cognitive/bridge.js
+var require_bridge = __commonJS({
+  "packages/form-intent-fill/dist/cognitive/bridge.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.createFormCoreIntakeBridge = createFormCoreIntakeBridge;
+    var session_1 = require_session();
+    function projectFieldOverlays(session, directive) {
+      const overlays = {};
+      const verifiedByKey = new Map(directive.verifiedClaims.map((c) => [c.key, c]));
+      const hypoByKey = new Map([...directive.pendingHypotheses, ...directive.weakSuggestions].map((h) => [h.key, h]));
+      const conflictByKey = new Map(directive.conflicts.map((c) => [c.key, c]));
+      const errByKey = new Map(directive.validationErrors.map((e) => [e.key, e]));
+      const sovereignByKey = new Map(directive.sovereignActions.map((s) => [s.key, s]));
+      for (const group of session.schema.groups || []) {
+        for (const item of group.items || []) {
+          const k = item.key;
+          const f = session.core.fields[k] || {};
+          const visible = typeof f.visible === "boolean" ? f.visible : item.visible !== false;
+          const required = Boolean(f.required ?? item.required);
+          const conflict = conflictByKey.get(k);
+          const err = errByKey.get(k);
+          const sovereign = sovereignByKey.get(k);
+          const hypo = hypoByKey.get(k);
+          const verified = verifiedByKey.get(k);
+          if (conflict) {
+            overlays[k] = {
+              key: k,
+              status: "conflict",
+              visible,
+              required,
+              claim: conflict,
+              alternatives: conflict.alternatives,
+              message: conflict.reason,
+              canConfirm: true,
+              canReject: false,
+              canCompleteSovereign: false
+            };
+          } else if (err) {
+            overlays[k] = {
+              key: k,
+              status: "error",
+              visible,
+              required,
+              claim: verified || hypo,
+              message: err.message,
+              canConfirm: false,
+              canReject: false,
+              canCompleteSovereign: Boolean(sovereign)
+            };
+          } else if (sovereign) {
+            overlays[k] = {
+              key: k,
+              status: "sovereign_pending",
+              visible,
+              required,
+              message: sovereign.message,
+              canConfirm: false,
+              canReject: false,
+              canCompleteSovereign: true
+            };
+          } else if (hypo) {
+            overlays[k] = {
+              key: k,
+              status: "hypothesis",
+              visible,
+              required,
+              claim: hypo,
+              alternatives: hypo.alternatives,
+              message: hypo.reason,
+              canConfirm: true,
+              canReject: true,
+              canCompleteSovereign: false
+            };
+          } else if (verified) {
+            overlays[k] = {
+              key: k,
+              status: "verified",
+              visible,
+              required,
+              claim: verified,
+              message: verified.reason,
+              canConfirm: false,
+              canReject: false,
+              canCompleteSovereign: false
+            };
+          } else {
+            overlays[k] = {
+              key: k,
+              status: "idle",
+              visible,
+              required,
+              canConfirm: false,
+              canReject: false,
+              canCompleteSovereign: false
+            };
+          }
+        }
+      }
+      return overlays;
+    }
+    function createFormCoreIntakeBridge(sessionOrOptions) {
+      const session = sessionOrOptions instanceof session_1.CognitiveIntakeSession ? sessionOrOptions : new session_1.CognitiveIntakeSession(sessionOrOptions);
+      const listeners = /* @__PURE__ */ new Set();
+      let internalWriteDepth = 0;
+      let disposed = false;
+      const buildSnapshot = (directive) => {
+        const dir = directive || session.computeSurfaceDirective();
+        return {
+          directive: dir,
+          overlays: projectFieldOverlays(session, dir)
+        };
+      };
+      let latestSnapshot = buildSnapshot();
+      const emit = (directive) => {
+        latestSnapshot = buildSnapshot(directive);
+        for (const fn of [...listeners]) {
+          try {
+            fn(latestSnapshot);
+          } catch {
+          }
+        }
+        return latestSnapshot;
+      };
+      const withInternalWrite = async (fn) => {
+        internalWriteDepth++;
+        try {
+          return await fn();
+        } finally {
+          internalWriteDepth--;
+        }
+      };
+      const onCoreAfterChange = (payload) => {
+        if (disposed || internalWriteDepth > 0)
+          return;
+        const key = typeof payload?.key === "string" ? payload.key : "";
+        if (!key)
+          return;
+        const value = payload.value !== void 0 ? payload.value : session.core.fields[key]?.value;
+        void withInternalWrite(async () => {
+          const dir = await session.setManualField(key, value);
+          emit(dir);
+        });
+      };
+      if (typeof session.core.on === "function") {
+        session.core.on("afterChange", onCoreAfterChange);
+      }
+      return {
+        session,
+        getSnapshot() {
+          return latestSnapshot;
+        },
+        getFieldOverlay(key) {
+          return latestSnapshot.overlays[key];
+        },
+        subscribe(listener) {
+          listeners.add(listener);
+          return () => {
+            listeners.delete(listener);
+          };
+        },
+        async ingestText(text, options) {
+          const dir = await withInternalWrite(() => session.ingestEvidence({
+            kind: options?.kind || "utterance",
+            text,
+            summary: options?.summary,
+            fastWave0: options?.fastWave0,
+            runEntityEnrichmentInline: options?.runEntityEnrichmentInline
+          }));
+          return emit(dir);
+        },
+        async ingestImage(imageBase64, options) {
+          const dir = await withInternalWrite(() => session.ingestEvidence({
+            kind: "image",
+            imageBase64,
+            text: options?.hintText,
+            imageOptions: options?.imageOptions,
+            attachmentRef: options?.attachmentRef,
+            summary: options?.summary,
+            runEntityEnrichmentInline: options?.runEntityEnrichmentInline
+          }));
+          return emit(dir);
+        },
+        async confirmField(key, choiceIndexOrValue) {
+          const dir = await withInternalWrite(() => choiceIndexOrValue !== void 0 ? session.confirmHypothesisAlternative(key, choiceIndexOrValue) : session.confirmHypotheses([key]));
+          return emit(dir);
+        },
+        async confirmAllHypotheses() {
+          const dir = await withInternalWrite(() => session.confirmHypotheses());
+          return emit(dir);
+        },
+        async rejectField(key) {
+          const dir = await withInternalWrite(() => session.rejectHypotheses([key]));
+          return emit(dir);
+        },
+        async resolveConflict(key, chosenValue) {
+          const dir = await withInternalWrite(() => session.resolveConflict(key, chosenValue));
+          return emit(dir);
+        },
+        async completeSovereignAction(key, value, options) {
+          const dir = await withInternalWrite(() => session.completeSovereignAction(key, value, options));
+          return emit(dir);
+        },
+        async refreshRemoteOptions(targetKeys) {
+          const refreshed = await withInternalWrite(() => session.refreshRemoteOptions(targetKeys));
+          emit();
+          return refreshed;
+        },
+        finalize() {
+          const res = session.finalize();
+          emit(res.directive);
+          return res;
+        },
+        async finalizeAsync() {
+          const res = await withInternalWrite(() => session.finalizeAsync());
+          emit(res.directive);
+          return res;
+        },
+        dispose() {
+          disposed = true;
+          listeners.clear();
+          if (typeof session.core.off === "function") {
+            session.core.off("afterChange", onCoreAfterChange);
+          }
+        }
+      };
+    }
+  }
+});
+
 // packages/form-intent-fill/dist/cognitive/index.js
 var require_cognitive = __commonJS({
   "packages/form-intent-fill/dist/cognitive/index.js"(exports2) {
@@ -10776,6 +11654,7 @@ var require_cognitive = __commonJS({
     __exportStar(require_derivations(), exports2);
     __exportStar(require_enrichment(), exports2);
     __exportStar(require_session(), exports2);
+    __exportStar(require_bridge(), exports2);
   }
 });
 
@@ -11385,15 +12264,24 @@ var require_session2 = __commonJS({
         this.reviewCritical = options.reviewCritical !== false;
         this.protectOverwrite = options.protectOverwrite !== false;
         this.enableFastPath = options.enableFastPath !== false;
+        this.policyResolver = options.policyResolver;
+        this.riskResolver = options.riskResolver;
         const items = (0, slicer_1.collectSchemaItems)(this.schema);
         const mentionKeys = [...this.dictionaryFieldSet];
         for (const item of items) {
           this.itemsByKey.set(item.key, item);
-          if ((0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet) === "mention_only") {
+          if (this.classifyItemPolicy(item) === "mention_only") {
             mentionKeys.push(item.key);
           }
         }
         this.dictionaries = new dictionaries_1.DictionaryMatcher(mentionKeys);
+      }
+      classifyItemPolicy(item) {
+        return (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet, null, {
+          runtimeField: this.core.fields[item.key],
+          policyResolver: this.policyResolver,
+          schema: this.schema
+        });
       }
       setMode(mode) {
         if (this.mode !== mode) {
@@ -11521,7 +12409,9 @@ var require_session2 = __commonJS({
         return (0, slicer_1.buildActiveContextSlice)(this.schema, this.core.fields, {
           locale: this.locale,
           dictionaryFields: [...this.dictionaryFieldSet],
-          criticalFields: [...this.criticalFieldSet]
+          criticalFields: [...this.criticalFieldSet],
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver
         });
       }
       getPendingProposals() {
@@ -11668,7 +12558,7 @@ var require_session2 = __commonJS({
         const capturedMentions = [];
         for (const [mKey, mRaw] of Object.entries(rawResult.mentions || {})) {
           const item = this.itemsByKey.get(mKey);
-          if (!item || (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet) !== "mention_only") {
+          if (!item || this.classifyItemPolicy(item) !== "mention_only") {
             rejected.push({
               key: `${mKey}_raw`,
               value: mRaw,
@@ -11699,7 +12589,7 @@ var require_session2 = __commonJS({
             });
             return;
           }
-          const policy = (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet);
+          const policy = this.classifyItemPolicy(item);
           if (policy === "forbidden") {
             rejected.push({
               key,
@@ -11858,7 +12748,7 @@ var require_session2 = __commonJS({
             continue;
           const required = Boolean(f?.required ?? item.required);
           const value = f?.value;
-          const policy = (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet);
+          const policy = this.classifyItemPolicy(item);
           const isFilled = item.type === "agreement" ? value === true || value === 1 || value === "1" : !(0, slicer_1.isEmptyFieldValue)(value);
           if (required) {
             totalRequiredCount++;

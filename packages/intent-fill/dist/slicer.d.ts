@@ -1,10 +1,20 @@
 import type { FormItem, FormSchema } from '@agentprismform/core';
-import type { ActiveContextSlice, ActiveOptionItem, DictionaryBundle, ExtractionPolicy, FieldRiskLevel, FillLocale } from './types';
+import type { ActiveContextSlice, ActiveOptionItem, DictionaryBundle, ExtractionPolicy, FieldPolicyResolver, FieldRiskLevel, FieldRiskResolver, FillLocale } from './types';
 export declare function isEmptyFieldValue(value: unknown): boolean;
 export declare function extractStaticOptions(item: FormItem): ActiveOptionItem[] | undefined;
-export declare function resolveSliceFieldOptions(item: FormItem, dictionaryBundle?: DictionaryBundle | null): ActiveOptionItem[] | undefined;
-export declare function classifyFieldPolicy(item: FormItem, dictionaryFields?: ReadonlySet<string>, dictionaryBundle?: DictionaryBundle | null): ExtractionPolicy;
-export declare function classifyFieldRisk(item: FormItem, criticalFields?: ReadonlySet<string>): FieldRiskLevel;
+export declare function extractRuntimeOptions(runtimeField?: any): ActiveOptionItem[] | undefined;
+export declare function resolveSliceFieldOptions(item: FormItem, dictionaryBundle?: DictionaryBundle | null, runtimeField?: any): ActiveOptionItem[] | undefined;
+export declare function classifyFieldPolicy(item: FormItem, dictionaryFields?: ReadonlySet<string>, dictionaryBundle?: DictionaryBundle | null, options?: {
+    runtimeField?: any;
+    policyResolver?: FieldPolicyResolver;
+    schema?: FormSchema;
+}): ExtractionPolicy;
+export declare function classifyFieldRisk(item: FormItem, criticalFields?: ReadonlySet<string>, options?: {
+    runtimeField?: any;
+    riskResolver?: FieldRiskResolver;
+    dictionaryBundle?: DictionaryBundle | null;
+    schema?: FormSchema;
+}): FieldRiskLevel;
 export declare function collectSchemaItems(schema: FormSchema): FormItem[];
 /**
  * 构建当前 FormCore 实时状态对应的窄上下文切片（ActiveContextSlice）：
@@ -17,6 +27,8 @@ export declare function buildActiveContextSlice(schema: FormSchema, runtimeField
     dictionaryFields?: string[];
     criticalFields?: string[];
     dictionaryBundle?: DictionaryBundle | null;
+    policyResolver?: FieldPolicyResolver;
+    riskResolver?: FieldRiskResolver;
 }): ActiveContextSlice;
 /**
  * 为任意 FormSchema 动态编译适合 1.5B–7B 本地小模型的稀疏 JSON 补丁提示词。

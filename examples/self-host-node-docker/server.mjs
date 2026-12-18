@@ -67,7 +67,7 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/health' && req.method === 'GET') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ ok: true, service: 'agentprismform-self-host', version: '2.8.0' }))
+    res.end(JSON.stringify({ ok: true, service: 'agentprismform-self-host', version: '2.9.0' }))
     return
   }
 

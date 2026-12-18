@@ -12,8 +12,8 @@ function normalizeMatch(s) {
         .toLowerCase()
         .replace(/[\s（）()·/_\-—，,。]/g, '');
 }
-function matchOptionCode(item, keywords) {
-    const opts = (0, slicer_1.extractStaticOptions)(item);
+function matchOptionCode(item, keywords, ctx) {
+    const opts = (0, slicer_1.resolveSliceFieldOptions)(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
     if (!opts || opts.length === 0)
         return null;
     for (const kw of keywords) {
@@ -72,9 +72,14 @@ function classifyOrgTypeKeywords(rawTypeText) {
 }
 function findItemsBySlot(ctx, slot) {
     return (0, slicer_1.collectSchemaItems)(ctx.schema).filter((item) => {
-        if ((0, slicer_1.classifyFieldPolicy)(item) === 'forbidden')
+        const policy = (0, slicer_1.classifyFieldPolicy)(item, new Set(), ctx.dictionaryBundle, {
+            runtimeField: ctx.runtimeFields?.[item.key],
+            policyResolver: ctx.policyResolver,
+            schema: ctx.schema,
+        });
+        if (policy === 'forbidden')
             return false;
-        return (0, profileVault_1.inferSemanticSlot)(item) === slot;
+        return (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: ctx.policyResolver }) === slot;
     });
 }
 function hasFactOrHypothesis(ctx, key) {
@@ -172,7 +177,7 @@ function createExternalEnrichmentProvider(options) {
                         }
                         if (typeKeywords.length > 0) {
                             for (const typeItem of needType) {
-                                const opt = matchOptionCode(typeItem, typeKeywords);
+                                const opt = matchOptionCode(typeItem, typeKeywords, ctx);
                                 if (opt) {
                                     proposals.push({
                                         key: typeItem.key,

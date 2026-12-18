@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isEmptyFieldValue = isEmptyFieldValue;
 exports.extractStaticOptions = extractStaticOptions;
+exports.extractRuntimeOptions = extractRuntimeOptions;
 exports.resolveSliceFieldOptions = resolveSliceFieldOptions;
 exports.classifyFieldPolicy = classifyFieldPolicy;
 exports.classifyFieldRisk = classifyFieldRisk;
@@ -45,7 +46,26 @@ function extractStaticOptions(item) {
     }
     return out.length > 0 ? out : undefined;
 }
-function resolveSliceFieldOptions(item, dictionaryBundle) {
+function extractRuntimeOptions(runtimeField) {
+    const raw = runtimeField?.options;
+    if (!Array.isArray(raw) || raw.length === 0)
+        return undefined;
+    const out = [];
+    for (const opt of raw) {
+        if (!opt || typeof opt !== 'object')
+            continue;
+        const code = String(opt.code ?? opt.value ?? '').trim();
+        const name = String(opt.name ?? opt.label ?? code).trim();
+        if (code)
+            out.push({ code, name });
+    }
+    return out.length > 0 ? out : undefined;
+}
+function resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) {
+    // 优先级：FormCore 运行时动态选项（init/fetchAPI/setControlOptions） -> Schema 静态选项 -> 外部 DictionaryBundle
+    const runtimeOpts = extractRuntimeOptions(runtimeField);
+    if (runtimeOpts && runtimeOpts.length > 0)
+        return runtimeOpts;
     const staticOpts = extractStaticOptions(item);
     if (staticOpts && staticOpts.length > 0)
         return staticOpts;
@@ -63,9 +83,22 @@ function resolveSliceFieldOptions(item, dictionaryBundle) {
     }
     return out.length > 0 ? out : undefined;
 }
-function classifyFieldPolicy(item, dictionaryFields = new Set(), dictionaryBundle) {
+function classifyFieldPolicy(item, dictionaryFields = new Set(), dictionaryBundle, options) {
     if (item.extractable === false)
         return 'forbidden';
+    const resolvedOptions = resolveSliceFieldOptions(item, dictionaryBundle, options?.runtimeField);
+    if (options?.policyResolver) {
+        const ctx = {
+            schema: options.schema,
+            runtimeField: options.runtimeField,
+            dictionaryBundle,
+            resolvedOptions,
+        };
+        const custom = options.policyResolver(item, ctx);
+        if (custom === 'extractable' || custom === 'mention_only' || custom === 'forbidden') {
+            return custom;
+        }
+    }
     if (FORBIDDEN_TYPES.has(item.type))
         return 'forbidden';
     if (item.type === 'slider') {
@@ -81,14 +114,23 @@ function classifyFieldPolicy(item, dictionaryFields = new Set(), dictionaryBundl
         item.type === 'radioGroup' ||
         item.type === 'checkboxGroup' ||
         item.type === 'cascader') &&
-        !resolveSliceFieldOptions(item, dictionaryBundle)) {
+        !resolvedOptions) {
         return 'mention_only';
     }
     if (item.type === 'list')
         return 'forbidden';
     return 'extractable';
 }
-function classifyFieldRisk(item, criticalFields = new Set()) {
+function classifyFieldRisk(item, criticalFields = new Set(), options) {
+    if (options?.riskResolver) {
+        const custom = options.riskResolver(item, {
+            schema: options.schema,
+            runtimeField: options.runtimeField,
+            dictionaryBundle: options.dictionaryBundle,
+        });
+        if (custom === 'CRITICAL' || custom === 'NORMAL')
+            return custom;
+    }
     if (item.risk === 'CRITICAL' || criticalFields.has(item.key))
         return 'CRITICAL';
     if (item.type === 'phone')
@@ -143,7 +185,11 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
         const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+            runtimeField: f,
+            policyResolver: options.policyResolver,
+            schema,
+        });
         if (policy === 'forbidden' || disabled || readonly)
             continue;
         const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
@@ -163,8 +209,17 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
         const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false;
         const disabled = Boolean(f?.disabled ?? item.disabled);
         const readonly = Boolean(item.readonly || item.readOnly);
-        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
-        const risk = classifyFieldRisk(item, critSet);
+        const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+            runtimeField: f,
+            policyResolver: options.policyResolver,
+            schema,
+        });
+        const risk = classifyFieldRisk(item, critSet, {
+            runtimeField: f,
+            riskResolver: options.riskResolver,
+            dictionaryBundle: options.dictionaryBundle,
+            schema,
+        });
         const currentValue = f !== undefined ? f.value : item.defaultValue;
         const required = Boolean(f?.required ?? item.required);
         if (policy === 'forbidden') {
@@ -199,7 +254,7 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
             hasValue: !isEmptyFieldValue(currentValue),
             placeholder: item.placeholder,
             help: item.help || item.description,
-            options: resolveSliceFieldOptions(item, options.dictionaryBundle),
+            options: resolveSliceFieldOptions(item, options.dictionaryBundle, f),
             min: typeof item.props?.min === 'number' ? item.props.min : undefined,
             max: typeof item.props?.max === 'number' ? item.props.max : undefined,
             triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : undefined,

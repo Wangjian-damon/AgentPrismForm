@@ -5,7 +5,7 @@ const path = require('node:path')
 
 const VALID_HOSTS = ['antigravity', 'claude', 'claude-desktop', 'cursor', 'vscode', 'hermes', 'all']
 const PLUGIN_NAME = 'agentprismform'
-const PLUGIN_VERSION = '2.8.0'
+const PLUGIN_VERSION = '2.9.0'
 const FALLBACK_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none"><rect x="12" y="12" width="104" height="104" rx="24" fill="#1E3A8A"/><path d="M36 33C36 29.6863 38.6863 27 42 27H71L92 48V95C92 98.3137 89.3137 101 86 101H42C38.6863 101 36 98.3137 36 95V33Z" fill="#FFFFFF"/><path d="M71 27L92 48H77C73.6863 48 71 45.3137 71 42V27Z" fill="#38BDF8"/><rect x="46" y="55" width="36" height="6" rx="3" fill="#1E3A8A"/><rect x="46" y="68" width="24" height="6" rx="3" fill="#2563EB"/><path d="M74 79.5L78.5 84L87 74.5" stroke="#0F766E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>\n'
 
 function parse(argv) {

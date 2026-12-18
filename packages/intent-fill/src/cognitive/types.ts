@@ -1,6 +1,16 @@
-import type { FormSchema } from '@agentprismform/core'
-import type { ActiveContextSlice, DictionaryBundle, FillLocale, FormCoreLike, IntentModelAdapter } from '../types'
-import type { SemanticProfileVault } from '../profileVault'
+import type { FormItem, FormSchema } from '@agentprismform/core'
+import type {
+  ActiveContextSlice,
+  DictionaryBundle,
+  EntityResolver,
+  FieldPolicyResolver,
+  FieldRiskResolver,
+  FillLocale,
+  FormCoreLike,
+  IntentModelAdapter,
+  RemoteOptionsProvider,
+} from '../types'
+import type { SemanticProfileVault, SemanticSlotResolver } from '../profileVault'
 
 export type EvidenceKind =
   | 'utterance'
@@ -13,6 +23,7 @@ export type EvidenceKind =
   | 'tool_lookup'
   | 'handoff'
   | 'manual_edit'
+  | 'sovereign_receipt'
 
 export interface EvidenceAttachmentRef {
   mimeType: string
@@ -43,6 +54,7 @@ export type DerivationKind =
   | 'entity_enrichment'
   | 'delegated_handoff'
   | 'agent_patch'
+  | 'sovereign_action'
 
 export type ConfidenceBand = 'high' | 'medium' | 'low'
 
@@ -51,6 +63,8 @@ export interface ClaimAlternative {
   displayValue: string
   sourceHint?: string
   evidenceId?: string
+  /** 选定该候选项时同步原子回写的关联字段键值（如企业/POI 检索附带回写字段） */
+  sideEffects?: Record<string, unknown>
 }
 
 export interface FieldClaim {
@@ -71,6 +85,8 @@ export interface FieldClaim {
   readonly evidenceQuote?: string
   readonly confidenceBand: ConfidenceBand
   readonly alternatives?: ClaimAlternative[]
+  /** 确认该推演时同步原子回写的关联字段键值 */
+  readonly sideEffects?: Record<string, unknown>
   readonly status: 'active' | 'confirmed' | 'rejected' | 'superseded'
   readonly updatedAt: string
 }
@@ -98,11 +114,15 @@ export interface DerivationContext {
   readonly depth: number
   readonly locale: FillLocale
   readonly profileVault?: SemanticProfileVault | null
+  readonly dictionaryBundle?: DictionaryBundle | null
+  readonly runtimeFields?: Record<string, any>
+  readonly policyResolver?: FieldPolicyResolver
 }
 
 export interface DerivationProposal {
   key: string
   value: unknown
+  displayValue?: string
   tier: 'VERIFIED_FACT' | 'DERIVED_HYPOTHESIS'
   derivationKind: DerivationKind
   derivedFromKeys?: string[]
@@ -111,6 +131,7 @@ export interface DerivationProposal {
   reason: string
   confidenceBand: ConfidenceBand
   alternatives?: ClaimAlternative[]
+  sideEffects?: Record<string, unknown>
 }
 
 export interface DerivationProvider {
@@ -231,6 +252,59 @@ export interface CognitiveFinalizeResult {
   directive: SurfaceDirective
 }
 
+/** 外部宿主完成主权动作/外跳任务后的标准回执参数 */
+export interface SovereignActionCompletionOptions {
+  /** 可选：人类可读展示文案（当 value 为复合对象或凭证流水时推荐提供） */
+  displayValue?: string
+  /** 可选：证据来源摘要（如“电子签章回执”“人脸核身完成”） */
+  sourceSummary?: string
+  /** 可选：外部凭证/流水号，记入证据摘录与溯源账本 */
+  receiptId?: string
+  /** 可选：写入原因说明 */
+  reason?: string
+  /** 可选：执行者标识，默认 'user' */
+  actorId?: string
+  /** 可选：外跳任务完成时顺带回写的关联字段（非红线字段） */
+  sideEffects?: Record<string, unknown>
+}
+
+/**
+ * 行业领域包 / 企业适配器统一插件契约（独立于内核仓库之外按需接入）：
+ * 通过纯组合方式为 CognitiveIntakeSession 注入远程数据、实体解析、策略红线与语义槽扩展。
+ */
+export interface IntakeDomainPlugin {
+  readonly id: string
+  readonly version?: string
+  /** 远程下发 Schema 的无副作用前置清洗（如重名消歧、空标签语义补全） */
+  normalizeSchema?(schema: FormSchema): FormSchema
+  /** 自定义字段抽取策略（例如将带外部任务元数据的字段声明为 forbidden 主权红线） */
+  classifyFieldPolicy?: FieldPolicyResolver
+  /** 自定义字段风险分级 */
+  classifyFieldRisk?: FieldRiskResolver
+  /** 远程/级联字典按需拉取 SPI */
+  optionsProvider?: RemoteOptionsProvider
+  /** 远程实体/地址/企业检索解析 SPI（支持结构化候选 alternatives 与多字段 sideEffects 回写） */
+  entityResolvers?: EntityResolver[]
+  /** 领域自定义衍生推演提供者 */
+  derivationProviders?: DerivationProvider[]
+  /** 领域扩展语义槽推断器（供 ProfileVault 跨表复用，仍受高敏红线保护） */
+  inferSemanticSlot?: SemanticSlotResolver
+}
+
+/** 无头伴随式桥接器按字段输出的原位叠加态（供任意既有表单渲染器直接消费） */
+export interface FieldOverlayState {
+  readonly key: string
+  readonly status: 'idle' | 'verified' | 'hypothesis' | 'conflict' | 'sovereign_pending' | 'error'
+  readonly visible: boolean
+  readonly required: boolean
+  readonly claim?: FieldClaim
+  readonly alternatives?: ClaimAlternative[]
+  readonly message?: string
+  readonly canConfirm: boolean
+  readonly canReject: boolean
+  readonly canCompleteSovereign: boolean
+}
+
 export interface CognitiveIntakeSessionOptions {
   schema: FormSchema
   core: FormCoreLike
@@ -240,6 +314,18 @@ export interface CognitiveIntakeSessionOptions {
   profileVault?: SemanticProfileVault | null
   dictionaryBundle?: DictionaryBundle | null
   derivationProviders?: DerivationProvider[]
+  /** 可选：领域领域包 / 企业适配器插件列表（按注册顺序组合） */
+  plugins?: IntakeDomainPlugin[]
+  /** 可选：直接注入字段策略分类钩子 */
+  policyResolver?: FieldPolicyResolver
+  /** 可选：直接注入字段风险分级钩子 */
+  riskResolver?: FieldRiskResolver
+  /** 可选：直接注入远程/级联字典提供者列表 */
+  optionsProviders?: RemoteOptionsProvider[]
+  /** 可选：直接注入结构化实体/搜索解析器列表 */
+  entityResolvers?: EntityResolver[]
+  /** 可选：finalizeAsync() 是否在存在 serverValidate 时自动调用 core.collectFormDataAsync()，默认 true */
+  runServerValidate?: boolean
   locale?: FillLocale
   /** 覆盖自动判定的首屏形态（如用户点击「直接逐项填写」逃生门） */
   forceAllFieldsView?: boolean

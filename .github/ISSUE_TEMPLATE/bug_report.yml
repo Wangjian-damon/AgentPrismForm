@@ -37,7 +37,7 @@ body:
     id: version
     attributes:
       label: Version & Environment
-      placeholder: "e.g. 2.8.0, Node.js 20.x, macOS / Ubuntu"
+      placeholder: "e.g. 2.9.0, Node.js 20.x, macOS / Ubuntu"
     validations:
       required: true
   - type: textarea

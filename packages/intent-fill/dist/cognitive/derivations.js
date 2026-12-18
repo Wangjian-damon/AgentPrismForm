@@ -490,8 +490,8 @@ function normalizeMatch(s) {
         .toLowerCase()
         .replace(/[\s（）()·/_\-—，,。]/g, '');
 }
-function matchOptionCode(item, keywords) {
-    const opts = (0, slicer_1.extractStaticOptions)(item);
+function matchOptionCode(item, keywords, ctx) {
+    const opts = (0, slicer_1.resolveSliceFieldOptions)(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
     if (!opts || opts.length === 0)
         return null;
     for (const kw of keywords) {
@@ -515,11 +515,18 @@ function matchOptionCode(item, keywords) {
     }
     return null;
 }
+function isForbiddenInContext(item, ctx) {
+    return ((0, slicer_1.classifyFieldPolicy)(item, new Set(), ctx.dictionaryBundle, {
+        runtimeField: ctx.runtimeFields?.[item.key],
+        policyResolver: ctx.policyResolver,
+        schema: ctx.schema,
+    }) === 'forbidden');
+}
 function findItemsBySlot(ctx, slot) {
     return (0, slicer_1.collectSchemaItems)(ctx.schema).filter((item) => {
-        if ((0, slicer_1.classifyFieldPolicy)(item) === 'forbidden')
+        if (isForbiddenInContext(item, ctx))
             return false;
-        return (0, profileVault_1.inferSemanticSlot)(item) === slot;
+        return (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: ctx.policyResolver }) === slot;
     });
 }
 function hasFactOrHypothesis(ctx, key) {
@@ -596,7 +603,7 @@ function createDeterministicDerivationProvider() {
                 for (const target of items) {
                     if (hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key))
                         continue;
-                    if ((0, slicer_1.classifyFieldPolicy)(target) === 'forbidden')
+                    if (isForbiddenInContext(target, ctx))
                         continue;
                     const combined = `${target.key} ${target.label || ''}`;
                     if (/(birth|dob|出生日期|出生年月|生日)/i.test(combined) && !/(place|地)/i.test(combined)) {
@@ -614,7 +621,7 @@ function createDeterministicDerivationProvider() {
                         });
                     }
                     else if (/(gender|sex|性别)/i.test(combined)) {
-                        const opt = matchOptionCode(target, [genderBit, genderBit === '男' ? 'male' : 'female']);
+                        const opt = matchOptionCode(target, [genderBit, genderBit === '男' ? 'male' : 'female'], ctx);
                         pushProposal({
                             key: target.key,
                             value: opt ? opt.code : genderBit,
@@ -629,7 +636,7 @@ function createDeterministicDerivationProvider() {
                     }
                     else if (adminRegion &&
                         /(hometown|native_?place|domicile|household_?reg|birth_?place|id_?region|户籍|籍贯|出生地)/i.test(combined)) {
-                        const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)]);
+                        const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)], ctx);
                         pushProposal({
                             key: target.key,
                             value: opt ? opt.code : adminRegion,
@@ -658,11 +665,11 @@ function createDeterministicDerivationProvider() {
                 for (const target of items) {
                     if (target.key === item.key || hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key))
                         continue;
-                    if ((0, slicer_1.classifyFieldPolicy)(target) === 'forbidden')
+                    if (isForbiddenInContext(target, ctx))
                         continue;
                     const combined = `${target.key} ${target.label || ''}`;
                     if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
-                        const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, '')]);
+                        const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, '')], ctx);
                         pushProposal({
                             key: target.key,
                             value: opt ? opt.code : bankName,
@@ -713,7 +720,7 @@ function createDeterministicDerivationProvider() {
                             continue;
                         const combined = `${target.key} ${target.label || ''}`;
                         if (/(reg_?region|reg_?city|registered_?area|registered_?addr|注册地|登记地|注册城市)/i.test(combined)) {
-                            const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)]);
+                            const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)], ctx);
                             pushProposal({
                                 key: target.key,
                                 value: opt ? opt.code : usccParsed.region,
@@ -1289,7 +1296,7 @@ function extractVerbatimWave0Facts(ctx) {
     // 6) 居住状况明确原话词（自纠句不锁死初值）
     if (!hasSelfCorrection) {
         for (const hItem of findItemsBySlot(ctx, 'person.housing')) {
-            const opts = (0, slicer_1.extractStaticOptions)(hItem) || [];
+            const opts = (0, slicer_1.resolveSliceFieldOptions)(hItem, ctx.dictionaryBundle, ctx.runtimeFields?.[hItem.key]) || [];
             for (const o of opts) {
                 const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
                 const hitKw = kws.find((kw) => rawTxt.includes(kw));
@@ -1332,7 +1339,12 @@ function extractVerbatimWave0Facts(ctx) {
         }
         // 7) 轻量场景显式字面项（票种 / 张数人数 / 评分 / 电子发票开关）
         for (const it of items) {
-            if ((0, slicer_1.classifyFieldPolicy)(it) === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+            const itPolicy = (0, slicer_1.classifyFieldPolicy)(it, new Set(), ctx.dictionaryBundle, {
+                runtimeField: ctx.runtimeFields?.[it.key],
+                policyResolver: ctx.policyResolver,
+                schema: ctx.schema,
+            });
+            if (itPolicy === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
                 continue;
             const combined = `${it.key} ${it.label || ''}`;
             if (/(ticket|票种)/i.test(combined)) {

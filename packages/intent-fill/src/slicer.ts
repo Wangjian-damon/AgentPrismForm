@@ -5,7 +5,10 @@ import type {
   ActiveOptionItem,
   DictionaryBundle,
   ExtractionPolicy,
+  FieldPolicyContext,
+  FieldPolicyResolver,
   FieldRiskLevel,
+  FieldRiskResolver,
   FillLocale,
 } from './types'
 
@@ -44,10 +47,27 @@ export function extractStaticOptions(item: FormItem): ActiveOptionItem[] | undef
   return out.length > 0 ? out : undefined
 }
 
+export function extractRuntimeOptions(runtimeField?: any): ActiveOptionItem[] | undefined {
+  const raw = runtimeField?.options
+  if (!Array.isArray(raw) || raw.length === 0) return undefined
+  const out: ActiveOptionItem[] = []
+  for (const opt of raw) {
+    if (!opt || typeof opt !== 'object') continue
+    const code = String(opt.code ?? opt.value ?? '').trim()
+    const name = String(opt.name ?? opt.label ?? code).trim()
+    if (code) out.push({ code, name })
+  }
+  return out.length > 0 ? out : undefined
+}
+
 export function resolveSliceFieldOptions(
   item: FormItem,
   dictionaryBundle?: DictionaryBundle | null,
+  runtimeField?: any,
 ): ActiveOptionItem[] | undefined {
+  // 优先级：FormCore 运行时动态选项（init/fetchAPI/setControlOptions） -> Schema 静态选项 -> 外部 DictionaryBundle
+  const runtimeOpts = extractRuntimeOptions(runtimeField)
+  if (runtimeOpts && runtimeOpts.length > 0) return runtimeOpts
   const staticOpts = extractStaticOptions(item)
   if (staticOpts && staticOpts.length > 0) return staticOpts
   const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options
@@ -66,8 +86,26 @@ export function classifyFieldPolicy(
   item: FormItem,
   dictionaryFields: ReadonlySet<string> = new Set(),
   dictionaryBundle?: DictionaryBundle | null,
+  options?: {
+    runtimeField?: any
+    policyResolver?: FieldPolicyResolver
+    schema?: FormSchema
+  },
 ): ExtractionPolicy {
   if ((item as any).extractable === false) return 'forbidden'
+  const resolvedOptions = resolveSliceFieldOptions(item, dictionaryBundle, options?.runtimeField)
+  if (options?.policyResolver) {
+    const ctx: FieldPolicyContext = {
+      schema: options.schema,
+      runtimeField: options.runtimeField,
+      dictionaryBundle,
+      resolvedOptions,
+    }
+    const custom = options.policyResolver(item, ctx)
+    if (custom === 'extractable' || custom === 'mention_only' || custom === 'forbidden') {
+      return custom
+    }
+  }
   if (FORBIDDEN_TYPES.has(item.type)) return 'forbidden'
   if (item.type === 'slider') {
     const labelStr = String(item.label || '').trim()
@@ -80,7 +118,7 @@ export function classifyFieldPolicy(
       item.type === 'radioGroup' ||
       item.type === 'checkboxGroup' ||
       item.type === 'cascader') &&
-    !resolveSliceFieldOptions(item, dictionaryBundle)
+    !resolvedOptions
   ) {
     return 'mention_only'
   }
@@ -91,7 +129,21 @@ export function classifyFieldPolicy(
 export function classifyFieldRisk(
   item: FormItem,
   criticalFields: ReadonlySet<string> = new Set(),
+  options?: {
+    runtimeField?: any
+    riskResolver?: FieldRiskResolver
+    dictionaryBundle?: DictionaryBundle | null
+    schema?: FormSchema
+  },
 ): FieldRiskLevel {
+  if (options?.riskResolver) {
+    const custom = options.riskResolver(item, {
+      schema: options.schema,
+      runtimeField: options.runtimeField,
+      dictionaryBundle: options.dictionaryBundle,
+    })
+    if (custom === 'CRITICAL' || custom === 'NORMAL') return custom
+  }
   if ((item as any).risk === 'CRITICAL' || criticalFields.has(item.key)) return 'CRITICAL'
   if (item.type === 'phone') return 'CRITICAL'
   if (CRITICAL_KEY_PATTERN.test(item.key)) return 'CRITICAL'
@@ -122,6 +174,8 @@ export function buildActiveContextSlice(
     dictionaryFields?: string[]
     criticalFields?: string[]
     dictionaryBundle?: DictionaryBundle | null
+    policyResolver?: FieldPolicyResolver
+    riskResolver?: FieldRiskResolver
   } = {},
 ): ActiveContextSlice {
   const locale: FillLocale = options.locale === 'en-US' ? 'en-US' : 'zh-CN'
@@ -158,7 +212,11 @@ export function buildActiveContextSlice(
     const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false
     const disabled = Boolean(f?.disabled ?? item.disabled)
     const readonly = Boolean((item as any).readonly || (item as any).readOnly)
-    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle)
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+      runtimeField: f,
+      policyResolver: options.policyResolver,
+      schema,
+    })
     if (policy === 'forbidden' || disabled || readonly) continue
     const conditionallyReachable = !visible && visibleTriggerHints.has(item.key)
     if (!visible && !conditionallyReachable) continue
@@ -178,8 +236,17 @@ export function buildActiveContextSlice(
     const visible = typeof f?.visible === 'boolean' ? f.visible : item.visible !== false
     const disabled = Boolean(f?.disabled ?? item.disabled)
     const readonly = Boolean((item as any).readonly || (item as any).readOnly)
-    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle)
-    const risk = classifyFieldRisk(item, critSet)
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+      runtimeField: f,
+      policyResolver: options.policyResolver,
+      schema,
+    })
+    const risk = classifyFieldRisk(item, critSet, {
+      runtimeField: f,
+      riskResolver: options.riskResolver,
+      dictionaryBundle: options.dictionaryBundle,
+      schema,
+    })
     const currentValue = f !== undefined ? f.value : (item as any).defaultValue
     const required = Boolean(f?.required ?? item.required)
 
@@ -217,7 +284,7 @@ export function buildActiveContextSlice(
       hasValue: !isEmptyFieldValue(currentValue),
       placeholder: item.placeholder,
       help: (item as any).help || (item as any).description,
-      options: resolveSliceFieldOptions(item, options.dictionaryBundle),
+      options: resolveSliceFieldOptions(item, options.dictionaryBundle, f),
       min: typeof (item as any).props?.min === 'number' ? (item as any).props.min : undefined,
       max: typeof (item as any).props?.max === 'number' ? (item as any).props.max : undefined,
       triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : undefined,

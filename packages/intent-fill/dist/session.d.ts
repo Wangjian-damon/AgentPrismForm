@@ -21,6 +21,8 @@ export declare class IntentFillSession {
     private readonly reviewCritical;
     private readonly protectOverwrite;
     private readonly enableFastPath;
+    private readonly policyResolver?;
+    private readonly riskResolver?;
     mode: FillMode;
     locale: FillLocale;
     revision: number;
@@ -30,6 +32,7 @@ export declare class IntentFillSession {
     private touchedKeys;
     private recentlyUpdatedKeys;
     constructor(options: IntentFillSessionOptions);
+    private classifyItemPolicy;
     setMode(mode: FillMode): void;
     setLocale(locale: FillLocale): void;
     invalidate(): void;

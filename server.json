@@ -10,13 +10,13 @@
     "id": "1477390293",
     "subfolder": "packages/agent-plugin"
   },
-  "version": "2.8.0",
+  "version": "2.9.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@agentprismform/agent-plugin",
-      "version": "2.8.0",
+      "version": "2.9.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

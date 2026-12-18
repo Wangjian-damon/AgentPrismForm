@@ -126,15 +126,24 @@ class IntentFillSession {
         this.reviewCritical = options.reviewCritical !== false;
         this.protectOverwrite = options.protectOverwrite !== false;
         this.enableFastPath = options.enableFastPath !== false;
+        this.policyResolver = options.policyResolver;
+        this.riskResolver = options.riskResolver;
         const items = (0, slicer_1.collectSchemaItems)(this.schema);
         const mentionKeys = [...this.dictionaryFieldSet];
         for (const item of items) {
             this.itemsByKey.set(item.key, item);
-            if ((0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet) === 'mention_only') {
+            if (this.classifyItemPolicy(item) === 'mention_only') {
                 mentionKeys.push(item.key);
             }
         }
         this.dictionaries = new dictionaries_1.DictionaryMatcher(mentionKeys);
+    }
+    classifyItemPolicy(item) {
+        return (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet, null, {
+            runtimeField: this.core.fields[item.key],
+            policyResolver: this.policyResolver,
+            schema: this.schema,
+        });
     }
     setMode(mode) {
         if (this.mode !== mode) {
@@ -263,6 +272,8 @@ class IntentFillSession {
             locale: this.locale,
             dictionaryFields: [...this.dictionaryFieldSet],
             criticalFields: [...this.criticalFieldSet],
+            policyResolver: this.policyResolver,
+            riskResolver: this.riskResolver,
         });
     }
     getPendingProposals() {
@@ -417,7 +428,7 @@ class IntentFillSession {
         // 1) 先处理原话暂存字段（mentions）
         for (const [mKey, mRaw] of Object.entries(rawResult.mentions || {})) {
             const item = this.itemsByKey.get(mKey);
-            if (!item || (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet) !== 'mention_only') {
+            if (!item || this.classifyItemPolicy(item) !== 'mention_only') {
                 rejected.push({
                     key: `${mKey}_raw`,
                     value: mRaw,
@@ -449,7 +460,7 @@ class IntentFillSession {
                 });
                 return;
             }
-            const policy = (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet);
+            const policy = this.classifyItemPolicy(item);
             if (policy === 'forbidden') {
                 rejected.push({
                     key,
@@ -613,7 +624,7 @@ class IntentFillSession {
                 continue;
             const required = Boolean(f?.required ?? item.required);
             const value = f?.value;
-            const policy = (0, slicer_1.classifyFieldPolicy)(item, this.dictionaryFieldSet);
+            const policy = this.classifyItemPolicy(item);
             const isFilled = item.type === 'agreement'
                 ? value === true || value === 1 || value === '1'
                 : !(0, slicer_1.isEmptyFieldValue)(value);

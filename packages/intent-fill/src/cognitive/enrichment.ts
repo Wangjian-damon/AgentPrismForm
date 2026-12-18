@@ -1,6 +1,6 @@
 import type { FormItem } from '@agentprismform/core'
 import { inferSemanticSlot, type SemanticSlotId } from '../profileVault'
-import { classifyFieldPolicy, collectSchemaItems, extractStaticOptions, isEmptyFieldValue } from '../slicer'
+import { classifyFieldPolicy, collectSchemaItems, isEmptyFieldValue, resolveSliceFieldOptions } from '../slicer'
 import {
   buildLandmarkAddressEnrichmentRequests,
   normalizeChinaAddress,
@@ -35,8 +35,12 @@ function normalizeMatch(s: string): string {
     .replace(/[\s（）()·/_\-—，,。]/g, '')
 }
 
-function matchOptionCode(item: FormItem, keywords: string[]): { code: string; name: string } | null {
-  const opts = extractStaticOptions(item)
+function matchOptionCode(
+  item: FormItem,
+  keywords: string[],
+  ctx?: DerivationContext,
+): { code: string; name: string } | null {
+  const opts = resolveSliceFieldOptions(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key])
   if (!opts || opts.length === 0) return null
   for (const kw of keywords) {
     const nkw = normalizeMatch(kw)
@@ -92,8 +96,13 @@ export function classifyOrgTypeKeywords(rawTypeText: string): string[] {
 
 function findItemsBySlot(ctx: DerivationContext, slot: SemanticSlotId): FormItem[] {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === 'forbidden') return false
-    return inferSemanticSlot(item) === slot
+    const policy = classifyFieldPolicy(item, new Set(), ctx.dictionaryBundle, {
+      runtimeField: ctx.runtimeFields?.[item.key],
+      policyResolver: ctx.policyResolver,
+      schema: ctx.schema,
+    })
+    if (policy === 'forbidden') return false
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot
   })
 }
 
@@ -195,7 +204,7 @@ export function createExternalEnrichmentProvider(options: ExternalEnrichmentProv
 
             if (typeKeywords.length > 0) {
               for (const typeItem of needType) {
-                const opt = matchOptionCode(typeItem, typeKeywords)
+                const opt = matchOptionCode(typeItem, typeKeywords, ctx)
                 if (opt) {
                   proposals.push({
                     key: typeItem.key,

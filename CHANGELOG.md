@@ -2,6 +2,20 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.9.0 (2026-12-18)
+
+### Pluggable Domain Adapter SPI, Remote Data Extensions & Headless Co-pilot Bridge (`@agentprismform/intent-fill`)
+- **Unified Domain Plugin Contract (`IntakeDomainPlugin`)**:
+  - Added `plugins?: IntakeDomainPlugin[]` on `CognitiveIntakeSessionOptions` so independent vertical/enterprise adapter packages can plug into the L0 kernel via pure composition (`normalizeSchema`, `classifyFieldPolicy`, `classifyFieldRisk`, `optionsProvider`, `entityResolvers`, `derivationProviders`, `inferSemanticSlot`) with zero business coupling inside the core packages.
+  - Enabled namespaced custom semantic slots (`<domain>.<slot>`) in `SemanticProfileVault` while strictly preserving high-sensitivity PII redlines.
+- **Remote Options, Entity Resolution & Async Server Validation**:
+  - Wired `resolveSliceFieldOptions`, `CognitiveIntakeSession`, `derivations.ts`, and `enrichment.ts` to read live `FormCore` runtime `fields[key].options` first, immediately unlocking remotely fetched dictionaries.
+  - Added `RemoteOptionsProvider` SPI (TTL cache, timeout fail-open, `dependsOn` cascading refresh via `refreshRemoteOptions()`) and `EntityResolver` SPI (PII-stripped query guard, structured object/array `alternatives`, and atomic multi-field `sideEffects` writeback via `confirmHypothesisAlternative()`).
+  - Extended `FormCoreLike` with optional `fetchApi`, `setControlOptions`, and `collectFormDataAsync`, and added fail-closed `finalizeAsync()` to enforce remote `serverValidate` checks.
+- **Sovereign Action Receipts & Headless In-Place Co-pilot Bridge**:
+  - Added `completeSovereignAction(key, value, { receiptId, displayValue, sideEffects })` to record external host receipts (biometrics, e-sign, OAuth, maps) into `EvidenceGraph` & `ProvenanceLedger` and unblock `sovereignActions`; hardened `applyVerifiedFact` so LLM/OCR extraction can never write to `forbidden` fields.
+  - Exported `createFormCoreIntakeBridge()` to attach `CognitiveIntakeSession` headlessly onto any existing `FormCore` + host renderer with bidirectional manual-edit sync and per-field `FieldOverlayState` projections.
+
 ## v2.8.0 (2026-12-17)
 
 ### Security, Global MCP DX & Headless Hardening

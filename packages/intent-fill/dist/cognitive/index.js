@@ -18,3 +18,4 @@ __exportStar(require("./types"), exports);
 __exportStar(require("./derivations"), exports);
 __exportStar(require("./enrichment"), exports);
 __exportStar(require("./session"), exports);
+__exportStar(require("./bridge"), exports);

@@ -1,7 +1,7 @@
 import type { FormItem } from '@agentprismform/core'
 import { parseSimpleNumber } from '../fastPath'
 import { inferSemanticSlot, type SemanticSlotId } from '../profileVault'
-import { classifyFieldPolicy, collectSchemaItems, extractStaticOptions, isEmptyFieldValue } from '../slicer'
+import { classifyFieldPolicy, collectSchemaItems, isEmptyFieldValue, resolveSliceFieldOptions } from '../slicer'
 import type {
   DerivationContext,
   DerivationProposal,
@@ -517,8 +517,12 @@ function normalizeMatch(s: string): string {
     .replace(/[\s（）()·/_\-—，,。]/g, '')
 }
 
-function matchOptionCode(item: FormItem, keywords: string[]): { code: string; name: string } | null {
-  const opts = extractStaticOptions(item)
+function matchOptionCode(
+  item: FormItem,
+  keywords: string[],
+  ctx?: DerivationContext,
+): { code: string; name: string } | null {
+  const opts = resolveSliceFieldOptions(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key])
   if (!opts || opts.length === 0) return null
   for (const kw of keywords) {
     const nkw = normalizeMatch(kw)
@@ -538,10 +542,20 @@ function matchOptionCode(item: FormItem, keywords: string[]): { code: string; na
   return null
 }
 
+function isForbiddenInContext(item: FormItem, ctx: DerivationContext): boolean {
+  return (
+    classifyFieldPolicy(item, new Set(), ctx.dictionaryBundle, {
+      runtimeField: ctx.runtimeFields?.[item.key],
+      policyResolver: ctx.policyResolver,
+      schema: ctx.schema,
+    }) === 'forbidden'
+  )
+}
+
 function findItemsBySlot(ctx: DerivationContext, slot: SemanticSlotId): FormItem[] {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === 'forbidden') return false
-    return inferSemanticSlot(item) === slot
+    if (isForbiddenInContext(item, ctx)) return false
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot
   })
 }
 
@@ -622,7 +636,7 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
 
         for (const target of items) {
           if (hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key)) continue
-          if (classifyFieldPolicy(target) === 'forbidden') continue
+          if (isForbiddenInContext(target, ctx)) continue
           const combined = `${target.key} ${target.label || ''}`
           if (/(birth|dob|出生日期|出生年月|生日)/i.test(combined) && !/(place|地)/i.test(combined)) {
             const isMonthOnly = /month|年月/i.test(combined) || (target as any).props?.mode === 'month'
@@ -638,7 +652,7 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
               confidenceBand: 'high',
             })
           } else if (/(gender|sex|性别)/i.test(combined)) {
-            const opt = matchOptionCode(target, [genderBit, genderBit === '男' ? 'male' : 'female'])
+            const opt = matchOptionCode(target, [genderBit, genderBit === '男' ? 'male' : 'female'], ctx)
             pushProposal({
               key: target.key,
               value: opt ? opt.code : genderBit,
@@ -654,7 +668,7 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
             adminRegion &&
             /(hometown|native_?place|domicile|household_?reg|birth_?place|id_?region|户籍|籍贯|出生地)/i.test(combined)
           ) {
-            const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)])
+            const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)], ctx)
             pushProposal({
               key: target.key,
               value: opt ? opt.code : adminRegion,
@@ -682,10 +696,10 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
 
         for (const target of items) {
           if (target.key === item.key || hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key)) continue
-          if (classifyFieldPolicy(target) === 'forbidden') continue
+          if (isForbiddenInContext(target, ctx)) continue
           const combined = `${target.key} ${target.label || ''}`
           if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
-            const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, '')])
+            const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, '')], ctx)
             pushProposal({
               key: target.key,
               value: opt ? opt.code : bankName,
@@ -733,7 +747,7 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
             if (classifyFieldPolicy(target) === 'forbidden') continue
             const combined = `${target.key} ${target.label || ''}`
             if (/(reg_?region|reg_?city|registered_?area|registered_?addr|注册地|登记地|注册城市)/i.test(combined)) {
-              const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)])
+              const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)], ctx)
               pushProposal({
                 key: target.key,
                 value: opt ? opt.code : usccParsed.region,
@@ -1339,7 +1353,7 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
   // 6) 居住状况明确原话词（自纠句不锁死初值）
   if (!hasSelfCorrection) {
     for (const hItem of findItemsBySlot(ctx, 'person.housing')) {
-      const opts = extractStaticOptions(hItem) || []
+      const opts = resolveSliceFieldOptions(hItem, ctx.dictionaryBundle, ctx.runtimeFields?.[hItem.key]) || []
       for (const o of opts) {
         const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)]
         const hitKw = kws.find((kw) => rawTxt.includes(kw))
@@ -1387,7 +1401,12 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
 
     // 7) 轻量场景显式字面项（票种 / 张数人数 / 评分 / 电子发票开关）
     for (const it of items) {
-      if (classifyFieldPolicy(it) === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue
+      const itPolicy = classifyFieldPolicy(it, new Set(), ctx.dictionaryBundle, {
+        runtimeField: ctx.runtimeFields?.[it.key],
+        policyResolver: ctx.policyResolver,
+        schema: ctx.schema,
+      })
+      if (itPolicy === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue
       const combined = `${it.key} ${it.label || ''}`
       if (/(ticket|票种)/i.test(combined)) {
         const kw = /(VIP|贵宾)/i.test(rawTxt)

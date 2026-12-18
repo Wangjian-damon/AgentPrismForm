@@ -2,6 +2,20 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.9.0 (2026-12-18)
+
+### 可插拔领域适配包 SPI、远程数据拓展与无头原位桥接器（`@agentprismform/intent-fill`）
+- **统一外部领域适配插件契约（`IntakeDomainPlugin`）**：
+  - 在 `CognitiveIntakeSessionOptions` 新增 `plugins?: IntakeDomainPlugin[]`，支持独立于内核仓库之外的行业领域包与企业适配器通过纯组合挂载（`normalizeSchema`、`classifyFieldPolicy`、`classifyFieldRisk`、`optionsProvider`、`entityResolvers`、`derivationProviders`、`inferSemanticSlot`），基础内核保持零业务耦合。
+  - `SemanticProfileVault` 支持 `<domain>.<slot>` 行业自定义语义槽跨表复用，并继续严格执行高敏字段物理拦截。
+- **远程动态字典、结构化实体解析与服务端异步校验**：
+  - 全面打通 `resolveSliceFieldOptions`、`CognitiveIntakeSession`、`derivations.ts` 与 `enrichment.ts` 对 `FormCore` 运行时 `fields[key].options` 的优先读取，远程初始化下发的字典即时解锁可抽取。
+  - 新增 `RemoteOptionsProvider` SPI（支持 `dependsOn` 级联依赖刷新 `refreshRemoteOptions()`、TTL 缓存与超时 fail-open）与 `EntityResolver` SPI（强制经过 PII Stripper 脱敏护栏，支持结构化对象/数组多候选 `alternatives`，并可通过 `confirmHypothesisAlternative()` 原子回写主字段及非红线 `sideEffects` 关联字段）。
+  - 扩展 `FormCoreLike` 可选接入 `fetchApi` / `setControlOptions` / `collectFormDataAsync`，新增 `finalizeAsync()` 以 fail-closed 方式执行远程 `serverValidate` 异步校验。
+- **主权动作回执闭环与原位无头伴随式桥接器**：
+  - 新增 `completeSovereignAction(key, value, { receiptId, displayValue, sideEffects })`，标准承接外部宿主动作（签章、核身、第三方授权、地图选点等）回执并完整记入证据图与 `ProvenanceLedger`；同时加固 `applyVerifiedFact`，彻底杜绝任何 LLM/OCR 抽取路径写入 `forbidden` 红线字段。
+  - 导出 `createFormCoreIntakeBridge()`，将 `CognitiveIntakeSession` 无头挂载至任意已有 `FormCore` 与多端渲染壳，自动双向同步人工编辑并按字段输出 `FieldOverlayState` 原位叠加态。
+
 ## v2.8.0 (2026-12-17)
 
 ### 安全、全球化 MCP 体验与无头包瘦身加固

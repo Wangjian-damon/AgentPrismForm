@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui.ts
 import { FormCore } from "@agentprismform/core";
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -483,7 +483,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/fastPath.ts
 var CN_DIGITS = {
   \u96F6: 0,
   "\u3007": 0,
@@ -536,7 +536,7 @@ function parseSimpleNumber(raw) {
   return null;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -567,7 +567,21 @@ function extractStaticOptions(item) {
   }
   return out.length > 0 ? out : void 0;
 }
-function resolveSliceFieldOptions(item, dictionaryBundle) {
+function extractRuntimeOptions(runtimeField) {
+  const raw = runtimeField?.options;
+  if (!Array.isArray(raw) || raw.length === 0) return void 0;
+  const out = [];
+  for (const opt of raw) {
+    if (!opt || typeof opt !== "object") continue;
+    const code = String(opt.code ?? opt.value ?? "").trim();
+    const name = String(opt.name ?? opt.label ?? code).trim();
+    if (code) out.push({ code, name });
+  }
+  return out.length > 0 ? out : void 0;
+}
+function resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) {
+  const runtimeOpts = extractRuntimeOptions(runtimeField);
+  if (runtimeOpts && runtimeOpts.length > 0) return runtimeOpts;
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
   const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
@@ -581,8 +595,21 @@ function resolveSliceFieldOptions(item, dictionaryBundle) {
   }
   return out.length > 0 ? out : void 0;
 }
-function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle) {
+function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle, options) {
   if (item.extractable === false) return "forbidden";
+  const resolvedOptions = resolveSliceFieldOptions(item, dictionaryBundle, options?.runtimeField);
+  if (options?.policyResolver) {
+    const ctx = {
+      schema: options.schema,
+      runtimeField: options.runtimeField,
+      dictionaryBundle,
+      resolvedOptions
+    };
+    const custom = options.policyResolver(item, ctx);
+    if (custom === "extractable" || custom === "mention_only" || custom === "forbidden") {
+      return custom;
+    }
+  }
   if (FORBIDDEN_TYPES.has(item.type)) return "forbidden";
   if (item.type === "slider") {
     const labelStr = String(item.label || "").trim();
@@ -590,13 +617,21 @@ function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(),
   }
   if (dictionaryFields.has(item.key)) return "mention_only";
   if (MENTION_ONLY_TYPES.has(item.type)) return "mention_only";
-  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolveSliceFieldOptions(item, dictionaryBundle)) {
+  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolvedOptions) {
     return "mention_only";
   }
   if (item.type === "list") return "forbidden";
   return "extractable";
 }
-function classifyFieldRisk(item, criticalFields = /* @__PURE__ */ new Set()) {
+function classifyFieldRisk(item, criticalFields = /* @__PURE__ */ new Set(), options) {
+  if (options?.riskResolver) {
+    const custom = options.riskResolver(item, {
+      schema: options.schema,
+      runtimeField: options.runtimeField,
+      dictionaryBundle: options.dictionaryBundle
+    });
+    if (custom === "CRITICAL" || custom === "NORMAL") return custom;
+  }
   if (item.risk === "CRITICAL" || criticalFields.has(item.key)) return "CRITICAL";
   if (item.type === "phone") return "CRITICAL";
   if (CRITICAL_KEY_PATTERN.test(item.key)) return "CRITICAL";
@@ -644,7 +679,11 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
     const disabled = Boolean(f?.disabled ?? item.disabled);
     const readonly = Boolean(item.readonly || item.readOnly);
-    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+      runtimeField: f,
+      policyResolver: options.policyResolver,
+      schema
+    });
     if (policy === "forbidden" || disabled || readonly) continue;
     const conditionallyReachable = !visible && visibleTriggerHints.has(item.key);
     if (!visible && !conditionallyReachable) continue;
@@ -662,8 +701,17 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
     const visible = typeof f?.visible === "boolean" ? f.visible : item.visible !== false;
     const disabled = Boolean(f?.disabled ?? item.disabled);
     const readonly = Boolean(item.readonly || item.readOnly);
-    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle);
-    const risk = classifyFieldRisk(item, critSet);
+    const policy = classifyFieldPolicy(item, dictSet, options.dictionaryBundle, {
+      runtimeField: f,
+      policyResolver: options.policyResolver,
+      schema
+    });
+    const risk = classifyFieldRisk(item, critSet, {
+      runtimeField: f,
+      riskResolver: options.riskResolver,
+      dictionaryBundle: options.dictionaryBundle,
+      schema
+    });
     const currentValue = f !== void 0 ? f.value : item.defaultValue;
     const required = Boolean(f?.required ?? item.required);
     if (policy === "forbidden") {
@@ -696,7 +744,7 @@ function buildActiveContextSlice(schema, runtimeFields, options = {}) {
       hasValue: !isEmptyFieldValue(currentValue),
       placeholder: item.placeholder,
       help: item.help || item.description,
-      options: resolveSliceFieldOptions(item, options.dictionaryBundle),
+      options: resolveSliceFieldOptions(item, options.dictionaryBundle, f),
       min: typeof item.props?.min === "number" ? item.props.min : void 0,
       max: typeof item.props?.max === "number" ? item.props.max : void 0,
       triggerHint: conditionallyReachable ? visibleTriggerHints.get(item.key) : void 0,
@@ -887,7 +935,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -895,7 +943,7 @@ var EMERGENCY_HINT_RE = /(emergency|urgent|contact_?person|contact_?type|contact
 var SPOUSE_HINT_RE = /(spouse|partner|wife|husband|配偶|伴侣|爱人)/i;
 var ORG_HINT_RE = /(company|employer|enterprise|merchant|vendor|org|unit|work_?unit|firm|公司|单位|企业|商户|机构)/i;
 function inferSemanticSlot(item, options = {}) {
-  const policy = classifyFieldPolicy(item);
+  const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), null, { policyResolver: options.policyResolver });
   if (policy === "forbidden") return null;
   if (item.type === "switch" || item.type === "slider" || item.type === "checkboxGroup" || item.type === "dateRange") {
     return null;
@@ -905,6 +953,14 @@ function inferSemanticSlot(item, options = {}) {
   const combined = `${key} ${label}`;
   if (!options.allowHighSensitivity && HIGH_SENSITIVITY_RE.test(combined)) return null;
   if (TRANSACTION_SPECIFIC_RE.test(combined)) return null;
+  if (Array.isArray(options.slotResolvers)) {
+    for (const resolver of options.slotResolvers) {
+      const custom = resolver(item);
+      if (typeof custom === "string" && /^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(custom.trim())) {
+        return custom.trim();
+      }
+    }
+  }
   if (SPOUSE_HINT_RE.test(combined)) return null;
   const isEmergency = EMERGENCY_HINT_RE.test(combined);
   const isOrg = ORG_HINT_RE.test(combined);
@@ -957,21 +1013,26 @@ function passesItemRegex(item, value) {
   }
   return true;
 }
-function resolveProfileValueForItem(item, entry, dictionaryBundle) {
+function resolveProfileValueForItem(item, entry, dictionaryBundle, runtimeField) {
   if (!entry || isEmptyFieldValue(entry.value)) return null;
   const rawVal = entry.value;
   const rawStr = String(rawVal).trim();
   const labelStr = String(entry.displayLabel || "").trim();
-  const opts = extractStaticOptions(item);
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if (opts && opts.length > 0) {
     const exactCode = opts.find((o) => o.code === rawStr);
     if (exactCode) return { value: exactCode.code, displayValue: exactCode.name };
     const candidates = [labelStr, rawStr].filter(Boolean);
+    const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
     for (const c of candidates) {
       const nc = normalizeTextForMatch(c);
       if (!nc) continue;
       const exactName = opts.find((o) => normalizeTextForMatch(o.name) === nc);
       if (exactName) return { value: exactName.code, displayValue: exactName.name };
+      if (Array.isArray(dictOpts)) {
+        const aliasHit = dictOpts.find((o) => (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc));
+        if (aliasHit) return { value: aliasHit.code, displayValue: aliasHit.name };
+      }
     }
     for (const c of candidates) {
       const nc = normalizeTextForMatch(c);
@@ -983,19 +1044,6 @@ function resolveProfileValueForItem(item, entry, dictionaryBundle) {
       if (fuzzy.length === 1) return { value: fuzzy[0].code, displayValue: fuzzy[0].name };
     }
     return null;
-  }
-  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
-  if (Array.isArray(dictOpts) && dictOpts.length > 0) {
-    const byCode = dictOpts.find((o) => o.code === rawStr);
-    if (byCode) return { value: byCode.code, displayValue: byCode.name };
-    const candidates = [labelStr, rawStr].filter(Boolean);
-    for (const c of candidates) {
-      const nc = normalizeTextForMatch(c);
-      const hit = dictOpts.find(
-        (o) => normalizeTextForMatch(o.name) === nc || (o.aliases || []).some((a) => normalizeTextForMatch(a) === nc)
-      );
-      if (hit) return { value: hit.code, displayValue: hit.name };
-    }
   }
   if (item.type === "number" || item.type === "stepper") {
     const num = typeof rawVal === "number" ? rawVal : Number(rawStr);
@@ -1037,6 +1085,8 @@ var SemanticProfileVault = class {
     this.storage = options.storage || getDefaultStorage();
     this.storageKey = options.storageKey || DEFAULT_VAULT_STORAGE_KEY;
     this.allowHighSensitivity = Boolean(options.allowHighSensitivity);
+    this.slotResolvers = options.slotResolvers ? [...options.slotResolvers] : [];
+    this.policyResolver = options.policyResolver;
   }
   snapshot() {
     try {
@@ -1073,28 +1123,35 @@ var SemanticProfileVault = class {
     const snap = this.snapshot();
     const now = (/* @__PURE__ */ new Date()).toISOString();
     let updated = 0;
+    const combinedSlotResolvers = [...this.slotResolvers, ...options.slotResolvers || []];
+    const effectivePolicyResolver = options.policyResolver || this.policyResolver;
     for (const item of collectSchemaItems(schema)) {
       const val = values[item.key];
       if (isEmptyFieldValue(val)) continue;
-      const policy = classifyFieldPolicy(item);
+      const runtimeField = options.runtimeFields?.[item.key];
+      const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), options.dictionaryBundle, {
+        runtimeField,
+        policyResolver: effectivePolicyResolver,
+        schema
+      });
       if (policy === "forbidden") continue;
       if (!passesItemRegex(item, val)) continue;
-      const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+      const slot = inferSemanticSlot(item, {
+        allowHighSensitivity: this.allowHighSensitivity,
+        slotResolvers: combinedSlotResolvers,
+        policyResolver: effectivePolicyResolver
+      });
       const combined = `${item.key} ${item.label || ""}`;
       if (!slot && (HIGH_SENSITIVITY_RE.test(combined) || TRANSACTION_SPECIFIC_RE.test(combined))) {
         continue;
       }
       let displayLabel = options.dictionaryLabelMap?.get(item.key);
       if (!displayLabel) {
-        const opts = extractStaticOptions(item);
+        const opts = resolveSliceFieldOptions(item, options.dictionaryBundle, runtimeField);
         if (opts) {
           const hit = opts.find((o) => o.code === String(val));
           if (hit) displayLabel = hit.name;
         }
-      }
-      if (!displayLabel && options.dictionaryBundle?.dictionaries?.[item.key]) {
-        const hit = options.dictionaryBundle.dictionaries[item.key].options.find((o) => o.code === String(val));
-        if (hit) displayLabel = hit.name;
       }
       const entry = {
         value: val,
@@ -1116,14 +1173,24 @@ var SemanticProfileVault = class {
   previewRecall(schema, runtimeFields, options = {}) {
     const snap = this.snapshot();
     const items = [];
+    const combinedSlotResolvers = [...this.slotResolvers, ...options.slotResolvers || []];
+    const effectivePolicyResolver = options.policyResolver || this.policyResolver;
     for (const item of collectSchemaItems(schema)) {
-      const policy = classifyFieldPolicy(item);
-      if (policy === "forbidden") continue;
       const f = runtimeFields[item.key];
+      const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), options.dictionaryBundle, {
+        runtimeField: f,
+        policyResolver: effectivePolicyResolver,
+        schema
+      });
+      if (policy === "forbidden") continue;
       if (f?.disabled || item.readonly) continue;
       const curVal = f ? f.value : void 0;
       if (!isEmptyFieldValue(curVal)) continue;
-      const slot = inferSemanticSlot(item, { allowHighSensitivity: this.allowHighSensitivity });
+      const slot = inferSemanticSlot(item, {
+        allowHighSensitivity: this.allowHighSensitivity,
+        slotResolvers: combinedSlotResolvers,
+        policyResolver: effectivePolicyResolver
+      });
       let matchedEntry;
       let matchedBy = "semantic";
       if (slot && snap.slots[slot]) {
@@ -1134,7 +1201,7 @@ var SemanticProfileVault = class {
         matchedBy = "exact_key";
       }
       if (!matchedEntry) continue;
-      const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle);
+      const resolved = resolveProfileValueForItem(item, matchedEntry, options.dictionaryBundle, f);
       if (!resolved) continue;
       items.push({
         key: item.key,
@@ -1177,7 +1244,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -1594,8 +1661,8 @@ function sanitizeEntityForEnrichment(raw) {
 function normalizeMatch(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
-function matchOptionCode(item, keywords) {
-  const opts = extractStaticOptions(item);
+function matchOptionCode(item, keywords, ctx) {
+  const opts = resolveSliceFieldOptions(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
   if (!opts || opts.length === 0) return null;
   for (const kw of keywords) {
     const nkw = normalizeMatch(kw);
@@ -1614,10 +1681,17 @@ function matchOptionCode(item, keywords) {
   }
   return null;
 }
+function isForbiddenInContext(item, ctx) {
+  return classifyFieldPolicy(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+    runtimeField: ctx.runtimeFields?.[item.key],
+    policyResolver: ctx.policyResolver,
+    schema: ctx.schema
+  }) === "forbidden";
+}
 function findItemsBySlot(ctx, slot) {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === "forbidden") return false;
-    return inferSemanticSlot(item) === slot;
+    if (isForbiddenInContext(item, ctx)) return false;
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot;
   });
 }
 function hasFactOrHypothesis(ctx, key) {
@@ -1682,7 +1756,7 @@ function createDeterministicDerivationProvider() {
         const adminRegion = lookupChinaAdminDivision(str.slice(0, 6));
         for (const target of items) {
           if (hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key)) continue;
-          if (classifyFieldPolicy(target) === "forbidden") continue;
+          if (isForbiddenInContext(target, ctx)) continue;
           const combined = `${target.key} ${target.label || ""}`;
           if (/(birth|dob|出生日期|出生年月|生日)/i.test(combined) && !/(place|地)/i.test(combined)) {
             const isMonthOnly = /month|年月/i.test(combined) || target.props?.mode === "month";
@@ -1698,7 +1772,7 @@ function createDeterministicDerivationProvider() {
               confidenceBand: "high"
             });
           } else if (/(gender|sex|性别)/i.test(combined)) {
-            const opt = matchOptionCode(target, [genderBit, genderBit === "\u7537" ? "male" : "female"]);
+            const opt = matchOptionCode(target, [genderBit, genderBit === "\u7537" ? "male" : "female"], ctx);
             pushProposal({
               key: target.key,
               value: opt ? opt.code : genderBit,
@@ -1711,7 +1785,7 @@ function createDeterministicDerivationProvider() {
               confidenceBand: "high"
             });
           } else if (adminRegion && /(hometown|native_?place|domicile|household_?reg|birth_?place|id_?region|户籍|籍贯|出生地)/i.test(combined)) {
-            const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)]);
+            const opt = matchOptionCode(target, [adminRegion, adminRegion.slice(0, 2)], ctx);
             pushProposal({
               key: target.key,
               value: opt ? opt.code : adminRegion,
@@ -1735,10 +1809,10 @@ function createDeterministicDerivationProvider() {
         if (!bankName) continue;
         for (const target of items) {
           if (target.key === item.key || hasFactOrHypothesis(ctx, target.key) || proposedKeys.has(target.key)) continue;
-          if (classifyFieldPolicy(target) === "forbidden") continue;
+          if (isForbiddenInContext(target, ctx)) continue;
           const combined = `${target.key} ${target.label || ""}`;
           if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
-            const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")]);
+            const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")], ctx);
             pushProposal({
               key: target.key,
               value: opt ? opt.code : bankName,
@@ -1783,7 +1857,7 @@ function createDeterministicDerivationProvider() {
             if (classifyFieldPolicy(target) === "forbidden") continue;
             const combined = `${target.key} ${target.label || ""}`;
             if (/(reg_?region|reg_?city|registered_?area|registered_?addr|注册地|登记地|注册城市)/i.test(combined)) {
-              const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)]);
+              const opt = matchOptionCode(target, [usccParsed.region, usccParsed.region.slice(0, 2)], ctx);
               pushProposal({
                 key: target.key,
                 value: opt ? opt.code : usccParsed.region,
@@ -2307,7 +2381,7 @@ function extractVerbatimWave0Facts(ctx) {
   }
   if (!hasSelfCorrection) {
     for (const hItem of findItemsBySlot(ctx, "person.housing")) {
-      const opts = extractStaticOptions(hItem) || [];
+      const opts = resolveSliceFieldOptions(hItem, ctx.dictionaryBundle, ctx.runtimeFields?.[hItem.key]) || [];
       for (const o of opts) {
         const kws = [o.name, ...o.name.split(/[/／、]+/).filter((s) => s.length >= 2)];
         const hitKw = kws.find((kw) => rawTxt.includes(kw));
@@ -2349,7 +2423,12 @@ function extractVerbatimWave0Facts(ctx) {
       }
     }
     for (const it of items) {
-      if (classifyFieldPolicy(it) === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue;
+      const itPolicy = classifyFieldPolicy(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+        runtimeField: ctx.runtimeFields?.[it.key],
+        policyResolver: ctx.policyResolver,
+        schema: ctx.schema
+      });
+      if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) continue;
       const combined = `${it.key} ${it.label || ""}`;
       if (/(ticket|票种)/i.test(combined)) {
         const kw = /(VIP|贵宾)/i.test(rawTxt) ? ["VIP", "\u8D35\u5BBE"] : /学生票/.test(rawTxt) ? ["\u5B66\u751F\u7968", "\u5B66\u751F"] : /标准票/.test(rawTxt) ? ["\u6807\u51C6\u7968", "\u6807\u51C6"] : null;
@@ -2428,12 +2507,12 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
-function matchOptionCode2(item, keywords) {
-  const opts = extractStaticOptions(item);
+function matchOptionCode2(item, keywords, ctx) {
+  const opts = resolveSliceFieldOptions(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
   if (!opts || opts.length === 0) return null;
   for (const kw of keywords) {
     const nkw = normalizeMatch2(kw);
@@ -2474,8 +2553,13 @@ function classifyOrgTypeKeywords(rawTypeText) {
 }
 function findItemsBySlot2(ctx, slot) {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === "forbidden") return false;
-    return inferSemanticSlot(item) === slot;
+    const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+      runtimeField: ctx.runtimeFields?.[item.key],
+      policyResolver: ctx.policyResolver,
+      schema: ctx.schema
+    });
+    if (policy === "forbidden") return false;
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot;
   });
 }
 function hasFactOrHypothesis2(ctx, key) {
@@ -2558,7 +2642,7 @@ function createExternalEnrichmentProvider(options) {
             }
             if (typeKeywords.length > 0) {
               for (const typeItem of needType) {
-                const opt = matchOptionCode2(typeItem, typeKeywords);
+                const opt = matchOptionCode2(typeItem, typeKeywords, ctx);
                 if (opt) {
                   proposals.push({
                     key: typeItem.key,
@@ -2603,7 +2687,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -2624,7 +2708,7 @@ function maskSensitiveValue(item, display) {
   return { isPii: false, masked: raw };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
 function isFabricatedFieldRequest(item, coercedValue, rawText) {
@@ -2654,7 +2738,33 @@ function isFilledForItem(item, value) {
   if (item.type === "agreement") return value === true || value === 1 || value === "1";
   return !isEmptyFieldValue(value);
 }
-function formatClaimDisplay(item, value, locale, dictionaryBundle) {
+function formatStructuredValue(value) {
+  if (Array.isArray(value)) {
+    const parts = value.map((entry) => {
+      if (entry && typeof entry === "object") {
+        const obj = entry;
+        return String(obj.name ?? obj.label ?? obj.title ?? obj.text ?? obj.code ?? "").trim();
+      }
+      return String(entry ?? "").trim();
+    }).filter(Boolean);
+    return parts.join(" / ");
+  }
+  if (value && typeof value === "object") {
+    const obj = value;
+    const primary = obj.name ?? obj.label ?? obj.displayValue ?? obj.address ?? obj.title ?? obj.text ?? obj.value ?? obj.code;
+    if (primary !== void 0 && primary !== null && String(primary).trim()) {
+      return String(primary).trim();
+    }
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return "";
+    }
+  }
+  return String(value ?? "");
+}
+function formatClaimDisplay(item, value, locale, dictionaryBundle, runtimeField, displayOverride) {
+  if (displayOverride && displayOverride.trim()) return displayOverride.trim();
   if (!isFilledForItem(item, value)) return "";
   if (item.type === "imageUpload" || item.type === "fileUpload") {
     if (Array.isArray(value) && value.length > 0) {
@@ -2666,26 +2776,28 @@ function formatClaimDisplay(item, value, locale, dictionaryBundle) {
   if (item.type === "agreement") return locale === "en-US" ? "Agreed" : "\u5DF2\u540C\u610F";
   if (item.type === "signature") return locale === "en-US" ? "Signed" : "\u5DF2\u7B7E\u540D";
   if (typeof value === "boolean") return value ? locale === "en-US" ? "Yes" : "\u662F" : locale === "en-US" ? "No" : "\u5426";
-  const opts = extractStaticOptions(item);
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if (opts) {
     if (Array.isArray(value)) {
-      return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join("\u3001");
+      const isCodeArr = value.every((v) => typeof v === "string" || typeof v === "number");
+      if (isCodeArr) {
+        return value.map((v) => opts.find((o) => o.code === String(v))?.name || String(v)).join("\u3001");
+      }
+    } else if (typeof value === "string" || typeof value === "number") {
+      const hit = opts.find((o) => o.code === String(value));
+      if (hit) return hit.name;
     }
-    const hit = opts.find((o) => o.code === String(value));
-    if (hit) return hit.name;
-  }
-  const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
-  if (Array.isArray(dictOpts)) {
-    const hit = dictOpts.find((o) => o.code === String(value));
-    if (hit) return hit.name;
   }
   if (item.type === "dateRange" && Array.isArray(value)) {
     return value.filter(Boolean).join(" \u81F3 ");
   }
+  if (value && typeof value === "object") {
+    return formatStructuredValue(value);
+  }
   const sfx = item.props?.suffix || item.props?.unit ? String(item.props?.suffix || item.props?.unit) : "";
   return `${Array.isArray(value) ? value.join(", ") : String(value)}${sfx}`;
 }
-function coerceValueForItem(item, rawVal, dictionaryBundle) {
+function coerceValueForItem(item, rawVal, dictionaryBundle, runtimeField, allowStructured = false) {
   if (item.type === "imageUpload" || item.type === "fileUpload") {
     if (Array.isArray(rawVal) && rawVal.length > 0) return { ok: true, value: rawVal };
     return { ok: false };
@@ -2701,7 +2813,7 @@ function coerceValueForItem(item, rawVal, dictionaryBundle) {
     return { ok: false };
   }
   if (item.type === "checkboxGroup") {
-    const opts2 = extractStaticOptions(item) || [];
+    const opts2 = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) || [];
     const arr = Array.isArray(rawVal) ? rawVal : typeof rawVal === "string" ? rawVal.split(/[,，、\s]+/).filter(Boolean) : [];
     const mapped = arr.map((v) => {
       const s = String(v).trim();
@@ -2724,10 +2836,18 @@ function coerceValueForItem(item, rawVal, dictionaryBundle) {
     if (n < min || n > max) return { ok: false };
     return { ok: true, value: n };
   }
-  const opts = extractStaticOptions(item);
+  const acceptsStructured = allowStructured || item.type === "address" || item.type === "address5" || item.type === "addressPinyin" || item.type === "cascader" || item.type === "search" || item.type === "task" || item.type === "signature" || item.valueType === "object" || item.valueType === "array";
+  if (acceptsStructured && rawVal && typeof rawVal === "object") {
+    if (Array.isArray(rawVal) ? rawVal.length > 0 : Object.keys(rawVal).length > 0) {
+      return { ok: true, value: rawVal };
+    }
+    return { ok: false };
+  }
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if ((item.type === "select" || item.type === "radioGroup") && opts && opts.length > 0) {
     const str2 = String(rawVal ?? "").trim();
-    const hit = opts.find((o) => o.code === str2 || o.name === str2);
+    const dictOpts2 = dictionaryBundle?.dictionaries?.[item.key]?.options;
+    const hit = opts.find((o) => o.code === str2 || o.name === str2) || (Array.isArray(dictOpts2) ? dictOpts2.find((o) => (o.aliases || []).includes(str2)) : void 0);
     return hit ? { ok: true, value: hit.code } : { ok: false };
   }
   const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
@@ -2777,13 +2897,10 @@ function extractContextQuote(rawText, needle) {
   while (end < txt.length && end - (idx + n.length) < 12 && !punct.test(txt[end])) end++;
   return txt.slice(start, end).trim();
 }
-function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote) {
+function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote, runtimeField) {
   const txt = String(rawText || "").trim();
   if (!txt) return { grounded: true, quote: providedQuote };
-  const opts = extractStaticOptions(item) || dictionaryBundle?.dictionaries?.[item.key]?.options?.map((o) => ({
-    code: String(o.code),
-    name: String(o.name)
-  }));
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
     const hit = opts.find((o) => o.code === String(coercedValue));
     if (!hit) return { grounded: false };
@@ -2857,6 +2974,9 @@ function evalSimpleRelationLogic(logic, triggerValue) {
 var CognitiveIntakeSession = class {
   constructor(options) {
     this.itemsByKey = /* @__PURE__ */ new Map();
+    this.dynamicOptionsCache = /* @__PURE__ */ new Map();
+    this.remoteOptionsTtlCache = /* @__PURE__ */ new Map();
+    this.entityTtlCache = /* @__PURE__ */ new Map();
     this.revision = 0;
     this.evidenceList = [];
     this.facts = /* @__PURE__ */ new Map();
@@ -2866,7 +2986,18 @@ var CognitiveIntakeSession = class {
     this.activeHandoffs = [];
     this.shadowVisibleKeys = /* @__PURE__ */ new Set();
     this.lastRawText = "";
-    this.schema = options.schema;
+    const plugins = Array.isArray(options.plugins) ? [...options.plugins] : [];
+    this.plugins = plugins;
+    let normalizedSchema = options.schema;
+    if (plugins.some((p) => typeof p.normalizeSchema === "function")) {
+      normalizedSchema = JSON.parse(JSON.stringify(options.schema));
+      for (const p of plugins) {
+        if (typeof p.normalizeSchema === "function") {
+          normalizedSchema = p.normalizeSchema(normalizedSchema);
+        }
+      }
+    }
+    this.schema = normalizedSchema;
     this.core = options.core;
     this.adapter = options.adapter;
     this.profileVault = options.profileVault === void 0 ? null : options.profileVault;
@@ -2874,21 +3005,302 @@ var CognitiveIntakeSession = class {
     this.locale = options.locale === "en-US" ? "en-US" : "zh-CN";
     this.createShadowCore = options.createShadowCore;
     this.forceAllFieldsView = Boolean(options.forceAllFieldsView);
+    this.runServerValidate = options.runServerValidate !== false;
+    const policyResolvers = [
+      ...options.policyResolver ? [options.policyResolver] : [],
+      ...plugins.map((p) => p.classifyFieldPolicy).filter((fn) => typeof fn === "function")
+    ];
+    if (policyResolvers.length > 0) {
+      this.policyResolver = (item, ctx) => {
+        for (const fn of policyResolvers) {
+          const r = fn(item, ctx);
+          if (r === "extractable" || r === "mention_only" || r === "forbidden") return r;
+        }
+        return void 0;
+      };
+    }
+    const riskResolvers = [
+      ...options.riskResolver ? [options.riskResolver] : [],
+      ...plugins.map((p) => p.classifyFieldRisk).filter((fn) => typeof fn === "function")
+    ];
+    if (riskResolvers.length > 0) {
+      this.riskResolver = (item, ctx) => {
+        for (const fn of riskResolvers) {
+          const r = fn(item, ctx);
+          if (r === "CRITICAL" || r === "NORMAL") return r;
+        }
+        return void 0;
+      };
+    }
+    this.optionsProviders = [
+      ...options.optionsProviders || [],
+      ...plugins.map((p) => p.optionsProvider).filter((p) => Boolean(p))
+    ];
+    this.entityResolvers = [
+      ...options.entityResolvers || [],
+      ...plugins.flatMap((p) => p.entityResolvers || [])
+    ];
+    this.slotResolvers = plugins.map((p) => p.inferSemanticSlot).filter((fn) => typeof fn === "function");
     for (const item of collectSchemaItems(this.schema)) {
       this.itemsByKey.set(item.key, item);
     }
-    this.providers = options.derivationProviders || [
+    const pluginDerivations = plugins.flatMap((p) => p.derivationProviders || []);
+    const baseProviders = options.derivationProviders || [
       createDeterministicDerivationProvider(),
       createSemanticCorrelationProvider(),
       createLocalEntityEnrichmentProvider()
     ];
+    this.providers = [...baseProviders, ...pluginDerivations];
     this.refreshShadowVisibilitySync();
+  }
+  getEffectiveRuntimeField(key) {
+    const base = this.core.fields[key];
+    const cachedOpts = this.dynamicOptionsCache.get(key);
+    if (cachedOpts && cachedOpts.length > 0 && (!Array.isArray(base?.options) || base.options.length === 0)) {
+      return { ...base || {}, options: cachedOpts };
+    }
+    return base;
+  }
+  getEffectivePolicy(item) {
+    return classifyFieldPolicy(item, /* @__PURE__ */ new Set(), this.dictionaryBundle, {
+      runtimeField: this.getEffectiveRuntimeField(item.key),
+      policyResolver: this.policyResolver,
+      schema: this.schema
+    });
+  }
+  getEffectiveOptions(item) {
+    return resolveSliceFieldOptions(item, this.dictionaryBundle, this.getEffectiveRuntimeField(item.key));
+  }
+  getRuntimeValuesSnapshot() {
+    const out = {};
+    for (const [k, f] of Object.entries(this.core.fields || {})) {
+      if (f && !isEmptyFieldValue(f.value)) out[k] = f.value;
+    }
+    for (const [k, c] of this.facts.entries()) {
+      out[k] = c.value;
+    }
+    return out;
+  }
+  /**
+   * 通用远程/级联选项刷新（通过注册的 RemoteOptionsProvider SPI 按需拉取并同步到 FormCore）：
+   * - 支持 TTL 缓存与超时 fail-open（绝不阻塞主流程）；
+   * - 传 targetKeys 时仅刷新指定字段；省略时刷新所有当前可见且尚无选项（或存在依赖变更）的远程字典字段。
+   */
+  async refreshRemoteOptions(targetKeys) {
+    const refreshed = {};
+    if (this.optionsProviders.length === 0) return refreshed;
+    const runtimeValues = this.getRuntimeValuesSnapshot();
+    const keysToCheck = targetKeys && targetKeys.length > 0 ? targetKeys : [...this.itemsByKey.keys()].filter((k) => this.shadowVisibleKeys.has(k));
+    for (const key of keysToCheck) {
+      const item = this.itemsByKey.get(key);
+      if (!item) continue;
+      const existingOpts = this.getEffectiveOptions(item);
+      for (const provider of this.optionsProviders) {
+        const supports = typeof provider.supports === "function" ? provider.supports(item) : (item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && (!existingOpts || existingOpts.length === 0);
+        if (!supports) continue;
+        const deps = typeof provider.dependsOn === "function" ? provider.dependsOn(item) : [];
+        const depSnapshot = deps.map((dk) => [dk, runtimeValues[dk] ?? null]);
+        if (!targetKeys && deps.length === 0 && existingOpts && existingOpts.length > 0) continue;
+        const cacheKey = `${provider.id}::${key}::${JSON.stringify(depSnapshot)}`;
+        const now = Date.now();
+        const cached = this.remoteOptionsTtlCache.get(cacheKey);
+        let opts = null;
+        if (cached && cached.expiresAt > now) {
+          opts = cached.options;
+        } else {
+          const timeoutMs = provider.timeoutMs ?? 2800;
+          const ttlMs = provider.cacheTtlMs ?? 5 * 60 * 1e3;
+          const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+          let timerId;
+          try {
+            const timeoutPromise = new Promise((resolve) => {
+              timerId = setTimeout(() => {
+                try {
+                  ac?.abort();
+                } catch {
+                }
+                resolve(null);
+              }, timeoutMs);
+              if (timerId && typeof timerId.unref === "function") timerId.unref();
+            });
+            opts = await Promise.race([
+              Promise.resolve(
+                provider.resolveOptions({
+                  item,
+                  key,
+                  schema: this.schema,
+                  runtimeValues,
+                  core: this.core,
+                  signal: ac?.signal
+                })
+              ).catch(() => null),
+              timeoutPromise
+            ]);
+            if (Array.isArray(opts) && opts.length > 0) {
+              const normalized = opts.filter((o) => o && String(o.code ?? "").trim()).map((o) => ({ code: String(o.code).trim(), name: String(o.name ?? o.code).trim() }));
+              if (normalized.length > 0) {
+                this.remoteOptionsTtlCache.set(cacheKey, { expiresAt: now + ttlMs, options: normalized });
+                opts = normalized;
+              }
+            }
+          } finally {
+            if (timerId !== void 0) clearTimeout(timerId);
+          }
+        }
+        if (Array.isArray(opts) && opts.length > 0) {
+          this.dynamicOptionsCache.set(key, opts);
+          if (typeof this.core.setControlOptions === "function") {
+            try {
+              this.core.setControlOptions(key, opts);
+            } catch {
+            }
+          } else if (this.core.fields[key]) {
+            this.core.fields[key].options = opts;
+          }
+          refreshed[key] = opts;
+          break;
+        }
+      }
+    }
+    return refreshed;
+  }
+  async refreshDependentRemoteOptions(changedKeys) {
+    if (this.optionsProviders.length === 0 || changedKeys.length === 0) return;
+    const changedSet = new Set(changedKeys);
+    const dependents = [];
+    for (const item of this.itemsByKey.values()) {
+      for (const provider of this.optionsProviders) {
+        const deps = typeof provider.dependsOn === "function" ? provider.dependsOn(item) : [];
+        if (deps.some((dk) => changedSet.has(dk))) {
+          dependents.push(item.key);
+          break;
+        }
+      }
+    }
+    if (dependents.length > 0) {
+      await this.refreshRemoteOptions([...new Set(dependents)]);
+    }
+  }
+  /**
+   * 执行结构化实体解析 SPI（针对 mention_only 或 EntityResolver.supports 匹配的字段）：
+   * - 强制经过 sanitizeEntityForEnrichment PII Stripper 脱敏护栏；
+   * - 将返回的 EntityCandidate[] 升级为含 alternatives 与 sideEffects 的 DERIVED_HYPOTHESIS。
+   */
+  async resolveMentionEntities(mentions, ev, expectedRevision) {
+    if (this.entityResolvers.length === 0) return;
+    const entries = Object.entries(mentions || {}).filter(([, v]) => Boolean(String(v ?? "").trim()));
+    if (entries.length === 0) return;
+    const runtimeValues = this.getRuntimeValuesSnapshot();
+    for (const [key, rawVal] of entries) {
+      if (this.revision !== expectedRevision) return;
+      if (this.facts.has(key) || this.conflicts.has(key)) continue;
+      const item = this.itemsByKey.get(key);
+      if (!item || this.getEffectivePolicy(item) === "forbidden") continue;
+      const matchingResolvers = this.entityResolvers.filter((r) => {
+        try {
+          return r.supports(item);
+        } catch {
+          return false;
+        }
+      });
+      if (matchingResolvers.length === 0) continue;
+      const rawMention = String(rawVal).trim();
+      const sanitizedQuery = sanitizeEntityForEnrichment(rawMention);
+      if (!sanitizedQuery) continue;
+      for (const resolver of matchingResolvers) {
+        const cacheKey = `${resolver.id}::${key}::${sanitizedQuery.toLowerCase()}`;
+        const now = Date.now();
+        const cached = this.entityTtlCache.get(cacheKey);
+        let candidates = [];
+        if (cached && cached.expiresAt > now) {
+          candidates = cached.candidates;
+        } else {
+          const timeoutMs = resolver.timeoutMs ?? 2800;
+          const ttlMs = resolver.cacheTtlMs ?? 5 * 60 * 1e3;
+          const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+          let timerId;
+          try {
+            const timeoutPromise = new Promise((resolve) => {
+              timerId = setTimeout(() => {
+                try {
+                  ac?.abort();
+                } catch {
+                }
+                resolve([]);
+              }, timeoutMs);
+              if (timerId && typeof timerId.unref === "function") timerId.unref();
+            });
+            const res = await Promise.race([
+              Promise.resolve(
+                resolver.resolve({
+                  item,
+                  key,
+                  rawMention,
+                  sanitizedQuery,
+                  schema: this.schema,
+                  runtimeValues,
+                  core: this.core,
+                  locale: this.locale,
+                  signal: ac?.signal
+                })
+              ).catch(() => []),
+              timeoutPromise
+            ]);
+            if (Array.isArray(res) && res.length > 0) {
+              candidates = res;
+              this.entityTtlCache.set(cacheKey, { expiresAt: now + ttlMs, candidates });
+            }
+          } finally {
+            if (timerId !== void 0) clearTimeout(timerId);
+          }
+        }
+        if (this.revision !== expectedRevision) return;
+        if (candidates.length > 0) {
+          const top = candidates[0];
+          const alternatives = candidates.map((c) => ({
+            value: c.value,
+            displayValue: c.displayValue,
+            ...c.sourceHint ? { sourceHint: c.sourceHint } : {},
+            evidenceId: ev.evidenceId,
+            ...c.sideEffects ? { sideEffects: c.sideEffects } : {}
+          }));
+          const existingH = this.hypotheses.get(key);
+          if (existingH && existingH.confidenceBand === "low") {
+            this.hypotheses.delete(key);
+          }
+          this.applyDerivationProposal(
+            {
+              key,
+              value: top.value,
+              displayValue: top.displayValue,
+              tier: "DERIVED_HYPOTHESIS",
+              derivationKind: "entity_enrichment",
+              sourceEvidenceIds: [ev.evidenceId],
+              sourceSummary: top.sourceHint || resolver.id,
+              reason: top.reason || (candidates.length > 1 ? `\u6309\u300C${sanitizedQuery}\u300D\u5339\u914D\u5230 ${candidates.length} \u4E2A\u5019\u9009\uFF0C\u8BF7\u786E\u8BA4` : `\u6309\u300C${sanitizedQuery}\u300D\u89E3\u6790\u5230\u6807\u51C6\u5B9E\u4F53\u300C${top.displayValue}\u300D\uFF0C\u8BF7\u786E\u8BA4`),
+              confidenceBand: top.confidenceBand || (candidates.length === 1 ? "high" : "medium"),
+              alternatives,
+              ...top.sideEffects ? { sideEffects: top.sideEffects } : {}
+            },
+            ev
+          );
+          break;
+        }
+      }
+    }
   }
   isArtifactUploadBindable(item, proposal) {
     return (item.type === "imageUpload" || item.type === "fileUpload") && proposal.tier === "VERIFIED_FACT" && proposal.derivationKind === "deterministic_rule" && Array.isArray(proposal.value);
   }
   buildFieldClaim(args) {
-    const displayValue = formatClaimDisplay(args.item, args.value, this.locale, this.dictionaryBundle);
+    const displayValue = formatClaimDisplay(
+      args.item,
+      args.value,
+      this.locale,
+      this.dictionaryBundle,
+      this.getEffectiveRuntimeField(args.item.key),
+      args.displayValueOverride
+    );
     const { isPii, masked } = maskSensitiveValue(args.item, displayValue);
     return {
       claimId: genId("clm"),
@@ -2907,6 +3319,7 @@ var CognitiveIntakeSession = class {
       ...args.evidenceQuote ? { evidenceQuote: args.evidenceQuote } : {},
       confidenceBand: args.confidenceBand,
       ...args.alternatives?.length ? { alternatives: args.alternatives } : {},
+      ...args.sideEffects && Object.keys(args.sideEffects).length > 0 ? { sideEffects: args.sideEffects } : {},
       status: args.tier === "VERIFIED_FACT" ? "confirmed" : "active",
       updatedAt: (/* @__PURE__ */ new Date()).toISOString()
     };
@@ -2980,7 +3393,7 @@ var CognitiveIntakeSession = class {
   buildSpeculativeRuntimeFields() {
     const out = {};
     for (const [k, item] of this.itemsByKey.entries()) {
-      const base = this.core.fields[k] || {};
+      const base = this.getEffectiveRuntimeField(k) || {};
       const h = this.hypotheses.get(k);
       out[k] = {
         ...base,
@@ -3037,11 +3450,19 @@ var CognitiveIntakeSession = class {
   applyVerifiedFact(args) {
     const item = this.itemsByKey.get(args.key);
     if (!item) return null;
-    const policy = classifyFieldPolicy(item);
-    if (policy === "forbidden" && !args.allowArtifactUpload && args.derivationKind !== "direct_input") {
+    const runtimeField = this.getEffectiveRuntimeField(args.key);
+    const policy = this.getEffectivePolicy(item);
+    if (policy === "forbidden" && !args.allowArtifactUpload && !args.allowSovereignCompletion && !args.allowManualDirectEdit) {
       return null;
     }
-    const coerced = args.derivationKind === "direct_input" && (item.type === "agreement" || item.type === "signature") ? { ok: true, value: args.value } : coerceValueForItem(item, args.value, this.dictionaryBundle);
+    const bypassCoercion = args.allowSovereignCompletion || args.derivationKind === "sovereign_action" || args.allowManualDirectEdit && (item.type === "agreement" || item.type === "signature");
+    const coerced = bypassCoercion ? { ok: true, value: args.value } : coerceValueForItem(
+      item,
+      args.value,
+      this.dictionaryBundle,
+      runtimeField,
+      Boolean(args.allowStructured || args.derivationKind === "entity_enrichment")
+    );
     if (!coerced.ok) return null;
     const existing = this.facts.get(args.key);
     const isSame = existing && JSON.stringify(existing.value) === JSON.stringify(coerced.value);
@@ -3053,7 +3474,14 @@ var CognitiveIntakeSession = class {
         sourceHint: existing.sourceSummary,
         evidenceId: existing.sourceEvidenceIds[0]
       };
-      const newDisplay = formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle);
+      const newDisplay = formatClaimDisplay(
+        item,
+        coerced.value,
+        this.locale,
+        this.dictionaryBundle,
+        runtimeField,
+        args.displayValueOverride
+      );
       const altB = {
         value: coerced.value,
         displayValue: newDisplay,
@@ -3063,6 +3491,7 @@ var CognitiveIntakeSession = class {
       const conflictClaim = this.buildFieldClaim({
         item,
         value: coerced.value,
+        displayValueOverride: args.displayValueOverride,
         tier: "CONFLICT",
         derivationKind: args.derivationKind,
         sourceEvidenceIds: [...existing.sourceEvidenceIds, args.evidence.evidenceId],
@@ -3076,7 +3505,7 @@ var CognitiveIntakeSession = class {
       return conflictClaim;
     }
     const f = this.core.fields[args.key];
-    if (f && (f.visible !== false || args.derivationKind === "direct_input")) {
+    if (f && (f.visible !== false || args.derivationKind === "direct_input" || args.derivationKind === "sovereign_action")) {
       try {
         this.core.setControlData(args.key, coerced.value);
       } catch {
@@ -3085,6 +3514,7 @@ var CognitiveIntakeSession = class {
     const claim = this.buildFieldClaim({
       item,
       value: coerced.value,
+      displayValueOverride: args.displayValueOverride,
       tier: "VERIFIED_FACT",
       derivationKind: args.derivationKind,
       sourceEvidenceIds: [args.evidence.evidenceId],
@@ -3102,12 +3532,19 @@ var CognitiveIntakeSession = class {
   applyDerivationProposal(prop, latestEvidence) {
     const item = this.itemsByKey.get(prop.key);
     if (!item) return false;
-    const policy = classifyFieldPolicy(item);
+    const runtimeField = this.getEffectiveRuntimeField(prop.key);
+    const policy = this.getEffectivePolicy(item);
     const isArtifactBind = this.isArtifactUploadBindable(item, prop);
     if (policy === "forbidden" && !isArtifactBind) return false;
     if (this.facts.has(prop.key) || this.conflicts.has(prop.key)) return false;
     if (!this.shadowVisibleKeys.has(prop.key) && !isArtifactBind) return false;
-    const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle);
+    const coerced = coerceValueForItem(
+      item,
+      prop.value,
+      this.dictionaryBundle,
+      runtimeField,
+      prop.derivationKind === "entity_enrichment"
+    );
     if (!coerced.ok) return false;
     if (prop.tier === "VERIFIED_FACT") {
       const ev = latestEvidence || {
@@ -3117,16 +3554,18 @@ var CognitiveIntakeSession = class {
         createdAt: (/* @__PURE__ */ new Date()).toISOString(),
         summary: prop.sourceSummary || "\u786E\u5B9A\u6027\u63A8\u5BFC"
       };
-      const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle).quote : void 0;
+      const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
       const created = this.applyVerifiedFact({
         key: prop.key,
         value: coerced.value,
+        displayValueOverride: prop.displayValue,
         derivationKind: prop.derivationKind,
         evidence: ev,
         reason: groundedQuote ? `\u539F\u8BDD\uFF1A\u201C${groundedQuote}\u201D` : prop.reason,
         evidenceQuote: groundedQuote,
         derivedFromKeys: prop.derivedFromKeys,
-        allowArtifactUpload: isArtifactBind
+        allowArtifactUpload: isArtifactBind,
+        allowStructured: prop.derivationKind === "entity_enrichment"
       });
       return Boolean(created);
     }
@@ -3138,6 +3577,7 @@ var CognitiveIntakeSession = class {
     const claim = this.buildFieldClaim({
       item,
       value: coerced.value,
+      displayValueOverride: prop.displayValue,
       tier: "DERIVED_HYPOTHESIS",
       derivationKind: prop.derivationKind,
       sourceEvidenceIds: prop.sourceEvidenceIds || (latestEvidence ? [latestEvidence.evidenceId] : []),
@@ -3145,7 +3585,8 @@ var CognitiveIntakeSession = class {
       derivedFromKeys: prop.derivedFromKeys,
       reason: prop.reason,
       confidenceBand: prop.confidenceBand,
-      alternatives: prop.alternatives
+      alternatives: prop.alternatives,
+      sideEffects: prop.sideEffects
     });
     this.hypotheses.set(prop.key, claim);
     return true;
@@ -3161,7 +3602,9 @@ var CognitiveIntakeSession = class {
       const specFields = this.buildSpeculativeRuntimeFields();
       const slice = buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
-        dictionaryBundle: this.dictionaryBundle
+        dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver
       });
       let progressed = false;
       for (const provider of activeProviders) {
@@ -3177,7 +3620,10 @@ var CognitiveIntakeSession = class {
             rawText: rawText ?? this.lastRawText,
             depth,
             locale: this.locale,
-            profileVault: this.profileVault
+            profileVault: this.profileVault,
+            dictionaryBundle: this.dictionaryBundle,
+            runtimeFields: specFields,
+            policyResolver: this.policyResolver
           };
           const runPromise = Promise.resolve(provider.derive(ctx));
           let timerId;
@@ -3221,7 +3667,12 @@ var CognitiveIntakeSession = class {
     for (const [k, claim] of this.facts.entries()) {
       values[k] = claim.value;
     }
-    this.profileVault.captureFromSchema(this.schema, values, { dictionaryBundle: this.dictionaryBundle });
+    this.profileVault.captureFromSchema(this.schema, values, {
+      dictionaryBundle: this.dictionaryBundle,
+      runtimeFields: this.buildSpeculativeRuntimeFields(),
+      slotResolvers: this.slotResolvers,
+      policyResolver: this.policyResolver
+    });
   }
   /**
    * 投递证据（支持文本/口述、图片/营业执照、结构化 patch 或外部 MCP 工具回传）
@@ -3244,11 +3695,17 @@ var CognitiveIntakeSession = class {
 ` : ""}${input.text.trim()}`;
     const startRevision = ++this.revision;
     await this.refreshShadowVisibility();
+    if (this.optionsProviders.length > 0) {
+      await this.refreshRemoteOptions();
+      if (this.revision !== startRevision) return this.computeSurfaceDirective();
+    }
     const initialShadowVisible = new Set(this.shadowVisibleKeys);
     let specFields = this.buildSpeculativeRuntimeFields();
     let slice = buildActiveContextSlice(this.schema, specFields, {
       locale: this.locale,
-      dictionaryBundle: this.dictionaryBundle
+      dictionaryBundle: this.dictionaryBundle,
+      policyResolver: this.policyResolver,
+      riskResolver: this.riskResolver
     });
     let ranFastWave0 = false;
     if (input.fastWave0 && !input.patch && !input.imageBase64 && input.text && input.text.trim()) {
@@ -3263,7 +3720,10 @@ var CognitiveIntakeSession = class {
         rawText: input.text.trim(),
         depth: 0,
         locale: this.locale,
-        profileVault: this.profileVault
+        profileVault: this.profileVault,
+        dictionaryBundle: this.dictionaryBundle,
+        runtimeFields: specFields,
+        policyResolver: this.policyResolver
       };
       for (const prop of extractVerbatimWave0Facts(wave0Ctx)) {
         this.applyDerivationProposal(prop, ev);
@@ -3273,7 +3733,7 @@ var CognitiveIntakeSession = class {
         const normAddr = normalizeChinaAddress(spokenAddrMention);
         if (normAddr.needsStreetDetail) {
           for (const it of this.itemsByKey.values()) {
-            if (inferSemanticSlot(it) === "person.address" && !this.facts.has(it.key)) {
+            if (inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "person.address" && !this.facts.has(it.key)) {
               this.partialAddressHints.set(it.key, { prefix: normAddr.normalized, raw: normAddr.raw });
             }
           }
@@ -3281,12 +3741,16 @@ var CognitiveIntakeSession = class {
       }
       await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
       await this.refreshShadowVisibility();
+      const specFieldsWave0Pass2 = this.buildSpeculativeRuntimeFields();
       const wave0Ctx2 = {
         ...wave0Ctx,
-        activeSlice: buildActiveContextSlice(this.schema, this.buildSpeculativeRuntimeFields(), {
+        activeSlice: buildActiveContextSlice(this.schema, specFieldsWave0Pass2, {
           locale: this.locale,
-          dictionaryBundle: this.dictionaryBundle
+          dictionaryBundle: this.dictionaryBundle,
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver
         }),
+        runtimeFields: specFieldsWave0Pass2,
         depth: 1
       };
       for (const prop of extractVerbatimWave0Facts(wave0Ctx2)) {
@@ -3305,7 +3769,9 @@ var CognitiveIntakeSession = class {
       specFields = this.buildSpeculativeRuntimeFields();
       const refreshedSlice = buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
-        dictionaryBundle: this.dictionaryBundle
+        dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver
       });
       const isCorrection = /(?:改|换|不对|不是|其实|更正|修正|重填|错了)/.test(input.text);
       if (!isCorrection) {
@@ -3356,8 +3822,9 @@ var CognitiveIntakeSession = class {
       const onPartialField = input.onProgress ? (k, v) => {
         if (this.revision !== startRevision) return;
         const item = this.itemsByKey.get(k);
-        if (!item || classifyFieldPolicy(item) === "forbidden") return;
-        const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+        if (!item || this.getEffectivePolicy(item) === "forbidden") return;
+        const runtimeField = this.getEffectiveRuntimeField(k);
+        const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
         if (!coerced.ok) return;
         const valStr = String(coerced.value ?? "").trim();
         if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
@@ -3384,7 +3851,7 @@ var CognitiveIntakeSession = class {
           });
           return;
         }
-        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle);
+        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, void 0, runtimeField);
         let updated = false;
         if (grounding.grounded) {
           const applied = this.applyVerifiedFact({
@@ -3405,7 +3872,7 @@ var CognitiveIntakeSession = class {
               derivationKind: "semantic_inference",
               sourceEvidenceIds: [ev.evidenceId],
               sourceSummary: "\u8BED\u5883\u63A8\u6F14",
-              reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}\u300D`,
+              reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
               confidenceBand: "medium"
             },
             ev
@@ -3441,7 +3908,7 @@ var CognitiveIntakeSession = class {
     const shouldCheckTextGrounding = !input.patch && (input.kind === "utterance" || input.kind === "document_text") && Boolean(input.text?.trim());
     const tryApply = (k, v, allowDefer, extraQuotes) => {
       const item = this.itemsByKey.get(k);
-      if (!item) return;
+      if (!item || this.getEffectivePolicy(item) === "forbidden") return;
       const f = this.core.fields[k];
       const isVis = this.shadowVisibleKeys.has(k) || (f ? f.visible !== false : item.visible !== false);
       if (!isVis) {
@@ -3465,7 +3932,8 @@ var CognitiveIntakeSession = class {
         );
         return;
       }
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+      const runtimeField = this.getEffectiveRuntimeField(k);
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
       if (!coerced.ok) return;
       if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
         return;
@@ -3475,22 +3943,22 @@ var CognitiveIntakeSession = class {
         if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
           return;
         }
-        if (inferSemanticSlot(item) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+        if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
           return;
         }
-        if (inferSemanticSlot(item) === "person.address") {
+        if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
           this.handleExtractedPersonAddress(item, valStr, ev, input.text);
           return;
         }
       }
       const providedQuote = extraQuotes && extraQuotes[k] || extractedQuotes[k];
       if (shouldCheckTextGrounding) {
-        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote);
+        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote, runtimeField);
         if (!grounding.grounded) {
           demotedModelGuesses.push({
             key: k,
             value: coerced.value,
-            reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle)}\u300D`,
+            reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
             confidence: "medium"
           });
           return;
@@ -3517,18 +3985,27 @@ var CognitiveIntakeSession = class {
     for (const [k, v] of allEntries) tryApply(k, v, true);
     await this.refreshShadowVisibility();
     for (const [k, v] of deferred) tryApply(k, v, false);
+    const pendingEntityMentions = {};
     for (const [k, v] of Object.entries(extractedMentions)) {
       if (streamedKeys.has(k) || this.facts.has(k) || this.conflicts.has(k)) continue;
       const item = this.itemsByKey.get(k);
-      if (!item || classifyFieldPolicy(item) === "forbidden") continue;
-      const coerced = coerceValueForItem(item, v, this.dictionaryBundle);
+      if (!item || this.getEffectivePolicy(item) === "forbidden") continue;
+      const coerced = coerceValueForItem(item, v, this.dictionaryBundle, this.getEffectiveRuntimeField(k));
       if (!coerced.ok) continue;
       if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
         continue;
       }
       const mentionStr = String(coerced.value ?? "").trim();
       if (!mentionStr) continue;
-      if (inferSemanticSlot(item) === "person.address") {
+      pendingEntityMentions[k] = mentionStr;
+      const hasEntityResolver = this.entityResolvers.some((r) => {
+        try {
+          return r.supports(item);
+        } catch {
+          return false;
+        }
+      });
+      if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
         this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
         continue;
       }
@@ -3625,8 +4102,8 @@ var CognitiveIntakeSession = class {
         if (initialShadowVisible.has(k)) return false;
         if (this.facts.has(k) || this.conflicts.has(k) || this.hypotheses.has(k)) return false;
         const it = this.itemsByKey.get(k);
-        if (!it || classifyFieldPolicy(it) === "forbidden") return false;
-        const slot = inferSemanticSlot(it);
+        if (!it || this.getEffectivePolicy(it) === "forbidden") return false;
+        const slot = inferSemanticSlot(it, { policyResolver: this.policyResolver });
         if (hasOrgName && (slot === "org.address" || slot === "org.type")) return false;
         if (slot === "person.workStartYear" && !hasFourDigitYear) return false;
         return true;
@@ -3636,7 +4113,9 @@ var CognitiveIntakeSession = class {
         const specFields2 = this.buildSpeculativeRuntimeFields();
         const fullSlice2 = buildActiveContextSlice(this.schema, specFields2, {
           locale: this.locale,
-          dictionaryBundle: this.dictionaryBundle
+          dictionaryBundle: this.dictionaryBundle,
+          policyResolver: this.policyResolver,
+          riskResolver: this.riskResolver
         });
         const narrowSlice = {
           ...fullSlice2,
@@ -3684,9 +4163,11 @@ var CognitiveIntakeSession = class {
       }
     }
     if (input.runEntityEnrichmentInline !== false) {
+      await this.resolveMentionEntities(pendingEntityMentions, ev, startRevision);
       await this.runDerivationWave(["entity_enrichment", "semantic_correlation"], ev, input.text, startRevision);
     }
     this.syncFactsToCoreTwoPass();
+    await this.refreshDependentRemoteOptions([...this.facts.keys()]);
     this.captureProfileVault();
     const finalDirective = this.computeSurfaceDirective();
     input.onProgress?.({
@@ -3697,11 +4178,20 @@ var CognitiveIntakeSession = class {
     return finalDirective;
   }
   /**
-   * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全，受 Revision-Ticket 保护。
+   * Wave 2（非阻塞后台发散）：在 Wave 1 渲染完后异步执行外部实体/MCP 补全与 EntityResolver，受 Revision-Ticket 保护。
    */
   async runAsyncEnrichment() {
     const ticketRev = this.revision;
     const latest = this.evidenceList[this.evidenceList.length - 1];
+    if (latest && this.entityResolvers.length > 0) {
+      const pendingMentions = {};
+      for (const [k, h] of this.hypotheses.entries()) {
+        if (h.status === "active" && h.confidenceBand === "low" && typeof h.value === "string" && h.value.trim()) {
+          pendingMentions[k] = h.value.trim();
+        }
+      }
+      await this.resolveMentionEntities(pendingMentions, latest, ticketRev);
+    }
     await this.runDerivationWave(["entity_enrichment", "semantic_correlation"], latest, this.lastRawText, ticketRev);
     return this.computeSurfaceDirective();
   }
@@ -3718,7 +4208,9 @@ var CognitiveIntakeSession = class {
       summary: "\u672C\u673A\u8BED\u4E49\u6863\u6848"
     };
     const { applied } = this.profileVault.applyRecallToCore(this.schema, this.core, {
-      dictionaryBundle: this.dictionaryBundle
+      dictionaryBundle: this.dictionaryBundle,
+      slotResolvers: this.slotResolvers,
+      policyResolver: this.policyResolver
     });
     if (applied.length > 0) {
       this.evidenceList.push(ev);
@@ -3771,7 +4263,8 @@ var CognitiveIntakeSession = class {
         derivationKind: "direct_input",
         evidence: ev,
         reason: "\u672C\u4EBA\u76F4\u63A5\u786E\u8BA4/\u586B\u5199",
-        allowOverwriteWithoutConflict: true
+        allowOverwriteWithoutConflict: true,
+        allowManualDirectEdit: true
       });
       if (!applied) {
         this.facts.delete(key);
@@ -3787,13 +4280,15 @@ var CognitiveIntakeSession = class {
     }
     this.pruneHiddenHypotheses();
     this.syncFactsToCoreTwoPass();
+    await this.refreshDependentRemoteOptions([key]);
     this.captureProfileVault();
     return this.computeSurfaceDirective();
   }
   /**
    * 批量或单项确认 DERIVED_HYPOTHESIS（默认仅批确认 high/medium 项；low 弱建议必须显式指定 key 才会采用！）。
+   * 若被确认的推演或所选候选携带 sideEffects，则原子回写所有非红线附属字段并完整记入 ProvenanceLedger。
    */
-  async confirmHypotheses(keys) {
+  async confirmHypotheses(keys, overrides) {
     const targetKeys = keys && keys.length > 0 ? keys : [...this.hypotheses.values()].filter((h) => h.status === "active" && h.confidenceBand !== "low").map((h) => h.key);
     if (targetKeys.length === 0) return this.computeSurfaceDirective();
     this.revision++;
@@ -3805,24 +4300,124 @@ var CognitiveIntakeSession = class {
       summary: "\u7528\u6237\u786E\u8BA4\u63A8\u6F14"
     };
     this.evidenceList.push(confirmEv);
+    const changedKeys = [];
     for (const k of targetKeys) {
       const h = this.hypotheses.get(k);
       if (!h || h.status !== "active") continue;
       const item = this.itemsByKey.get(k);
       if (!item) continue;
-      const confirmed = {
-        ...h,
+      const hasOverride = overrides !== void 0 && Object.prototype.hasOwnProperty.call(overrides, k);
+      const chosenRawValue = hasOverride ? overrides[k] : h.value;
+      const matchedAlt = hasOverride ? h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(chosenRawValue)) : h.alternatives?.find((a) => JSON.stringify(a.value) === JSON.stringify(h.value));
+      const chosenDisplay = matchedAlt?.displayValue || (hasOverride ? void 0 : h.displayValue);
+      const chosenSideEffects = matchedAlt?.sideEffects ?? (!hasOverride ? h.sideEffects : void 0);
+      const confirmed = this.buildFieldClaim({
+        item,
+        value: chosenRawValue,
+        displayValueOverride: chosenDisplay,
         tier: "VERIFIED_FACT",
-        status: "confirmed",
+        derivationKind: h.derivationKind,
         sourceEvidenceIds: [...h.sourceEvidenceIds, confirmEv.evidenceId],
+        sourceSummary: matchedAlt?.sourceHint || h.sourceSummary,
+        derivedFromKeys: h.derivedFromKeys,
         reason: `${h.reason}\uFF08\u5DF2\u786E\u8BA4\uFF09`,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-      };
+        evidenceQuote: h.evidenceQuote,
+        confidenceBand: "high"
+      });
       this.facts.set(k, confirmed);
       this.hypotheses.delete(k);
+      this.partialAddressHints.delete(k);
+      changedKeys.push(k);
+      if (chosenSideEffects && typeof chosenSideEffects === "object") {
+        for (const [sideKey, sideVal] of Object.entries(chosenSideEffects)) {
+          if (sideKey === k || isEmptyFieldValue(sideVal)) continue;
+          const sideItem = this.itemsByKey.get(sideKey);
+          if (!sideItem || this.getEffectivePolicy(sideItem) === "forbidden") continue;
+          const appliedSide = this.applyVerifiedFact({
+            key: sideKey,
+            value: sideVal,
+            derivationKind: "entity_enrichment",
+            evidence: confirmEv,
+            derivedFromKeys: [k],
+            reason: `\u7531\u300C${item.label || k}\u300D\u9009\u5B9A\u5019\u9009\u5173\u8054\u56DE\u5199`,
+            allowOverwriteWithoutConflict: true,
+            allowStructured: true
+          });
+          if (appliedSide) changedKeys.push(sideKey);
+        }
+      }
     }
     this.syncFactsToCoreTwoPass();
     await this.refreshShadowVisibility();
+    await this.refreshDependentRemoteOptions(changedKeys);
+    this.captureProfileVault();
+    return this.computeSurfaceDirective();
+  }
+  /**
+   * 选定某条推演的多候选之一（按索引或目标值匹配）并原子触发 sideEffects 关联回写。
+   */
+  async confirmHypothesisAlternative(key, choiceIndexOrValue) {
+    const h = this.hypotheses.get(key);
+    if (!h || h.status !== "active") return this.computeSurfaceDirective();
+    let targetValue = choiceIndexOrValue;
+    if (typeof choiceIndexOrValue === "number" && Array.isArray(h.alternatives) && choiceIndexOrValue >= 0 && choiceIndexOrValue < h.alternatives.length) {
+      targetValue = h.alternatives[choiceIndexOrValue].value;
+    }
+    return this.confirmHypotheses([key], { [key]: targetValue });
+  }
+  /**
+   * 外部宿主完成主权动作/外跳任务（如协议勾选、手写签名、活体核身、税务/第三方授权、地图选点）后的标准回执入口：
+   * - 记录 sovereign_receipt 证据与可选 receiptId 流水号；
+   * - 解除该字段在 sovereignActions 中的阻塞，支持附带 sideEffects 多字段回写，并完整进入 ProvenanceLedger。
+   */
+  async completeSovereignAction(key, value, options) {
+    const item = this.itemsByKey.get(key);
+    if (!item) return this.computeSurfaceDirective();
+    this.revision++;
+    const ev = {
+      evidenceId: genId("ev"),
+      kind: "sovereign_receipt",
+      actorId: options?.actorId || "user",
+      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      summary: options?.sourceSummary || `\u5BBF\u4E3B\u4E3B\u6743\u5B8C\u6210\uFF08${item.label || item.key}\uFF09`,
+      ...options?.receiptId ? { excerpt: `receipt:${options.receiptId}` } : {}
+    };
+    this.evidenceList.push(ev);
+    this.partialAddressHints.delete(key);
+    const changedKeys = [];
+    const applied = this.applyVerifiedFact({
+      key,
+      value,
+      displayValueOverride: options?.displayValue,
+      derivationKind: "sovereign_action",
+      evidence: ev,
+      reason: options?.reason || (options?.receiptId ? `\u672C\u4EBA\u5DF2\u5B8C\u6210\u5916\u90E8\u52A8\u4F5C\uFF08\u56DE\u6267 ${options.receiptId}\uFF09` : "\u672C\u4EBA\u5DF2\u5B8C\u6210\u4E3B\u6743\u52A8\u4F5C"),
+      allowOverwriteWithoutConflict: true,
+      allowSovereignCompletion: true,
+      allowStructured: true
+    });
+    if (applied) changedKeys.push(key);
+    if (options?.sideEffects && typeof options.sideEffects === "object") {
+      for (const [sideKey, sideVal] of Object.entries(options.sideEffects)) {
+        if (sideKey === key || isEmptyFieldValue(sideVal)) continue;
+        const sideItem = this.itemsByKey.get(sideKey);
+        if (!sideItem || this.getEffectivePolicy(sideItem) === "forbidden") continue;
+        const sideClaim = this.applyVerifiedFact({
+          key: sideKey,
+          value: sideVal,
+          derivationKind: "sovereign_action",
+          evidence: ev,
+          derivedFromKeys: [key],
+          reason: `\u7531\u300C${item.label || key}\u300D\u4E3B\u6743\u52A8\u4F5C\u56DE\u6267\u5199\u5165`,
+          allowOverwriteWithoutConflict: true,
+          allowStructured: true
+        });
+        if (sideClaim) changedKeys.push(sideKey);
+      }
+    }
+    this.syncFactsToCoreTwoPass();
+    await this.refreshShadowVisibility();
+    await this.refreshDependentRemoteOptions(changedKeys);
     this.captureProfileVault();
     return this.computeSurfaceDirective();
   }
@@ -3866,7 +4461,8 @@ var CognitiveIntakeSession = class {
       derivationKind: "direct_input",
       evidence: ev,
       reason: "\u7ECF\u672C\u4EBA\u88C1\u51B3\u786E\u8BA4",
-      allowOverwriteWithoutConflict: true
+      allowOverwriteWithoutConflict: true,
+      allowManualDirectEdit: true
     });
     this.syncFactsToCoreTwoPass();
     await this.refreshShadowVisibility();
@@ -3881,7 +4477,7 @@ var CognitiveIntakeSession = class {
   createScopedHandoff(allowedKeys, assigneeHint, options) {
     const cleanKeys = [...new Set(allowedKeys)].filter((k) => {
       const item = this.itemsByKey.get(k);
-      return item && classifyFieldPolicy(item) !== "forbidden";
+      return item && this.getEffectivePolicy(item) !== "forbidden";
     });
     const ttlMs = Math.max(5, options?.ttlMinutes ?? 24 * 60) * 60 * 1e3;
     const grant = {
@@ -3907,7 +4503,7 @@ var CognitiveIntakeSession = class {
     const fields = [];
     for (const key of grant.allowedKeys) {
       const item = this.itemsByKey.get(key);
-      if (!item || classifyFieldPolicy(item) === "forbidden") continue;
+      if (!item || this.getEffectivePolicy(item) === "forbidden") continue;
       const fact = this.facts.get(key);
       fields.push({
         key: item.key,
@@ -3915,7 +4511,7 @@ var CognitiveIntakeSession = class {
         type: item.type,
         required: Boolean(item.required),
         placeholder: item.placeholder || "",
-        options: extractStaticOptions(item) || null,
+        options: this.getEffectiveOptions(item) || null,
         props: item.props || {},
         ...fact ? { currentValue: fact.value } : {}
       });
@@ -3963,7 +4559,7 @@ var CognitiveIntakeSession = class {
     this.revision++;
     for (const [k, v] of Object.entries(input.values || {})) {
       const item = this.itemsByKey.get(k);
-      if (!allowedSet.has(k) || !item || classifyFieldPolicy(item) === "forbidden") {
+      if (!allowedSet.has(k) || !item || this.getEffectivePolicy(item) === "forbidden") {
         rejectedKeys.push(k);
         continue;
       }
@@ -4067,6 +4663,46 @@ var CognitiveIntakeSession = class {
     };
   }
   /**
+   * 异步终局确定性门禁（支持 FormCore.collectFormDataAsync 执行 serverValidate 远程校验）：
+   * 先通过全部同步门禁；若 FormCore 具备 collectFormDataAsync 且 Schema 含 serverValidate，则执行服务端异步校验（fail-closed）。
+   */
+  async finalizeAsync() {
+    const syncResult = this.finalize();
+    if (!syncResult.ok) return syncResult;
+    const hasServerValidate = [...this.itemsByKey.values()].some(
+      (it) => Boolean(it.serverValidate) && this.shadowVisibleKeys.has(it.key)
+    );
+    if (!this.runServerValidate || !hasServerValidate || typeof this.core.collectFormDataAsync !== "function") {
+      return syncResult;
+    }
+    try {
+      const asyncData = await this.core.collectFormDataAsync();
+      const postDirective = this.computeSurfaceDirective();
+      if (postDirective.validationErrors.length > 0) {
+        return {
+          ok: false,
+          status: "blocked",
+          reason: postDirective.validationErrors[0]?.message || "\u670D\u52A1\u7AEF\u6821\u9A8C\u672A\u901A\u8FC7",
+          directive: postDirective
+        };
+      }
+      return {
+        ...syncResult,
+        data: asyncData ?? syncResult.data,
+        directive: postDirective
+      };
+    } catch (err) {
+      const postDirective = this.computeSurfaceDirective();
+      const msg = err?.message ? String(err.message) : "\u670D\u52A1\u7AEF\u6821\u9A8C\u5931\u8D25";
+      return {
+        ok: false,
+        status: "blocked",
+        reason: postDirective.validationErrors[0]?.message || msg,
+        directive: postDirective
+      };
+    }
+  }
+  /**
    * 确定性计算当前最优 SurfaceDirective（供 2.0 界面或 A2UI/MCP Elicitation 渲染消费）。
    */
   computeSurfaceDirective() {
@@ -4086,13 +4722,14 @@ var CognitiveIntakeSession = class {
       if (!this.shadowVisibleKeys.has(item.key)) continue;
       const f = this.core.fields[item.key] || {};
       const required = Boolean(f.required ?? item.required);
-      const policy = classifyFieldPolicy(item);
+      const policy = this.getEffectivePolicy(item);
+      const itemOptions = this.getEffectiveOptions(item) || null;
       const fact = this.facts.get(item.key);
       const hypo = pendingHypotheses.find((h) => h.key === item.key);
       const currentVal = fact ? fact.value : f.value;
       const hasSatisfied = Boolean(fact) || isFilledForItem(item, currentVal);
       let itemRuleErr = "";
-      if (!isEmptyFieldValue(currentVal) && Array.isArray(item.rules)) {
+      if (!isEmptyFieldValue(currentVal) && typeof currentVal !== "object" && Array.isArray(item.rules)) {
         for (const r of item.rules) {
           if (r && r.type === "regex" && r.regex) {
             try {
@@ -4120,7 +4757,7 @@ var CognitiveIntakeSession = class {
           blocking: true,
           message: effectiveErr,
           placeholder: item.placeholder || "",
-          options: extractStaticOptions(item) || null,
+          options: itemOptions,
           currentValue: currentVal
         });
       }
@@ -4150,7 +4787,7 @@ var CognitiveIntakeSession = class {
           blocking: true,
           message: partialAddr ? `\u5DF2\u6309\u300C${partialAddr.raw}\u300D\u53CD\u89E3\u6790\u4E3A\u300C${partialAddr.prefix}\u300D\uFF0C\u8BF7\u7EE7\u7EED\u8865\u5145\u533A\u53BF\u4E0E\u8857\u9053\u95E8\u724C` : `\u8BF7\u8865\u5145\u300C${item.label || item.key}\u300D`,
           placeholder: item.placeholder || "",
-          options: extractStaticOptions(item) || null,
+          options: itemOptions,
           min: typeof item.props?.min === "number" ? item.props.min : void 0,
           max: typeof item.props?.max === "number" ? item.props.max : void 0,
           suffix: item.props?.suffix || "",
@@ -4159,10 +4796,10 @@ var CognitiveIntakeSession = class {
       }
     }
     const topicHints = (this.schema.groups || []).filter(
-      (g) => Boolean(g.title) && (g.items || []).some((i) => classifyFieldPolicy(i) !== "forbidden")
+      (g) => Boolean(g.title) && (g.items || []).some((i) => this.getEffectivePolicy(i) !== "forbidden")
     ).map((g) => String(g.title));
     if (topicHints.length === 0) {
-      const topLabels = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== "forbidden").slice(0, 4).map((i) => i.label || i.key);
+      const topLabels = allItems.filter((i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== "forbidden").slice(0, 4).map((i) => i.label || i.key);
       topicHints.push(...topLabels);
     }
     const hasEvidenceDocUpload = allItems.some(
@@ -4176,7 +4813,7 @@ var CognitiveIntakeSession = class {
     if (allItems.some((i) => /company|单位|企业/i.test(`${i.key} ${i.label || ""}`))) suggestedArtifacts.push("\u540D\u7247\u6216\u4E00\u6BB5\u5DE5\u4F5C\u7B80\u4ECB");
     if (suggestedArtifacts.length === 0) suggestedArtifacts.push("\u4E00\u6BB5\u53E3\u8FF0\u3001\u5FAE\u4FE1\u6587\u5B57\u6216\u76F8\u5173\u622A\u56FE");
     const nonSovereignVisibleCount = allItems.filter(
-      (i) => this.shadowVisibleKeys.has(i.key) && classifyFieldPolicy(i) !== "forbidden"
+      (i) => this.shadowVisibleKeys.has(i.key) && this.getEffectivePolicy(i) !== "forbidden"
     ).length;
     const isLightDirectSchema = nonSovereignVisibleCount <= 8 && !hasEvidenceDocUpload;
     const hasAnyProgress = verifiedClaims.length > 0 || pendingHypotheses.length > 0 || weakSuggestions.length > 0 || conflicts.length > 0 || this.partialAddressHints.size > 0;
@@ -4190,20 +4827,29 @@ var CognitiveIntakeSession = class {
     } else {
       mode = "review_and_exceptions";
     }
-    const recallPreview = this.profileVault ? this.profileVault.previewRecall(this.schema, this.core.fields, { dictionaryBundle: this.dictionaryBundle }) : [];
     const specFields = this.buildSpeculativeRuntimeFields();
+    const recallPreview = this.profileVault ? this.profileVault.previewRecall(this.schema, specFields, {
+      dictionaryBundle: this.dictionaryBundle,
+      slotResolvers: this.slotResolvers,
+      policyResolver: this.policyResolver
+    }) : [];
     const enrCtx = {
       schema: this.schema,
       activeSlice: buildActiveContextSlice(this.schema, specFields, {
         locale: this.locale,
-        dictionaryBundle: this.dictionaryBundle
+        dictionaryBundle: this.dictionaryBundle,
+        policyResolver: this.policyResolver,
+        riskResolver: this.riskResolver
       }),
       facts: this.facts,
       activeHypotheses: this.hypotheses,
       evidenceList: this.evidenceList,
       depth: 0,
       locale: this.locale,
-      profileVault: this.profileVault
+      profileVault: this.profileVault,
+      dictionaryBundle: this.dictionaryBundle,
+      runtimeFields: specFields,
+      policyResolver: this.policyResolver
     };
     const enrichmentRequests = [
       ...buildEnrichmentRequests(enrCtx),
@@ -4239,7 +4885,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -4376,7 +5022,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);
@@ -4688,7 +5334,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -4858,7 +5504,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -5527,7 +6173,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -5623,7 +6269,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -5910,7 +6556,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -5942,7 +6588,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -6132,7 +6778,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -6312,7 +6958,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -6663,7 +7309,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -6986,7 +7632,7 @@ function createIntakeController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/styles.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/styles.ts
 var CIP_UI_STYLES = `
 :root {
   --bg: #f7f6f2;
@@ -9200,7 +9846,7 @@ function ensureCipStyles(doc) {
   targetDoc.head.appendChild(style);
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/icons.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/icons.ts
 var PATHS = {
   mic: '<rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
@@ -9254,7 +9900,7 @@ function uiIcon(name, opts = {}) {
   return `<svg class="apf-ico${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -9287,7 +9933,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui/mountCognitiveIntake.ts
 function esc(s) {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -12737,7 +13383,7 @@ function mountCognitiveIntake(container, options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -13366,7 +14012,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/ui.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/ui.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BUILT_IN_SKIN_PRESETS,

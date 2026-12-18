@@ -251,8 +251,76 @@ export interface FormCoreLike {
     setControlData: (key: string, value: any, opts?: any) => any;
     validateAll: () => boolean;
     collectFormData: (opts?: any) => Record<string, any>;
+    /** 可选：动态写入字段选项（与 FormCore.setControlOptions 对齐） */
+    setControlOptions?: (key: string, options: any[]) => void;
+    /** 可选：调用 FormCore 注册的远程 API（与 FormCore.fetchApi 对齐） */
+    fetchApi?: (apiIdOrApi: string | any, injects?: Record<string, any>) => Promise<any>;
+    /** 可选：执行异步收集与 serverValidate 远程校验（与 FormCore.collectFormDataAsync 对齐） */
+    collectFormDataAsync?: (opts?: any) => Promise<Record<string, any>>;
     on?: (event: any, fn: (...args: any[]) => void) => void;
     off?: (event: any, fn: (...args: any[]) => void) => void;
+}
+/** 可插拔字段策略/风险判定的上下文 */
+export interface FieldPolicyContext {
+    readonly schema?: FormSchema;
+    readonly runtimeField?: any;
+    readonly dictionaryBundle?: DictionaryBundle | null;
+    readonly resolvedOptions?: ActiveOptionItem[];
+}
+/** 领域适配包自定义字段抽取策略钩子：返回 undefined/null 时回退到内核默认策略 */
+export type FieldPolicyResolver = (item: FormItem, ctx: FieldPolicyContext) => ExtractionPolicy | null | undefined;
+/** 领域适配包自定义字段风险分级钩子：返回 undefined/null 时回退到内核默认分级 */
+export type FieldRiskResolver = (item: FormItem, ctx: FieldPolicyContext) => FieldRiskLevel | null | undefined;
+/** 远程/级联选项拉取请求 */
+export interface RemoteOptionsRequest {
+    readonly item: FormItem;
+    readonly key: string;
+    readonly schema: FormSchema;
+    readonly runtimeValues: Record<string, unknown>;
+    readonly core?: FormCoreLike;
+    readonly signal?: AbortSignal;
+}
+/** 通用远程/级联字典拉取 SPI（零业务绑定，由领域适配包或宿主注入） */
+export interface RemoteOptionsProvider {
+    readonly id: string;
+    readonly timeoutMs?: number;
+    readonly cacheTtlMs?: number;
+    /** 判断是否接管该字段的远程选项拉取（省略时默认接管所有空选项 select/radioGroup/checkboxGroup/cascader） */
+    supports?(item: FormItem): boolean;
+    /** 声明该字段选项依赖的上游字段键列表（上游变化时自动触发刷新） */
+    dependsOn?(item: FormItem): string[];
+    resolveOptions(req: RemoteOptionsRequest): Promise<ActiveOptionItem[] | null | undefined>;
+}
+/** 远程实体/搜索/地址解析请求（经过 PII Stripper 脱敏护栏） */
+export interface EntityResolveRequest {
+    readonly item: FormItem;
+    readonly key: string;
+    readonly rawMention: string;
+    /** 经 PII Stripper 净化的安全查询词，建议优先使用 */
+    readonly sanitizedQuery: string;
+    readonly schema: FormSchema;
+    readonly runtimeValues: Record<string, unknown>;
+    readonly core?: FormCoreLike;
+    readonly locale: FillLocale;
+    readonly signal?: AbortSignal;
+}
+/** 远程实体解析返回的结构化候选项（支持主值 + 多字段原子回写 sideEffects） */
+export interface EntityCandidate {
+    value: unknown;
+    displayValue: string;
+    sourceHint?: string;
+    confidenceBand?: 'high' | 'medium' | 'low';
+    reason?: string;
+    /** 选定该候选时同步原子回写的关联字段键值（如工商/POI 接口返回的附加字段） */
+    sideEffects?: Record<string, unknown>;
+}
+/** 通用实体/地址/企业搜索解析 SPI（将 mention_only 升级为“检索候选 → 确认 → 多字段原子回写”） */
+export interface EntityResolver {
+    readonly id: string;
+    readonly timeoutMs?: number;
+    readonly cacheTtlMs?: number;
+    supports(item: FormItem): boolean;
+    resolve(req: EntityResolveRequest): Promise<EntityCandidate[]>;
 }
 export interface IntentFillSessionOptions {
     schema: FormSchema;
@@ -266,4 +334,6 @@ export interface IntentFillSessionOptions {
     protectOverwrite?: boolean;
     enableFastPath?: boolean;
     itemFilter?: (item: FormItem) => boolean;
+    policyResolver?: FieldPolicyResolver;
+    riskResolver?: FieldRiskResolver;
 }

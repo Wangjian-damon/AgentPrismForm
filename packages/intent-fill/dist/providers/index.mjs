@@ -1,4 +1,4 @@
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -28,7 +28,21 @@ function extractStaticOptions(item) {
   }
   return out.length > 0 ? out : void 0;
 }
-function resolveSliceFieldOptions(item, dictionaryBundle) {
+function extractRuntimeOptions(runtimeField) {
+  const raw = runtimeField?.options;
+  if (!Array.isArray(raw) || raw.length === 0) return void 0;
+  const out = [];
+  for (const opt of raw) {
+    if (!opt || typeof opt !== "object") continue;
+    const code = String(opt.code ?? opt.value ?? "").trim();
+    const name = String(opt.name ?? opt.label ?? code).trim();
+    if (code) out.push({ code, name });
+  }
+  return out.length > 0 ? out : void 0;
+}
+function resolveSliceFieldOptions(item, dictionaryBundle, runtimeField) {
+  const runtimeOpts = extractRuntimeOptions(runtimeField);
+  if (runtimeOpts && runtimeOpts.length > 0) return runtimeOpts;
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
   const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
@@ -42,8 +56,21 @@ function resolveSliceFieldOptions(item, dictionaryBundle) {
   }
   return out.length > 0 ? out : void 0;
 }
-function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle) {
+function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(), dictionaryBundle, options) {
   if (item.extractable === false) return "forbidden";
+  const resolvedOptions = resolveSliceFieldOptions(item, dictionaryBundle, options?.runtimeField);
+  if (options?.policyResolver) {
+    const ctx = {
+      schema: options.schema,
+      runtimeField: options.runtimeField,
+      dictionaryBundle,
+      resolvedOptions
+    };
+    const custom = options.policyResolver(item, ctx);
+    if (custom === "extractable" || custom === "mention_only" || custom === "forbidden") {
+      return custom;
+    }
+  }
   if (FORBIDDEN_TYPES.has(item.type)) return "forbidden";
   if (item.type === "slider") {
     const labelStr = String(item.label || "").trim();
@@ -51,7 +78,7 @@ function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(),
   }
   if (dictionaryFields.has(item.key)) return "mention_only";
   if (MENTION_ONLY_TYPES.has(item.type)) return "mention_only";
-  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolveSliceFieldOptions(item, dictionaryBundle)) {
+  if ((item.type === "select" || item.type === "radioGroup" || item.type === "checkboxGroup" || item.type === "cascader") && !resolvedOptions) {
     return "mention_only";
   }
   if (item.type === "list") return "forbidden";
@@ -67,14 +94,14 @@ function collectSchemaItems(schema) {
   return out;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/profileVault.ts
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
 var EMERGENCY_HINT_RE = /(emergency|urgent|contact_?person|contact_?type|contact_?name|contact_?mobile|contact_?phone|紧急|联系人|亲属)/i;
 var SPOUSE_HINT_RE = /(spouse|partner|wife|husband|配偶|伴侣|爱人)/i;
 var ORG_HINT_RE = /(company|employer|enterprise|merchant|vendor|org|unit|work_?unit|firm|公司|单位|企业|商户|机构)/i;
 function inferSemanticSlot(item, options = {}) {
-  const policy = classifyFieldPolicy(item);
+  const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), null, { policyResolver: options.policyResolver });
   if (policy === "forbidden") return null;
   if (item.type === "switch" || item.type === "slider" || item.type === "checkboxGroup" || item.type === "dateRange") {
     return null;
@@ -84,6 +111,14 @@ function inferSemanticSlot(item, options = {}) {
   const combined = `${key} ${label}`;
   if (!options.allowHighSensitivity && HIGH_SENSITIVITY_RE.test(combined)) return null;
   if (TRANSACTION_SPECIFIC_RE.test(combined)) return null;
+  if (Array.isArray(options.slotResolvers)) {
+    for (const resolver of options.slotResolvers) {
+      const custom = resolver(item);
+      if (typeof custom === "string" && /^[a-z0-9_-]+\.[a-z0-9_.-]+$/i.test(custom.trim())) {
+        return custom.trim();
+      }
+    }
+  }
   if (SPOUSE_HINT_RE.test(combined)) return null;
   const isEmergency = EMERGENCY_HINT_RE.test(combined);
   const isOrg = ORG_HINT_RE.test(combined);
@@ -120,7 +155,7 @@ function inferSemanticSlot(item, options = {}) {
   return null;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_MUNICIPALITIES = /* @__PURE__ */ new Set(["\u5317\u4EAC", "\u4E0A\u6D77", "\u5929\u6D25", "\u91CD\u5E86"]);
 var CN_CITY_TO_PROVINCE = {
@@ -344,10 +379,17 @@ function sanitizeEntityForEnrichment(raw) {
   if (PII_IN_QUERY_RE.test(clean)) return null;
   return clean;
 }
+function isForbiddenInContext(item, ctx) {
+  return classifyFieldPolicy(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+    runtimeField: ctx.runtimeFields?.[item.key],
+    policyResolver: ctx.policyResolver,
+    schema: ctx.schema
+  }) === "forbidden";
+}
 function findItemsBySlot(ctx, slot) {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === "forbidden") return false;
-    return inferSemanticSlot(item) === slot;
+    if (isForbiddenInContext(item, ctx)) return false;
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot;
   });
 }
 function buildLandmarkAddressEnrichmentRequests(ctx) {
@@ -374,12 +416,12 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
-function matchOptionCode(item, keywords) {
-  const opts = extractStaticOptions(item);
+function matchOptionCode(item, keywords, ctx) {
+  const opts = resolveSliceFieldOptions(item, ctx?.dictionaryBundle, ctx?.runtimeFields?.[item.key]);
   if (!opts || opts.length === 0) return null;
   for (const kw of keywords) {
     const nkw = normalizeMatch(kw);
@@ -420,8 +462,13 @@ function classifyOrgTypeKeywords(rawTypeText) {
 }
 function findItemsBySlot2(ctx, slot) {
   return collectSchemaItems(ctx.schema).filter((item) => {
-    if (classifyFieldPolicy(item) === "forbidden") return false;
-    return inferSemanticSlot(item) === slot;
+    const policy = classifyFieldPolicy(item, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+      runtimeField: ctx.runtimeFields?.[item.key],
+      policyResolver: ctx.policyResolver,
+      schema: ctx.schema
+    });
+    if (policy === "forbidden") return false;
+    return inferSemanticSlot(item, { policyResolver: ctx.policyResolver }) === slot;
   });
 }
 function hasFactOrHypothesis(ctx, key) {
@@ -504,7 +551,7 @@ function createExternalEnrichmentProvider(options) {
             }
             if (typeKeywords.length > 0) {
               for (const typeItem of needType) {
-                const opt = matchOptionCode(typeItem, typeKeywords);
+                const opt = matchOptionCode(typeItem, typeKeywords, ctx);
                 if (opt) {
                   proposals.push({
                     key: typeItem.key,
@@ -549,7 +596,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -686,7 +733,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.8.0/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.9.0/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);
