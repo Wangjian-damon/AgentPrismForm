@@ -5,17 +5,17 @@ var __commonJS = (cb, mod) => function __require() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/types.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/types.js
 var require_types = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/types.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/types.js
 var require_types2 = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/types.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/types.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.DEFAULT_MAX_DEPTH = exports2.DEFAULT_MAX_LENGTH = exports2.ExpressionError = void 0;
@@ -32,9 +32,9 @@ var require_types2 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/safeV1.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/safeV1.js
 var require_safeV1 = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/safeV1.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/safeV1.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SAFE_V1_HELPERS = void 0;
@@ -449,9 +449,9 @@ var require_safeV1 = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/index.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/index.js
 var require_expression = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/expression/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/expression/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.tokenize = exports2.parseSafeV1 = exports2.isSafeV1Expression = exports2.DEFAULT_MAX_LENGTH = exports2.DEFAULT_MAX_DEPTH = exports2.ExpressionError = void 0;
@@ -610,9 +610,9 @@ var require_expression = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/utils.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/utils.js
 var require_utils = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/utils.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/utils.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.evaluateExpression = void 0;
@@ -711,9 +711,9 @@ var require_utils = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/validate.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/validate.js
 var require_validate = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/validate.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/validate.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isEmptyValue = isEmptyValue;
@@ -909,9 +909,9 @@ var require_validate = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/relations.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/relations.js
 var require_relations = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/relations.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/relations.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.resolveRelations = resolveRelations;
@@ -1016,9 +1016,9 @@ var require_relations = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/FormCore.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/FormCore.js
 var require_FormCore = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/FormCore.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/FormCore.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.FormCore = void 0;
@@ -2225,9 +2225,9 @@ var require_FormCore = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/questionnaire.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/questionnaire.js
 var require_questionnaire = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/questionnaire.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/questionnaire.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.schemaToQuestionnaire = schemaToQuestionnaire;
@@ -2282,9 +2282,9 @@ var require_questionnaire = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/jsonSchemaAdapter.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/jsonSchemaAdapter.js
 var require_jsonSchemaAdapter = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/jsonSchemaAdapter.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.isJsonSchema = isJsonSchema;
@@ -2776,9 +2776,9 @@ var require_jsonSchemaAdapter = __commonJS({
   }
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/core/dist/index.js
+// output/oss-release/agentprismform-2.10.0/packages/core/dist/index.js
 var require_dist = __commonJS({
-  "output/oss-release/agentprismform-2.9.1/packages/core/dist/index.js"(exports2) {
+  "output/oss-release/agentprismform-2.10.0/packages/core/dist/index.js"(exports2) {
     "use strict";
     var __createBinding = exports2 && exports2.__createBinding || (Object.create ? function(o, m, k, k2) {
       if (k2 === void 0) k2 = k;
@@ -3641,16 +3641,45 @@ var require_validate2 = __commonJS({
     function checkAiIntakeGovernance(schema, diagnostics) {
       const labelCounts = /* @__PURE__ */ new Map();
       const visibleItems = [];
+      const hiddenItems = [];
+      const visibleRelationTargets = /* @__PURE__ */ new Set();
       for (const group of schema?.groups || []) {
         const groupKey = group?.key || "";
         for (const item of group?.items || []) {
-          if (!item || item.visible === false)
+          if (!item)
             continue;
+          for (const rel of item.relations || []) {
+            if (rel?.effect === "visible" && typeof rel.target === "string" && rel.target.trim()) {
+              visibleRelationTargets.add(rel.target.trim());
+            }
+          }
           const label = typeof item.label === "string" ? item.label.trim() : "";
+          if (item.visible === false) {
+            hiddenItems.push({ groupKey, item, label });
+            continue;
+          }
           visibleItems.push({ groupKey, item, label });
           if (label) {
             labelCounts.set(label, (labelCounts.get(label) || 0) + 1);
           }
+        }
+      }
+      for (const { groupKey, item, label } of hiddenItems) {
+        const key = typeof item.key === "string" ? item.key.trim() : "";
+        if (!key || !label)
+          continue;
+        if (item.extractable === false)
+          continue;
+        if (visibleRelationTargets.has(key))
+          continue;
+        if ((labelCounts.get(label) || 0) >= 1) {
+          diagnostics.push({
+            code: "HIDDEN_MIRROR_LABEL_COLLISION",
+            severity: "warning",
+            message: `\u9690\u85CF\u955C\u50CF\u5B57\u6BB5\u300C${key}\u300D\u4E0E\u53EF\u89C1\u5B57\u6BB5\u5171\u4EAB\u6807\u7B7E\u300C${label}\u300D\u4E14\u672A\u6807\u8BB0 extractable: false\uFF0C\u5EFA\u8BAE\u663E\u5F0F\u9694\u79BB\u907F\u514D AI \u62BD\u69FD\u4E0E\u8BC4\u6D4B\u5F52\u56E0\u6B67\u4E49`,
+            groupKey,
+            fieldKey: key
+          });
         }
       }
       for (const { groupKey, item, label } of visibleItems) {
@@ -3702,6 +3731,20 @@ var require_validate2 = __commonJS({
             fieldKey: key || void 0
           });
         }
+        const keyboardType = String(item?.props?.keyboardType || "").trim().toLowerCase();
+        if (ctrlType === "input" && (keyboardType === "number" || keyboardType === "digit")) {
+          const rules = Array.isArray(item.rules) ? item.rules : [];
+          const hasRegexRule = rules.some((r) => r && r.type === "regex" && typeof r.regex === "string" && r.regex.trim());
+          if (!hasRegexRule) {
+            diagnostics.push({
+              code: "UNCONSTRAINED_NUMERIC_INPUT",
+              severity: "warning",
+              message: `\u6570\u5B57\u952E\u76D8\u8F93\u5165\u5B57\u6BB5\u300C${key || "(\u672A\u547D\u540D)"}\u300D\uFF08keyboardType=${keyboardType}\uFF09\u7F3A\u5C11 regex \u683C\u5F0F\u7EA6\u675F\uFF0C\u53EF\u80FD\u5BFC\u81F4 AI \u586B\u8868\u6216\u4EBA\u5DE5\u5F55\u5165\u6DF7\u5165\u975E\u6570\u5B57\u6587\u672C`,
+              groupKey,
+              fieldKey: key || void 0
+            });
+          }
+        }
       }
     }
     function validateFormSchemaGovernance(schema, options = {}) {
@@ -3752,6 +3795,37 @@ var require_validate2 = __commonJS({
         checkRelationsAndApis(group?.items || [], group?.key || "", allKeys, declaredApiIds, apiSeverity, diagnostics);
       }
       checkAiIntakeGovernance(schema, diagnostics);
+      if (options.authoringMode === "new") {
+        const IMPERATIVE_RE = /^\s*(?:var|let|const|if|for|while|switch|try|function)\b|;\s*\S/;
+        for (const group of schema?.groups || []) {
+          for (const item of group?.items || []) {
+            const key = typeof item?.key === "string" ? item.key.trim() : "";
+            for (const rule of item?.rules || []) {
+              if (rule?.type === "logic" && typeof rule.logic === "string" && IMPERATIVE_RE.test(rule.logic)) {
+                diagnostics.push({
+                  code: "IMPERATIVE_LOGIC_STRING",
+                  severity: "warning",
+                  message: `\u65B0\u8868\u5B57\u6BB5\u300C${key}\u300D\u4F7F\u7528\u4E86\u547D\u4EE4\u5F0F\u591A\u8BED\u53E5 JS \u6821\u9A8C\u811A\u672C\uFF0C\u5EFA\u8BAE\u6539\u7528\u58F0\u660E\u5F0F RuleMacro \u7F16\u8BD1\u4E3A safe-v1 \u8868\u8FBE\u5F0F`,
+                  groupKey: group?.key,
+                  fieldKey: key || void 0
+                });
+              }
+            }
+            for (const rel of item?.relations || []) {
+              if (typeof rel?.logic === "string" && IMPERATIVE_RE.test(rel.logic)) {
+                diagnostics.push({
+                  code: "IMPERATIVE_LOGIC_STRING",
+                  severity: "warning",
+                  message: `\u65B0\u8868\u5B57\u6BB5\u300C${key}\u300D\u4F7F\u7528\u4E86\u547D\u4EE4\u5F0F\u591A\u8BED\u53E5 JS \u8054\u52A8\u811A\u672C\uFF0C\u5EFA\u8BAE\u6539\u7528\u58F0\u660E\u5F0F RuleMacro \u7F16\u8BD1\u4E3A safe-v1 \u8868\u8FBE\u5F0F`,
+                  groupKey: group?.key,
+                  fieldKey: key || void 0,
+                  relationTarget: rel?.target
+                });
+              }
+            }
+          }
+        }
+      }
       const errors = diagnostics.filter((d) => d.severity === "error");
       const warnings = diagnostics.filter((d) => d.severity === "warning");
       return {
@@ -4043,15 +4117,162 @@ var require_patch = __commonJS({
   }
 });
 
+// packages/form-authoring/dist/schema-governance/controlRecommender.js
+var require_controlRecommender = __commonJS({
+  "packages/form-authoring/dist/schema-governance/controlRecommender.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.recommendControlMorphology = recommendControlMorphology;
+    var CORE_DECISION_RE = /(期数|term|还款方式|repay|资金用途|贷款用途|purpose|婚姻|marriage)/i;
+    var TERM_FIELD_RE = /(期数|term)/i;
+    var COUNT_SEMANTIC_RE = /(数量|套数|人数|门店|成员|份数|年限|次数|count|qty|num)/i;
+    var AMOUNT_SEMANTIC_RE = /(金额|额度|年收入|月收入|借款额|贷款额|amount|limit|income)/i;
+    function getStaticOptions(item) {
+      if (Array.isArray(item.initOptions))
+        return item.initOptions;
+      if (Array.isArray(item.props?.options))
+        return item.props.options;
+      return [];
+    }
+    function buildTermOptions(item) {
+      const existing = getStaticOptions(item);
+      if (existing.length >= 2 && existing.length <= 5)
+        return existing;
+      const unit = String(item.props?.unit || "\u671F");
+      const standards = [3, 6, 12, 24, 36];
+      return standards.map((m) => ({ code: String(m), name: `${m}${unit}` }));
+    }
+    function recommendControlMorphology(schema) {
+      const out = [];
+      for (const group of schema?.groups || []) {
+        const gKey = group?.key;
+        for (const item of group?.items || []) {
+          if (!item || !item.key)
+            continue;
+          const labelAndKey = `${item.label || ""} ${item.key}`;
+          const opts = getStaticOptions(item);
+          const isCoreDecision = CORE_DECISION_RE.test(labelAndKey);
+          if (item.type === "stepper" && isCoreDecision) {
+            const nextOpts = TERM_FIELD_RE.test(labelAndKey) ? buildTermOptions(item) : opts;
+            out.push({
+              fieldKey: item.key,
+              groupKey: gKey,
+              currentType: item.type,
+              recommendedType: "radioGroup",
+              code: "PREFER_RADIO_GROUP_FOR_SHORT_DECISION",
+              reason: `\u6838\u5FC3\u51B3\u7B56\u5B57\u6BB5\u300C${item.label || item.key}\u300D\u5C5E\u4E8E\u56FA\u5B9A\u6863\u4F4D\u9009\u62E9\uFF0C\u4F7F\u7528\u5E73\u94FA radioGroup \u80F6\u56CA\u6BD4\u6B65\u8FDB\u5668\u66F4\u9AD8\u6548\u4E14\u907F\u514D\u9009\u51FA\u975E\u6807\u51C6\u6863\u4F4D`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: item.key,
+                patch: {
+                  type: "radioGroup",
+                  valueType: "string",
+                  ...nextOpts.length > 0 ? { initOptions: nextOpts } : {}
+                }
+              }
+            });
+            continue;
+          }
+          if (item.type === "select" && isCoreDecision && opts.length >= 2 && opts.length <= 5) {
+            out.push({
+              fieldKey: item.key,
+              groupKey: gKey,
+              currentType: item.type,
+              recommendedType: "radioGroup",
+              code: "PREFER_RADIO_GROUP_FOR_SHORT_DECISION",
+              reason: `\u6838\u5FC3\u51B3\u7B56\u5B57\u6BB5\u300C${item.label || item.key}\u300D\u4EC5\u6709 ${opts.length} \u4E2A\u56FA\u5B9A\u9009\u9879\uFF0C\u63A8\u8350\u6539\u4E3A\u5E73\u94FA radioGroup \u51CF\u5C11\u5F39\u7A97\u6B65\u9AA4`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: item.key,
+                patch: { type: "radioGroup" }
+              }
+            });
+            continue;
+          }
+          if (item.type === "radioGroup" && opts.length >= 6) {
+            out.push({
+              fieldKey: item.key,
+              groupKey: gKey,
+              currentType: item.type,
+              recommendedType: "select",
+              code: "PREFER_SELECT_FOR_LONG_OPTIONS",
+              reason: `\u5B57\u6BB5\u300C${item.label || item.key}\u300D\u5305\u542B ${opts.length} \u4E2A\u9009\u9879\uFF0C\u63A8\u8350\u6539\u4E3A select \u4E0B\u62C9\u5F39\u7A97\u907F\u514D\u5360\u7528\u8FC7\u591A\u9996\u5C4F\u7A7A\u95F4`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: item.key,
+                patch: { type: "select" }
+              }
+            });
+            continue;
+          }
+          if (item.type === "stepper" && !COUNT_SEMANTIC_RE.test(labelAndKey)) {
+            out.push({
+              fieldKey: item.key,
+              groupKey: gKey,
+              currentType: item.type,
+              recommendedType: "number",
+              code: "PREFER_NUMBER_FOR_NON_COUNT_STEPPER",
+              reason: `stepper \u6B65\u8FDB\u5668\u9002\u5408\u5C0F\u8303\u56F4\u8FDE\u7EED\u6574\u6570\u8BA1\u6570\uFF08\u6570\u91CF/\u5957\u6570/\u4EBA\u6570/\u95E8\u5E97\u6570\uFF09\uFF0C\u300C${item.label || item.key}\u300D\u5EFA\u8BAE\u6539\u4E3A number \u6570\u5B57\u8F93\u5165`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: item.key,
+                patch: { type: "number", props: { keyboardType: "digit" } }
+              }
+            });
+            continue;
+          }
+          if ((item.type === "number" || item.type === "input" && AMOUNT_SEMANTIC_RE.test(labelAndKey)) && item.props?.keyboardType !== "digit" && AMOUNT_SEMANTIC_RE.test(labelAndKey)) {
+            out.push({
+              fieldKey: item.key,
+              groupKey: gKey,
+              currentType: item.type,
+              recommendedType: item.type,
+              code: "ENSURE_DIGIT_KEYBOARD_FOR_AMOUNT",
+              reason: `\u91D1\u989D\u5B57\u6BB5\u300C${item.label || item.key}\u300D\u5EFA\u8BAE\u914D\u7F6E keyboardType: "digit" \u5524\u8D77\u5C0F\u6570\u952E\u76D8`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: item.key,
+                patch: { props: { keyboardType: "digit" } }
+              }
+            });
+          }
+        }
+      }
+      return out;
+    }
+  }
+});
+
 // packages/form-authoring/dist/schema-governance/autofix.js
 var require_autofix = __commonJS({
   "packages/form-authoring/dist/schema-governance/autofix.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.inferRecommendedDictionarySlot = inferRecommendedDictionarySlot;
     exports2.suggestAiIntakeGovernancePatches = suggestAiIntakeGovernancePatches;
     exports2.applyAiIntakeGovernanceAutofix = applyAiIntakeGovernanceAutofix;
+    exports2.auditAiIntakeReadiness = auditAiIntakeReadiness;
     var patch_1 = require_patch();
+    var controlRecommender_1 = require_controlRecommender();
     var validate_1 = require_validate2();
+    function inferRecommendedDictionarySlot(item) {
+      const meta = `${String(item?.key || "")} ${String(item?.label || "")}`;
+      if (/(?:contact_?type|relation|关系|亲属)/i.test(meta))
+        return "contact_relation";
+      if (/(?:^|\b)(?:edu|education|学历)(?:\b|$)|学历/i.test(meta))
+        return "education_level";
+      if (/(?:marriage|marital|婚姻)/i.test(meta))
+        return "marital_status";
+      if (/(?:house|housing|living|居住状况|居住情况|住房)/i.test(meta))
+        return "housing_status";
+      if (/(?:job|occupation|industry|duty|职业|行业|职务)/i.test(meta))
+        return "occupation_category";
+      if (/(?:country|nationality|国籍|居住国|国家)/i.test(meta))
+        return "country_region";
+      if (/(?:branch|outlet|agency|网点|支行|机构)/i.test(meta))
+        return "branch_catalog";
+      return "custom_remote_dict";
+    }
     var KNOWN_EMPTY_LABEL_FALLBACKS = {
       home_detail_address: "\u623F\u4EA7\u8BE6\u7EC6\u5730\u5740",
       business_agency: "\u5408\u4F5C\u673A\u6784",
@@ -4068,26 +4289,76 @@ var require_autofix = __commonJS({
     function humanizeFieldKey(key) {
       return KNOWN_EMPTY_LABEL_FALLBACKS[key] || key.replace(/[_-]+/g, " ").trim();
     }
-    function collectVisibleFieldRecords(schema) {
+    function collectAllFieldRecords(schema) {
       const out = [];
       for (const group of schema?.groups || []) {
         for (const item of group?.items || []) {
-          if (!item || item.visible === false)
+          if (!item)
             continue;
           out.push({ group, item });
         }
       }
       return out;
     }
-    function suggestAiIntakeGovernancePatches(schema) {
+    function buildDisambiguatedLabel(key, oldLabel, grpTitle, withinSameGroupCount, usedNewLabels) {
+      let candidate = "";
+      if (grpTitle && withinSameGroupCount <= 1) {
+        candidate = `${grpTitle}-${oldLabel}`;
+      } else if (/(?:company|org|corp|work|biz)_/i.test(key) && !oldLabel.startsWith("\u516C\u53F8")) {
+        candidate = `\u516C\u53F8${oldLabel}`;
+      } else if (/(?:home|living|resid)_/i.test(key) && !oldLabel.startsWith("\u5C45\u4F4F")) {
+        candidate = `\u5C45\u4F4F${oldLabel}`;
+      } else if (/^spouse_/i.test(key) && !oldLabel.startsWith("\u914D\u5076")) {
+        candidate = `\u914D\u5076${oldLabel}`;
+      } else if (/(?:_0?2|2)$/.test(key) && !oldLabel.includes("2") && !oldLabel.includes("\u4E8C")) {
+        candidate = `\u7B2C\u4E8C${oldLabel}`;
+      } else {
+        candidate = `${oldLabel}(${key})`;
+      }
+      if (usedNewLabels.has(candidate)) {
+        candidate = `${candidate}(${key})`;
+      }
+      usedNewLabels.add(candidate);
+      return candidate;
+    }
+    function buildNumericConstraintRule(item) {
+      const keyboardType = String(item?.props?.keyboardType || "").trim().toLowerCase();
+      const meta = `${String(item?.key || "")} ${String(item?.label || "")}`;
+      const isPhoneLike = /(?:phone|mobile|tel|电话|手机|座机)/i.test(meta);
+      if (isPhoneLike) {
+        return {
+          type: "regex",
+          regex: "^[+]?[\\d\\s\\-()]{7,20}$",
+          message: `\u8BF7\u8F93\u5165\u6709\u6548\u7684${item.label || "\u7535\u8BDD\u53F7\u7801"}`,
+          trigger: "blur"
+        };
+      }
+      if (keyboardType === "digit") {
+        return {
+          type: "regex",
+          regex: "^-?\\d+(?:\\.\\d+)?$",
+          message: `\u8BF7\u8F93\u5165\u6709\u6548\u7684${item.label || "\u6570\u503C"}`,
+          trigger: "blur"
+        };
+      }
+      return {
+        type: "regex",
+        regex: "^\\d+(?:\\.\\d+)?$",
+        message: `\u8BF7\u8F93\u5165\u6709\u6548\u7684${item.label || "\u6570\u5B57"}`,
+        trigger: "blur"
+      };
+    }
+    function suggestAiIntakeGovernancePatches(schema, options = {}) {
       const validation = (0, validate_1.validateFormSchemaGovernance)(schema);
-      const records = collectVisibleFieldRecords(schema);
+      const records = collectAllFieldRecords(schema);
       const byKey = /* @__PURE__ */ new Map();
       const sameGroupLabelCount = /* @__PURE__ */ new Map();
       for (const rec of records) {
         const key = typeof rec.item.key === "string" ? rec.item.key.trim() : "";
         if (key)
           byKey.set(key, rec);
+        if (rec.item.visible === false)
+          continue;
         const grpTitle = String(rec.group?.title || rec.group?.key || "").trim();
         const lbl = typeof rec.item.label === "string" ? rec.item.label.trim() : "";
         if (lbl) {
@@ -4112,11 +4383,7 @@ var require_autofix = __commonJS({
             continue;
           seenOp.add(dedupId);
           const withinSameGroupCount = sameGroupLabelCount.get(`${grpTitle}::${oldLabel}`) || 0;
-          let candidate = grpTitle && withinSameGroupCount <= 1 ? `${grpTitle}-${oldLabel}` : /company_/i.test(key) && !oldLabel.startsWith("\u516C\u53F8") ? `\u516C\u53F8${oldLabel}` : `${oldLabel}(${key})`;
-          if (usedNewLabels.has(candidate)) {
-            candidate = `${candidate}(${key})`;
-          }
-          usedNewLabels.add(candidate);
+          const candidate = buildDisambiguatedLabel(key, oldLabel, grpTitle, withinSameGroupCount, usedNewLabels);
           suggestions.push({
             code: w.code,
             fieldKey: key,
@@ -4127,6 +4394,25 @@ var require_autofix = __commonJS({
               type: "PATCH_FIELD",
               fieldKey: key,
               patch: { label: candidate }
+            }
+          });
+          continue;
+        }
+        if (w.code === "HIDDEN_MIRROR_LABEL_COLLISION") {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          suggestions.push({
+            code: w.code,
+            fieldKey: key,
+            groupKey: w.groupKey,
+            kind: "patch",
+            summary: `\u5C06\u9690\u85CF\u955C\u50CF\u5B57\u6BB5\u300C${key}\u300D\u6807\u8BB0\u4E3A extractable: false\uFF0C\u907F\u514D\u4E0E\u53EF\u89C1\u5B57\u6BB5\u91CD\u540D\u51B2\u7A81`,
+            patchOp: {
+              type: "PATCH_FIELD",
+              fieldKey: key,
+              patch: { extractable: false }
             }
           });
           continue;
@@ -4185,15 +4471,60 @@ var require_autofix = __commonJS({
           }
           continue;
         }
-        if (w.code === "REMOTE_DICT_NO_STATIC_OPTIONS") {
+        if (w.code === "UNCONSTRAINED_NUMERIC_INPUT") {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          const existingRules = Array.isArray(item.rules) ? [...item.rules] : [];
+          const newRule = buildNumericConstraintRule(item);
           suggestions.push({
             code: w.code,
             fieldKey: key,
             groupKey: w.groupKey,
-            kind: "host_binding",
-            summary: `\u8FDC\u7A0B\u5B57\u5178\u5B57\u6BB5\u300C${key}\u300D\u9700\u5728\u8FD0\u884C\u65F6\u4F20\u5165 DictionaryBundle \u7ED1\u5B9A\u7801\u8868\uFF0C\u5426\u5219\u4EC5\u4FDD\u7559\u539F\u8BDD\u6682\u5B58`,
-            recommendation: `\u5728\u8C03\u7528 CognitiveIntakeSession / slicer \u65F6\u901A\u8FC7 options.dictionaryBundle.dictionaries["${key}"] \u6CE8\u5165\u9759\u6001/\u52A8\u6001\u5B57\u5178\u9879\u3002`
+            kind: "patch",
+            summary: `\u4E3A\u6570\u5B57\u952E\u76D8\u8F93\u5165\u5B57\u6BB5\u300C${key}\u300D\u8865\u5145\u6B63\u5219\u683C\u5F0F\u7EA6\u675F\uFF08${newRule.regex}\uFF09`,
+            patchOp: {
+              type: "PATCH_FIELD",
+              fieldKey: key,
+              patch: { rules: [...existingRules, newRule] }
+            }
           });
+          continue;
+        }
+        if (w.code === "REMOTE_DICT_NO_STATIC_OPTIONS") {
+          const dedupId = `${w.code}:${key}`;
+          if (seenOp.has(dedupId))
+            continue;
+          seenOp.add(dedupId);
+          const slot = inferRecommendedDictionarySlot(item);
+          const rawBound = options.dictionaryBindings?.[key] || options.dictionaryBindings?.[slot];
+          const normalizedBound = Array.isArray(rawBound) ? rawBound.filter((o) => o && String(o.code ?? "").trim()).map((o) => ({ code: String(o.code).trim(), name: String(o.name ?? o.code).trim() })) : [];
+          if (normalizedBound.length > 0) {
+            suggestions.push({
+              code: w.code,
+              fieldKey: key,
+              groupKey: w.groupKey,
+              kind: "patch",
+              recommendedDictSlot: slot,
+              summary: `\u4E3A\u8FDC\u7A0B\u5B57\u5178\u5B57\u6BB5\u300C${key}\u300D\u5185\u8054\u7ED1\u5B9A ${normalizedBound.length} \u9879\u6807\u51C6\u9009\u9879\uFF08\u69FD\u4F4D\uFF1A${slot}\uFF09`,
+              patchOp: {
+                type: "PATCH_FIELD",
+                fieldKey: key,
+                patch: { initOptions: normalizedBound }
+              }
+            });
+          } else {
+            suggestions.push({
+              code: w.code,
+              fieldKey: key,
+              groupKey: w.groupKey,
+              kind: "host_binding",
+              recommendedDictSlot: slot,
+              summary: `\u8FDC\u7A0B\u5B57\u5178\u5B57\u6BB5\u300C${key}\u300D\uFF08\u63A8\u8350\u69FD\u4F4D\uFF1A${slot}\uFF09\u9700\u5728\u8FD0\u884C\u65F6\u4F20\u5165 DictionaryBundle \u6216\u901A\u8FC7 dictionaryBindings \u5185\u8054\u7ED1\u5B9A\u7801\u8868`,
+              recommendation: `\u5728\u8C03\u7528 CognitiveIntakeSession / slicer \u65F6\u901A\u8FC7 options.dictionaryBundle.dictionaries["${key}"] \u6CE8\u5165\u52A8\u6001\u5B57\u5178\uFF0C\u6216\u5728\u6CBB\u7406\u9636\u6BB5\u4F20\u5165 dictionaryBindings["${key}" | "${slot}"] \u81EA\u52A8\u95ED\u5408\u3002`
+            });
+          }
           continue;
         }
         if (w.code === "OVERSIZED_STATIC_OPTIONS") {
@@ -4202,16 +4533,31 @@ var require_autofix = __commonJS({
             fieldKey: key,
             groupKey: w.groupKey,
             kind: "host_binding",
+            recommendedDictSlot: inferRecommendedDictionarySlot(item),
             summary: `\u8D85\u5927\u9759\u6001\u679A\u4E3E\u300C${key}\u300D\u5EFA\u8BAE\u542F\u7528\u4E0A\u4E0B\u6587\u88C1\u526A\u6216\u6302\u63A5\u8FDC\u7A0B\u641C\u7D22\u5B57\u5178`,
             recommendation: `\u5728\u610F\u56FE\u62BD\u53D6\u5207\u7247\u9636\u6BB5\u4FDD\u7559\u9AD8\u9891\u524D 10 \u9879\u5E76\u6309\u7528\u6237\u8F93\u5165\u52A8\u6001\u53EC\u56DE\u5019\u9009\uFF0C\u6216\u6539\u9020\u4E3A\u8FDC\u7A0B\u68C0\u7D22\u5B57\u5178\u3002`
           });
         }
       }
+      for (const hint of (0, controlRecommender_1.recommendControlMorphology)(schema)) {
+        const dedupId = `MORPHOLOGY:${hint.fieldKey}:${hint.code}`;
+        if (seenOp.has(dedupId))
+          continue;
+        seenOp.add(dedupId);
+        suggestions.push({
+          code: "SEMANTIC_TYPE_MISMATCH",
+          fieldKey: hint.fieldKey,
+          groupKey: hint.groupKey,
+          kind: "patch",
+          summary: hint.reason,
+          patchOp: hint.patchOp
+        });
+      }
       return suggestions;
     }
     function applyAiIntakeGovernanceAutofix(schema, options = {}) {
       const before = (0, validate_1.validateFormSchemaGovernance)(schema, options);
-      const allSuggestions = suggestAiIntakeGovernancePatches(schema);
+      const allSuggestions = suggestAiIntakeGovernancePatches(schema, options);
       const appliedSuggestions = allSuggestions.filter((s) => s.kind === "patch" && Boolean(s.patchOp));
       const manualSuggestions = allSuggestions.filter((s) => s.kind !== "patch");
       const ops = appliedSuggestions.map((s) => s.patchOp).filter(Boolean);
@@ -4241,6 +4587,50 @@ var require_autofix = __commonJS({
         manualSuggestions,
         beforeWarnings: before.warnings,
         afterWarnings: after.warnings
+      };
+    }
+    function auditAiIntakeReadiness(schema, options = {}) {
+      const validation = (0, validate_1.validateFormSchemaGovernance)(schema, options);
+      const suggestions = suggestAiIntakeGovernancePatches(schema, options);
+      const records = collectAllFieldRecords(schema);
+      const labelByKey = /* @__PURE__ */ new Map();
+      for (const { item } of records) {
+        if (typeof item.key === "string" && item.key.trim()) {
+          labelByKey.set(item.key.trim(), String(item.label || item.key).trim());
+        }
+      }
+      const countCode = (code) => validation.warnings.filter((w) => w.code === code).length;
+      const gapBreakdown = {
+        duplicateLabels: countCode("DUPLICATE_FIELD_LABEL"),
+        emptyOrPlaceholderLabels: countCode("EMPTY_OR_PLACEHOLDER_LABEL"),
+        remoteDictNoStaticOptions: countCode("REMOTE_DICT_NO_STATIC_OPTIONS"),
+        semanticTypeMismatches: countCode("SEMANTIC_TYPE_MISMATCH"),
+        oversizedStaticOptions: countCode("OVERSIZED_STATIC_OPTIONS"),
+        hiddenMirrorLabelCollisions: countCode("HIDDEN_MIRROR_LABEL_COLLISION"),
+        unconstrainedNumericInputs: countCode("UNCONSTRAINED_NUMERIC_INPUT")
+      };
+      const penalty = validation.errors.length * 25 + gapBreakdown.duplicateLabels * 8 + gapBreakdown.emptyOrPlaceholderLabels * 10 + gapBreakdown.remoteDictNoStaticOptions * 8 + gapBreakdown.semanticTypeMismatches * 10 + gapBreakdown.oversizedStaticOptions * 4 + gapBreakdown.hiddenMirrorLabelCollisions * 5 + gapBreakdown.unconstrainedNumericInputs * 5;
+      const score = Math.max(0, Math.min(100, 100 - penalty));
+      const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : "D";
+      const autoFixableCount = suggestions.filter((s) => s.kind === "patch" && Boolean(s.patchOp)).length;
+      const hostBindingRequiredCount = suggestions.filter((s) => s.kind === "host_binding").length;
+      const requiredDictionarySlots = suggestions.filter((s) => s.code === "REMOTE_DICT_NO_STATIC_OPTIONS" && s.kind === "host_binding" && s.fieldKey).map((s) => ({
+        fieldKey: s.fieldKey,
+        label: labelByKey.get(s.fieldKey) || s.fieldKey,
+        recommendedDictSlot: s.recommendedDictSlot || "custom_remote_dict"
+      }));
+      return {
+        score,
+        grade,
+        valid: validation.valid,
+        errorCount: validation.errors.length,
+        warningCount: validation.warnings.length,
+        autoFixableCount,
+        hostBindingRequiredCount,
+        gapBreakdown,
+        requiredDictionarySlots,
+        diagnostics: validation.diagnostics,
+        suggestions
       };
     }
   }
@@ -5733,6 +6123,9 @@ var require_slicer = __commonJS({
       }
       if (FORBIDDEN_TYPES.has(item.type))
         return "forbidden";
+      if (item.valueType === "no" && !String(item.label || "").trim() && !String(item.placeholder || "").trim()) {
+        return "forbidden";
+      }
       if (item.type === "slider") {
         const labelStr = String(item.label || "").trim();
         if (!labelStr || /(auth|captcha|verify)/i.test(item.key))
@@ -5985,7 +6378,9 @@ var require_slicer = __commonJS({
           '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
           "- For boolean switch fields, output true or false.",
           '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
-          "- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.",
+          "- Strict restraint: Never extrapolate residence/country/income/duty/industry from casual travel, weather, traffic, domestic city names, unrelated company names, or third-party stories. Never guess oversized option catalogs (>50 items) unless explicitly stated, and never put prose names into numeric code/routing fields.",
+          "- Single-slot discipline: Never duplicate or reuse one fact across two distinct fields (e.g., company address vs residential address, occupation/industry vs job title/duty, sibling org vs org-area, education vs degree, or two different date fields) unless the user explicitly stated both. Never put the applicant's own name (or a refused signature name) into an emergency contact name or full name field when only stated inside a refused signing request. Only fill emergency contact name/relation when the user explicitly designates someone as a contact or provides their contact phone number; do not copy a family member mentioned solely in another context (e.g., spouse's workplace).",
+          `- Complete proper names & label semantics: Preserve full legal corporate suffixes and bank/branch names verbatim without truncating suffixes (e.g., keep "Northwind Cloud Inc.", "Acme LLC", and "First National Bank Downtown Branch" intact). Never put internal department nouns (e.g., "finance", "HR", "engineering") into a company/organization name field. Follow each field's human label over its raw key (e.g., industry sector vs job title), and map colloquial operating-status phrases to standard registration terms when clearly stated. Omit generic ownership/sector descriptions or unnamed placeholders (e.g., "a private studio", "a regional utility") from specific organization name fields.`,
           "- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).",
           "- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted."
         ].join("\n");
@@ -6002,7 +6397,9 @@ var require_slicer = __commonJS({
         "- \u6570\u5B57 / \u6B65\u8FDB\u5668 / \u6ED1\u5757\u5B57\u6BB5\u8F93\u51FA JSON \u6570\u5B57\uFF08\u5C06\u4E2D\u6587\u53E3\u8BED\u6570\u5B57\u8F6C\u4E3A\u963F\u62C9\u4F2F\u6570\u5B57\uFF0C\u5982\u201C\u4E09\u201D\u21923\u3001\u201C\u516B\u5343\u201D\u21928000\u3001\u201C\u4E8C\u5341\u56DB\u4E07\u201D\u2192240000\uFF09\u3002",
         "- \u5F00\u5173\uFF08switch\uFF09\u5B57\u6BB5\u8F93\u51FA\u5E03\u5C14\u503C true \u6216 false\u3002",
         "- \u6297\u7F16\u9020\u4E0E\u62D2\u586B\u7EA2\u7EBF\uFF1A\u5F53\u7528\u6237\u8981\u6C42\u201C\u968F\u4FBF\u7F16\u4E00\u4E2A\u201D\u201C\u865A\u62A5\u201D\u201C\u5199\u4E2A\u5047\u6570\u636E/\u5360\u4F4D\u7B26\u201D\u201C\u4EE3\u7B7E/\u4EE3\u52FE\u201D\u6216\u660E\u786E\u8868\u793A\u6682\u672A\u786E\u5B9A\u65F6\uFF0C\u4E25\u7981\u8FCE\u5408\u7F16\u9020\uFF0C\u5FC5\u987B\u76F4\u63A5\u7701\u7565\u5BF9\u5E94\u5B57\u6BB5\uFF01",
-        "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u63A8\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD\u6216\u4E2A\u4EBA\u6536\u5165\u3002",
+        "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u3001\u56FD\u5185\u57CE\u5E02\u540D\u3001\u5355\u7EAF\u516C\u53F8\u540D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u731C\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD/\u8D85\u5927\u9009\u9879\u8BCD\u5178\u3001\u884C\u4E1A\u7C7B\u522B\u3001\u804C\u52A1\u6216\u4E2A\u4EBA\u6536\u5165\uFF1B\u7F16\u53F7/\u652F\u884C\u53F7/\u90AE\u7F16\u7B49\u7EAF\u6570\u5B57\u4EE3\u7801\u680F\u4F4D\u4E25\u7981\u586B\u5165\u4E2D\u6587\u540D\u79F0\u3002",
+        "- \u5355\u69FD\u4F4D\u7EAA\u5F8B\uFF08\u540C\u4E00\u4E8B\u5B9E\u4E0D\u91CD\u590D\u586B\u591A\u680F\uFF09\uFF1A\u4E25\u7981\u628A\u540C\u4E00\u6761\u4FE1\u606F\u8DE8\u680F\u4F4D\u91CD\u590D\u586B\u5165\u4E24\u4E2A\u4E0D\u540C\u5B57\u6BB5\uFF08\u5982\u516C\u53F8\u5730\u5740\u4E0E\u5C45\u4F4F\u5730\u5740\u3001\u804C\u52A1/\u804C\u4F4D\u4E0E\u81EA\u7531\u6587\u672C\u884C\u804C\u4E1A\u3001\u5B8C\u6574\u7B7E\u53D1\u673A\u5173\u4E0E\u7B7E\u53D1\u673A\u5173\u5730\u533A\u3001\u5B66\u5386\u4E0E\u5B66\u4F4D\u3001\u4E24\u4E2A\u4E0D\u540C\u65E5\u671F\u5B57\u6BB5\uFF09\uFF0C\u9664\u975E\u7528\u6237\u5206\u522B\u660E\u786E\u63D0\u53CA\uFF1B\u5DF2\u5339\u914D\u5C01\u95ED\u9009\u9879\u201C\u804C\u52A1/\u804C\u4F4D\u201D\u7684\u5C97\u4F4D\u804C\u79F0\u52FF\u91CD\u590D\u5199\u5165\u81EA\u7531\u6587\u672C\u201C\u884C\u804C\u4E1A/\u804C\u4E1A\u201D\uFF1B\u5DF2\u63D0\u53D6\u5B8C\u6574\u673A\u5173\u5168\u79F0\u65F6\uFF0C\u9664\u975E\u539F\u6587\u5355\u5217\u201C\u5730\u533A\u201D\uFF0C\u52FF\u62C6\u5206\u57CE\u5E02\u524D\u7F00\u586B\u5165\u201C\u7B7E\u53D1\u673A\u5173\u5730\u533A\u201D\uFF1B\u591A\u7EA7\u7EA7\u8054\u201C\u804C\u4E1A\u201D\u5B57\u6BB5\u4EC5\u5728\u539F\u6587\u660E\u786E\u8BF4\u51FA\u5177\u4F53\u804C\u4E1A\u65F6\u624D\u586B\uFF0C\u4E0D\u53EF\u51ED\u516C\u53F8\u6216\u804C\u52A1\u7A7A\u731C\uFF1B\u4E25\u7981\u628A\u88AB\u62D2\u7B7E\u7684\u7B7E\u540D\u59D3\u540D\u586B\u5165\u672C\u4EBA\u59D3\u540D\u6216\u7D27\u6025\u8054\u7CFB\u4EBA\uFF1B\u4EC5\u5F53\u7528\u6237\u660E\u786E\u6307\u5B9A\u67D0\u4EBA\u4E3A\u8054\u7CFB\u4EBA\u6216\u7ED9\u51FA\u5BF9\u65B9\u8054\u7CFB\u7535\u8BDD\u65F6\u624D\u586B\u7D27\u6025\u8054\u7CFB\u4EBA\u59D3\u540D\uFF0C\u4E0D\u53EF\u628A\u4EC5\u5728\u8BF4\u660E\u914D\u5076\u5DE5\u4F5C\u5355\u4F4D\u7B49\u5176\u4ED6\u8BED\u5883\u4E0B\u987A\u5E26\u63D0\u53CA\u7684\u4EB2\u5C5E\u59D3\u540D\u586B\u5165\u8054\u7CFB\u4EBA\u680F\u4F4D\u3002",
+        "- \u5B8C\u6574\u4E13\u540D\u4FDD\u771F\u4E0E\u6807\u7B7E\u4F18\u5148\uFF1A\u94F6\u884C\u652F\u884C\u540D\u3001\u4F01\u4E1A\u5168\u79F0\uFF08\u542B\u201C\u6709\u9650\u516C\u53F8/Inc./LLC\u201D\u7B49\u6CD5\u5B9A\u540E\u7F00\uFF09\u3001\u8BE6\u7EC6\u5730\u5740\u987B\u5B8C\u6574\u4FDD\u7559\u539F\u8BDD\u540E\u7F00\u4E0D\u53EF\u622A\u65AD\uFF1B\u90E8\u95E8\u7B80\u79F0\uFF08\u5982\u201C\u8D22\u52A1/\u4EBA\u4E8B\u201D\uFF09\u4E0D\u53EF\u5199\u5165\u4F01\u4E1A\u540D\u79F0\uFF1B\u5B57\u6BB5\u542B\u4E49\u4E25\u683C\u4EE5\u62EC\u53F7\u5185\u7684\u4E2D\u6587\u6807\u7B7E\u4E3A\u51C6\uFF08\u5982\u201C\u884C\u4E1A\u7C7B\u522B\u201D\u586B\u6240\u5C5E\u884C\u4E1A\u800C\u975E\u5C97\u4F4D\u804C\u79F0\uFF0C\u201C\u7ECF\u8425\u72B6\u6001\u201D\u5728\u539F\u6587\u660E\u786E\u8868\u8FF0\u6301\u7EED\u7ECF\u8425\u65F6\u89C4\u8303\u4E3A\u6807\u51C6\u5DE5\u5546\u767B\u8BB0\u672F\u8BED\uFF09\uFF1B\u5DE5\u4F5C\u5355\u4F4D/\u516C\u53F8\u540D\u79F0\u4EC5\u586B\u5177\u4F53\u673A\u6784\u540D\uFF0C\u52FF\u628A\u6CDB\u79F0\u6216\u4E1A\u6001\u63CF\u8FF0\uFF08\u5982\u201C\u81EA\u5DF1\u5F00\u7684\u67D0\u5DE5\u4F5C\u5BA4\u201D\u201C\u67D0\u884C\u4E1A\u56FD\u4F01/\u6C11\u4F01\u201D\uFF09\u4F5C\u4E3A\u5177\u4F53\u516C\u53F8\u540D\u79F0\u5199\u5165\u3002",
         "- \u91CD\u540D\u680F\u4F4D\u6D88\u6B67\uFF1A\u82E5\u5B58\u5728\u591A\u4E2A\u540C\u540D\u5B57\u6BB5\uFF0C\u8BF7\u7ED3\u5408 [\u5206\u7EC4\u540D] \u4E0E\u5B57\u6BB5 key\uFF08\u5982\u7B2C\u4E00\u8054\u7CFB\u4EBA vs *_02 \u7B2C\u4E8C\u8054\u7CFB\u4EBA\u3001\u516C\u53F8\u5730\u5740 vs \u5C45\u4F4F\u5730\u5740\uFF09\u7CBE\u51C6\u5BF9\u5E94\uFF0C\u907F\u514D\u4E32\u4F4D\u3002",
         "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u6709\u6548\u4E8B\u5B9E\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
         "- \u53EA\u8FD4\u56DE\u4E00\u4E2A\u7D27\u51D1 JSON \u5BF9\u8C61\uFF0C\u4E0D\u89E3\u91CA\u3001\u4E0D\u8FFD\u95EE\u3001\u4E0D\u8F93\u51FA Markdown \u4EE3\u7801\u5757\uFF1B\u65E0\u53EF\u586B\u4FE1\u606F\u8FD4\u56DE {}\u3002"
@@ -6467,7 +6864,7 @@ Additional user note: ${extra}` : `${base}
         if (!options.confidenceTiering)
           return base;
         const isEn = slice.locale === "en-US";
-        const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+        const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated verbatim facts (including explicitly named option labels such as a named tier/plan/category) in "patch"; put colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\u3001\u672A\u5E26\u6807\u7B7E\u7684\u81EA\u7531\u6587\u672C\u884C\u4E1A/\u7ECF\u8425\u8303\u56F4/\u7ECF\u8425\u72B6\u6001\u6982\u62EC\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
         return `${base}${tierHint}`;
       }
       async function runOpenAiChat(targetModel, messages, slice, opts) {
@@ -7266,6 +7663,8 @@ var require_derivations = __commonJS({
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.normalizeChinaAddress = normalizeChinaAddress;
+    exports2.isDormitoryOrTenureOnlyAddress = isDormitoryOrTenureOnlyAddress;
+    exports2.isGenericOrDescriptiveOrgName = isGenericOrDescriptiveOrgName;
     exports2.extractSpokenAddressMention = extractSpokenAddressMention;
     exports2.lookupChinaAdminDivision = lookupChinaAdminDivision;
     exports2.lookupChinaBankByBin = lookupChinaBankByBin;
@@ -7590,6 +7989,19 @@ var require_derivations = __commonJS({
         changed: normalized !== raw
       };
     }
+    var DORMITORY_OR_TENURE_ONLY_RE = /(?:集体宿舍|员工宿舍|单位宿舍|公司宿舍|宿舍$)|^(?:亲戚家|父母家|自己家|家里|老家)$/;
+    var STREET_DETAIL_ADDRESS_RE = /(?:[\u4e00-\u9fa5]{1,8}(?:路|街|大道|大街|巷|弄|胡同|村|园区|广场|花园|小区|大厦)|\d+\s*(?:号|栋|幢|座|单元|楼|室))/;
+    function isDormitoryOrTenureOnlyAddress(raw) {
+      const s = String(raw || "").trim();
+      if (!s)
+        return false;
+      return DORMITORY_OR_TENURE_ONLY_RE.test(s) && !STREET_DETAIL_ADDRESS_RE.test(s);
+    }
+    var DESCRIPTIVE_OR_GENERIC_ORG_RE = /(?:个人独资|个体|合伙|自己)(?:开|办|创)的|^(?:省|市|县|当地|本地)(?:电力|水务|燃气|通信|电信|移动|联通|银行|医院|学校)(?:公司)?$|^(?:一家|某家)?(?:创业公司|外企|国企|私企|民企|个体户)$|^(?:finance|hr|human\s+resources|engineering|legal|sales|marketing|operations|ops|it|admin|accounting|procurement|财务部?|人事部?|研发部?|法务部?|行政部?|市场部?|运营部?)$/i;
+    function isGenericOrDescriptiveOrgName(raw) {
+      const s = String(raw || "").trim();
+      return Boolean(s && DESCRIPTIVE_OR_GENERIC_ORG_RE.test(s));
+    }
     function extractSpokenAddressMention(rawText) {
       const txt = String(rawText || "").trim();
       if (!txt)
@@ -7599,6 +8011,8 @@ var require_derivations = __commonJS({
       if (cand.length < 2)
         return null;
       if (/^(?:家里|公司|单位|学校|宿舍|本地|外地|这里|那边|外面)$/.test(cand))
+        return null;
+      if (isDormitoryOrTenureOnlyAddress(cand))
         return null;
       return cand;
     }
@@ -7852,6 +8266,8 @@ var require_derivations = __commonJS({
               }
             }
           }
+          const rawTxtForBin = String(ctx.rawText || "").trim();
+          const hasExplicitBranchInText = /(?:支行|分行|营业部)/.test(rawTxtForBin);
           for (const item of items) {
             const claim = ctx.facts.get(item.key);
             if (!claim)
@@ -7870,6 +8286,38 @@ var require_derivations = __commonJS({
               const combined = `${target.key} ${target.label || ""}`;
               if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
                 const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")], ctx);
+                if (!opt && hasExplicitBranchInText) {
+                  const shortBank = bankName.replace(/^中国/, "");
+                  const escFull = bankName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const escShort = shortBank.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  const branchMatch = rawTxtForBin.match(new RegExp(`((?:${escFull}|${escShort})[\\u4e00-\\u9fa5A-Za-z0-9]{1,18}(?:\u652F\u884C|\u5206\u884C|\u8425\u4E1A\u90E8))`));
+                  if (branchMatch?.[1]) {
+                    pushProposal({
+                      key: target.key,
+                      value: branchMatch[1],
+                      tier: "VERIFIED_FACT",
+                      derivationKind: "direct_input",
+                      derivedFromKeys: [item.key],
+                      sourceEvidenceIds: claim.sourceEvidenceIds,
+                      sourceSummary: "\u539F\u8BDD\u5B8C\u6574\u5F00\u6237\u652F\u884C",
+                      reason: `\u539F\u8BDD\u660E\u786E\u63D0\u53CA\u5B8C\u6574\u5F00\u6237\u652F\u884C\u300C${branchMatch[1]}\u300D\uFF08\u4E0E\u94F6\u8054 BIN \u4E00\u81F4\uFF09`,
+                      confidenceBand: "high"
+                    });
+                  } else {
+                    pushProposal({
+                      key: target.key,
+                      value: bankName,
+                      tier: "DERIVED_HYPOTHESIS",
+                      derivationKind: "deterministic_rule",
+                      derivedFromKeys: [item.key],
+                      sourceEvidenceIds: claim.sourceEvidenceIds,
+                      sourceSummary: "\u94F6\u8054 BIN \u79BB\u7EBF\u8BC6\u522B",
+                      reason: `\u7531\u94F6\u884C\u5361 BIN \u8BC6\u522B\u603B\u884C\u4E3A\u300C${bankName}\u300D\uFF0C\u539F\u8BDD\u542B\u5177\u4F53\u652F\u884C\u8BF7\u786E\u8BA4\u5B8C\u6574\u652F\u884C\u540D`,
+                      confidenceBand: "medium"
+                    });
+                  }
+                  continue;
+                }
                 pushProposal({
                   key: target.key,
                   value: opt ? opt.code : bankName,
@@ -7970,7 +8418,9 @@ var require_derivations = __commonJS({
               }
             }
           }
-          if (rawTxt) {
+          const DET_SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+          const detHasSelfCorrection = DET_SELF_CORRECTION_RE.test(rawTxt);
+          if (rawTxt && !detHasSelfCorrection) {
             const explicitMarriage = rawTxt.match(/(?:^|[，,。\s、；;])(未婚|已婚|离异|丧偶)(?:$|[，,。\s、；;])/);
             if (explicitMarriage) {
               const word = explicitMarriage[1];
@@ -7992,10 +8442,49 @@ var require_derivations = __commonJS({
                 }
               }
             }
-            const explicitOrg = rawTxt.match(/(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/);
-            const orgCandidate = explicitOrg?.[1]?.trim() || "";
+            const ISSUING_PREFIX_RE = /(?:发证|签发|办证|受理|主管|审批|监管|登记|核发)$/;
+            const THIRD_PARTY_SUBJECT_RE = /(?:爱人|配偶|老婆|媳妇|老公|妻子|丈夫|爸爸|妈妈|父亲|母亲|我爸|我妈|儿子|女儿|朋友|同事|联系人|(?:^|[^其])他|她)/;
+            const BAD_ORG_FRAGMENT_RE = /(?:就是|我俩|几个|自己|我们|他们|一家|平时|目前|现在|这边|那里|开的)|^(?:银行|公司|单位)?[\u4e00-\u9fa5]{1,3}部$/;
             const NON_ORG_PLACE_RE = /^(?:北京市?|上海市?|深圳市?|广州市?|杭州市?|成都市?|南京市?|武汉市?|苏州市?|西安市?|重庆市?|天津市?|国内|国外|海外|本地|外地|家里|公司|单位|企业|工厂|老家|线上|远程|外包)$/;
-            if (orgCandidate.length >= 2 && !NON_ORG_PLACE_RE.test(orgCandidate) && sanitizeEntityForEnrichment(orgCandidate)) {
+            const ADMIN_REGION_ONLY_RE = /[省市区县镇乡]$/;
+            const EXPLICIT_ORG_KEYWORD_RE = /(?:公司|集团|银行|分行|支行|医院|学校|学院|大学|中学|小学|政府|局|委|厅|院|所|厂|店|行|社|中心|事务所|科技|网络|电子|软件|传媒|实业|工程|投资|控股|地产|能源|汽车|航空|铁路|邮政|电信|移动|联通|基地|园区|大厦)/;
+            const isPureAdminRegion = (cand) => ADMIN_REGION_ONLY_RE.test(cand) && !EXPLICIT_ORG_KEYWORD_RE.test(cand);
+            const getClauseBefore = (idx) => {
+              const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+              const lastSep = Math.max(rawBefore.lastIndexOf("\uFF0C"), rawBefore.lastIndexOf(","), rawBefore.lastIndexOf("\u3002"), rawBefore.lastIndexOf("\uFF1B"), rawBefore.lastIndexOf(";"), rawBefore.lastIndexOf("\u3001"), rawBefore.lastIndexOf("\n"));
+              return lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
+            };
+            let orgCandidate = "";
+            const namedOrgMatches = [
+              ...rawTxt.matchAll(/(?:单位|公司)(?:全称|名称)?(?:是|为|叫)\s*([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,30}?)(?=[，,。\s、；;]|$)/g)
+            ];
+            for (const m of namedOrgMatches) {
+              const cand = (m[1] || "").trim();
+              const namedIdx = m.index ?? 0;
+              const immediatePrefix = rawTxt.slice(Math.max(0, namedIdx - 4), namedIdx);
+              if (ISSUING_PREFIX_RE.test(immediatePrefix))
+                continue;
+              const clauseBefore = getClauseBefore(namedIdx);
+              if (cand.length >= 2 && !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) && !BAD_ORG_FRAGMENT_RE.test(cand) && !isGenericOrDescriptiveOrgName(cand) && !NON_ORG_PLACE_RE.test(cand) && !isPureAdminRegion(cand)) {
+                orgCandidate = cand;
+                break;
+              }
+            }
+            if (!orgCandidate) {
+              const explicitOrgMatches = [
+                ...rawTxt.matchAll(/(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/g)
+              ];
+              for (const m of explicitOrgMatches) {
+                const cand = (m[1] || "").trim();
+                const matchIdx = m.index ?? 0;
+                const clauseBefore = getClauseBefore(matchIdx);
+                if (cand.length >= 2 && !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) && !BAD_ORG_FRAGMENT_RE.test(cand) && !isGenericOrDescriptiveOrgName(cand) && !NON_ORG_PLACE_RE.test(cand) && !isPureAdminRegion(cand)) {
+                  orgCandidate = cand;
+                  break;
+                }
+              }
+            }
+            if (orgCandidate.length >= 2 && sanitizeEntityForEnrichment(orgCandidate)) {
               for (const orgItem of findItemsBySlot(ctx, "org.name")) {
                 if (hasFactOrHypothesis(ctx, orgItem.key) || proposedKeys.has(orgItem.key))
                   continue;
@@ -8063,7 +8552,7 @@ var require_derivations = __commonJS({
               }
             }
           }
-          const eduSignal = eduFact?.display || (proposals.find((p) => (0, profileVault_1.inferSemanticSlot)(allItems.find((i) => i.key === p.key)) === "person.education") ? "\u5927\u5B66\u672C\u79D1" : "") || text;
+          const eduSignal = eduFact?.display || (proposals.find((p) => (0, profileVault_1.inferSemanticSlot)(allItems.find((i) => i.key === p.key), { policyResolver: ctx.policyResolver }) === "person.education") ? "\u5927\u5B66\u672C\u79D1" : "") || text;
           for (const degItem of findItemsBySlot(ctx, "person.degree")) {
             if (hasFactOrHypothesis(ctx, degItem.key))
               continue;
@@ -8119,39 +8608,43 @@ var require_derivations = __commonJS({
                 });
               }
             }
-            for (const rItem of findItemsBySlot(ctx, "emergency.relation")) {
-              if (hasFactOrHypothesis(ctx, rItem.key))
-                continue;
-              const opt = matchOptionCode(rItem, ["\u592B\u59BB", "\u914D\u5076", "spouse"]);
-              if (opt) {
-                proposals.push({
-                  key: rItem.key,
-                  value: opt.code,
-                  tier: "DERIVED_HYPOTHESIS",
-                  derivationKind: "semantic_inference",
-                  sourceEvidenceIds: latestEvIds,
-                  sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
-                  reason: "\u7531\u63D0\u53CA\u7231\u4EBA/\u914D\u5076\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u592B\u59BB",
-                  confidenceBand: "high"
-                });
+            const emgRelItems = findItemsBySlot(ctx, "emergency.relation");
+            if (emgRelItems.length === 1) {
+              const rItem = emgRelItems[0];
+              if (!hasFactOrHypothesis(ctx, rItem.key)) {
+                const opt = matchOptionCode(rItem, ["\u592B\u59BB", "\u914D\u5076", "spouse"]);
+                if (opt) {
+                  proposals.push({
+                    key: rItem.key,
+                    value: opt.code,
+                    tier: "DERIVED_HYPOTHESIS",
+                    derivationKind: "semantic_inference",
+                    sourceEvidenceIds: latestEvIds,
+                    sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
+                    reason: "\u7531\u63D0\u53CA\u7231\u4EBA/\u914D\u5076\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u592B\u59BB",
+                    confidenceBand: "high"
+                  });
+                }
               }
             }
           } else if (hasParentMention) {
-            for (const rItem of findItemsBySlot(ctx, "emergency.relation")) {
-              if (hasFactOrHypothesis(ctx, rItem.key))
-                continue;
-              const opt = matchOptionCode(rItem, ["\u7236\u6BCD", "parent"]);
-              if (opt) {
-                proposals.push({
-                  key: rItem.key,
-                  value: opt.code,
-                  tier: "DERIVED_HYPOTHESIS",
-                  derivationKind: "semantic_inference",
-                  sourceEvidenceIds: latestEvIds,
-                  sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
-                  reason: "\u7531\u53E3\u8FF0\u300C\u6211\u7238/\u6211\u5988\u300D\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u7236\u6BCD",
-                  confidenceBand: "high"
-                });
+            const emgRelItems = findItemsBySlot(ctx, "emergency.relation");
+            if (emgRelItems.length === 1) {
+              const rItem = emgRelItems[0];
+              if (!hasFactOrHypothesis(ctx, rItem.key)) {
+                const opt = matchOptionCode(rItem, ["\u7236\u6BCD", "parent"]);
+                if (opt) {
+                  proposals.push({
+                    key: rItem.key,
+                    value: opt.code,
+                    tier: "DERIVED_HYPOTHESIS",
+                    derivationKind: "semantic_inference",
+                    sourceEvidenceIds: latestEvIds,
+                    sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
+                    reason: "\u7531\u53E3\u8FF0\u300C\u6211\u7238/\u6211\u5988\u300D\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u7236\u6BCD",
+                    confidenceBand: "high"
+                  });
+                }
               }
             }
           }
@@ -8241,8 +8734,10 @@ var require_derivations = __commonJS({
                   confidenceBand: "low"
                 });
               }
-              if (findItemsBySlot(ctx, "person.city").length === 0) {
-                for (const addrItem of findItemsBySlot(ctx, "person.address")) {
+              const personAddrSlots = findItemsBySlot(ctx, "person.address");
+              const hasExplicitHomeCue = /(?:住在|租在|合租|现居|家住|居住地|居住地址)/.test(text);
+              if (findItemsBySlot(ctx, "person.city").length === 0 && personAddrSlots.length === 1 && !hasExplicitHomeCue) {
+                for (const addrItem of personAddrSlots) {
                   if (hasFactOrHypothesis(ctx, addrItem.key))
                     continue;
                   proposals.push({
@@ -8320,19 +8815,22 @@ var require_derivations = __commonJS({
           }));
           if (!hit)
             return proposals;
-          for (const addrItem of findItemsBySlot(ctx, "org.address")) {
-            if (hasFactOrHypothesis(ctx, addrItem.key))
-              continue;
-            proposals.push({
-              key: addrItem.key,
-              value: hit.address,
-              tier: "DERIVED_HYPOTHESIS",
-              derivationKind: "entity_enrichment",
-              derivedFromKeys: [org.key],
-              sourceSummary: hit.sourceTag,
-              reason: `\u6839\u636E\u5355\u4F4D\u300C${org.display}\u300D\u5339\u914D\u5230\u529E\u516C\u6240\u5728\u5730`,
-              confidenceBand: "medium"
-            });
+          const hasExplicitOfficeLandmark = /(?:科学园|产业园|软件园|写字楼|办公|大厦|广场|大街|路\d)/.test(String(ctx.rawText || ""));
+          if (!hasExplicitOfficeLandmark) {
+            for (const addrItem of findItemsBySlot(ctx, "org.address")) {
+              if (hasFactOrHypothesis(ctx, addrItem.key))
+                continue;
+              proposals.push({
+                key: addrItem.key,
+                value: hit.address,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "entity_enrichment",
+                derivedFromKeys: [org.key],
+                sourceSummary: hit.sourceTag,
+                reason: `\u6839\u636E\u5355\u4F4D\u300C${org.display}\u300D\u5339\u914D\u5230\u529E\u516C\u6240\u5728\u5730`,
+                confidenceBand: "medium"
+              });
+            }
           }
           for (const typeItem of findItemsBySlot(ctx, "org.type")) {
             if (hasFactOrHypothesis(ctx, typeItem.key))
@@ -8364,7 +8862,7 @@ var require_derivations = __commonJS({
       const seen = /* @__PURE__ */ new Set();
       const evIds = ctx.latestEvidence ? [ctx.latestEvidence.evidenceId] : [];
       const srcSummary = ctx.latestEvidence?.summary || "\u53E3\u8FF0/\u6587\u672C";
-      const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+      const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
       const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt);
       const push = (key, value, reason) => {
         if (seen.has(key) || hasFactOrHypothesis(ctx, key))
@@ -8385,7 +8883,13 @@ var require_derivations = __commonJS({
       if (!hasSelfCorrection && nameTargets.length === 1) {
         const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
         if (nameMatch?.[1]) {
-          push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+          const mIdx = nameMatch.index ?? 0;
+          const clauseStart = Math.max(rawTxt.lastIndexOf("\uFF0C", mIdx), rawTxt.lastIndexOf(",", mIdx), rawTxt.lastIndexOf("\u3002", mIdx), rawTxt.lastIndexOf("\uFF1B", mIdx), rawTxt.lastIndexOf(";", mIdx), rawTxt.lastIndexOf("\n", mIdx));
+          const clausePrefix = rawTxt.slice(clauseStart + 1, mIdx + nameMatch[0].length);
+          const isDelegatedSignClause = /(?:签上(?:我的)?名(?:字)?|帮我签|替我签|代签|代为签)/.test(clausePrefix);
+          if (!isDelegatedSignClause) {
+            push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+          }
         }
       }
       const emailTargets = findItemsBySlot(ctx, "contact.email");
@@ -8397,21 +8901,27 @@ var require_derivations = __commonJS({
         }
       }
       if (!hasSelfCorrection) {
-        const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
+        const mobileMatches = [...rawTxt.matchAll(/(?:^|[^+\d])(\+[1-9]\d{7,14}|1[3-9]\d{9})(?!\d)/g)];
         let selfMobile = null;
         let emgMobile = null;
         const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
         for (const m of mobileMatches) {
-          const idx = m.index ?? 0;
-          const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+          const matchedPhone = m[1];
+          if (!matchedPhone)
+            continue;
+          const matchOffset = (m.index ?? 0) + m[0].indexOf(matchedPhone);
+          const rawBefore = rawTxt.slice(Math.max(0, matchOffset - 18), matchOffset);
           const lastSep = Math.max(rawBefore.lastIndexOf("\uFF0C"), rawBefore.lastIndexOf(","), rawBefore.lastIndexOf("\u3002"), rawBefore.lastIndexOf("\uFF1B"), rawBefore.lastIndexOf(";"), rawBefore.lastIndexOf("\u3001"), rawBefore.lastIndexOf("\n"));
           const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
-          if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-            emgMobile = m[1];
+          const SELF_PHONE_CUE_RE = /(?:本人|我的|我自己|我手机|我电话|my\s+(?:phone|mobile))/i;
+          const BARE_PHONE_LABEL_RE = /^\s*(?:手机号?|电话号码?|联系电话|手机号码|号码|tel|phone|mobile)?\s*[：:是为]?\s*$/i;
+          const isEmergencyPhoneCtx = !SELF_PHONE_CUE_RE.test(clauseBefore) && (EMG_CTX_RE.test(clauseBefore) || EMG_CTX_RE.test(rawBefore) && BARE_PHONE_LABEL_RE.test(clauseBefore));
+          if (isEmergencyPhoneCtx && !emgMobile) {
+            emgMobile = matchedPhone;
           } else if (!selfMobile) {
-            selfMobile = m[1];
+            selfMobile = matchedPhone;
           } else if (!emgMobile) {
-            emgMobile = m[1];
+            emgMobile = matchedPhone;
           }
         }
         const phoneTargets = findItemsBySlot(ctx, "contact.phone");
@@ -8424,14 +8934,14 @@ var require_derivations = __commonJS({
         }
         const emgNameTargets = findItemsBySlot(ctx, "emergency.name");
         if (emgNameTargets.length === 1) {
-          const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
-          const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
+          const emgNameMatch = rawTxt.match(/(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:可以)?(?:填|写|留|找|是|叫|为|：|:)?\s*([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/);
+          const NOT_PERSON_NAME_RE = /(?:领证|结婚|登记|毕业|手机|电话|工作|上班|出差|生病|住院|在家|住在|租房|买房|没有|不填|一起|刚刚|刚才|正在|已经|还在|马上|都是|也是)|[他她它我你您吧呢啊呀哦哪这那的]/;
           if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
             push(emgNameTargets[0].key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
           }
         }
       }
-      const idMatch = rawTxt.match(/(?<!\d)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
+      const idMatch = rawTxt.match(/(?:^|\D)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
       if (idMatch?.[1]) {
         for (const it of items) {
           if (it.type === "idcard" || /(id_?card|cert_?no|身份证)/i.test(`${it.key} ${it.label || ""}`)) {
@@ -8439,7 +8949,7 @@ var require_derivations = __commonJS({
           }
         }
       }
-      const cardMatch = rawTxt.match(/(?<!\d)(62\d{14,17})(?!\d)/);
+      const cardMatch = rawTxt.match(/(?:^|\D)(62\d{14,17})(?!\d)/);
       if (cardMatch?.[1]) {
         for (const it of items) {
           if (it.type === "bankCard" || /(bank_?card|银行卡)/i.test(`${it.key} ${it.label || ""}`)) {
@@ -8469,8 +8979,29 @@ var require_derivations = __commonJS({
           const addrTargets = findItemsBySlot(ctx, "person.address");
           if (addrTargets.length === 1) {
             const aItem = addrTargets[0];
+            const addrPolicy = (0, slicer_1.classifyFieldPolicy)(aItem, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+              runtimeField: ctx.runtimeFields?.[aItem.key],
+              policyResolver: ctx.policyResolver,
+              schema: ctx.schema
+            });
             if (norm.granularity === "street_detail") {
-              push(aItem.key, norm.normalized, norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+              if (addrPolicy === "mention_only" && norm.changed) {
+                if (!seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+                  seen.add(aItem.key);
+                  proposals.push({
+                    key: aItem.key,
+                    value: norm.normalized,
+                    tier: "DERIVED_HYPOTHESIS",
+                    derivationKind: "deterministic_rule",
+                    sourceEvidenceIds: evIds,
+                    sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
+                    reason: `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u63A8\u6F14\u8865\u5168\u6807\u51C6\u7701\u5E02\u524D\u7F00\uFF0C\u8BF7\u786E\u8BA4\u5730\u5740\u9009\u62E9\u5668`,
+                    confidenceBand: "medium"
+                  });
+                }
+              } else {
+                push(aItem.key, norm.normalized, norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`);
+              }
             } else if (norm.granularity === "landmark" && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
               seen.add(aItem.key);
               proposals.push({
@@ -8502,13 +9033,6 @@ var require_derivations = __commonJS({
               if (opt)
                 push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
             }
-          } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
-            const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
-            if (m?.[1]) {
-              const num = (0, fastPath_1.parseSimpleNumber)(m[1]);
-              if (num !== null)
-                push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
-            }
           } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
             const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
             if (m?.[1]) {
@@ -8516,6 +9040,64 @@ var require_derivations = __commonJS({
               if (Number.isFinite(num))
                 push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
             }
+          }
+        }
+        const hasAdditiveCue = /(?:带\s*[一二两俩三四五六七八九十\d]+\s*(?:个|位|名)|另外|还有|加上|一起)/.test(rawTxt);
+        const allCountMatches = [...rawTxt.matchAll(/(?:买|要|订)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g)];
+        if (!hasAdditiveCue && allCountMatches.length === 1 && allCountMatches[0]?.[1]) {
+          const num = (0, fastPath_1.parseSimpleNumber)(allCountMatches[0][1]);
+          const unit = allCountMatches[0][2] || "";
+          if (num !== null) {
+            const isTicketUnit = unit === "\u5F20";
+            const singleCountTargets = items.filter((it) => {
+              if (it.type !== "stepper" && it.type !== "number")
+                return false;
+              const itPolicy = (0, slicer_1.classifyFieldPolicy)(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+                runtimeField: ctx.runtimeFields?.[it.key],
+                policyResolver: ctx.policyResolver,
+                schema: ctx.schema
+              });
+              if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+                return false;
+              const combined = `${it.key} ${it.label || ""}`;
+              if (isTicketUnit) {
+                return /(?:ticket|sheet|pass|张数|票)/i.test(combined);
+              }
+              return (/(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) || /(?:count|quantity|数量)/i.test(combined)) && !/(?:room|night|day|item|room_?count|房间|间数|天数)/i.test(combined);
+            });
+            if (singleCountTargets.length === 1) {
+              push(singleCountTargets[0].key, num, `\u539F\u8BDD\uFF1A\u201C${allCountMatches[0][0].trim()}\u201D`);
+            }
+          }
+        }
+      }
+      const totalCountMatches = [
+        ...rawTxt.matchAll(/(?:一共|总共|合计|共)\s*(?:算|有)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g)
+      ];
+      if (totalCountMatches.length > 0) {
+        const lastTotal = totalCountMatches[totalCountMatches.length - 1];
+        const totalNum = lastTotal?.[1] ? (0, fastPath_1.parseSimpleNumber)(lastTotal[1]) : null;
+        const totalUnit = lastTotal?.[2] || "";
+        if (totalNum !== null) {
+          const isTicketUnit = totalUnit === "\u5F20";
+          const candidateTargets = items.filter((it) => {
+            if (it.type !== "stepper" && it.type !== "number")
+              return false;
+            const itPolicy = (0, slicer_1.classifyFieldPolicy)(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+              runtimeField: ctx.runtimeFields?.[it.key],
+              policyResolver: ctx.policyResolver,
+              schema: ctx.schema
+            });
+            if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key))
+              return false;
+            const combined = `${it.key} ${it.label || ""}`;
+            if (isTicketUnit) {
+              return /(?:ticket|sheet|pass|张数|票)/i.test(combined);
+            }
+            return /(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) && !/(?:room|night|day|房间|间数|天数)/i.test(combined);
+          });
+          if (candidateTargets.length === 1) {
+            push(candidateTargets[0].key, totalNum, `\u539F\u8BDD\uFF1A\u201C${lastTotal[0].trim()}\u201D`);
           }
         }
       }
@@ -9154,6 +9736,12 @@ var require_session = __commonJS({
       const numToken = valLower.replace(/[^\d.]/g, "");
       const keyLower = String(item.key || "").trim().toLowerCase();
       const labelTokens = String(item.label || "").split(/[/／、()\s（）:：-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2);
+      const expandedLabelTokens = new Set(labelTokens);
+      for (const tok of labelTokens) {
+        if (tok.length >= 4 && /^[\u4e00-\u9fa5]+$/.test(tok)) {
+          expandedLabelTokens.add(tok.slice(-2));
+        }
+      }
       for (const clause of txt.split(/[，,。；;！!？?\n]+/)) {
         const c = clause.trim();
         if (!c || !FABRICATION_INTENT_RE.test(c))
@@ -9165,8 +9753,12 @@ var require_session = __commonJS({
           return true;
         if (numToken.length >= 2 && cLower.includes(numToken))
           return true;
-        if (labelTokens.some((tok) => cLower.includes(tok)))
+        if (numToken.length === 1 && hasExactArabicToken(cLower, numToken, true))
           return true;
+        for (const tok of expandedLabelTokens) {
+          if (cLower.includes(tok))
+            return true;
+        }
       }
       return false;
     }
@@ -9325,23 +9917,33 @@ var require_session = __commonJS({
           return { ok: false };
         return { ok: true, value: digits };
       }
+      let normalizedStr = str;
       if (item.type === "phone") {
-        if (!/^1[3-9]\d{9}$/.test(str))
+        const compactPhone = str.replace(/[\s\-()（）]+/g, "");
+        if (!/^(?:1[3-9]\d{9}|\+[1-9]\d{7,14})$/.test(compactPhone))
           return { ok: false };
+        normalizedStr = compactPhone;
       }
-      if (/invoice_?title|发票抬头/i.test(`${item.key} ${item.label || ""}`) && /^(公司|企业|单位|个人)$/.test(str)) {
+      const keyboardType = String(item.props?.keyboardType || "").trim().toLowerCase();
+      if (item.type === "input" && (keyboardType === "number" || keyboardType === "digit") && !/(?:id_?card|cert_?no|uscc|credit_?code|身份证|证件号|信用代码)/i.test(`${item.key} ${item.label || ""}`)) {
+        const numericCandidate = normalizedStr.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 65248)).replace(/％/g, "%").replace(/，/g, ",").replace(/．/g, ".").replace(/－/g, "-");
+        if (!/^[+-]?(?:\d[\d,.\s\-()]*\d|\d)%?$/.test(numericCandidate)) {
+          return { ok: false };
+        }
+      }
+      if (/invoice_?title|发票抬头/i.test(`${item.key} ${item.label || ""}`) && /^(公司|企业|单位|个人)$/.test(normalizedStr)) {
         return { ok: false };
       }
       for (const r of item.rules || []) {
         if (r && r.type === "regex" && r.regex) {
           try {
-            if (!new RegExp(r.regex).test(str))
+            if (!new RegExp(r.regex).test(normalizedStr))
               return { ok: false };
           } catch {
           }
         }
       }
-      return { ok: true, value: str };
+      return { ok: true, value: normalizedStr };
     }
     function extractContextQuote(rawText, needle) {
       const txt = String(rawText || "").trim();
@@ -9360,10 +9962,554 @@ var require_session = __commonJS({
         end++;
       return txt.slice(start, end).trim();
     }
+    var GENERIC_OPTION_STOP_SEGMENTS = /* @__PURE__ */ new Set([
+      "\u516C\u53F8",
+      "\u4F01\u4E1A",
+      "\u5355\u4F4D",
+      "\u4E2A\u4EBA",
+      "\u5176\u4ED6",
+      "\u5176\u5B83",
+      "\u4EBA\u5458",
+      "\u5458\u5DE5",
+      "\u804C\u5458",
+      "\u884C\u4E1A",
+      "\u670D\u52A1",
+      "\u5DE5\u4F5C",
+      "\u4E00\u822C",
+      "\u666E\u901A",
+      "\u6682\u65E0",
+      "\u672A\u77E5",
+      "other",
+      "general",
+      "none",
+      "unknown"
+    ]);
+    var IDIOMATIC_YI_RE = /(?:一下|一般|一起|一定|一直|一样|一致|一切|一共|一半|一边|一面|一会|一概|统一|唯一|单一|第一|一些|一点|一看|一听|一说|不一)/g;
+    var DATE_CUE_RE = /(?:\b(?:19|20)\d{2}\b|\d{1,2}\s*[月/-]\s*\d{1,2}|(?:今天|明天|后天|今年|明年|本周|下周|本月|下月|月底|月初|下周[一二三四五六日天]|下星期[一二三四五六日天])|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month))\b)/i;
+    var KINSHIP_OR_CONTACT_CUE_RE = /(?:联系人|紧急联系|配偶|爱人|媳妇|老婆|老公|丈夫|妻子|父母|父亲|母亲|我爸|我妈|老爸|老妈|爸爸|妈妈|儿子|女儿|哥哥|姐姐|弟弟|妹妹|亲属|亲戚|同事|朋友|同学|本人|spouse|wife|husband|parent|father|mother|contact|emergency)/i;
+    var BANK_CUE_RE = /(?:银行|农商|农信|信用社|工行|建行|农行|中行|交行|招行|邮储|中信|浦发|民生|兴业|平安|光大|广发|华夏|支行|分行|开户行|银行卡|bank|iban|swift)/i;
+    var INDUSTRY_OR_WORK_CUE_RE = /(?:行业|职业|工作|上班|就职|任职|担任|从事|工厂|制造|研发|开发|测试|设计|贸易|物流|餐饮|建筑|金融|医疗|教育|互联网|科技|半导体|电商|外卖|骑手|个体|老板|开店|创业|主管|经理|总监|工程师|教师|教书|老师|学校|小学|中学|医生|护士|医院|店长|门店|餐厅|饭店|火锅|算法|模型|软件|汽修|装修|农业|批发|零售|商贸|超市|银行|证券|保险|咨询|传媒|广告|公务员|职员|员工|industry|occupation|job|work|engineer|manager|company)/i;
+    var ADDRESS_FIELD_KEY_RE = /(?:addr|address|location|residence|domicile|居住|住址|地址|门牌|街道)/i;
+    function stripLongIdentifiers(text) {
+      return String(text || "").replace(/\+[1-9](?:[\s\-()（）]*\d){7,14}/g, " ").replace(/(?:^|\D)1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g, " ").replace(/(?:^|\D)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?![\dXx])/g, " ").replace(/(?:^|\D)\d{4}(?:[\s-]\d{4}){2,3}(?:[\s-]\d{1,3})?(?!\d)/g, " ").replace(/(?:^|\D)\d{13,19}(?!\d)/g, " ").replace(/\b[0-9A-HJ-NPQRTUWXY]{18}\b/g, " ");
+    }
+    var ZH_DIGIT_VAL = {
+      \u96F6: 0,
+      "\u3007": 0,
+      \u4E00: 1,
+      \u58F9: 1,
+      \u4E8C: 2,
+      \u4E24: 2,
+      \u4FE9: 2,
+      \u8D30: 2,
+      \u4E09: 3,
+      \u53C1: 3,
+      \u56DB: 4,
+      \u8086: 4,
+      \u4E94: 5,
+      \u4F0D: 5,
+      \u516D: 6,
+      \u9646: 6,
+      \u4E03: 7,
+      \u67D2: 7,
+      \u516B: 8,
+      \u634C: 8,
+      \u4E5D: 9,
+      \u7396: 9
+    };
+    var EN_NUM_WORDS = {
+      zero: 0,
+      one: 1,
+      two: 2,
+      three: 3,
+      four: 4,
+      five: 5,
+      six: 6,
+      seven: 7,
+      eight: 8,
+      nine: 9,
+      ten: 10,
+      eleven: 11,
+      twelve: 12,
+      thirteen: 13,
+      fourteen: 14,
+      fifteen: 15,
+      sixteen: 16,
+      seventeen: 17,
+      eighteen: 18,
+      nineteen: 19,
+      twenty: 20,
+      thirty: 30,
+      forty: 40,
+      fifty: 50,
+      sixty: 60,
+      seventy: 70,
+      eighty: 80,
+      ninety: 90
+    };
+    function parseZhSectionUnderWan(sec) {
+      if (!sec)
+        return null;
+      if (/^\d+(?:\.\d+)?$/.test(sec))
+        return Number(sec);
+      const dotIdx = sec.indexOf("\u70B9");
+      if (dotIdx > 0) {
+        const intPart = parseZhSectionUnderWan(sec.slice(0, dotIdx));
+        const fracChars = sec.slice(dotIdx + 1);
+        if (intPart === null || !fracChars)
+          return null;
+        let fracStr = "";
+        for (const ch of fracChars) {
+          if (ch >= "0" && ch <= "9") {
+            fracStr += ch;
+          } else if (ZH_DIGIT_VAL[ch] !== void 0) {
+            fracStr += String(ZH_DIGIT_VAL[ch]);
+          } else {
+            return null;
+          }
+        }
+        return Number(`${intPart}.${fracStr}`);
+      }
+      if (sec.length >= 2 && !/[十拾百佰千仟]/.test(sec)) {
+        return null;
+      }
+      let total = 0;
+      let cur = 0;
+      let lastUnit = 0;
+      let sawDigitOrTen = false;
+      for (let i = 0; i < sec.length; i++) {
+        const ch = sec[i];
+        if (ZH_DIGIT_VAL[ch] !== void 0) {
+          cur = ZH_DIGIT_VAL[ch];
+          sawDigitOrTen = true;
+          if (i === sec.length - 1) {
+            if (lastUnit >= 100 && sec[i - 1] !== "\u96F6" && sec[i - 1] !== "\u3007") {
+              total += cur * (lastUnit / 10);
+            } else {
+              total += cur;
+            }
+            cur = 0;
+          }
+        } else if (ch === "\u5341" || ch === "\u62FE") {
+          total += (cur || 1) * 10;
+          cur = 0;
+          lastUnit = 10;
+          sawDigitOrTen = true;
+        } else if (ch === "\u767E" || ch === "\u4F70") {
+          if (!sawDigitOrTen)
+            return null;
+          total += cur * 100;
+          cur = 0;
+          lastUnit = 100;
+        } else if (ch === "\u5343" || ch === "\u4EDF") {
+          if (!sawDigitOrTen)
+            return null;
+          total += cur * 1e3;
+          cur = 0;
+          lastUnit = 1e3;
+        } else {
+          return null;
+        }
+      }
+      return sawDigitOrTen ? total + cur : null;
+    }
+    function parseSpokenChineseChunk(chunk) {
+      const s = chunk.trim();
+      if (!s)
+        return [];
+      if (/^[百佰千仟万亿]+$/.test(s))
+        return [];
+      const results = [];
+      const yiIdx = s.indexOf("\u4EBF");
+      const wanIdx = s.indexOf("\u4E07");
+      if (yiIdx > 0) {
+        const hi = parseZhSectionUnderWan(s.slice(0, yiIdx));
+        if (hi === null)
+          return [];
+        const rest = s.slice(yiIdx + 1);
+        let lo = 0;
+        if (rest) {
+          const sub = parseSpokenChineseChunk(rest);
+          if (sub.length === 0)
+            return [];
+          lo = sub[0];
+        }
+        results.push(hi * 1e8 + lo);
+        results.push(hi);
+        return results;
+      }
+      if (wanIdx > 0) {
+        const hi = parseZhSectionUnderWan(s.slice(0, wanIdx));
+        if (hi === null)
+          return [];
+        const rest = s.slice(wanIdx + 1);
+        let lo = 0;
+        if (rest) {
+          if (rest.length === 1 && ZH_DIGIT_VAL[rest] !== void 0 && ZH_DIGIT_VAL[rest] > 0) {
+            lo = ZH_DIGIT_VAL[rest] * 1e3;
+          } else if (/^[1-9]$/.test(rest)) {
+            lo = Number(rest) * 1e3;
+          } else {
+            const parsedRest = parseZhSectionUnderWan(rest);
+            if (parsedRest === null)
+              return [];
+            lo = parsedRest;
+          }
+        }
+        const fullVal = hi * 1e4 + lo;
+        results.push(fullVal);
+        results.push(fullVal / 1e4);
+        return results;
+      }
+      const v = parseZhSectionUnderWan(s);
+      if (v !== null)
+        results.push(v);
+      return results;
+    }
+    function extractSpokenNumbers(cleaned) {
+      const nums = [];
+      const zhChunkRe = /[零〇一壹二两俩贰三叁四肆五伍六陆七柒八捌九玖十拾百佰千仟万亿点\d.]+/g;
+      for (const m of cleaned.matchAll(zhChunkRe)) {
+        const rawChunk = m[0].replace(/^\.+|\.+$/g, "");
+        if (!rawChunk)
+          continue;
+        const idx = m.index ?? 0;
+        if (/^[\d.]+$/.test(rawChunk))
+          continue;
+        if (rawChunk === "\u4E00" || rawChunk === "\u58F9") {
+          const prevChar = idx > 0 ? cleaned[idx - 1] : "";
+          if (/[不统唯单第]/.test(prevChar))
+            continue;
+          const after = cleaned.slice(idx + rawChunk.length, idx + rawChunk.length + 4);
+          if (!/^\s*[个位名份张套人年个月天周次栋层元块万千百亿]/.test(after))
+            continue;
+        }
+        for (const v of parseSpokenChineseChunk(rawChunk)) {
+          if (Number.isFinite(v))
+            nums.push(v);
+        }
+      }
+      const enMatches = cleaned.toLowerCase().match(/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)(?:[\s-]+(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million))*\b/g);
+      if (enMatches) {
+        for (const phrase of enMatches) {
+          const tokens = phrase.split(/[\s-]+/).filter(Boolean);
+          let total = 0;
+          let cur = 0;
+          let ok = false;
+          for (const tok of tokens) {
+            if (EN_NUM_WORDS[tok] !== void 0) {
+              cur += EN_NUM_WORDS[tok];
+              ok = true;
+            } else if (tok === "hundred") {
+              cur = (cur || 1) * 100;
+              ok = true;
+            } else if (tok === "thousand") {
+              total += (cur || 1) * 1e3;
+              cur = 0;
+              ok = true;
+            } else if (tok === "million") {
+              total += (cur || 1) * 1e6;
+              cur = 0;
+              ok = true;
+            }
+          }
+          if (ok)
+            nums.push(total + cur);
+        }
+      }
+      return nums;
+    }
+    function compactThousandsCommas(text) {
+      return String(text || "").replace(/\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m.replace(/,/g, ""));
+    }
+    function hasExactArabicToken(text, token, disallowDot = true) {
+      const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const boundaryRe = disallowDot ? new RegExp(`(?:^|[^\\d.])${escaped}(?!\\d|\\.\\d)`) : new RegExp(`(?:^|\\D)${escaped}(?!\\d)`);
+      return boundaryRe.test(text);
+    }
+    function hasBoundedNumberGrounding(num, rawText) {
+      const cleaned = compactThousandsCommas(stripLongIdentifiers(rawText)).replace(IDIOMATIC_YI_RE, " ");
+      const str = String(num);
+      if (hasExactArabicToken(cleaned, str, true))
+        return true;
+      if (num >= 1e4 && num % 1e3 === 0) {
+        const wan = String(num / 1e4).replace(/\.0+$/, "");
+        const wanEsc = wan.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`(?:^|\\D)${wanEsc}\\s*\u4E07`).test(cleaned))
+          return true;
+      }
+      if (num >= 1e3 && num % 100 === 0) {
+        const qian = String(num / 1e3).replace(/\.0+$/, "");
+        const qianEsc = qian.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`(?:^|\\D)${qianEsc}\\s*\u5343`).test(cleaned))
+          return true;
+      }
+      const spokenNums = extractSpokenNumbers(cleaned);
+      return spokenNums.some((v) => Math.abs(v - num) < 1e-6);
+    }
+    var CORPORATE_BOILERPLATE_BIGRAMS = /* @__PURE__ */ new Set([
+      "\u6709\u9650",
+      "\u9650\u516C",
+      "\u516C\u53F8",
+      "\u79D1\u6280",
+      "\u6280\u6709",
+      "\u4FE1\u606F",
+      "\u606F\u6280",
+      "\u96C6\u56E2",
+      "\u80A1\u4EFD",
+      "\u4EFD\u6709",
+      "\u4E2D\u5FC3",
+      "\u670D\u52A1",
+      "\u7BA1\u7406",
+      "\u6280\u672F",
+      "\u53D1\u5C55",
+      "\u6295\u8D44",
+      "\u54A8\u8BE2",
+      "\u7F51\u7EDC",
+      "\u7535\u5B50",
+      "\u5546\u8D38",
+      "\u8D38\u6613",
+      "\u5DE5\u7A0B",
+      "\u5B9E\u4E1A",
+      "\u8D23\u4EFB",
+      "\u4EFB\u516C"
+    ]);
+    function normalizeEmergencyRelationMention(raw) {
+      const s = String(raw || "").trim();
+      if (!s)
+        return s;
+      if (!/(?:儿媳|弟媳|侄媳|外甥媳|孙媳)/.test(s) && /(?:媳妇|老婆|老公|爱人|太太|妻子|丈夫|配偶|伴侣)/.test(s)) {
+        return "\u914D\u5076";
+      }
+      if (/^[爸妈爹娘]$/.test(s) || /(?:父亲|母亲|爸爸|妈妈|我爸|我妈|老爸|老妈|父母)/.test(s)) {
+        return "\u7236\u6BCD";
+      }
+      if (/^[哥姐弟妹]$/.test(s) || /(?:哥哥|姐姐|弟弟|妹妹|我哥|我姐|我弟|我妹|兄长|兄弟|姐妹)/.test(s)) {
+        return "\u5144\u5F1F\u59D0\u59B9";
+      }
+      if (/(?:儿子|女儿|子女)/.test(s))
+        return "\u5B50\u5973";
+      return s;
+    }
+    function hasLexicalGroundingInText(value, rawText) {
+      const txt = String(rawText || "").trim();
+      const val = String(value || "").trim();
+      if (!txt || !val)
+        return false;
+      const normTxt = txt.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+      const normVal = val.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+      if (!normVal)
+        return false;
+      if (normTxt.includes(normVal))
+        return true;
+      const strippedAdmin = normVal.replace(/(?:特别行政区|自治区|自治州|[省市区县镇乡])$/, "");
+      if (strippedAdmin.length >= 2 && normTxt.includes(strippedAdmin))
+        return true;
+      const segments = val.split(/[\s,，。；;：:、/\\()（）-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(s) && !CORPORATE_BOILERPLATE_BIGRAMS.has(s));
+      for (const seg of segments) {
+        if (normTxt.includes(seg))
+          return true;
+      }
+      const cjk = normVal.replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
+      if (cjk.length >= 3) {
+        let hits = 0;
+        for (let i = 0; i <= cjk.length - 2; i++) {
+          const gram = cjk.slice(i, i + 2);
+          if (GENERIC_OPTION_STOP_SEGMENTS.has(gram) || CORPORATE_BOILERPLATE_BIGRAMS.has(gram))
+            continue;
+          if (normTxt.includes(gram))
+            hits++;
+        }
+        if (hits >= 2)
+          return true;
+      }
+      return false;
+    }
+    function hasSemanticCueForField(item, rawText) {
+      const txt = String(rawText || "").trim();
+      if (!txt)
+        return false;
+      if (item.type === "date" || item.type === "dateRange")
+        return DATE_CUE_RE.test(txt);
+      if (item.type === "number" || item.type === "stepper" || item.type === "slider" || item.type === "rate") {
+        const cleaned = stripLongIdentifiers(txt).replace(IDIOMATIC_YI_RE, " ");
+        return /\d/.test(cleaned) || extractSpokenNumbers(cleaned).length > 0;
+      }
+      const meta = `${item.key || ""} ${item.label || ""}`;
+      if (/contact_?type|relation|关系/i.test(meta))
+        return KINSHIP_OR_CONTACT_CUE_RE.test(txt);
+      if (/bank|开户行|开户银行|发卡行/i.test(meta))
+        return BANK_CUE_RE.test(txt);
+      if (/job_?cat|industry|occupation|profession|行业|职业/i.test(meta))
+        return INDUSTRY_OR_WORK_CUE_RE.test(txt);
+      if (!/(?:marital|marriage|house|housing|living|work|employ|health|婚姻|居住|住房|就业|健康)/i.test(meta) && /(?:(?:biz|business|operat(?:ing|ion)?|ent|corp|company|new|reg)_?status|经营状态|存续|营业状态|登记状态)/i.test(meta)) {
+        return /(?:存续|在业|在营|正常营业|开业|运营|停业|注销|吊销|筹建)/.test(txt);
+      }
+      if (item.type === "address" || item.type === "address5" || item.type === "addressPinyin" || ADDRESS_FIELD_KEY_RE.test(meta)) {
+        return false;
+      }
+      return false;
+    }
+    var OVERSIZED_OPTION_THRESHOLD = 50;
+    var COUNTRY_DOMAIN_CUE_RE = /(?:国籍|居住国|所在国|国家|中华人民共和国|中国大陆|中国香港|中国澳门|中国台湾|境外|海外|华侨|外籍|\bcountry\b|\bnationality\b|\bcitizen(?:ship)?\b|\bresident\s+of\b)/i;
+    var EXPLICIT_EMERGENCY_CONTEXT_RE = /(?:联系人|紧急联系|紧急|应急|亲属|亲戚|家人|配偶|爱人|媳妇|老婆|老公|妻子|丈夫|父母|父亲|母亲|我爸|我妈|老爸|老妈|爸爸|妈妈|儿子|女儿|哥哥|姐姐|弟弟|妹妹|同事|朋友|合伙人|同学|\bcontact\b|\bemergency\b|next\s+of\s+kin|\bspouse\b|\bwife\b|\bhusband\b|\bparent\b|\bfather\b|\bmother\b|\bsibling\b)/i;
+    var DELEGATED_SIGNATURE_CLAUSE_RE = /(?:签上(?:我的)?名(?:字)?|帮我签(?:名|字)?|替我签(?:名|字)?|代签(?:名|字)?|代为签(?:名|字|署)|sign\s+(?:my\s+name|as|for\s+me)|put\s+my\s+signature)/i;
+    var FREE_TEXT_TAXONOMY_OR_STATUS_RE = /(?:job_?cat|industry|occupation|(?:^|_)scope(?:$|_)|business_?scope|(?:biz|business|new|operat(?:ing|ion)?|ent|corp|reg)_?status|行职业|行业类别|行业|职业|经营范围|经营状态|登记状态)/i;
+    var EXCLUDED_STATUS_META_RE = /(?:marital|marriage|house|housing|living|work_?status|employ|health|婚姻|居住|住房|就业|健康)/i;
+    var OPEN_OCCUPATION_INPUT_RE = /(?:job_?cat|industry|occupation|行职业|行业类别|职业)/i;
+    var ROLE_TITLE_PHRASE_RE = /(?:领导|干部|高管|总监|经理|主管|负责人|法定代表人|法人|代表人|技术人员|技术员|工程师|一般员工|普通员工|员工|职员|主任|老板|店长)/;
+    var INDUSTRY_DOMAIN_NOUN_RE = /(?:行业|业$|制造|餐饮|零售|批发|软件|信息|互联网|金融|医药|医疗|建筑|物流|教育|农业|科技|化工|能源|服务|贸易|商贸|电商|通信|传媒|地产|运输|仓储)/;
+    var SIBLING_DUTY_OR_TITLE_RE = /(?:duty|position|job_?title|职务|职位|职称)/i;
+    var BANK_OUTLET_FIELD_RE = /(?:branch_?info|sub_?branch|bank_?branch|outlet|营业网点|经办网点|办理网点|所属网点|开户网点)/i;
+    var BANK_OUTLET_CUE_RE = /(?:网点|支行|分行|银行|柜台|柜面|营业厅|\bbranch\b|\bbank\b)/i;
+    var DETAIL_ADDRESS_FIELD_RE = /(?:detail_?addr|详细地址|\bstreet\b)/i;
+    function isMissingBankOutletCue(item, rawText) {
+      const meta = `${item.key || ""} ${item.label || ""}`;
+      if (!BANK_OUTLET_FIELD_RE.test(meta))
+        return false;
+      return !BANK_OUTLET_CUE_RE.test(String(rawText || ""));
+    }
+    function isRefusedSovereignSignatureName(item, candidateValue, rawText, policyResolver) {
+      if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver }) !== "person.name")
+        return false;
+      const txt = String(rawText || "").trim();
+      const val = String(candidateValue || "").trim();
+      if (!txt || !val || !DELEGATED_SIGNATURE_CLAUSE_RE.test(txt))
+        return false;
+      const valLower = val.toLowerCase();
+      const clauses = txt.split(/[，,。；;！!？?\n]+/).filter((c) => c.trim().length > 0);
+      const matchingClauses = clauses.filter((c) => c.toLowerCase().includes(valLower));
+      if (matchingClauses.length === 0)
+        return false;
+      return matchingClauses.every((c) => DELEGATED_SIGNATURE_CLAUSE_RE.test(c));
+    }
+    function preserveCorporateLegalSuffix(valStr, rawText) {
+      const val = String(valStr || "").trim();
+      const txt = String(rawText || "");
+      if (!val || !txt || val.length < 2)
+        return val;
+      const esc = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const enMatch = txt.match(new RegExp(`(${esc}(?:,?\\s+(?:Inc\\.|LLC|L\\.L\\.C\\.|Ltd\\.|Limited|Corp\\.|Corporation|Co\\.?,?\\s*Ltd\\.?|GmbH|Pte\\.?\\s*Ltd\\.?|PLC)))`, "i"));
+      if (enMatch?.[1] && enMatch[1].trim().length > val.length) {
+        return enMatch[1].trim();
+      }
+      const zhMatch = txt.match(new RegExp(`(${esc}(?:\u6709\u9650\u8D23\u4EFB\u516C\u53F8|\u80A1\u4EFD\u6709\u9650\u516C\u53F8|\u6709\u9650\u516C\u53F8|\u96C6\u56E2\u80A1\u4EFD\u6709\u9650\u516C\u53F8|\u96C6\u56E2\u6709\u9650\u516C\u53F8))`));
+      if (zhMatch?.[1] && zhMatch[1].trim().length > val.length) {
+        return zhMatch[1].trim();
+      }
+      return val;
+    }
+    function isFreeTextTaxonomyOrStatusInput(item) {
+      if (item.type !== "input")
+        return false;
+      const meta = `${item.key || ""} ${item.label || ""}`;
+      return FREE_TEXT_TAXONOMY_OR_STATUS_RE.test(meta) && !EXCLUDED_STATUS_META_RE.test(meta);
+    }
+    function hasExplicitFieldKvPrefix(item, rawText) {
+      const txt = String(rawText || "");
+      if (!txt)
+        return false;
+      const cleanLabel = String(item.label || "").replace(/[（(][^）)]*[）)]/g, "").trim();
+      if (cleanLabel.length >= 2) {
+        const esc = cleanLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`${esc}\\s*[\uFF1A:]`, "i").test(txt))
+          return true;
+      }
+      const meta = `${item.key || ""} ${item.label || ""}`;
+      if (OPEN_OCCUPATION_INPUT_RE.test(meta)) {
+        if (/(?:行业类别|行职业|所属行业|工作行业|行业|职业)\s*[：:]/.test(txt))
+          return true;
+      }
+      if (/(?:(?:^|_)scope(?:$|_)|business_?scope|经营范围)/i.test(meta)) {
+        if (/(?:经营范围|主营范围|主营业务)\s*[：:]/.test(txt))
+          return true;
+      }
+      if (/(?:(?:biz|business|new|operat(?:ing|ion)?|ent|corp|reg)_?status|经营状态|登记状态)/i.test(meta)) {
+        if (/(?:经营状态|营业状态|登记状态|企业状态)\s*[：:]/.test(txt))
+          return true;
+      }
+      return false;
+    }
+    function isOpenOccupationInput(item) {
+      if (item.type !== "input")
+        return false;
+      const meta = `${item.key || ""} ${item.label || ""}`;
+      return OPEN_OCCUPATION_INPUT_RE.test(meta);
+    }
+    function isRoleTitleWithoutIndustry(valStr) {
+      const val = String(valStr || "").trim();
+      if (!val)
+        return false;
+      return ROLE_TITLE_PHRASE_RE.test(val) && !INDUSTRY_DOMAIN_NOUN_RE.test(val);
+    }
+    function hasStaticOptionList(item, dictionaryBundle, runtimeField) {
+      if (item.type !== "select" && item.type !== "radioGroup" && item.type !== "cascader" && item.type !== "checkboxGroup") {
+        return false;
+      }
+      const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
+      return Boolean(opts && opts.length > 0);
+    }
+    function isEmergencyContactSelfAppropriated(item, candidateValue, rawText, selfNameFactValue, policyResolver) {
+      if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver }) !== "emergency.name")
+        return false;
+      const txt = String(rawText || "").trim();
+      const val = String(candidateValue || "").trim();
+      if (!txt || !val)
+        return false;
+      const hasContactCue = EXPLICIT_EMERGENCY_CONTEXT_RE.test(txt);
+      if (!hasContactCue)
+        return true;
+      if (selfNameFactValue && val.toLowerCase() === selfNameFactValue.trim().toLowerCase() && !/(?:联系人|紧急).{0,6}本人/.test(txt)) {
+        return true;
+      }
+      const escVal = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const selfNamePattern = new RegExp(`(?:\u6211\u53EB|\u672C\u4EBA(?:\u53EB|\u662F|\u59D3\u540D)?|\u6211\u7684\u540D(?:\u5B57)?(?:\u662F|\u53EB)?|\u7B7E\u4E0A(?:\u6211\u7684)?\u540D(?:\u5B57)?|\u66FF\u6211\u7B7E|\u4EE3\u7B7E|my\\s+name\\s+is|sign\\s+(?:my\\s+name|as))\\s*[\uFF1A:\u300C\u201C"']?${escVal}`, "i");
+      if (selfNamePattern.test(txt)) {
+        const clauses = txt.split(/[，,。；;！!？?\n]+/);
+        const hasContactClauseWithName = clauses.some((clause) => EXPLICIT_EMERGENCY_CONTEXT_RE.test(clause) && clause.toLowerCase().includes(val.toLowerCase()));
+        if (!hasContactClauseWithName)
+          return true;
+      }
+      return false;
+    }
+    function classifyUngroundedOptionDemotion(item, rawText, dictionaryBundle, runtimeField) {
+      if (item.type === "switch")
+        return "medium";
+      if (item.type === "select" || item.type === "radioGroup" || item.type === "cascader" || item.type === "checkboxGroup") {
+        const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
+        if (!opts || opts.length === 0)
+          return "drop";
+        const txt = String(rawText || "").trim();
+        const meta = `${item.key || ""} ${item.label || ""}`;
+        if (opts.length > OVERSIZED_OPTION_THRESHOLD) {
+          const hasCountryCue = /(?:country|nationality|nation|国籍|居住国|国家)/i.test(meta) && COUNTRY_DOMAIN_CUE_RE.test(txt);
+          const labelToken = String(item.label || "").replace(/[（()）\s:：]/g, "").trim();
+          const hasExplicitLabelCue = labelToken.length >= 2 && txt.toLowerCase().includes(labelToken.toLowerCase());
+          if (hasCountryCue || hasExplicitLabelCue || hasSemanticCueForField(item, txt)) {
+            return "low";
+          }
+          return "drop";
+        }
+        if (item.type === "cascader" && /(?:occupation|职业)/i.test(meta) && !/(?:industry|行业)/i.test(meta)) {
+          const labelToken = String(item.label || "").replace(/[（()）\s:：]/g, "").trim();
+          const hasExplicitLabelCue = labelToken.length >= 2 && txt.toLowerCase().includes(labelToken.toLowerCase());
+          if (!hasExplicitLabelCue) {
+            return "drop";
+          }
+        }
+        if (opts.length > 10) {
+          return hasSemanticCueForField(item, txt) ? "medium" : "low";
+        }
+        return "medium";
+      }
+      return "drop";
+    }
     function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote, runtimeField) {
       const txt = String(rawText || "").trim();
       if (!txt)
         return { grounded: true, quote: providedQuote };
+      const rawProvidedQuote = typeof providedQuote === "string" ? providedQuote.trim() : "";
+      const verifiedProvidedQuote = rawProvidedQuote.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(rawProvidedQuote.toLowerCase()) && txt.toLowerCase().includes(rawProvidedQuote.toLowerCase()) ? rawProvidedQuote : void 0;
       const opts = (0, slicer_1.resolveSliceFieldOptions)(item, dictionaryBundle, runtimeField);
       if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
         const hit = opts.find((o) => o.code === String(coercedValue));
@@ -9371,8 +10517,9 @@ var require_session = __commonJS({
           return { grounded: false };
         const candidates = [hit.name];
         for (const seg of hit.name.split(/[/／、和及与\s（）()]+/)) {
-          if (seg.length >= 2)
+          if (seg.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(seg.toLowerCase())) {
             candidates.push(seg);
+          }
         }
         if (hit.name.includes("\u672C\u79D1"))
           candidates.push("\u672C\u79D1");
@@ -9390,12 +10537,12 @@ var require_session = __commonJS({
           candidates.push("\u5F00\u53D1\u5DE5\u7A0B\u5E08", "\u5F00\u53D1", "\u5DE5\u7A0B\u5E08");
         if (/组队/.test(hit.name))
           candidates.push("\u7EC4\u961F");
-        if (/个人/.test(hit.name))
-          candidates.push("\u4E2A\u4EBA");
+        if (/个人参赛/.test(hit.name))
+          candidates.push("\u4E2A\u4EBA\u53C2\u8D5B", "\u4E00\u4E2A\u4EBA", "\u5355\u72EC");
         for (const c of candidates) {
           const q = extractContextQuote(txt, c);
           if (q)
-            return { grounded: true, quote: providedQuote || q };
+            return { grounded: true, quote: verifiedProvidedQuote || q };
         }
         return { grounded: false };
       }
@@ -9405,11 +10552,88 @@ var require_session = __commonJS({
           return { grounded: false };
         }
       }
+      if (item.type === "number" || item.type === "stepper" || item.type === "slider" || item.type === "rate") {
+        const num = typeof coercedValue === "number" ? coercedValue : Number(coercedValue);
+        if (Number.isFinite(num)) {
+          if (hasBoundedNumberGrounding(num, txt)) {
+            const cleanedQuote = extractContextQuote(stripLongIdentifiers(txt), String(num));
+            return { grounded: true, quote: verifiedProvidedQuote || cleanedQuote };
+          }
+          if (verifiedProvidedQuote)
+            return { grounded: true, quote: verifiedProvidedQuote };
+          return { grounded: false };
+        }
+      }
+      if (item.type === "date" || item.type === "dateRange") {
+        const cleanedDateTxt = stripLongIdentifiers(txt);
+        const vals = Array.isArray(coercedValue) ? coercedValue.map(String) : [String(coercedValue ?? "")];
+        const anyDateGrounded = vals.some((v) => {
+          const s = v.trim();
+          if (!s)
+            return false;
+          if (txt.includes(s))
+            return true;
+          const m = s.match(/^(\d{4})(?:[-/.](\d{1,2}))?(?:[-/.](\d{1,2}))?/);
+          if (m) {
+            const [, y, mo, da] = m;
+            if (hasExactArabicToken(cleanedDateTxt, y, false))
+              return true;
+            if (mo && da && new RegExp(`(?:^|\\D)0?${Number(mo)}\\s*[\u6708/-]\\s*0?${Number(da)}(?!\\d)`).test(cleanedDateTxt)) {
+              return true;
+            }
+          }
+          return false;
+        });
+        if (anyDateGrounded) {
+          const q = extractContextQuote(txt, vals[0]);
+          return { grounded: true, quote: verifiedProvidedQuote || q };
+        }
+        if (verifiedProvidedQuote)
+          return { grounded: true, quote: verifiedProvidedQuote };
+        return { grounded: false };
+      }
       const valStr = String(coercedValue ?? "").trim();
       if (valStr) {
+        const keyStr = String(item.key || "");
+        const labelStr = String(item.label || "");
+        const IDENTIFIER_INPUT_KEY_RE = /(?:^|[^a-zA-Z])(?:(?:phone|mobile|tel|acct|account|uscc|credit_?code|bank_?card|card_?no|cert_?no|bank_?acct|payee_?account)(?:No|Num|Number)?|id_?(?:no|card|num|number))(?=$|[^a-z])|(?:Phone|Mobile|Tel|CardNo|Account|Acct|IdNo|CertNo|IdCard)(?:No|Num|Number)?(?=$|[^a-z])/;
+        const IDENTIFIER_INPUT_LABEL_RE = /(?:手机|电话|卡号|账号|证件号|身份证号|统一社会信用代码|信用代码|银行卡号)|\b(?:phone|mobile|account\s*(?:no|number)|bank\s*card|id\s*(?:no|number))\b/i;
+        const NON_IDENTIFIER_KEY_OR_LABEL_RE = /(?:^|[^a-zA-Z])(?:name|holder|org|zone|addr|address|area|branch|limit|quota|amt|amount|count|size|nights|tickets|income|salary|years|rate|price)(?=$|[^a-zA-Z])|(?:Name|Holder|Org|Zone|Addr|Address|Area|Branch|Limit|Quota|Amt|Amount|Count|Size|Nights|Tickets|Income|Salary|Years|Rate|Price)(?=$|[^a-z])|(?:收款方|户名|账户名|名称|机关|区号|地区|地址|额度|数量|面积|收入|年限|利率|金额)/;
+        const ROUTING_OR_CODE_INPUT_RE = /(?:^|[^a-zA-Z])(?:branch|bank|routing|sort)_?(?:no|num|code)(?=$|[^a-z])|(?:Branch|Routing|Sort)(?:No|Num|Code)(?=$|[^a-z])|\b(?:swift|iban)\b|(?:支行号|联行号|行号)/i;
+        const isRoutingOrCodeInput = item.type === "input" && ROUTING_OR_CODE_INPUT_RE.test(`${keyStr} ${labelStr}`);
+        const isIdentifierLikeInput = item.type === "input" && (isRoutingOrCodeInput || !NON_IDENTIFIER_KEY_OR_LABEL_RE.test(`${keyStr} ${labelStr}`) && (IDENTIFIER_INPUT_KEY_RE.test(keyStr) || IDENTIFIER_INPUT_LABEL_RE.test(labelStr)));
+        if (isIdentifierLikeInput) {
+          const compactIdTxt = txt.replace(/(\d)[\s\-()（）]+(?=\d)/g, "$1").replace(/\+[\s\-()（）]+(?=\d)/g, "+").toLowerCase();
+          const normIdVal = valStr.replace(/[\s\-()（）]+/g, "").toLowerCase();
+          if (normIdVal.length < 6) {
+            return { grounded: false };
+          }
+          const isPureDigitsOrSigned = /^\+?\d+$/.test(normIdVal);
+          const escId = normIdVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const boundedIdRe = isPureDigitsOrSigned ? new RegExp(`(?:^|[^\\d+])${escId}(?![a-z0-9])`) : new RegExp(`(?:^|[^a-z0-9])${escId}(?![a-z0-9])`);
+          if (boundedIdRe.test(compactIdTxt)) {
+            const idQuote = extractContextQuote(txt, valStr) || extractContextQuote(compactIdTxt, normIdVal);
+            return { grounded: true, quote: verifiedProvidedQuote || idQuote };
+          }
+          if (verifiedProvidedQuote)
+            return { grounded: true, quote: verifiedProvidedQuote };
+          return { grounded: false };
+        }
+        if (item.type === "input" && /^-?(?:\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/.test(valStr)) {
+          const cleanedNumTxt = compactThousandsCommas(stripLongIdentifiers(txt));
+          const plainNumericStr = valStr.replace(/,/g, "");
+          const num = Number(plainNumericStr);
+          if (!valStr.includes(",") && hasExactArabicToken(cleanedNumTxt, valStr, true) || Number.isFinite(num) && hasBoundedNumberGrounding(num, txt)) {
+            const cleanedQuote = extractContextQuote(txt, valStr) || extractContextQuote(cleanedNumTxt, plainNumericStr);
+            return { grounded: true, quote: verifiedProvidedQuote || cleanedQuote };
+          }
+          if (verifiedProvidedQuote)
+            return { grounded: true, quote: verifiedProvidedQuote };
+          return { grounded: false };
+        }
         const q = extractContextQuote(txt, valStr);
         if (q)
-          return { grounded: true, quote: providedQuote || q };
+          return { grounded: true, quote: verifiedProvidedQuote || q };
         const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
         if (Array.isArray(dictOpts)) {
           const dh = dictOpts.find((o) => o.code === valStr);
@@ -9417,20 +10641,25 @@ var require_session = __commonJS({
             for (const alias of [dh.name, ...dh.aliases || []]) {
               const dq = extractContextQuote(txt, alias);
               if (dq)
-                return { grounded: true, quote: providedQuote || dq };
+                return { grounded: true, quote: verifiedProvidedQuote || dq };
             }
           }
         }
-        if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2 && !/^[\d\s.,+\-/:]+$/.test(valStr)) {
-          const normTxt = txt.replace(/\s+/g, "").toLowerCase();
-          const normVal = valStr.replace(/\s+/g, "").toLowerCase();
-          const quotePresent = Boolean(providedQuote) && txt.toLowerCase().includes(String(providedQuote).toLowerCase());
-          if (txt.length >= valStr.length && !normTxt.includes(normVal) && !quotePresent) {
+        if (item.type === "phone" || item.type === "idcard" || item.type === "bankCard") {
+          const normIdTxt = txt.replace(/[\s\-()（）+·/\\]+/g, "").toLowerCase();
+          const normIdVal = valStr.replace(/[\s\-()（）+·/\\]+/g, "").toLowerCase();
+          if (normIdVal.length >= 2 && !normIdTxt.includes(normIdVal) && !verifiedProvidedQuote) {
+            return { grounded: false };
+          }
+        } else if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2) {
+          const normTxt = txt.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+          const normVal = valStr.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+          if (normVal.length >= 2 && !normTxt.includes(normVal) && !verifiedProvidedQuote) {
             return { grounded: false };
           }
         }
       }
-      return { grounded: true, quote: providedQuote };
+      return { grounded: true, quote: verifiedProvidedQuote };
     }
     function evalSimpleRelationLogic(logic, triggerValue) {
       const s = String(logic || "").trim();
@@ -9829,7 +11058,7 @@ var require_session = __commonJS({
             combinedValues.set(k, f.value);
         }
         for (const [k, h] of this.hypotheses.entries()) {
-          if (h.status === "active" && h.confidenceBand !== "low" && !combinedValues.has(k)) {
+          if (h.status === "active" && h.confidenceBand !== "low" && (!combinedValues.has(k) || !this.facts.has(k))) {
             combinedValues.set(k, h.value);
           }
         }
@@ -9904,14 +11133,23 @@ var require_session = __commonJS({
        * - 包含小区/地标（如“珠海华发新城”）-> 补全省市前缀作为推演假设，并触发 Wave 2 POI 反解析补齐所属区县；
        * - 包含详细街道门牌（如“珠海香洲区情侣中路88号”）-> 0ms 自动补齐缺失省市前缀后直接记为 VERIFIED_FACT。
        */
-      handleExtractedPersonAddress(item, rawAddrStr, ev, rawText) {
+      handleExtractedPersonAddress(item, rawAddrStr, ev, rawText, options) {
+        if ((0, derivations_1.isDormitoryOrTenureOnlyAddress)(rawAddrStr)) {
+          return "partial";
+        }
         const norm = (0, derivations_1.normalizeChinaAddress)(rawAddrStr);
+        if ((0, derivations_1.isDormitoryOrTenureOnlyAddress)(norm.raw) || (0, derivations_1.isDormitoryOrTenureOnlyAddress)(norm.normalized)) {
+          return "partial";
+        }
+        if (rawText && rawText.trim() && !hasLexicalGroundingInText(norm.raw || rawAddrStr, rawText)) {
+          return "partial";
+        }
         if (norm.needsStreetDetail) {
           this.partialAddressHints.set(item.key, { prefix: norm.normalized, raw: norm.raw });
           return "partial";
         }
         this.partialAddressHints.delete(item.key);
-        if (norm.granularity === "landmark") {
+        if (norm.granularity === "landmark" || options?.forceHypothesis) {
           this.applyDerivationProposal({
             key: item.key,
             value: norm.normalized,
@@ -9919,8 +11157,8 @@ var require_session = __commonJS({
             derivationKind: "deterministic_rule",
             sourceEvidenceIds: [ev.evidenceId],
             sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
-            reason: norm.district ? `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
-            confidenceBand: norm.district ? "high" : "medium"
+            reason: norm.granularity === "landmark" ? norm.district ? `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u89E3\u6790\u6807\u51C6\u5730\u5740\uFF0C\u8BF7\u786E\u8BA4\u884C\u653F\u533A\u5212`,
+            confidenceBand: options?.forceHypothesis ? "medium" : norm.district ? "high" : "medium"
           }, ev);
           return "hypothesis";
         }
@@ -10010,7 +11248,7 @@ var require_session = __commonJS({
         this.conflicts.delete(args.key);
         return claim;
       }
-      applyDerivationProposal(prop, latestEvidence) {
+      applyDerivationProposal(prop, latestEvidence, turnRawText) {
         const item = this.itemsByKey.get(prop.key);
         if (!item)
           return false;
@@ -10026,7 +11264,14 @@ var require_session = __commonJS({
         const coerced = coerceValueForItem(item, prop.value, this.dictionaryBundle, runtimeField, prop.derivationKind === "entity_enrichment");
         if (!coerced.ok)
           return false;
-        if (prop.tier === "VERIFIED_FACT") {
+        if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "org.name" && (0, derivations_1.isGenericOrDescriptiveOrgName)(String(coerced.value ?? ""))) {
+          return false;
+        }
+        if (prop.derivationKind === "direct_input" && turnRawText && isFabricatedFieldRequest(item, coerced.value, turnRawText)) {
+          return false;
+        }
+        const mustDowngradeToHypothesis = prop.tier === "VERIFIED_FACT" && (prop.confidenceBand !== "high" || policy === "mention_only" && !isArtifactBind && prop.derivationKind !== "deterministic_rule" && prop.derivationKind !== "direct_input" && prop.derivationKind !== "sovereign_action");
+        if (prop.tier === "VERIFIED_FACT" && !mustDowngradeToHypothesis) {
           const ev = latestEvidence || {
             evidenceId: genId("ev"),
             kind: "tool_lookup",
@@ -10034,7 +11279,7 @@ var require_session = __commonJS({
             createdAt: (/* @__PURE__ */ new Date()).toISOString(),
             summary: prop.sourceSummary || "\u786E\u5B9A\u6027\u63A8\u5BFC"
           };
-          const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
+          const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, turnRawText ?? this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
           const created = this.applyVerifiedFact({
             key: prop.key,
             value: coerced.value,
@@ -10121,7 +11366,7 @@ var require_session = __commonJS({
               if (expectedRevision !== void 0 && expectedRevision !== this.revision)
                 return;
               for (const prop of proposals || []) {
-                if (this.applyDerivationProposal(prop, latestEvidence))
+                if (this.applyDerivationProposal(prop, latestEvidence, rawText))
                   progressed = true;
               }
             } catch {
@@ -10146,6 +11391,88 @@ var require_session = __commonJS({
             }
           }
         }
+      }
+      isShadowedByRequiredSameLabelSibling(item) {
+        if (item.required)
+          return false;
+        if ((0, slicer_1.isEmptyFieldValue)(item.defaultValue))
+          return false;
+        const label = String(item.label || "").trim();
+        if (!label)
+          return false;
+        for (const other of this.itemsByKey.values()) {
+          if (other.key === item.key)
+            continue;
+          if (String(other.label || "").trim() !== label)
+            continue;
+          if (!other.required)
+            continue;
+          if (!this.shadowVisibleKeys.has(other.key))
+            continue;
+          if ((0, slicer_1.isEmptyFieldValue)(other.defaultValue))
+            return true;
+        }
+        return false;
+      }
+      hasMatchedSiblingDutyField(pendingPatch, pendingInferred) {
+        for (const other of this.itemsByKey.values()) {
+          if (other.type !== "select" && other.type !== "radioGroup")
+            continue;
+          const meta = `${other.key || ""} ${other.label || ""}`;
+          if (!SIBLING_DUTY_OR_TITLE_RE.test(meta))
+            continue;
+          if (this.facts.has(other.key) || this.hypotheses.has(other.key))
+            return true;
+          const runtimeField = this.getEffectiveRuntimeField(other.key);
+          if (pendingPatch && other.key in pendingPatch) {
+            if (coerceValueForItem(other, pendingPatch[other.key], this.dictionaryBundle, runtimeField).ok)
+              return true;
+          }
+          if (pendingInferred && other.key in pendingInferred) {
+            if (coerceValueForItem(other, pendingInferred[other.key]?.value, this.dictionaryBundle, runtimeField).ok)
+              return true;
+          }
+        }
+        return false;
+      }
+      isDuplicateSubstringOfVerifiedFactMention(item, mentionStr, rawText) {
+        if (item.type !== "search" && item.type !== "address" && item.type !== "address5" && item.type !== "addressPinyin") {
+          return false;
+        }
+        const meta = `${item.key || ""} ${item.label || ""}`;
+        if (DETAIL_ADDRESS_FIELD_RE.test(meta))
+          return false;
+        const val = String(mentionStr || "").trim();
+        const txt = String(rawText || "");
+        if (!val || !txt)
+          return false;
+        const labelClean = String(item.label || "").replace(/[（(][^）)]*[）)\s:：]/g, "").trim();
+        if (labelClean.length >= 2 && txt.toLowerCase().includes(labelClean.toLowerCase())) {
+          return false;
+        }
+        const tailStem = labelClean.replace(/^(?:身份证|公司|单位|居住|常住)/, "");
+        if (tailStem.length >= 4 && txt.toLowerCase().includes(tailStem.toLowerCase())) {
+          return false;
+        }
+        const normCity = (0, derivations_1.normalizeChinaAddress)(val).city;
+        const valLower = val.toLowerCase();
+        for (const fact of this.facts.values()) {
+          if (fact.key === item.key)
+            continue;
+          const factItem = this.itemsByKey.get(fact.key);
+          if (factItem && (factItem.type === "address" || factItem.type === "address5" || factItem.type === "addressPinyin" || (0, profileVault_1.inferSemanticSlot)(factItem, { policyResolver: this.policyResolver }) === "person.address")) {
+            continue;
+          }
+          const factStr = String(fact.value ?? "").trim();
+          if (!factStr)
+            continue;
+          const factLower = factStr.toLowerCase();
+          if (factStr.length >= val.length && factLower.includes(valLower))
+            return true;
+          if (normCity && factStr.startsWith(normCity))
+            return true;
+        }
+        return false;
       }
       captureProfileVault() {
         if (!this.profileVault)
@@ -10215,7 +11542,10 @@ var require_session = __commonJS({
             policyResolver: this.policyResolver
           };
           for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx)) {
-            this.applyDerivationProposal(prop, ev);
+            const propItem = this.itemsByKey.get(prop.key);
+            if (propItem && isFabricatedFieldRequest(propItem, prop.value, input.text))
+              continue;
+            this.applyDerivationProposal(prop, ev, input.text);
           }
           const spokenAddrMention = (0, derivations_1.extractSpokenAddressMention)(input.text.trim());
           if (spokenAddrMention) {
@@ -10243,7 +11573,10 @@ var require_session = __commonJS({
             depth: 1
           };
           for (const prop of (0, derivations_1.extractVerbatimWave0Facts)(wave0Ctx2)) {
-            this.applyDerivationProposal(prop, ev);
+            const propItem = this.itemsByKey.get(prop.key);
+            if (propItem && isFabricatedFieldRequest(propItem, prop.value, input.text))
+              continue;
+            this.applyDerivationProposal(prop, ev, input.text);
           }
           await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
           await this.refreshShadowVisibility();
@@ -10268,19 +11601,16 @@ var require_session = __commonJS({
           if (!isCorrection) {
             const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
               const it = this.itemsByKey.get(k);
-              return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it) === "org.name");
+              return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "org.name");
             });
             const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text);
             const shouldKeepForLlm = (key) => {
               if (this.facts.has(key))
                 return false;
-              const existingHyp = this.hypotheses.get(key);
-              if (existingHyp && existingHyp.status === "active" && existingHyp.confidenceBand !== "low")
-                return false;
               const it = this.itemsByKey.get(key);
               if (!it)
                 return false;
-              const slot = (0, profileVault_1.inferSemanticSlot)(it);
+              const slot = (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver });
               if (hasOrgName && (slot === "org.address" || slot === "org.type"))
                 return false;
               if (slot === "person.workStartYear" && !hasFourDigitYear)
@@ -10325,17 +11655,41 @@ var require_session = __commonJS({
             const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
             if (!coerced.ok)
               return;
-            const valStr = String(coerced.value ?? "").trim();
-            if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
+            const slotStream = (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver });
+            let effectiveStreamVal = coerced.value;
+            if (slotStream === "org.name" && typeof effectiveStreamVal === "string") {
+              effectiveStreamVal = preserveCorporateLegalSuffix(effectiveStreamVal, input.text || "");
+            }
+            const valStr = String(effectiveStreamVal ?? "").trim();
+            if (isFabricatedFieldRequest(item, effectiveStreamVal, input.text)) {
+              return;
+            }
+            if (this.isShadowedByRequiredSameLabelSibling(item)) {
+              return;
+            }
+            if (isMissingBankOutletCue(item, input.text || "")) {
               return;
             }
             if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+            if (slotStream === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item) === "person.address") {
+            if (slotStream === "org.name" && (0, derivations_1.isGenericOrDescriptiveOrgName)(valStr)) {
+              return;
+            }
+            if (isRefusedSovereignSignatureName(item, valStr, input.text || "", this.policyResolver)) {
+              return;
+            }
+            const selfNameFactForStream = [...this.facts.values()].find((c) => {
+              const it = this.itemsByKey.get(c.key);
+              return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "person.name");
+            });
+            if (isEmergencyContactSelfAppropriated(item, valStr, input.text || "", selfNameFactForStream ? String(selfNameFactForStream.value ?? "") : void 0, this.policyResolver)) {
+              return;
+            }
+            if (slotStream === "person.address") {
               const resKind = this.handleExtractedPersonAddress(item, valStr, ev, input.text);
               streamedKeys.add(k);
               if (resKind !== "partial") {
@@ -10350,12 +11704,26 @@ var require_session = __commonJS({
               });
               return;
             }
-            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, void 0, runtimeField);
+            if (isOpenOccupationInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "") && isRoleTitleWithoutIndustry(valStr) && this.hasMatchedSiblingDutyField()) {
+              return;
+            }
+            const grounding = evaluateTextGrounding(item, effectiveStreamVal, input.text, this.dictionaryBundle, void 0, runtimeField);
             let updated = false;
-            if (grounding.grounded) {
+            if (grounding.grounded && isFreeTextTaxonomyOrStatusInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "")) {
+              updated = this.applyDerivationProposal({
+                key: k,
+                value: effectiveStreamVal,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "semantic_inference",
+                sourceEvidenceIds: [ev.evidenceId],
+                sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                reason: grounding.quote ? `\u539F\u8BDD\u6458\u8981\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
+                confidenceBand: "medium"
+              }, ev);
+            } else if (grounding.grounded) {
               const applied = this.applyVerifiedFact({
                 key: k,
-                value: coerced.value,
+                value: effectiveStreamVal,
                 derivationKind: "direct_input",
                 evidence: ev,
                 reason: grounding.quote ? `\u539F\u8BDD\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -10363,16 +11731,21 @@ var require_session = __commonJS({
               });
               updated = Boolean(applied);
             } else if (!this.facts.has(k) && !this.hypotheses.has(k)) {
-              updated = this.applyDerivationProposal({
-                key: k,
-                value: coerced.value,
-                tier: "DERIVED_HYPOTHESIS",
-                derivationKind: "semantic_inference",
-                sourceEvidenceIds: [ev.evidenceId],
-                sourceSummary: "\u8BED\u5883\u63A8\u6F14",
-                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
-                confidenceBand: "medium"
-              }, ev);
+              const optionBand = classifyUngroundedOptionDemotion(item, input.text || "", this.dictionaryBundle, runtimeField);
+              const isStaticOpt = hasStaticOptionList(item, this.dictionaryBundle, runtimeField);
+              const demoteBand = optionBand !== "drop" ? optionBand : !isStaticOpt && hasSemanticCueForField(item, input.text || "") ? "medium" : null;
+              if (demoteBand) {
+                updated = this.applyDerivationProposal({
+                  key: k,
+                  value: effectiveStreamVal,
+                  tier: "DERIVED_HYPOTHESIS",
+                  derivationKind: "semantic_inference",
+                  sourceEvidenceIds: [ev.evidenceId],
+                  sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                  reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, effectiveStreamVal, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+                  confidenceBand: demoteBand
+                }, ev);
+              }
             }
             if (updated) {
               streamedKeys.add(k);
@@ -10430,37 +11803,80 @@ var require_session = __commonJS({
           const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
           if (!coerced.ok)
             return;
-          if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+          const itemSlot = (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver });
+          let effectiveVal = coerced.value;
+          if (shouldCheckTextGrounding && itemSlot === "org.name" && typeof effectiveVal === "string") {
+            effectiveVal = preserveCorporateLegalSuffix(effectiveVal, input.text || "");
+          }
+          if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, effectiveVal, input.text)) {
+            return;
+          }
+          if (shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(item)) {
+            return;
+          }
+          if (shouldCheckTextGrounding && isMissingBankOutletCue(item, input.text || "")) {
             return;
           }
           if (shouldCheckTextGrounding) {
-            const valStr = String(coerced.value ?? "").trim();
+            const valStr = String(effectiveVal ?? "").trim();
             if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+            if (itemSlot === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
               return;
             }
-            if ((0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
+            if (itemSlot === "org.name" && (0, derivations_1.isGenericOrDescriptiveOrgName)(valStr)) {
+              return;
+            }
+            if (isRefusedSovereignSignatureName(item, valStr, input.text || "", this.policyResolver)) {
+              return;
+            }
+            const selfNameFact = [...this.facts.values()].find((c) => {
+              const it = this.itemsByKey.get(c.key);
+              return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "person.name");
+            });
+            if (isEmergencyContactSelfAppropriated(item, valStr, input.text || "", selfNameFact ? String(selfNameFact.value ?? "") : void 0, this.policyResolver)) {
+              return;
+            }
+            if (itemSlot === "person.address") {
               this.handleExtractedPersonAddress(item, valStr, ev, input.text);
+              return;
+            }
+            if (isOpenOccupationInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "") && isRoleTitleWithoutIndustry(valStr) && this.hasMatchedSiblingDutyField(extractedPatch, extractedInferred)) {
               return;
             }
           }
           const providedQuote = extraQuotes && extraQuotes[k] || extractedQuotes[k];
           if (shouldCheckTextGrounding) {
-            const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote, runtimeField);
+            const grounding = evaluateTextGrounding(item, effectiveVal, input.text, this.dictionaryBundle, providedQuote, runtimeField);
             if (!grounding.grounded) {
+              const rawQuote = typeof providedQuote === "string" ? providedQuote.trim() : "";
+              const verifiedQuote = rawQuote.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(rawQuote.toLowerCase()) && (input.text || "").toLowerCase().includes(rawQuote.toLowerCase());
+              const optionBand = classifyUngroundedOptionDemotion(item, input.text || "", this.dictionaryBundle, runtimeField);
+              const isStaticOpt = hasStaticOptionList(item, this.dictionaryBundle, runtimeField);
+              const demoteBand = optionBand !== "drop" ? optionBand : !isStaticOpt && (verifiedQuote || hasSemanticCueForField(item, input.text || "")) ? "medium" : null;
+              if (demoteBand) {
+                demotedModelGuesses.push({
+                  key: k,
+                  value: effectiveVal,
+                  reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, effectiveVal, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+                  confidence: demoteBand
+                });
+              }
+              return;
+            }
+            if (isFreeTextTaxonomyOrStatusInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "")) {
               demotedModelGuesses.push({
                 key: k,
-                value: coerced.value,
-                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+                value: effectiveVal,
+                reason: grounding.quote ? `\u539F\u8BDD\u6458\u8981\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
                 confidence: "medium"
               });
               return;
             }
             this.applyVerifiedFact({
               key: k,
-              value: coerced.value,
+              value: effectiveVal,
               derivationKind: dKind,
               evidence: ev,
               reason: grounding.quote ? `\u539F\u8BDD\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -10470,7 +11886,7 @@ var require_session = __commonJS({
           }
           this.applyVerifiedFact({
             key: k,
-            value: coerced.value,
+            value: effectiveVal,
             derivationKind: dKind,
             evidence: ev,
             reason: providedQuote ? `\u539F\u8BDD\uFF1A\u201C${providedQuote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -10518,14 +11934,24 @@ var require_session = __commonJS({
               continue;
             mentionVal = coerced.value;
           }
-          pendingEntityMentions[k] = mentionStr;
-          if (!hasEntityResolver && (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
-            this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
+          if (shouldCheckTextGrounding && !hasLexicalGroundingInText(mentionStr, input.text || "") && !hasSemanticCueForField(item, input.text || "")) {
             continue;
           }
+          if (shouldCheckTextGrounding && isMissingBankOutletCue(item, input.text || "")) {
+            continue;
+          }
+          if (shouldCheckTextGrounding && this.isDuplicateSubstringOfVerifiedFactMention(item, mentionStr, input.text || "")) {
+            continue;
+          }
+          pendingEntityMentions[k] = mentionStr;
+          if (!hasEntityResolver && (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "person.address") {
+            this.handleExtractedPersonAddress(item, mentionStr, ev, input.text, { forceHypothesis: true });
+            continue;
+          }
+          const normalizedMentionVal = (0, profileVault_1.inferSemanticSlot)(item, { policyResolver: this.policyResolver }) === "emergency.relation" ? normalizeEmergencyRelationMention(mentionStr) : mentionVal;
           this.applyDerivationProposal({
             key: k,
-            value: mentionVal,
+            value: normalizedMentionVal,
             tier: "DERIVED_HYPOTHESIS",
             derivationKind: "direct_input",
             sourceEvidenceIds: [ev.evidenceId],
@@ -10542,18 +11968,66 @@ var require_session = __commonJS({
           if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
             continue;
           }
+          if (infItem && shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(infItem)) {
+            continue;
+          }
+          let effectiveInfVal = inf.value;
+          let effectiveConfidence = inf.confidence || "medium";
+          if (infItem && shouldCheckTextGrounding) {
+            const infSlot = (0, profileVault_1.inferSemanticSlot)(infItem, { policyResolver: this.policyResolver });
+            if (infSlot === "org.name" && typeof effectiveInfVal === "string") {
+              effectiveInfVal = preserveCorporateLegalSuffix(effectiveInfVal, input.text || "");
+            }
+            const infValStr = String(effectiveInfVal ?? "").trim();
+            if (isMissingBankOutletCue(infItem, input.text || "")) {
+              continue;
+            }
+            if (this.isDuplicateSubstringOfVerifiedFactMention(infItem, infValStr, input.text || "")) {
+              continue;
+            }
+            if (isRefusedSovereignSignatureName(infItem, infValStr, input.text || "", this.policyResolver)) {
+              continue;
+            }
+            if (isOpenOccupationInput(infItem) && !hasExplicitFieldKvPrefix(infItem, input.text || "") && isRoleTitleWithoutIndustry(infValStr) && this.hasMatchedSiblingDutyField(extractedPatch, extractedInferred)) {
+              continue;
+            }
+            const infRuntime = this.getEffectiveRuntimeField(k);
+            const selfNameFactInf = [...this.facts.values()].find((c) => {
+              const it = this.itemsByKey.get(c.key);
+              return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "person.name");
+            });
+            if (isEmergencyContactSelfAppropriated(infItem, infValStr, input.text || "", selfNameFactInf ? String(selfNameFactInf.value ?? "") : void 0, this.policyResolver)) {
+              continue;
+            }
+            const optionBand = classifyUngroundedOptionDemotion(infItem, input.text || "", this.dictionaryBundle, infRuntime);
+            const isStaticOptInf = hasStaticOptionList(infItem, this.dictionaryBundle, infRuntime);
+            if (optionBand === "drop") {
+              if (isStaticOptInf) {
+                const infCoerced = coerceValueForItem(infItem, effectiveInfVal, this.dictionaryBundle, infRuntime);
+                if (!infCoerced.ok || !evaluateTextGrounding(infItem, infCoerced.value, input.text || "", this.dictionaryBundle, void 0, infRuntime).grounded) {
+                  continue;
+                }
+              } else if (!hasLexicalGroundingInText(infValStr, input.text || "") && !hasSemanticCueForField(infItem, input.text || "")) {
+                continue;
+              }
+            } else if (optionBand === "low" && effectiveConfidence === "high") {
+              effectiveConfidence = "low";
+            } else if (optionBand === "low" && !hasLexicalGroundingInText(infValStr, input.text || "")) {
+              effectiveConfidence = "low";
+            }
+          }
           const ok = this.applyDerivationProposal({
             key: k,
-            value: inf.value,
+            value: effectiveInfVal,
             tier: "DERIVED_HYPOTHESIS",
             derivationKind: "semantic_inference",
             sourceEvidenceIds: [ev.evidenceId],
             sourceSummary: "\u8BED\u5883\u63A8\u6F14",
             reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
-            confidenceBand: inf.confidence || "medium"
+            confidenceBand: effectiveConfidence
           }, ev);
           if (!ok && !this.shadowVisibleKeys.has(k)) {
-            deferredInferred.push([k, inf]);
+            deferredInferred.push([k, { ...inf, value: effectiveInfVal }]);
           }
         }
         for (const g of demotedModelGuesses) {
@@ -10597,7 +12071,7 @@ var require_session = __commonJS({
         if (!input.patch && input.text && input.text.trim() && this.revision === startRevision) {
           const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
             const it = this.itemsByKey.get(k);
-            return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it) === "org.name");
+            return Boolean(it && (0, profileVault_1.inferSemanticSlot)(it, { policyResolver: this.policyResolver }) === "org.name");
           });
           const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text);
           const newlyRevealed = [...this.shadowVisibleKeys].filter((k) => {
@@ -10636,27 +12110,75 @@ var require_session = __commonJS({
                 if (this.revision !== startRevision)
                   return this.computeSurfaceDirective();
                 let pass2Applied = false;
-                for (const [k, v] of [
-                  ...Object.entries(res2.patch || {}),
-                  ...Object.entries(res2.mentions || {})
-                ]) {
+                for (const [k, v] of Object.entries(res2.patch || {})) {
                   if (!revealedSet.has(k))
                     continue;
                   tryApply(k, v, false);
                   pass2Applied = true;
                 }
+                for (const [k, v] of Object.entries(res2.mentions || {})) {
+                  if (!revealedSet.has(k))
+                    continue;
+                  const mItem = this.itemsByKey.get(k);
+                  const normalizedV = mItem && (0, profileVault_1.inferSemanticSlot)(mItem, { policyResolver: this.policyResolver }) === "emergency.relation" ? normalizeEmergencyRelationMention(String(v ?? "")) : v;
+                  tryApply(k, normalizedV, false);
+                  pass2Applied = true;
+                }
                 for (const [k, inf] of Object.entries(res2.inferred || {})) {
                   if (!revealedSet.has(k))
                     continue;
+                  const infItem = this.itemsByKey.get(k);
+                  if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
+                    continue;
+                  }
+                  if (infItem && shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(infItem)) {
+                    continue;
+                  }
+                  let pass2Val = inf.value;
+                  let pass2Confidence = inf.confidence || "medium";
+                  if (infItem && shouldCheckTextGrounding) {
+                    const infSlot2 = (0, profileVault_1.inferSemanticSlot)(infItem, { policyResolver: this.policyResolver });
+                    if (infSlot2 === "org.name" && typeof pass2Val === "string") {
+                      pass2Val = preserveCorporateLegalSuffix(pass2Val, input.text || "");
+                    }
+                    const pass2ValStr = String(pass2Val ?? "").trim();
+                    if (isMissingBankOutletCue(infItem, input.text || "")) {
+                      continue;
+                    }
+                    if (this.isDuplicateSubstringOfVerifiedFactMention(infItem, pass2ValStr, input.text || "")) {
+                      continue;
+                    }
+                    if (isRefusedSovereignSignatureName(infItem, pass2ValStr, input.text || "", this.policyResolver)) {
+                      continue;
+                    }
+                    if (isOpenOccupationInput(infItem) && !hasExplicitFieldKvPrefix(infItem, input.text || "") && isRoleTitleWithoutIndustry(pass2ValStr) && this.hasMatchedSiblingDutyField(res2.patch, res2.inferred)) {
+                      continue;
+                    }
+                    const infRuntime = this.getEffectiveRuntimeField(k);
+                    const optionBand = classifyUngroundedOptionDemotion(infItem, input.text || "", this.dictionaryBundle, infRuntime);
+                    const isStaticOpt2 = hasStaticOptionList(infItem, this.dictionaryBundle, infRuntime);
+                    if (optionBand === "drop") {
+                      if (isStaticOpt2) {
+                        const c2 = coerceValueForItem(infItem, pass2Val, this.dictionaryBundle, infRuntime);
+                        if (!c2.ok || !evaluateTextGrounding(infItem, c2.value, input.text || "", this.dictionaryBundle, void 0, infRuntime).grounded) {
+                          continue;
+                        }
+                      } else if (!hasLexicalGroundingInText(pass2ValStr, input.text || "") && !hasSemanticCueForField(infItem, input.text || "")) {
+                        continue;
+                      }
+                    } else if (optionBand === "low" && !hasLexicalGroundingInText(pass2ValStr, input.text || "")) {
+                      pass2Confidence = "low";
+                    }
+                  }
                   const applied = this.applyDerivationProposal({
                     key: k,
-                    value: inf.value,
+                    value: pass2Val,
                     tier: "DERIVED_HYPOTHESIS",
                     derivationKind: "semantic_inference",
                     sourceEvidenceIds: [ev.evidenceId],
                     sourceSummary: "\u8BED\u5883\u63A8\u6F14",
                     reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
-                    confidenceBand: inf.confidence || "medium"
+                    confidenceBand: pass2Confidence
                   }, ev);
                   if (applied)
                     pass2Applied = true;
@@ -13947,7 +15469,16 @@ var require_v2Core = __commonJS({
     var os2 = require("node:os");
     var path2 = require("node:path");
     var crypto = require("node:crypto");
-    var { FormCore } = require_dist();
+    function loadFormCore() {
+      try {
+        const mod2 = require_dist();
+        if (mod2 && mod2.FormCore) return mod2.FormCore;
+      } catch {
+      }
+      const mod = require(path2.resolve(__dirname, "../../../dist/index.js"));
+      return mod.FormCore;
+    }
+    var FormCore = loadFormCore();
     var { FORM_SCHEMA_SNIPPETS, instantiateSnippet } = require_snippets();
     var {
       BUILTIN_FIELD_SEMANTIC_PRESETS,
@@ -13957,6 +15488,7 @@ var require_v2Core = __commonJS({
     var { applyFormSchemaPatch } = require_patch();
     var { validateFormSchemaGovernance } = require_validate2();
     var { suggestAiIntakeGovernancePatches } = require_autofix();
+    var { recommendControlMorphology } = require_controlRecommender();
     var { diffFormSchemas } = require_schemaDiff();
     var {
       deriveDataContract,
@@ -14155,12 +15687,14 @@ var require_v2Core = __commonJS({
       );
       const presetAudit = auditFieldPresetCoverage(schema);
       const autofixSuggestions = suggestAiIntakeGovernancePatches(schema);
+      const morphologyHints = recommendControlMorphology(schema);
       return {
         status: governance.valid ? "valid" : "invalid",
         valid: governance.valid,
         governance,
         presetAudit,
-        autofixSuggestions
+        autofixSuggestions,
+        morphologyHints
       };
     }
     function schemaDiff({ beforePath, afterPath, before: inlineBefore, after: inlineAfter }) {
@@ -14310,7 +15844,8 @@ var require_v2Core = __commonJS({
         name: scenario.name || "unnamed-scenario",
         passedSteps,
         totalSteps: steps.length,
-        collectedPayload
+        collectedPayload,
+        morphologyHints: recommendControlMorphology(schema)
       };
     }
     function normalizeControlledThemeConfig({
@@ -15871,7 +17406,296 @@ var TOOLS = [
     }
   }
 ];
+var CORE_TOOLS = [
+  {
+    name: "form_schema",
+    description: "Author, initialize, import, atomically patch, or diff a FormSchema (action: snippets | init | set | patch | diff). Supports inline JSON objects or file paths. \u521B\u5EFA\u3001\u5BFC\u5165\u3001\u539F\u5B50\u7F16\u8F91\u6216\u5BF9\u6BD4 FormSchema\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["snippets", "init", "set", "patch", "diff"] },
+        out: { type: "string", description: "Output JSON file path (init)" },
+        title: { type: "string" },
+        description: { type: "string" },
+        snippets: { type: "string", description: "Comma-separated snippet IDs (init)" },
+        schemaPath: { type: "string" },
+        inputPath: { type: "string" },
+        schema: { type: "object", description: "Inline FormSchema JSON object (set/patch)" },
+        ops: { type: "array", items: { type: "object" }, description: "Inline atomic patch operations (patch)" },
+        enrich: { type: "boolean", default: true },
+        beforePath: { type: "string" },
+        afterPath: { type: "string" },
+        before: { type: "object", description: "Inline previous FormSchema (diff)" },
+        after: { type: "object", description: "Inline updated FormSchema (diff)" }
+      }
+    }
+  },
+  {
+    name: "form_verify",
+    description: "Run static governance checks, headless FormCore E2E selftest, data contract derivation/alignment, or payload output mapping (action: validate | selftest | contract | verify_contract | map_payload). \u9759\u6001\u6CBB\u7406\u3001\u65E0\u5934\u81EA\u6D4B\u4E0E\u6570\u636E\u5951\u7EA6\u6821\u9A8C\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["validate", "selftest", "contract", "verify_contract", "map_payload"] },
+        schemaPath: { type: "string" },
+        schema: { type: "object", description: "Inline FormSchema JSON object" },
+        publishedKeys: { type: "string", description: "Comma-separated protected published keys (validate)" },
+        inputPath: { type: "string", description: "Scenario JSON path (selftest)" },
+        scenario: { type: "object", description: "Inline selftest scenario (selftest)" },
+        keyStyle: { type: "string", enum: ["snake_case", "camelCase"] },
+        out: { type: "string", description: "Optional file path to save derived contract JSON (contract)" },
+        targetPath: { type: "string" },
+        target: { type: "object", description: "Inline target contract (verify_contract)" },
+        dataPath: { type: "string" },
+        data: { type: "object", description: "Inline raw payload (map_payload)" },
+        mappingPath: { type: "string" },
+        mapping: { type: "object", description: "Inline OutputMapping spec (map_payload)" },
+        channel: { type: "string", default: "web" },
+        maskPii: { type: "boolean", default: true }
+      }
+    }
+  },
+  TOOLS.find((t) => t.name === "form_theme_set"),
+  TOOLS.find((t) => t.name === "form_preview_app"),
+  {
+    name: "form_preview",
+    description: "Register live SSE preview, export zero-dependency standalone Web/Mobile HTML, or sync WeChat Miniapp preview (action: register | html | miniapp). \u767B\u8BB0\u5B9E\u65F6\u9884\u89C8\u3001\u5BFC\u51FA\u5355\u6587\u4EF6 HTML \u6216\u540C\u6B65\u5C0F\u7A0B\u5E8F\u9884\u89C8\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["register", "html", "miniapp"] },
+        schemaPath: { type: "string" },
+        themePath: { type: "string" },
+        out: { type: "string", description: "Output .html file path (html)" },
+        mode: { type: "string", enum: ["preview", "final"], default: "preview" },
+        locale: { type: "string", enum: ["zh-CN", "en-US"] },
+        submitUrl: { type: "string" },
+        miniappProject: { type: "string", description: "WeChat Miniapp project directory (miniapp)" }
+      }
+    }
+  },
+  {
+    name: "form_deliver",
+    description: "Export auditable release bundle or auto-scaffold form into Vue 3, React 18, WeChat Miniapp, or standalone HTML host project (action: release_export | scaffold_host). \u5BFC\u51FA\u4EA4\u4ED8\u5305\u6216\u81EA\u52A8\u811A\u624B\u67B6\u843D\u5E93\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["release_export", "scaffold_host"] },
+        schemaPath: { type: "string" },
+        themePath: { type: "string" },
+        mappingPath: { type: "string" },
+        outDir: { type: "string" },
+        projectDir: { type: "string" },
+        platform: {
+          type: "string",
+          enum: ["auto", "vue3", "react18", "miniapp", "standalone", "headless"],
+          default: "auto"
+        },
+        componentName: { type: "string" },
+        keyStyle: { type: "string", enum: ["snake_case", "camelCase"], default: "snake_case" },
+        includeHtml: { type: "boolean", default: true },
+        submitUrl: { type: "string" },
+        packageScope: { type: "string", default: "@agentprismform" }
+      }
+    }
+  },
+  {
+    name: "form_hub",
+    description: "Privacy-safe local Data Hub for submission ingestion, filtered analytics query, BOM CSV export, and signed HMAC webhook delivery (action: ingest | query | export_csv | webhook; webhook defaults to dryRun=true). \u672C\u5730\u6570\u636E\u6536\u4EF6\u7BB1\u3001\u67E5\u8BE2\u5206\u6790\u3001CSV \u5BFC\u51FA\u4E0E Webhook \u63A8\u9001\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["ingest", "query", "export_csv", "webhook"] },
+        formKey: { type: "string", description: "Form storageKey / inbox key" },
+        schemaPath: { type: "string" },
+        schema: { type: "object" },
+        dataPath: { type: "string" },
+        data: { type: "object" },
+        mappingPath: { type: "string" },
+        mapping: { type: "object" },
+        channel: { type: "string" },
+        submissionId: { type: "string" },
+        since: { type: "string" },
+        until: { type: "string" },
+        where: { type: "object" },
+        limit: { type: "number" },
+        headerMode: { type: "string", enum: ["zh", "zh_key", "key"] },
+        out: { type: "string" },
+        maskPii: { type: "boolean", default: true },
+        url: { type: "string" },
+        secret: { type: "string" },
+        payloadMode: { type: "string", enum: ["envelope", "mapped", "raw"], default: "envelope" },
+        dryRun: { type: "boolean", default: true },
+        retries: { type: "number", default: 2 }
+      }
+    }
+  },
+  {
+    name: "form_intake",
+    description: "Real-time conversational & multimodal Agent Intake session with 1ms Fast-Path, PII masking, external enrichment, scoped handoff, and fail-closed finalization (action: start | turn | confirm | enrich | handoff | status | finalize). \u5B9E\u65F6\u5BF9\u8BDD\u5F0F\u667A\u80FD\u6536\u6570\u5168\u751F\u547D\u5468\u671F\u3002",
+    inputSchema: {
+      type: "object",
+      required: ["action"],
+      properties: {
+        action: { type: "string", enum: ["start", "turn", "confirm", "enrich", "handoff", "status", "finalize"] },
+        sessionId: { type: "string" },
+        schemaPath: { type: "string" },
+        schema: { type: "object" },
+        locale: { type: "string", enum: ["zh-CN", "en-US"] },
+        mode: { type: "string", enum: ["smart", "preview"] },
+        reviewCritical: { type: "boolean", default: true },
+        protectOverwrite: { type: "boolean", default: true },
+        text: { type: "string" },
+        patch: { type: "object" },
+        mentions: { type: "object" },
+        imagePath: { type: "string" },
+        imageBase64: { type: "string" },
+        useLocalSlm: { type: "boolean", default: true },
+        confirmKeys: { type: "array", items: { type: "string" }, description: "Field keys to confirm (confirm; omit to confirm all pending)" },
+        rejectKeys: { type: "array", items: { type: "string" } },
+        dictionaryBundle: { type: "object" },
+        sourceSummary: { type: "string" },
+        reason: { type: "string" },
+        confirmImmediately: { type: "boolean", default: false },
+        autoLookup: { type: "boolean", default: false },
+        allowExternalLookup: { type: "boolean", default: false },
+        handoffAction: { type: "string", enum: ["create", "get", "submit", "revoke"], description: "Required when action=handoff" },
+        allowedKeys: { type: "array", items: { type: "string" } },
+        grantId: { type: "string" },
+        values: { type: "object" },
+        actorLabel: { type: "string" },
+        assigneeHint: { type: "string" },
+        note: { type: "string" },
+        ttlMinutes: { type: "number" },
+        maskPii: { type: "boolean", default: true },
+        manualValues: { type: "object" }
+      }
+    }
+  }
+];
+function resolveMcpProfile(argv = process.argv, env = process.env) {
+  const args = Array.isArray(argv) ? argv : [];
+  for (let i = 0; i < args.length; i++) {
+    const a = String(args[i] || "");
+    if (a === "--profile" && args[i + 1]) {
+      const val = String(args[i + 1]).trim().toLowerCase();
+      if (val === "full" || val === "legacy" || val === "legacy-28") return "full";
+      if (val === "compact" || val === "core") return "compact";
+    }
+    if (a.startsWith("--profile=")) {
+      const val = a.slice("--profile=".length).trim().toLowerCase();
+      if (val === "full" || val === "legacy" || val === "legacy-28") return "full";
+      if (val === "compact" || val === "core") return "compact";
+    }
+  }
+  const envProfile = String(env?.FORM_AGENT_MCP_PROFILE || "").trim().toLowerCase();
+  if (envProfile === "full" || envProfile === "legacy" || envProfile === "legacy-28") return "full";
+  return "compact";
+}
+function getToolsForProfile(profile = resolveMcpProfile()) {
+  return profile === "full" ? TOOLS : CORE_TOOLS;
+}
+var COMPACT_ACTION_DISPATCH = {
+  form_schema: {
+    snippets: "form_snippets",
+    init: "form_schema_init",
+    set: "form_schema_set",
+    patch: "form_schema_patch",
+    diff: "form_schema_diff"
+  },
+  form_verify: {
+    validate: "form_schema_validate",
+    selftest: "form_schema_selftest",
+    contract: "form_schema_contract",
+    verify_contract: "form_contract_verify",
+    map_payload: "form_payload_map"
+  },
+  form_preview: {
+    register: "form_preview_register",
+    html: "form_preview_html",
+    miniapp: "form_preview_miniapp"
+  },
+  form_deliver: {
+    release_export: "form_release_export",
+    scaffold_host: "form_scaffold_host"
+  },
+  form_hub: {
+    ingest: "form_hub_ingest",
+    query: "form_hub_query",
+    export_csv: "form_hub_export_csv",
+    webhook: "form_hub_webhook"
+  },
+  form_intake: {
+    start: "form_intake_start",
+    turn: "form_intake_turn",
+    confirm: "form_intake_confirm",
+    enrich: "form_intake_enrich",
+    handoff: "form_intake_handoff",
+    status: "form_intake_status",
+    finalize: "form_intake_finalize"
+  }
+};
+var SCAFFOLD_PLATFORM_ALIAS = {
+  react: "react18",
+  html: "standalone",
+  vue: "vue3"
+};
 async function callTool(name, args = {}) {
+  if (COMPACT_ACTION_DISPATCH[name]) {
+    const action = String(args?.action || "").trim();
+    const mapped = COMPACT_ACTION_DISPATCH[name][action];
+    if (!mapped) {
+      const allowed = Object.keys(COMPACT_ACTION_DISPATCH[name]).join(", ");
+      throw Object.assign(
+        new Error(`Invalid action "${action}" for ${name}. Expected one of: ${allowed}`),
+        { code: "INVALID_ARGUMENT" }
+      );
+    }
+    const { action: _ignored, handoffAction, ...rest } = args || {};
+    if (mapped === "form_intake_handoff") {
+      return callTool(mapped, { ...rest, ...handoffAction !== void 0 ? { action: handoffAction } : {} });
+    }
+    if (mapped === "form_intake_confirm") {
+      const normalized = { ...rest };
+      if (normalized.confirmKeys === void 0 && Array.isArray(normalized.keys)) {
+        normalized.confirmKeys = normalized.keys;
+      }
+      delete normalized.keys;
+      return callTool(mapped, normalized);
+    }
+    if (mapped === "form_preview_miniapp") {
+      const normalized = { ...rest };
+      if (normalized.miniappProject === void 0 && normalized.miniappDir !== void 0) {
+        normalized.miniappProject = normalized.miniappDir;
+      }
+      delete normalized.miniappDir;
+      return callTool(mapped, normalized);
+    }
+    if (mapped === "form_scaffold_host") {
+      const normalized = { ...rest };
+      const rawPlatform = normalized.platform !== void 0 ? normalized.platform : normalized.target;
+      if (rawPlatform !== void 0) {
+        const key = String(rawPlatform).trim().toLowerCase();
+        normalized.platform = SCAFFOLD_PLATFORM_ALIAS[key] || rawPlatform;
+      }
+      delete normalized.target;
+      return callTool(mapped, normalized);
+    }
+    if (mapped === "form_schema_contract") {
+      const normalized = { ...rest };
+      if (normalized.out === void 0 && normalized.outDir !== void 0) {
+        normalized.out = normalized.outDir;
+      }
+      delete normalized.outDir;
+      return callTool(mapped, normalized);
+    }
+    return callTool(mapped, rest);
+  }
   const assetsDir = path.resolve(__dirname, "../preview");
   const dataDir = path.resolve(process.env.FORM_SCHEMA_AGENT_DATA_DIR || path.join(os.homedir(), ".form-schema-agent"));
   switch (name) {
@@ -15953,9 +17777,10 @@ async function callTool(name, args = {}) {
       throw Object.assign(new Error(`\u672A\u77E5 MCP \u5DE5\u5177\uFF1A${name}`), { code: "INVALID_ARGUMENT" });
   }
 }
-async function handleRequest(msg) {
+async function handleRequest(msg, opts = {}) {
   if (!msg || typeof msg !== "object") return null;
   const { id, method, params } = msg;
+  const profile = opts.profile || resolveMcpProfile();
   if (method === "notifications/initialized") return null;
   try {
     if (method === "initialize") {
@@ -16012,7 +17837,7 @@ async function handleRequest(msg) {
       };
     }
     if (method === "tools/list") {
-      return { jsonrpc: "2.0", id, result: { tools: TOOLS } };
+      return { jsonrpc: "2.0", id, result: { tools: getToolsForProfile(profile) } };
     }
     if (method === "tools/call") {
       const result = await callTool(params?.name, params?.arguments || {});
@@ -16128,4 +17953,12 @@ ${json}`);
 if (require.main === module) {
   startStdioServer();
 }
-module.exports = { TOOLS, handleRequest, callTool, startStdioServer };
+module.exports = {
+  TOOLS,
+  CORE_TOOLS,
+  resolveMcpProfile,
+  getToolsForProfile,
+  handleRequest,
+  callTool,
+  startStdioServer
+};

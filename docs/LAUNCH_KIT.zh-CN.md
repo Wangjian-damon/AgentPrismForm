@@ -1,4 +1,4 @@
-# AgentPrismForm v2.9.1 开源首发工具包
+# AgentPrismForm v2.10.0 开源首发工具包
 
 > **语言**：[English](./LAUNCH_KIT.md) | **简体中文**
 
@@ -7,14 +7,14 @@
 - **✨ 交互式智能填表 & 6 皮肤沙盒（中文）**：https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh
 - **✨ 交互式智能填表 & 6 皮肤沙盒（English）**：https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en
 - **多端纯渲染折射展台（中/英）**：https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh
-- **Release v2.9.1**：https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v2.9.1
+- **Release v2.10.0**：https://github.com/Wangjian-damon/AgentPrismForm/releases/tag/v2.10.0
 
 ---
 
 ## 1. 中文社区首发帖模板（掘金 / V2EX / Linux.do / 知乎）
 
 **标题建议**：
-> 开源了 **AgentPrismForm v2.9.1**：给任意标准 JSON Schema / Zod v4 表单 10 行代码加上语音/口述/拍图认知智填（Wave 0 <1ms 回显 + 主权红线 0 越界 + 100% 无头自绘或 6 套皮肤，MIT）
+> 开源了 **AgentPrismForm v2.10.0**：给任意标准 JSON Schema / Zod v4 表单 10 行代码加上语音/口述/拍图认知智填（Wave 0 <1ms 回显 + 主权红线 0 越界 + 100% 无头自绘或 6 套皮肤，MIT）
 
 **正文骨架**：
 1. **痛点**：手机上填长表单体验极差；让大模型直接写 JSX 表单经常改坏校验和条件显隐；套壳聊天填表不仅容易幻觉误填，还可能胡乱勾选隐私协议。

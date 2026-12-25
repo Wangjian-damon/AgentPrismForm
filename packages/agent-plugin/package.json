@@ -1,8 +1,8 @@
 {
   "name": "@agentprismform/agent-plugin",
-  "version": "2.9.1",
+  "version": "2.10.0",
   "mcpName": "io.github.Wangjian-damon/agentprismform",
-  "description": "[PRIMARY ENTRY] Agent-First form closed-loop plugin (28-tool MCP Server + SEP-1865 MCP App Preview + CLI + Skill): author, self-test, preview, auto-deliver to Vue 3 / React 18 / Miniapp / HTML, plus real-time Agent Intake & multimodal Intent-Fill",
+  "description": "[PRIMARY ENTRY] Agent-First form closed-loop plugin (8-tool compact / 28-tool full MCP Server + SEP-1865 MCP App Preview + CLI + Skill): author, self-test, preview, auto-deliver to Vue 3 / React 18 / Miniapp / HTML, plus real-time Agent Intake & multimodal Intent-Fill",
   "bin": {
     "agent-plugin": "bin/form-agent.cjs",
     "form-schema-agent": "bin/form-agent.cjs",
@@ -12,6 +12,7 @@
   "files": [
     "assets",
     "bin",
+    "examples",
     "preview",
     "skills",
     "README.md",

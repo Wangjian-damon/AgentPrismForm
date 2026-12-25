@@ -88,6 +88,9 @@ export declare class CognitiveIntakeSession {
      */
     private runDerivationWave;
     private syncFactsToCoreTwoPass;
+    private isShadowedByRequiredSameLabelSibling;
+    private hasMatchedSiblingDutyField;
+    private isDuplicateSubstringOfVerifiedFactMention;
     private captureProfileVault;
     /**
      * 投递证据（支持文本/口述、图片/营业执照、结构化 patch 或外部 MCP 工具回传）

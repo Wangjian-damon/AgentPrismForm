@@ -372,6 +372,25 @@ export function normalizeChinaAddress(rawInput: string): NormalizedChinaAddress 
   }
 }
 
+const DORMITORY_OR_TENURE_ONLY_RE =
+  /(?:集体宿舍|员工宿舍|单位宿舍|公司宿舍|宿舍$)|^(?:亲戚家|父母家|自己家|家里|老家)$/
+const STREET_DETAIL_ADDRESS_RE =
+  /(?:[\u4e00-\u9fa5]{1,8}(?:路|街|大道|大街|巷|弄|胡同|村|园区|广场|花园|小区|大厦)|\d+\s*(?:号|栋|幢|座|单元|楼|室))/
+
+export function isDormitoryOrTenureOnlyAddress(raw: string): boolean {
+  const s = String(raw || '').trim()
+  if (!s) return false
+  return DORMITORY_OR_TENURE_ONLY_RE.test(s) && !STREET_DETAIL_ADDRESS_RE.test(s)
+}
+
+const DESCRIPTIVE_OR_GENERIC_ORG_RE =
+  /(?:个人独资|个体|合伙|自己)(?:开|办|创)的|^(?:省|市|县|当地|本地)(?:电力|水务|燃气|通信|电信|移动|联通|银行|医院|学校)(?:公司)?$|^(?:一家|某家)?(?:创业公司|外企|国企|私企|民企|个体户)$|^(?:finance|hr|human\s+resources|engineering|legal|sales|marketing|operations|ops|it|admin|accounting|procurement|财务部?|人事部?|研发部?|法务部?|行政部?|市场部?|运营部?)$/i
+
+export function isGenericOrDescriptiveOrgName(raw: string): boolean {
+  const s = String(raw || '').trim()
+  return Boolean(s && DESCRIPTIVE_OR_GENERIC_ORG_RE.test(s))
+}
+
 /**
  * 从自然口语中提取明确陈述的居住位置（例如“我住在珠海”“住在珠海华发新城”“目前在深圳市南山区高新南一道租房住”）。
  */
@@ -388,6 +407,7 @@ export function extractSpokenAddressMention(rawText: string): string | null {
   const cand = m?.[1]?.trim() || ''
   if (cand.length < 2) return null
   if (/^(?:家里|公司|单位|学校|宿舍|本地|外地|这里|那边|外面)$/.test(cand)) return null
+  if (isDormitoryOrTenureOnlyAddress(cand)) return null
   return cand
 }
 
@@ -684,7 +704,9 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
         }
       }
 
-      // 3) 银行卡号 BIN 前缀 -> 离线确定性识别发卡银行（零联网、卡号不出本地）
+      // 3) 银行卡号 BIN 前缀 -> 离线确定性识别发卡银行（零联网、卡号不出本地；若原话已提供具体支行/分行名则礼让完整专名，绝不截断锁死）
+      const rawTxtForBin = String(ctx.rawText || '').trim()
+      const hasExplicitBranchInText = /(?:支行|分行|营业部)/.test(rawTxtForBin)
       for (const item of items) {
         const claim = ctx.facts.get(item.key)
         if (!claim) continue
@@ -700,6 +722,41 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
           const combined = `${target.key} ${target.label || ''}`
           if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
             const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, '')], ctx)
+            if (!opt && hasExplicitBranchInText) {
+              const shortBank = bankName.replace(/^中国/, '')
+              const escFull = bankName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+              const escShort = shortBank.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+              const branchMatch = rawTxtForBin.match(
+                new RegExp(`((?:${escFull}|${escShort})[\\u4e00-\\u9fa5A-Za-z0-9]{1,18}(?:支行|分行|营业部))`),
+              )
+              if (branchMatch?.[1]) {
+                pushProposal({
+                  key: target.key,
+                  value: branchMatch[1],
+                  tier: 'VERIFIED_FACT',
+                  derivationKind: 'direct_input',
+                  derivedFromKeys: [item.key],
+                  sourceEvidenceIds: claim.sourceEvidenceIds,
+                  sourceSummary: '原话完整开户支行',
+                  reason: `原话明确提及完整开户支行「${branchMatch[1]}」（与银联 BIN 一致）`,
+                  confidenceBand: 'high',
+                })
+              } else {
+                // 原话含支行/分行名但用了简称（如“农行”“工行”），不以总行简称提前锁死 VERIFIED_FACT，降级为假设让模型/人工补全支行
+                pushProposal({
+                  key: target.key,
+                  value: bankName,
+                  tier: 'DERIVED_HYPOTHESIS',
+                  derivationKind: 'deterministic_rule',
+                  derivedFromKeys: [item.key],
+                  sourceEvidenceIds: claim.sourceEvidenceIds,
+                  sourceSummary: '银联 BIN 离线识别',
+                  reason: `由银行卡 BIN 识别总行为「${bankName}」，原话含具体支行请确认完整支行名`,
+                  confidenceBand: 'medium',
+                })
+              }
+              continue
+            }
             pushProposal({
               key: target.key,
               value: opt ? opt.code : bankName,
@@ -803,7 +860,10 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
       }
 
       // 5) 原文逐字明确的婚姻状态与在职单位兜底（防止端侧 4B 小模型漏抽字面直说项；仅在尚未被抽取时补位，绝不覆盖已有事实）
-      if (rawTxt) {
+      const DET_SELF_CORRECTION_RE =
+        /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i
+      const detHasSelfCorrection = DET_SELF_CORRECTION_RE.test(rawTxt)
+      if (rawTxt && !detHasSelfCorrection) {
         const explicitMarriage = rawTxt.match(/(?:^|[，,。\s、；;])(未婚|已婚|离异|丧偶)(?:$|[，,。\s、；;])/)
         if (explicitMarriage) {
           const word = explicitMarriage[1]
@@ -825,14 +885,81 @@ export function createDeterministicDerivationProvider(): DerivationProvider {
           }
         }
 
-        // 通用中文在职单位原话抽取兜底（不限公司名、排除纯地名/代词）
-        const explicitOrg = rawTxt.match(
-          /(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/,
-        )
-        const orgCandidate = explicitOrg?.[1]?.trim() || ''
+        // 通用中文在职单位原话抽取兜底（ES2015 兼容无后行断言；全局扫描、按分句隔离第三方主语，拦截发证/登记单位、纯行政区与泛称描述）
+        const ISSUING_PREFIX_RE = /(?:发证|签发|办证|受理|主管|审批|监管|登记|核发)$/
+        const THIRD_PARTY_SUBJECT_RE =
+          /(?:爱人|配偶|老婆|媳妇|老公|妻子|丈夫|爸爸|妈妈|父亲|母亲|我爸|我妈|儿子|女儿|朋友|同事|联系人|(?:^|[^其])他|她)/
+        const BAD_ORG_FRAGMENT_RE =
+          /(?:就是|我俩|几个|自己|我们|他们|一家|平时|目前|现在|这边|那里|开的)|^(?:银行|公司|单位)?[\u4e00-\u9fa5]{1,3}部$/
         const NON_ORG_PLACE_RE =
           /^(?:北京市?|上海市?|深圳市?|广州市?|杭州市?|成都市?|南京市?|武汉市?|苏州市?|西安市?|重庆市?|天津市?|国内|国外|海外|本地|外地|家里|公司|单位|企业|工厂|老家|线上|远程|外包)$/
-        if (orgCandidate.length >= 2 && !NON_ORG_PLACE_RE.test(orgCandidate) && sanitizeEntityForEnrichment(orgCandidate)) {
+        const ADMIN_REGION_ONLY_RE = /[省市区县镇乡]$/
+        const EXPLICIT_ORG_KEYWORD_RE =
+          /(?:公司|集团|银行|分行|支行|医院|学校|学院|大学|中学|小学|政府|局|委|厅|院|所|厂|店|行|社|中心|事务所|科技|网络|电子|软件|传媒|实业|工程|投资|控股|地产|能源|汽车|航空|铁路|邮政|电信|移动|联通|基地|园区|大厦)/
+
+        const isPureAdminRegion = (cand: string): boolean =>
+          ADMIN_REGION_ONLY_RE.test(cand) && !EXPLICIT_ORG_KEYWORD_RE.test(cand)
+
+        const getClauseBefore = (idx: number): string => {
+          const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx)
+          const lastSep = Math.max(
+            rawBefore.lastIndexOf('，'),
+            rawBefore.lastIndexOf(','),
+            rawBefore.lastIndexOf('。'),
+            rawBefore.lastIndexOf('；'),
+            rawBefore.lastIndexOf(';'),
+            rawBefore.lastIndexOf('、'),
+            rawBefore.lastIndexOf('\n'),
+          )
+          return lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore
+        }
+
+        let orgCandidate = ''
+        const namedOrgMatches = [
+          ...rawTxt.matchAll(/(?:单位|公司)(?:全称|名称)?(?:是|为|叫)\s*([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,30}?)(?=[，,。\s、；;]|$)/g),
+        ]
+        for (const m of namedOrgMatches) {
+          const cand = (m[1] || '').trim()
+          const namedIdx = m.index ?? 0
+          const immediatePrefix = rawTxt.slice(Math.max(0, namedIdx - 4), namedIdx)
+          if (ISSUING_PREFIX_RE.test(immediatePrefix)) continue
+          const clauseBefore = getClauseBefore(namedIdx)
+          if (
+            cand.length >= 2 &&
+            !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) &&
+            !BAD_ORG_FRAGMENT_RE.test(cand) &&
+            !isGenericOrDescriptiveOrgName(cand) &&
+            !NON_ORG_PLACE_RE.test(cand) &&
+            !isPureAdminRegion(cand)
+          ) {
+            orgCandidate = cand
+            break
+          }
+        }
+        if (!orgCandidate) {
+          const explicitOrgMatches = [
+            ...rawTxt.matchAll(
+              /(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/g,
+            ),
+          ]
+          for (const m of explicitOrgMatches) {
+            const cand = (m[1] || '').trim()
+            const matchIdx = m.index ?? 0
+            const clauseBefore = getClauseBefore(matchIdx)
+            if (
+              cand.length >= 2 &&
+              !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) &&
+              !BAD_ORG_FRAGMENT_RE.test(cand) &&
+              !isGenericOrDescriptiveOrgName(cand) &&
+              !NON_ORG_PLACE_RE.test(cand) &&
+              !isPureAdminRegion(cand)
+            ) {
+              orgCandidate = cand
+              break
+            }
+          }
+        }
+        if (orgCandidate.length >= 2 && sanitizeEntityForEnrichment(orgCandidate)) {
           for (const orgItem of findItemsBySlot(ctx, 'org.name')) {
             if (hasFactOrHypothesis(ctx, orgItem.key) || proposedKeys.has(orgItem.key)) continue
             pushProposal({
@@ -912,7 +1039,11 @@ export function createSemanticCorrelationProvider(): DerivationProvider {
 
       const eduSignal =
         eduFact?.display ||
-        (proposals.find((p) => inferSemanticSlot(allItems.find((i) => i.key === p.key)!) === 'person.education')
+        (proposals.find(
+          (p) =>
+            inferSemanticSlot(allItems.find((i) => i.key === p.key)!, { policyResolver: ctx.policyResolver }) ===
+            'person.education',
+        )
           ? '大学本科'
           : '') ||
         text
@@ -972,37 +1103,43 @@ export function createSemanticCorrelationProvider(): DerivationProvider {
             })
           }
         }
-        for (const rItem of findItemsBySlot(ctx, 'emergency.relation')) {
-          if (hasFactOrHypothesis(ctx, rItem.key)) continue
-          const opt = matchOptionCode(rItem, ['夫妻', '配偶', 'spouse'])
-          if (opt) {
-            proposals.push({
-              key: rItem.key,
-              value: opt.code,
-              tier: 'DERIVED_HYPOTHESIS',
-              derivationKind: 'semantic_inference',
-              sourceEvidenceIds: latestEvIds,
-              sourceSummary: '常识关联推演',
-              reason: '由提及爱人/配偶推测紧急联系人关系为夫妻',
-              confidenceBand: 'high',
-            })
+        const emgRelItems = findItemsBySlot(ctx, 'emergency.relation')
+        if (emgRelItems.length === 1) {
+          const rItem = emgRelItems[0]
+          if (!hasFactOrHypothesis(ctx, rItem.key)) {
+            const opt = matchOptionCode(rItem, ['夫妻', '配偶', 'spouse'])
+            if (opt) {
+              proposals.push({
+                key: rItem.key,
+                value: opt.code,
+                tier: 'DERIVED_HYPOTHESIS',
+                derivationKind: 'semantic_inference',
+                sourceEvidenceIds: latestEvIds,
+                sourceSummary: '常识关联推演',
+                reason: '由提及爱人/配偶推测紧急联系人关系为夫妻',
+                confidenceBand: 'high',
+              })
+            }
           }
         }
       } else if (hasParentMention) {
-        for (const rItem of findItemsBySlot(ctx, 'emergency.relation')) {
-          if (hasFactOrHypothesis(ctx, rItem.key)) continue
-          const opt = matchOptionCode(rItem, ['父母', 'parent'])
-          if (opt) {
-            proposals.push({
-              key: rItem.key,
-              value: opt.code,
-              tier: 'DERIVED_HYPOTHESIS',
-              derivationKind: 'semantic_inference',
-              sourceEvidenceIds: latestEvIds,
-              sourceSummary: '常识关联推演',
-              reason: '由口述「我爸/我妈」推测紧急联系人关系为父母',
-              confidenceBand: 'high',
-            })
+        const emgRelItems = findItemsBySlot(ctx, 'emergency.relation')
+        if (emgRelItems.length === 1) {
+          const rItem = emgRelItems[0]
+          if (!hasFactOrHypothesis(ctx, rItem.key)) {
+            const opt = matchOptionCode(rItem, ['父母', 'parent'])
+            if (opt) {
+              proposals.push({
+                key: rItem.key,
+                value: opt.code,
+                tier: 'DERIVED_HYPOTHESIS',
+                derivationKind: 'semantic_inference',
+                sourceEvidenceIds: latestEvIds,
+                sourceSummary: '常识关联推演',
+                reason: '由口述「我爸/我妈」推测紧急联系人关系为父母',
+                confidenceBand: 'high',
+              })
+            }
           }
         }
       }
@@ -1097,9 +1234,11 @@ export function createSemanticCorrelationProvider(): DerivationProvider {
               confidenceBand: 'low',
             })
           }
-          // 若没有独立 city 字段，仅对空的常住地址给一条 low 建议前缀（不强填！）
-          if (findItemsBySlot(ctx, 'person.city').length === 0) {
-            for (const addrItem of findItemsBySlot(ctx, 'person.address')) {
+          // 若没有独立 city 字段，仅在单常住地址槽且原文未另述居住地时给一条 low 建议前缀（不强填！）
+          const personAddrSlots = findItemsBySlot(ctx, 'person.address')
+          const hasExplicitHomeCue = /(?:住在|租在|合租|现居|家住|居住地|居住地址)/.test(text)
+          if (findItemsBySlot(ctx, 'person.city').length === 0 && personAddrSlots.length === 1 && !hasExplicitHomeCue) {
+            for (const addrItem of personAddrSlots) {
               if (hasFactOrHypothesis(ctx, addrItem.key)) continue
               proposals.push({
                 key: addrItem.key,
@@ -1194,18 +1333,21 @@ export function createLocalEntityEnrichmentProvider(
       )
       if (!hit) return proposals
 
-      for (const addrItem of findItemsBySlot(ctx, 'org.address')) {
-        if (hasFactOrHypothesis(ctx, addrItem.key)) continue
-        proposals.push({
-          key: addrItem.key,
-          value: hit.address,
-          tier: 'DERIVED_HYPOTHESIS',
-          derivationKind: 'entity_enrichment',
-          derivedFromKeys: [org.key],
-          sourceSummary: hit.sourceTag,
-          reason: `根据单位「${org.display}」匹配到办公所在地`,
-          confidenceBand: 'medium',
-        })
+      const hasExplicitOfficeLandmark = /(?:科学园|产业园|软件园|写字楼|办公|大厦|广场|大街|路\d)/.test(String(ctx.rawText || ''))
+      if (!hasExplicitOfficeLandmark) {
+        for (const addrItem of findItemsBySlot(ctx, 'org.address')) {
+          if (hasFactOrHypothesis(ctx, addrItem.key)) continue
+          proposals.push({
+            key: addrItem.key,
+            value: hit.address,
+            tier: 'DERIVED_HYPOTHESIS',
+            derivationKind: 'entity_enrichment',
+            derivedFromKeys: [org.key],
+            sourceSummary: hit.sourceTag,
+            reason: `根据单位「${org.display}」匹配到办公所在地`,
+            confidenceBand: 'medium',
+          })
+        }
       }
 
       for (const typeItem of findItemsBySlot(ctx, 'org.type')) {
@@ -1246,7 +1388,7 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
   const srcSummary = ctx.latestEvidence?.summary || '口述/文本'
 
   const SELF_CORRECTION_RE =
-    /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i
+    /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i
   const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt)
 
   const push = (key: string, value: unknown, reason: string) => {
@@ -1264,12 +1406,25 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
     })
   }
 
-  // 1) 本人姓名（存在自纠或多同槽位字段时跳过 Wave 0，交由大模型精确定位）
+  // 1) 本人姓名（存在自纠或多同槽位字段时跳过 Wave 0，交由大模型精确定位；拦截“代签/签上我的名字”红线语境）
   const nameTargets = findItemsBySlot(ctx, 'person.name')
   if (!hasSelfCorrection && nameTargets.length === 1) {
     const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/)
     if (nameMatch?.[1]) {
-      push(nameTargets[0].key, nameMatch[1], `原话：“${nameMatch[0]}”`)
+      const mIdx = nameMatch.index ?? 0
+      const clauseStart = Math.max(
+        rawTxt.lastIndexOf('，', mIdx),
+        rawTxt.lastIndexOf(',', mIdx),
+        rawTxt.lastIndexOf('。', mIdx),
+        rawTxt.lastIndexOf('；', mIdx),
+        rawTxt.lastIndexOf(';', mIdx),
+        rawTxt.lastIndexOf('\n', mIdx),
+      )
+      const clausePrefix = rawTxt.slice(clauseStart + 1, mIdx + nameMatch[0].length)
+      const isDelegatedSignClause = /(?:签上(?:我的)?名(?:字)?|帮我签|替我签|代签|代为签)/.test(clausePrefix)
+      if (!isDelegatedSignClause) {
+        push(nameTargets[0].key, nameMatch[1], `原话：“${nameMatch[0]}”`)
+      }
     }
   }
 
@@ -1283,15 +1438,17 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
     }
   }
 
-  // 3) 手机号（存在自纠或多同槽位字段时禁止广播，交由大模型消歧）
+  // 3) 手机号（ES2015 无后行断言；存在自纠或多同槽位字段时禁止广播；支持国际 E.164 带 + 号完整保留）
   if (!hasSelfCorrection) {
-    const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)]
+    const mobileMatches = [...rawTxt.matchAll(/(?:^|[^+\d])(\+[1-9]\d{7,14}|1[3-9]\d{9})(?!\d)/g)]
     let selfMobile: string | null = null
     let emgMobile: string | null = null
     const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/
     for (const m of mobileMatches) {
-      const idx = m.index ?? 0
-      const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx)
+      const matchedPhone = m[1]
+      if (!matchedPhone) continue
+      const matchOffset = (m.index ?? 0) + m[0].indexOf(matchedPhone)
+      const rawBefore = rawTxt.slice(Math.max(0, matchOffset - 18), matchOffset)
       const lastSep = Math.max(
         rawBefore.lastIndexOf('，'),
         rawBefore.lastIndexOf(','),
@@ -1302,12 +1459,17 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
         rawBefore.lastIndexOf('\n'),
       )
       const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore
-      if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-        emgMobile = m[1]
+      const SELF_PHONE_CUE_RE = /(?:本人|我的|我自己|我手机|我电话|my\s+(?:phone|mobile))/i
+      const BARE_PHONE_LABEL_RE = /^\s*(?:手机号?|电话号码?|联系电话|手机号码|号码|tel|phone|mobile)?\s*[：:是为]?\s*$/i
+      const isEmergencyPhoneCtx =
+        !SELF_PHONE_CUE_RE.test(clauseBefore) &&
+        (EMG_CTX_RE.test(clauseBefore) || (EMG_CTX_RE.test(rawBefore) && BARE_PHONE_LABEL_RE.test(clauseBefore)))
+      if (isEmergencyPhoneCtx && !emgMobile) {
+        emgMobile = matchedPhone
       } else if (!selfMobile) {
-        selfMobile = m[1]
+        selfMobile = matchedPhone
       } else if (!emgMobile) {
-        emgMobile = m[1]
+        emgMobile = matchedPhone
       }
     }
     const phoneTargets = findItemsBySlot(ctx, 'contact.phone')
@@ -1319,21 +1481,22 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
       push(emgPhoneTargets[0].key, emgMobile, `原话：“${emgMobile}”`)
     }
 
-    // 4) 紧急联系人姓名（修复亲属前缀后动词边界 + 单槽位防护，防止吞入“叫/是/为/填”及多槽位广播）
+    // 4) 紧急联系人姓名（修复亲属前缀后动词边界 + 单槽位防护，防止吞入“叫/是/为/填/找/留/写”及事件动词与多槽位广播）
     const emgNameTargets = findItemsBySlot(ctx, 'emergency.name')
     if (emgNameTargets.length === 1) {
       const emgNameMatch = rawTxt.match(
-        /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/,
+        /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:可以)?(?:填|写|留|找|是|叫|为|：|:)?\s*([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/,
       )
-      const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/
+      const NOT_PERSON_NAME_RE =
+        /(?:领证|结婚|登记|毕业|手机|电话|工作|上班|出差|生病|住院|在家|住在|租房|买房|没有|不填|一起|刚刚|刚才|正在|已经|还在|马上|都是|也是)|[他她它我你您吧呢啊呀哦哪这那的]/
       if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
         push(emgNameTargets[0].key, emgNameMatch[1], `原话：“${emgNameMatch[0]}”`)
       }
     }
   }
 
-  // 5) 18 位身份证号 & 银联卡号
-  const idMatch = rawTxt.match(/(?<!\d)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/)
+  // 5) 18 位身份证号 & 银联卡号（ES2015 兼容无后行断言）
+  const idMatch = rawTxt.match(/(?:^|\D)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/)
   if (idMatch?.[1]) {
     for (const it of items) {
       if (it.type === 'idcard' || /(id_?card|cert_?no|身份证)/i.test(`${it.key} ${it.label || ''}`)) {
@@ -1341,7 +1504,7 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
       }
     }
   }
-  const cardMatch = rawTxt.match(/(?<!\d)(62\d{14,17})(?!\d)/)
+  const cardMatch = rawTxt.match(/(?:^|\D)(62\d{14,17})(?!\d)/)
   if (cardMatch?.[1]) {
     for (const it of items) {
       if (it.type === 'bankCard' || /(bank_?card|银行卡)/i.test(`${it.key} ${it.label || ''}`)) {
@@ -1375,12 +1538,33 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
       const addrTargets = findItemsBySlot(ctx, 'person.address')
       if (addrTargets.length === 1) {
         const aItem = addrTargets[0]
+        const addrPolicy = classifyFieldPolicy(aItem, new Set(), ctx.dictionaryBundle, {
+          runtimeField: ctx.runtimeFields?.[aItem.key],
+          policyResolver: ctx.policyResolver,
+          schema: ctx.schema,
+        })
         if (norm.granularity === 'street_detail') {
-          push(
-            aItem.key,
-            norm.normalized,
-            norm.changed ? `原话：“${spokenAddr}” · 已自动补全标准省市` : `原话：“${spokenAddr}”`,
-          )
+          if (addrPolicy === 'mention_only' && norm.changed) {
+            if (!seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+              seen.add(aItem.key)
+              proposals.push({
+                key: aItem.key,
+                value: norm.normalized,
+                tier: 'DERIVED_HYPOTHESIS',
+                derivationKind: 'deterministic_rule',
+                sourceEvidenceIds: evIds,
+                sourceSummary: '省市区地址解析',
+                reason: `原话：“${spokenAddr}” · 已推演补全标准省市前缀，请确认地址选择器`,
+                confidenceBand: 'medium',
+              })
+            }
+          } else {
+            push(
+              aItem.key,
+              norm.normalized,
+              norm.changed ? `原话：“${spokenAddr}” · 已自动补全标准省市` : `原话：“${spokenAddr}”`,
+            )
+          }
         } else if (norm.granularity === 'landmark' && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
           seen.add(aItem.key)
           proposals.push({
@@ -1420,18 +1604,77 @@ export function extractVerbatimWave0Facts(ctx: DerivationContext): DerivationPro
           const opt = matchOptionCode(it, kw)
           if (opt) push(it.key, opt.code, `原话提及「${kw[0]}」`)
         }
-      } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === 'stepper' || it.type === 'number')) {
-        const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/)
-        if (m?.[1]) {
-          const num = parseSimpleNumber(m[1])
-          if (num !== null) push(it.key, num, `原话：“${m[0].trim()}”`)
-        }
       } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === 'stepper' || it.type === 'slider' || it.type === 'rate' || it.type === 'number')) {
         const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/)
         if (m?.[1]) {
           const num = Number(m[1])
           if (Number.isFinite(num)) push(it.key, num, `原话：“${m[0]}”`)
         }
+      }
+    }
+
+    // 7.2) 单一明确人数/张数（仅当无累加线索、单次数量匹配、按量词对齐且目标栏位唯一时落位，防止跨多栏位广播）
+    const hasAdditiveCue = /(?:带\s*[一二两俩三四五六七八九十\d]+\s*(?:个|位|名)|另外|还有|加上|一起)/.test(rawTxt)
+    const allCountMatches = [...rawTxt.matchAll(/(?:买|要|订)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g)]
+    if (!hasAdditiveCue && allCountMatches.length === 1 && allCountMatches[0]?.[1]) {
+      const num = parseSimpleNumber(allCountMatches[0][1])
+      const unit = allCountMatches[0][2] || ''
+      if (num !== null) {
+        const isTicketUnit = unit === '张'
+        const singleCountTargets = items.filter((it) => {
+          if (it.type !== 'stepper' && it.type !== 'number') return false
+          const itPolicy = classifyFieldPolicy(it, new Set(), ctx.dictionaryBundle, {
+            runtimeField: ctx.runtimeFields?.[it.key],
+            policyResolver: ctx.policyResolver,
+            schema: ctx.schema,
+          })
+          if (itPolicy === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) return false
+          const combined = `${it.key} ${it.label || ''}`
+          if (isTicketUnit) {
+            return /(?:ticket|sheet|pass|张数|票)/i.test(combined)
+          }
+          return (
+            (/(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) ||
+              /(?:count|quantity|数量)/i.test(combined)) &&
+            !/(?:room|night|day|item|room_?count|房间|间数|天数)/i.test(combined)
+          )
+        })
+        if (singleCountTargets.length === 1) {
+          push(singleCountTargets[0].key, num, `原话：“${allCountMatches[0][0].trim()}”`)
+        }
+      }
+    }
+  }
+
+  // 7.5) 显式最终总计人数/张数（取最后一个总计词；按量词对齐字段并要求单目标唯一，防止跨栏位广播）
+  const totalCountMatches = [
+    ...rawTxt.matchAll(/(?:一共|总共|合计|共)\s*(?:算|有)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g),
+  ]
+  if (totalCountMatches.length > 0) {
+    const lastTotal = totalCountMatches[totalCountMatches.length - 1]
+    const totalNum = lastTotal?.[1] ? parseSimpleNumber(lastTotal[1]) : null
+    const totalUnit = lastTotal?.[2] || ''
+    if (totalNum !== null) {
+      const isTicketUnit = totalUnit === '张'
+      const candidateTargets = items.filter((it) => {
+        if (it.type !== 'stepper' && it.type !== 'number') return false
+        const itPolicy = classifyFieldPolicy(it, new Set(), ctx.dictionaryBundle, {
+          runtimeField: ctx.runtimeFields?.[it.key],
+          policyResolver: ctx.policyResolver,
+          schema: ctx.schema,
+        })
+        if (itPolicy === 'forbidden' || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) return false
+        const combined = `${it.key} ${it.label || ''}`
+        if (isTicketUnit) {
+          return /(?:ticket|sheet|pass|张数|票)/i.test(combined)
+        }
+        return (
+          /(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) &&
+          !/(?:room|night|day|房间|间数|天数)/i.test(combined)
+        )
+      })
+      if (candidateTargets.length === 1) {
+        push(candidateTargets[0].key, totalNum, `原话：“${lastTotal[0].trim()}”`)
       }
     }
   }

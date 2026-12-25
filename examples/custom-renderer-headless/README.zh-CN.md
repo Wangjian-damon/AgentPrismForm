@@ -8,7 +8,7 @@ AgentPrismForm **不强绑定**内置 Modern UI，提供两档零侵入自定义
 Vue 3 与 React 18 统一遵循相同匹配优先级：
 `item.key` → `item.type` → `item.render` → `item.props.customControl` → 内置控件。
 
-- **Vue 3**：直接给 `<FormRender>` 传 `:custom-controls="{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }"`（或 `provide(MODERN_CUSTOM_CONTROLS_KEY, ...)`），完整示例见 [`CustomControlsVue.vue`](./CustomControlsVue.vue)。
+- **Vue 3**：直接给 `<FormRender>` 传 `:custom-controls="{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }"`（或 `provide(MODERN_CUSTOM_CONTROLS_KEY, ...)`），完整示例见 [`CustomControlsVue.vue`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/blob/main/examples/custom-renderer-headless/CustomControlsVue.vue)。
 - **React 18**：给 `<FormRender>` 传 `customControls={{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }}` 或 render-prop `renderControl={(ctx) => ...}`。
 
 接入后依然自动享有单字段失焦校验、BFS 条件显隐联动、进度定位与统一提交聚焦报错。

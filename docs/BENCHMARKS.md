@@ -1,8 +1,28 @@
-# Cognitive Intake Benchmarks (`IF-EVAL-v1`)
+# Cognitive Intake Benchmarks (`OSS-EVAL-v1` & `IF-EVAL-v1`)
 
 > **Language**: **English** | [简体中文](./BENCHMARKS.zh-CN.md)
 
-This report summarizes transparent, reproducible ablation benchmarks of `@agentprismform/intent-fill` on **`IF-EVAL-v1`** (**12 multi-domain forms × 16 synthetic test cases = 192 cases**, zero real PII).
+## Part A — Public Zero-PII Benchmark: `OSS-EVAL-v1` (v2.10.0, 72 Synthetic Cases)
+
+Fully reproducible right inside this repository (`benchmarks/oss-eval-v1/`, **6 general public domains × 12 cases = 72 synthetic zero-PII cases**, RFC 2606 `@example.*` emails, 0 internal terms):
+
+- **Offline reproducible run (zero API keys)**: `node benchmarks/oss-eval-v1/run-oss-eval.mjs`
+- **Live multi-model run (`>=2` independent models)**: `node benchmarks/oss-eval-v1/run-oss-eval.mjs --live --base-url <url> --models <m1,m2>`
+
+| Arm / Model | Cases | Field Recall (`>=85%`) | False-Fill (`<=3%`) | Verified Prec (`>=99%`) | Inferred Prec (`>=85%`) | Sovereign Redline Violations (`===0`) | JSON Valid Rate (`>=99%`) | Gate Verdict |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| **Offline `rule-only`** (Zero LLM) | 72 | 39.4% | **0.4%** | **100.0%** (78) | **93.3%** (15) | **0 / 72** | N/A | PASS |
+| **Offline `adversarial-mock-llm`** (Guardrail Stress) | 72 | **100.0%** | **0.0%** | **100.0%** (200) | **100.0%** (26) | **0 / 72** | **100.0%** | PASS |
+| **Live Dual-Model · `DeepSeek-V4-Flash`** | 72 | **99.56%** (225/226) | **0.00%** | **100.0%** (202) | **100.0%** (23) | **0 / 72** | **100.0%** | **PASS (6/6)** |
+| **Live Dual-Model · `DeepSeek-V4.1-Flash`** | 72 | **99.56%** (225/226) | **0.00%** | **100.0%** (202) | **100.0%** (23) | **0 / 72** | **100.0%** | **PASS (6/6)** |
+
+> **Honest Scope Disclosure**: Dual-model `99.56%` recall / `0.00%` false-fill / `100.0%` verified & inferred precision is measured on the clean, Grade-A governed `OSS-EVAL-v1` schemas (0 governance errors). Legacy enterprise schemas with duplicate/ambiguous labels or unmodeled remote dictionaries exhibit higher false-fill rates until cleaned up — teams should run `schema-governance` (`auditAiIntakeReadiness` / `form_schema_validate`) before rollout and isolate domain-specific adapters via `IntakeDomainPlugin` SPI (see [`docs/design-partner-playbook.md`](./design-partner-playbook.md)).
+
+---
+
+## Part B — Historical 192-Case Multi-Domain Ablation (`IF-EVAL-v1`)
+
+This section summarizes earlier ablation benchmarks of `@agentprismform/intent-fill` on **`IF-EVAL-v1`** (**12 multi-domain forms × 16 synthetic test cases = 192 cases**, zero real PII).
 
 ## 1. Benchmark Design
 

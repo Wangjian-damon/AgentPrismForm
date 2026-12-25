@@ -31,7 +31,15 @@ const requiredFiles = [
   'docs/playground/index.html',
   'docs/BENCHMARKS.md',
   'docs/BENCHMARKS.zh-CN.md',
+  'docs/quickstart-agent-native.md',
+  'docs/design-partner-playbook.md',
+  'examples/agent-native-intake-demo.mjs',
   'examples/shadcn-zod-headless/ShadcnZodIntakeForm.tsx',
+  'packages/agent-plugin/examples/agent-native-intake-demo.mjs',
+  'benchmarks/oss-eval-v1/PROTOCOL.md',
+  'benchmarks/oss-eval-v1/oss-eval-v1.dataset.json',
+  'benchmarks/oss-eval-v1/run-oss-eval.mjs',
+  'benchmarks/oss-eval-v1/lib/schema-governance.cjs',
   'server.json',
   '.github/ISSUE_TEMPLATE/bug_report.yml',
   '.github/ISSUE_TEMPLATE/feature_request.yml',
@@ -142,7 +150,25 @@ const listResp = mcpList.stdout
   .map((line) => JSON.parse(line))
   .find((msg) => msg.id === 2)
 assert.ok(listResp && Array.isArray(listResp.result?.tools), 'MCP tools/list should return tools')
-assert.equal(listResp.result.tools.length, 28, 'MCP server should expose 28 tools')
+assert.equal(listResp.result.tools.length, 8, 'MCP server default compact profile should expose 8 cohesive tools')
+
+const mcpFullList = spawnSync(
+  process.execPath,
+  [mcp, '--profile', 'full'],
+  {
+    input:
+      '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n' +
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n',
+    encoding: 'utf8',
+  },
+)
+assert.equal(mcpFullList.status, 0, mcpFullList.stderr)
+const fullListResp = mcpFullList.stdout
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => JSON.parse(line))
+  .find((msg) => msg.id === 2)
+assert.equal(fullListResp?.result?.tools?.length, 28, 'MCP server --profile full should expose all 28 legacy tools')
 
 // 4b. Verify primary CLI "mcp" subcommand & Official MCP Registry server.json manifest
 const cliMcpList = spawnSync(
@@ -161,7 +187,7 @@ const cliMcpResp = cliMcpList.stdout
   .split(/\r?\n/)
   .map((line) => JSON.parse(line))
   .find((msg) => msg.id === 2)
-assert.equal(cliMcpResp?.result?.tools?.length, 28, 'CLI mcp subcommand should expose 28 tools')
+assert.equal(cliMcpResp?.result?.tools?.length, 8, 'CLI mcp subcommand default compact profile should expose 8 tools')
 
 const serverJson = JSON.parse(fs.readFileSync(path.join(root, 'server.json'), 'utf8'))
 const pluginPkg = JSON.parse(fs.readFileSync(path.join(root, 'packages/agent-plugin/package.json'), 'utf8'))
@@ -173,8 +199,23 @@ assert.equal(serverJson.packages?.[0]?.identifier, pluginPkg.name)
 assert.equal(serverJson.packages?.[0]?.transport?.type, 'stdio')
 assert.equal(serverJson.packages?.[0]?.packageArguments?.[0]?.value, 'mcp')
 
-// 5. Verify self-host server syntax
+// 5. Verify self-host server syntax, zero-key Agent-Native demo & offline OSS-EVAL-v1 benchmark
 const syntaxCheck = spawnSync(process.execPath, ['--check', path.join(root, 'examples/self-host-node-docker/server.mjs')], { encoding: 'utf8' })
 assert.equal(syntaxCheck.status, 0, syntaxCheck.stderr)
 
-console.log('AgentPrismForm core smoke tests passed (4 packages, 28 MCP tools, FormCore + JSON Schema + Intent-Fill).')
+const demoRun = spawnSync(process.execPath, [path.join(root, 'examples/agent-native-intake-demo.mjs'), '--json'], { encoding: 'utf8' })
+assert.equal(demoRun.status, 0, demoRun.stdout + demoRun.stderr)
+const demoReport = JSON.parse(demoRun.stdout)
+assert.equal(demoReport.ok, true, 'Agent-Native intake demo should pass')
+assert.equal(demoReport.mcpProfiles.compactToolCount, 8)
+assert.equal(demoReport.mcpProfiles.fullToolCount, 28)
+assert.equal(demoReport.finalized.status, 'finalized')
+
+const benchRun = spawnSync(process.execPath, [path.join(root, 'benchmarks/oss-eval-v1/run-oss-eval.mjs'), '--json'], { encoding: 'utf8' })
+assert.equal(benchRun.status, 0, benchRun.stdout + benchRun.stderr)
+const benchReport = JSON.parse(benchRun.stdout)
+assert.equal(benchReport.hygiene.ok, true, 'OSS-EVAL-v1 hygiene should pass with 0 violations')
+assert.equal(benchReport.governanceErrorCount, 0, 'OSS-EVAL-v1 schemas should have 0 governance errors')
+assert.equal(benchReport.caseCount, 72)
+
+console.log('AgentPrismForm core smoke tests passed (4 packages, 8 core / 28 full MCP tools, FormCore + JSON Schema + Intent-Fill + Agent-Native demo + OSS-EVAL-v1).')

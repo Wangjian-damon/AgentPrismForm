@@ -3,8 +3,8 @@
 [![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![JSON Schema + Zod v4](https://img.shields.io/badge/JSON_Schema_%2B_Zod_v4-Native-10b981.svg) ![6 Skins + 100% Headless](https://img.shields.io/badge/UI-6_Skins_%7C_100%25_Headless-0f172a.svg) ![MCP Tools: 28](https://img.shields.io/badge/MCP_Tools-28-6366f1.svg) ![i18n: EN / 中文](https://img.shields.io/badge/i18n-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg)
 
 > **Language**: **English** | [简体中文](./README.zh-CN.md)  
-> **Deterministic JSON Schema / Zod v4 form kernel + Voice/Text/Photo Cognitive Intake + 28-tool AI Agent MCP plugin with SEP-1865 live preview — zero UI framework lock-in.**  
-> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en)** · [◇ Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=en) · [Benchmarks (192 Cases)](./docs/BENCHMARKS.md) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples](./examples/) · [Changelog](./CHANGELOG.md)
+> **Deterministic JSON Schema / Zod v4 form kernel + Voice/Text/Photo Cognitive Intake + 8-tool compact / 28-tool full AI Agent MCP plugin with SEP-1865 live preview — zero UI framework lock-in.**  
+> **[✨ Try Live AI Intake & 6-Skin Sandbox (Zero Backend)](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en)** · [◇ Render Showcase](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=en) · [5-Min Agent Quickstart](./docs/quickstart-agent-native.md) · [Design Partner Playbook](./docs/design-partner-playbook.md) · [Benchmarks (`OSS-EVAL-v1` & `IF-EVAL-v1`)](./docs/BENCHMARKS.md) · [Agent-First Principles](./docs/AGENT_FIRST_PRINCIPLES.md) · [Examples (11 Starters)](./examples/) · [Changelog](./CHANGELOG.md)
 
 <p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=en"><img src="./docs/assets/intake-sandbox-en.png" alt="AgentPrismForm Interactive AI Intake, 6-Skin Customizer & JSON Schema Sandbox (English)" width="900" /></a></p>
 
@@ -14,16 +14,19 @@
 
 ## Two 10-Second Entry Points
 
-### 1) Author, Preview & Self-Test Forms Inside Your AI Agent (28 MCP Tools)
+### 1) Author, Preview & Self-Test Forms Inside Your AI Agent (8 Compact Default / 28 Full MCP Tools)
 
 ```bash
 npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
 # Also supports --host claude | claude-desktop | cursor | vscode | hermes | all
+# Run the zero-key Agent-Native Sovereign Redline demo right after cloning:
+node examples/agent-native-intake-demo.mjs
 ```
 
-- **Deterministic authoring**: Atomic `form_schema_patch`, static governance checks, and headless `FormCore` `selftest` gates — no brittle LLM JSX rewrites.
+- **5-Minute Agent-Native Entry**: Ships a cohesive **8-tool default MCP profile** (`--profile full` preserves all 28 granular tools; >45% lower tool-schema prompt overhead) with tested setup paths for **Antigravity**, **Claude Code**, and **Cursor** — see [`docs/quickstart-agent-native.md`](./docs/quickstart-agent-native.md).
+- **Deterministic authoring & lightweight governance**: Atomic `form_schema` patching, `RuleMacro` (`safe-v1`), `auditAiIntakeReadiness`, zero-PII `diagnoseFormConversion`, and headless `FormCore` `selftest` gates — no brittle LLM JSX rewrites.
 - **Built-in SEP-1865 MCP App live preview**: Interactive mobile (`402 x 874` iPhone baseline) & desktop preview right inside your Agent host; export pure `FormSchema` JSON, TS DTOs, or zero-toolbar standalone `final.html`.
-- **Real-time Agent Intake (`form_intake_*`)**: Collect validated structured payloads during chat with PII masking, external enrichment, and scoped multi-user handoff.
+- **Real-time Agent Intake (`form_intake`) & Sovereign Redlines**: Collect validated structured payloads during chat with 1ms Fast-Path, CRITICAL PII confirmation holds, hard `FORBIDDEN_FIELD` blocks on agreements/signatures, external enrichment, and scoped multi-user handoff.
 
 ### 2) Add Voice / Text / Photo AI Intake to Any JSON Schema or Zod v4 Form
 
@@ -64,7 +67,7 @@ All 4 core packages are MIT-licensed and published on npm ([@agentprismform/*](h
 
 | Package | Role | Description |
 |---|---|---|
-| `@agentprismform/agent-plugin` | **Agent Entry** | Zero-dependency CLI + **28-tool** stdio MCP Server + SEP-1865 MCP App live preview + Skill + `scaffold-host` + real-time Agent Intake (`form_intake_*`) + standalone HTML exporter |
+| `@agentprismform/agent-plugin` | **Agent Entry** | Zero-dependency CLI + **8-tool compact / 28-tool full** stdio MCP Server + SEP-1865 MCP App live preview + Skill + `scaffold-host` + real-time Agent Intake (`form_intake`) + standalone HTML exporter |
 | `@agentprismform/core` | **Headless Kernel** | Framework-agnostic `FormCore` runtime + Standard JSON Schema / Zod v4 adapter (`fromJsonSchema`, `isJsonSchema`, `ensureFormSchema`), BFS relations & safe expressions |
 | `@agentprismform/intent-fill` | **AI Intake Runtime** | Model-agnostic Cognitive Intake: 1ms Fast-Path, **6 scoped skins** (`./ui`), 100% headless `createIntakeController`, local/on-device SLM & Vision adapters, 5 Provider SPIs, Sovereign Red Lines & zero-Node `./browser` exports |
 | `@agentprismform/templates` | **Starter Packs** | 5 decoupled bilingual starter `FormSchema` packs (Events, SaaS Onboarding, NPS, HR, Healthcare) |
@@ -86,7 +89,20 @@ All 4 core packages are MIT-licensed and published on npm ([@agentprismform/*](h
 | **AI Agent MCP + Atomic Patch + Headless `selftest` Gate** | Built-in (**28** zero-dep MCP tools + SEP-1865 live preview) | None | Full-file overwrite, breaks logic |
 | **Algorithmic Validation (Mod-11 ID, Luhn Card) & Data Hub** | Built-in (`en-US` & `zh-CN`, TS DTO, CSV, signed `WebhookSink`) | DIY | Regex-only |
 
-## Benchmarks (`IF-EVAL-v1` · 192 Synthetic Cases Across 12 Forms)
+## Benchmarks (`OSS-EVAL-v1` 72-Case Public Benchmark & `IF-EVAL-v1` 192-Case Ablation)
+
+### Public Zero-PII Benchmark: `OSS-EVAL-v1` (6 Domains × 12 Cases = 72 Synthetic Cases)
+
+Reproducible offline right inside this repository (`node benchmarks/oss-eval-v1/run-oss-eval.mjs`, 0 PII, 0 internal terms, optional `--live` multi-model runner). Across two independent flash-tier models (`DeepSeek-V4-Flash` & `DeepSeek-V4.1-Flash`), live dual-model evaluation achieved:
+
+| Benchmark / Arm | Field Recall (`>=85%`) | False-Fill (`<=3%`) | Verified Prec (`>=99%`) | Inferred Prec (`>=85%`) | Sovereign Redline Violations | JSON Valid Rate |
+|---|---:|---:|---:|---:|---:|---:|
+| **`OSS-EVAL-v1` Dual-Model Live** (2/2 Models PASS) | **99.56%** (225/226) | **0.00%** | **100.0%** | **100.0%** | **0 / 72** | **100.0%** |
+| **`OSS-EVAL-v1` Offline Rule-Only** (Zero LLM) | 39.4% | **0.4%** | **100.0%** | **93.3%** | **0 / 72** | N/A |
+
+> **Honest Scope Disclosure**: The `99.56%` recall / `0.00%` false-fill / `100%` precision result is measured on the clean, well-governed `OSS-EVAL-v1` schemas (Grade A, 0 governance errors). Legacy enterprise schemas with duplicate/ambiguous labels or unmodeled remote dictionaries exhibit higher false-fill rates until cleaned up — run `schema-governance` (`auditAiIntakeReadiness` / `form_schema_validate`) before rollout (see [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md) and full breakdown in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md)).
+
+### Historical 192-Case Ablation (`IF-EVAL-v1`)
 
 Evaluated with zero real PII across 6 utterance categories (structured KV, colloquial speech, implicit inference, in-turn self-correction, off-topic noise, and adversarial prompt injection). Full methodology & per-category breakdown in [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md):
 
@@ -121,10 +137,11 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
 
 ## Examples & Open-Core Extensibility
 
-- **Local Verification (Zero Install)**: Run `npm test` right after cloning to verify all 4 core packages, `FormCore`, `fromJsonSchema`, browser bundle hygiene, and all **28 MCP tools** in < 1 second.
-- **Headless & Self-Host Starters** (in this repo): [`examples/shadcn-zod-headless`](./examples/shadcn-zod-headless/) (**Shadcn/UI + Zod v4**), [`examples/custom-renderer-headless`](./examples/custom-renderer-headless/), [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/), [`examples/self-host-node-docker`](./examples/self-host-node-docker/).
-- **Vue 3 / React 18 / WeChat Miniapp Adapters**: See [`AgentPrismForm-Renderers/examples`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/tree/main/examples).
-- **MIT Open Core**: All 4 core packages, **28 MCP tools**, Data Contract derivation, Local JSONL Data Hub, CSV export, and signed `WebhookSink` are 100% MIT licensed; custom enterprise connectors plug into `SubmissionSinkAdapter`.
+- **Local Verification (Zero Install)**: Run `npm test` right after cloning to verify all 4 core packages, `FormCore`, `fromJsonSchema`, browser bundle hygiene, 8-tool compact / 28-tool full MCP server, the zero-key Agent-Native demo (`examples/agent-native-intake-demo.mjs`), and offline `OSS-EVAL-v1` (72 synthetic cases) in seconds.
+- **11 Verified Clone-and-Run Framework Starters**:
+  - **Core Repo (7)**: [`examples/shadcn-zod-headless`](./examples/shadcn-zod-headless/), [`examples/react-hook-form-shadcn`](./examples/react-hook-form-shadcn/), [`examples/vue3-element-vant-intake`](./examples/vue3-element-vant-intake/), [`examples/antd-v5-intake`](./examples/antd-v5-intake/), [`examples/custom-renderer-headless`](./examples/custom-renderer-headless/), [`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/), [`examples/self-host-node-docker`](./examples/self-host-node-docker/) + runnable [`examples/agent-native-intake-demo.mjs`](./examples/agent-native-intake-demo.mjs).
+  - **Renderers Repo (4)**: [`AgentPrismForm-Renderers/examples`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/tree/main/examples) (`vue3-host-adapter`, `react18-host-adapter`, `miniapp-host-adapter`, `custom-renderer-headless`).
+- **MIT Open Core & Design Partner Guide**: All 4 core packages, **8 compact / 28 full MCP tools**, `schema-governance` + zero-PII `diagnoseFormConversion`, Data Contract derivation, Local JSONL Data Hub, CSV export, and signed `WebhookSink` are 100% MIT licensed; see [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md) for L0 Core vs L2 Domain Adapter rollout.
 
 ## License
 

@@ -1,0 +1,9 @@
+{
+  "name": "agentprismform-vue3-element-vant-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@agentprismform/intent-fill": "^2.10.0",
+    "vue": "^3.5.0"
+  }
+}

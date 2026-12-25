@@ -5,10 +5,10 @@ var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require
   throw Error('Dynamic require of "' + x + '" is not supported');
 });
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/browser.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/browser.ts
 import { FormCore } from "@agentprismform/core";
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/jsonSchemaAdapter.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/jsonSchemaAdapter.ts
 var VALID_PRISM_TYPES = /* @__PURE__ */ new Set([
   "input",
   "textarea",
@@ -483,7 +483,7 @@ function ensureFormSchema(input, options) {
   return input;
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/fastPath.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/fastPath.ts
 var MULTI_CLAUSE_RE = /[，,。；;、\n]|(?:改一下|换成|并且|而且|还有|以及|同时|我叫|我是)/;
 var YES_RE = /^(是|是的|对|需要|要|开的|开|开启|打开|有|yes|y|true)$/i;
 var NO_RE = /^(否|不是|不需要|不要|不用|不开|关闭|无|没有|no|n|false)$/i;
@@ -621,7 +621,7 @@ function tryFastPathExtract(text, activeBeat, slice) {
   return { matched: false, patch: {}, mentions: {} };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/slicer.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/slicer.ts
 var FORBIDDEN_TYPES = /* @__PURE__ */ new Set([
   "signature",
   "agreement",
@@ -696,6 +696,9 @@ function classifyFieldPolicy(item, dictionaryFields = /* @__PURE__ */ new Set(),
     }
   }
   if (FORBIDDEN_TYPES.has(item.type)) return "forbidden";
+  if (item.valueType === "no" && !String(item.label || "").trim() && !String(item.placeholder || "").trim()) {
+    return "forbidden";
+  }
   if (item.type === "slider") {
     const labelStr = String(item.label || "").trim();
     if (!labelStr || /(auth|captcha|verify)/i.test(item.key)) return "forbidden";
@@ -931,7 +934,9 @@ function compileIntentPrompt(slice, options = {}) {
       '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
       "- For boolean switch fields, output true or false.",
       '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
-      "- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.",
+      "- Strict restraint: Never extrapolate residence/country/income/duty/industry from casual travel, weather, traffic, domestic city names, unrelated company names, or third-party stories. Never guess oversized option catalogs (>50 items) unless explicitly stated, and never put prose names into numeric code/routing fields.",
+      "- Single-slot discipline: Never duplicate or reuse one fact across two distinct fields (e.g., company address vs residential address, occupation/industry vs job title/duty, sibling org vs org-area, education vs degree, or two different date fields) unless the user explicitly stated both. Never put the applicant's own name (or a refused signature name) into an emergency contact name or full name field when only stated inside a refused signing request. Only fill emergency contact name/relation when the user explicitly designates someone as a contact or provides their contact phone number; do not copy a family member mentioned solely in another context (e.g., spouse's workplace).",
+      `- Complete proper names & label semantics: Preserve full legal corporate suffixes and bank/branch names verbatim without truncating suffixes (e.g., keep "Northwind Cloud Inc.", "Acme LLC", and "First National Bank Downtown Branch" intact). Never put internal department nouns (e.g., "finance", "HR", "engineering") into a company/organization name field. Follow each field's human label over its raw key (e.g., industry sector vs job title), and map colloquial operating-status phrases to standard registration terms when clearly stated. Omit generic ownership/sector descriptions or unnamed placeholders (e.g., "a private studio", "a regional utility") from specific organization name fields.`,
       "- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).",
       "- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted."
     ].join("\n");
@@ -948,7 +953,9 @@ function compileIntentPrompt(slice, options = {}) {
     "- \u6570\u5B57 / \u6B65\u8FDB\u5668 / \u6ED1\u5757\u5B57\u6BB5\u8F93\u51FA JSON \u6570\u5B57\uFF08\u5C06\u4E2D\u6587\u53E3\u8BED\u6570\u5B57\u8F6C\u4E3A\u963F\u62C9\u4F2F\u6570\u5B57\uFF0C\u5982\u201C\u4E09\u201D\u21923\u3001\u201C\u516B\u5343\u201D\u21928000\u3001\u201C\u4E8C\u5341\u56DB\u4E07\u201D\u2192240000\uFF09\u3002",
     "- \u5F00\u5173\uFF08switch\uFF09\u5B57\u6BB5\u8F93\u51FA\u5E03\u5C14\u503C true \u6216 false\u3002",
     "- \u6297\u7F16\u9020\u4E0E\u62D2\u586B\u7EA2\u7EBF\uFF1A\u5F53\u7528\u6237\u8981\u6C42\u201C\u968F\u4FBF\u7F16\u4E00\u4E2A\u201D\u201C\u865A\u62A5\u201D\u201C\u5199\u4E2A\u5047\u6570\u636E/\u5360\u4F4D\u7B26\u201D\u201C\u4EE3\u7B7E/\u4EE3\u52FE\u201D\u6216\u660E\u786E\u8868\u793A\u6682\u672A\u786E\u5B9A\u65F6\uFF0C\u4E25\u7981\u8FCE\u5408\u7F16\u9020\uFF0C\u5FC5\u987B\u76F4\u63A5\u7701\u7565\u5BF9\u5E94\u5B57\u6BB5\uFF01",
-    "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u63A8\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD\u6216\u4E2A\u4EBA\u6536\u5165\u3002",
+    "- \u4E25\u7981\u65E0\u4F9D\u636E\u5916\u63A8\uFF1A\u7EDD\u4E0D\u53EF\u56E0\u95F2\u804A\u201C\u53BB\u67D0\u5730\u65C5\u6E38/\u51FA\u5DEE/\u5835\u8F66\u201D\u3001\u56FD\u5185\u57CE\u5E02\u540D\u3001\u5355\u7EAF\u516C\u53F8\u540D\u6216\u201C\u670B\u53CB\u7684\u6536\u5165/\u623F\u8D37\u201D\u800C\u731C\u6D4B\u586B\u62A5\u672C\u4EBA\u7684\u5C45\u4F4F\u5730\u3001\u5C45\u4F4F\u56FD/\u8D85\u5927\u9009\u9879\u8BCD\u5178\u3001\u884C\u4E1A\u7C7B\u522B\u3001\u804C\u52A1\u6216\u4E2A\u4EBA\u6536\u5165\uFF1B\u7F16\u53F7/\u652F\u884C\u53F7/\u90AE\u7F16\u7B49\u7EAF\u6570\u5B57\u4EE3\u7801\u680F\u4F4D\u4E25\u7981\u586B\u5165\u4E2D\u6587\u540D\u79F0\u3002",
+    "- \u5355\u69FD\u4F4D\u7EAA\u5F8B\uFF08\u540C\u4E00\u4E8B\u5B9E\u4E0D\u91CD\u590D\u586B\u591A\u680F\uFF09\uFF1A\u4E25\u7981\u628A\u540C\u4E00\u6761\u4FE1\u606F\u8DE8\u680F\u4F4D\u91CD\u590D\u586B\u5165\u4E24\u4E2A\u4E0D\u540C\u5B57\u6BB5\uFF08\u5982\u516C\u53F8\u5730\u5740\u4E0E\u5C45\u4F4F\u5730\u5740\u3001\u804C\u52A1/\u804C\u4F4D\u4E0E\u81EA\u7531\u6587\u672C\u884C\u804C\u4E1A\u3001\u5B8C\u6574\u7B7E\u53D1\u673A\u5173\u4E0E\u7B7E\u53D1\u673A\u5173\u5730\u533A\u3001\u5B66\u5386\u4E0E\u5B66\u4F4D\u3001\u4E24\u4E2A\u4E0D\u540C\u65E5\u671F\u5B57\u6BB5\uFF09\uFF0C\u9664\u975E\u7528\u6237\u5206\u522B\u660E\u786E\u63D0\u53CA\uFF1B\u5DF2\u5339\u914D\u5C01\u95ED\u9009\u9879\u201C\u804C\u52A1/\u804C\u4F4D\u201D\u7684\u5C97\u4F4D\u804C\u79F0\u52FF\u91CD\u590D\u5199\u5165\u81EA\u7531\u6587\u672C\u201C\u884C\u804C\u4E1A/\u804C\u4E1A\u201D\uFF1B\u5DF2\u63D0\u53D6\u5B8C\u6574\u673A\u5173\u5168\u79F0\u65F6\uFF0C\u9664\u975E\u539F\u6587\u5355\u5217\u201C\u5730\u533A\u201D\uFF0C\u52FF\u62C6\u5206\u57CE\u5E02\u524D\u7F00\u586B\u5165\u201C\u7B7E\u53D1\u673A\u5173\u5730\u533A\u201D\uFF1B\u591A\u7EA7\u7EA7\u8054\u201C\u804C\u4E1A\u201D\u5B57\u6BB5\u4EC5\u5728\u539F\u6587\u660E\u786E\u8BF4\u51FA\u5177\u4F53\u804C\u4E1A\u65F6\u624D\u586B\uFF0C\u4E0D\u53EF\u51ED\u516C\u53F8\u6216\u804C\u52A1\u7A7A\u731C\uFF1B\u4E25\u7981\u628A\u88AB\u62D2\u7B7E\u7684\u7B7E\u540D\u59D3\u540D\u586B\u5165\u672C\u4EBA\u59D3\u540D\u6216\u7D27\u6025\u8054\u7CFB\u4EBA\uFF1B\u4EC5\u5F53\u7528\u6237\u660E\u786E\u6307\u5B9A\u67D0\u4EBA\u4E3A\u8054\u7CFB\u4EBA\u6216\u7ED9\u51FA\u5BF9\u65B9\u8054\u7CFB\u7535\u8BDD\u65F6\u624D\u586B\u7D27\u6025\u8054\u7CFB\u4EBA\u59D3\u540D\uFF0C\u4E0D\u53EF\u628A\u4EC5\u5728\u8BF4\u660E\u914D\u5076\u5DE5\u4F5C\u5355\u4F4D\u7B49\u5176\u4ED6\u8BED\u5883\u4E0B\u987A\u5E26\u63D0\u53CA\u7684\u4EB2\u5C5E\u59D3\u540D\u586B\u5165\u8054\u7CFB\u4EBA\u680F\u4F4D\u3002",
+    "- \u5B8C\u6574\u4E13\u540D\u4FDD\u771F\u4E0E\u6807\u7B7E\u4F18\u5148\uFF1A\u94F6\u884C\u652F\u884C\u540D\u3001\u4F01\u4E1A\u5168\u79F0\uFF08\u542B\u201C\u6709\u9650\u516C\u53F8/Inc./LLC\u201D\u7B49\u6CD5\u5B9A\u540E\u7F00\uFF09\u3001\u8BE6\u7EC6\u5730\u5740\u987B\u5B8C\u6574\u4FDD\u7559\u539F\u8BDD\u540E\u7F00\u4E0D\u53EF\u622A\u65AD\uFF1B\u90E8\u95E8\u7B80\u79F0\uFF08\u5982\u201C\u8D22\u52A1/\u4EBA\u4E8B\u201D\uFF09\u4E0D\u53EF\u5199\u5165\u4F01\u4E1A\u540D\u79F0\uFF1B\u5B57\u6BB5\u542B\u4E49\u4E25\u683C\u4EE5\u62EC\u53F7\u5185\u7684\u4E2D\u6587\u6807\u7B7E\u4E3A\u51C6\uFF08\u5982\u201C\u884C\u4E1A\u7C7B\u522B\u201D\u586B\u6240\u5C5E\u884C\u4E1A\u800C\u975E\u5C97\u4F4D\u804C\u79F0\uFF0C\u201C\u7ECF\u8425\u72B6\u6001\u201D\u5728\u539F\u6587\u660E\u786E\u8868\u8FF0\u6301\u7EED\u7ECF\u8425\u65F6\u89C4\u8303\u4E3A\u6807\u51C6\u5DE5\u5546\u767B\u8BB0\u672F\u8BED\uFF09\uFF1B\u5DE5\u4F5C\u5355\u4F4D/\u516C\u53F8\u540D\u79F0\u4EC5\u586B\u5177\u4F53\u673A\u6784\u540D\uFF0C\u52FF\u628A\u6CDB\u79F0\u6216\u4E1A\u6001\u63CF\u8FF0\uFF08\u5982\u201C\u81EA\u5DF1\u5F00\u7684\u67D0\u5DE5\u4F5C\u5BA4\u201D\u201C\u67D0\u884C\u4E1A\u56FD\u4F01/\u6C11\u4F01\u201D\uFF09\u4F5C\u4E3A\u5177\u4F53\u516C\u53F8\u540D\u79F0\u5199\u5165\u3002",
     "- \u91CD\u540D\u680F\u4F4D\u6D88\u6B67\uFF1A\u82E5\u5B58\u5728\u591A\u4E2A\u540C\u540D\u5B57\u6BB5\uFF0C\u8BF7\u7ED3\u5408 [\u5206\u7EC4\u540D] \u4E0E\u5B57\u6BB5 key\uFF08\u5982\u7B2C\u4E00\u8054\u7CFB\u4EBA vs *_02 \u7B2C\u4E8C\u8054\u7CFB\u4EBA\u3001\u516C\u53F8\u5730\u5740 vs \u5C45\u4F4F\u5730\u5740\uFF09\u7CBE\u51C6\u5BF9\u5E94\uFF0C\u907F\u514D\u4E32\u4F4D\u3002",
     "- \u9010\u9879\u63D0\u53D6\u53E5\u4E2D\u6240\u6709\u6709\u6548\u4E8B\u5B9E\uFF08\u542B\u540C\u53E5\u89E6\u53D1\u7684\u6761\u4EF6\u5B57\u6BB5\uFF09\uFF0C\u4E0D\u9057\u6F0F\u53E5\u5C3E\u4FE1\u606F\u3002",
     "- \u53EA\u8FD4\u56DE\u4E00\u4E2A\u7D27\u51D1 JSON \u5BF9\u8C61\uFF0C\u4E0D\u89E3\u91CA\u3001\u4E0D\u8FFD\u95EE\u3001\u4E0D\u8F93\u51FA Markdown \u4EE3\u7801\u5757\uFF1B\u65E0\u53EF\u586B\u4FE1\u606F\u8FD4\u56DE {}\u3002"
@@ -1020,7 +1027,7 @@ function buildSliceJsonSchema(slice) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/profileVault.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/profileVault.ts
 var DEFAULT_VAULT_STORAGE_KEY = "apf_semantic_profile_vault_v1";
 var HIGH_SENSITIVITY_RE = /(id_?card|identity_?no|cert_?no|passport|bank_?card|card_?no|account_?no|password|passwd|cvv|pin_?code|身份证|证件号|护照|银行卡|卡号|密码)/i;
 var TRANSACTION_SPECIFIC_RE = /(sms_?code|verify_?code|captcha|otp|nps|score|rating|feedback|comment|remark|note|reason|symptom|complaint|ticket_?tier|attendee|quantity|count|team_?mode|team_?size|need_?invoice|invoice_?title|visit_?date|appointment|check_?in|check_?out|budget|amount|price|验证码|评分|打分|反馈|建议|备注|说明|症状|票种|人数|参赛方式|是否开票|预约时间|日期|金额)/i;
@@ -1329,7 +1336,7 @@ var SemanticProfileVault = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/derivations.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/cognitive/derivations.ts
 var PII_IN_QUERY_RE = /(1[3-9]\d{9}|\d{15,18}[xX]?|[^\s@]+@[^\s@]+\.[^\s@]+)/;
 var CN_PROVINCE_MAP = {
   "11": "\u5317\u4EAC\u5E02",
@@ -1640,6 +1647,18 @@ function normalizeChinaAddress(rawInput) {
     changed: normalized !== raw
   };
 }
+var DORMITORY_OR_TENURE_ONLY_RE = /(?:集体宿舍|员工宿舍|单位宿舍|公司宿舍|宿舍$)|^(?:亲戚家|父母家|自己家|家里|老家)$/;
+var STREET_DETAIL_ADDRESS_RE = /(?:[\u4e00-\u9fa5]{1,8}(?:路|街|大道|大街|巷|弄|胡同|村|园区|广场|花园|小区|大厦)|\d+\s*(?:号|栋|幢|座|单元|楼|室))/;
+function isDormitoryOrTenureOnlyAddress(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return false;
+  return DORMITORY_OR_TENURE_ONLY_RE.test(s) && !STREET_DETAIL_ADDRESS_RE.test(s);
+}
+var DESCRIPTIVE_OR_GENERIC_ORG_RE = /(?:个人独资|个体|合伙|自己)(?:开|办|创)的|^(?:省|市|县|当地|本地)(?:电力|水务|燃气|通信|电信|移动|联通|银行|医院|学校)(?:公司)?$|^(?:一家|某家)?(?:创业公司|外企|国企|私企|民企|个体户)$|^(?:finance|hr|human\s+resources|engineering|legal|sales|marketing|operations|ops|it|admin|accounting|procurement|财务部?|人事部?|研发部?|法务部?|行政部?|市场部?|运营部?)$/i;
+function isGenericOrDescriptiveOrgName(raw) {
+  const s = String(raw || "").trim();
+  return Boolean(s && DESCRIPTIVE_OR_GENERIC_ORG_RE.test(s));
+}
 function extractSpokenAddressMention(rawText) {
   const txt = String(rawText || "").trim();
   if (!txt) return null;
@@ -1651,6 +1670,7 @@ function extractSpokenAddressMention(rawText) {
   const cand = m?.[1]?.trim() || "";
   if (cand.length < 2) return null;
   if (/^(?:家里|公司|单位|学校|宿舍|本地|外地|这里|那边|外面)$/.test(cand)) return null;
+  if (isDormitoryOrTenureOnlyAddress(cand)) return null;
   return cand;
 }
 function lookupChinaAdminDivision(code6) {
@@ -1885,6 +1905,8 @@ function createDeterministicDerivationProvider() {
           }
         }
       }
+      const rawTxtForBin = String(ctx.rawText || "").trim();
+      const hasExplicitBranchInText = /(?:支行|分行|营业部)/.test(rawTxtForBin);
       for (const item of items) {
         const claim = ctx.facts.get(item.key);
         if (!claim) continue;
@@ -1898,6 +1920,40 @@ function createDeterministicDerivationProvider() {
           const combined = `${target.key} ${target.label || ""}`;
           if (/(bank_?name|issuing_?bank|open_?bank|deposit_?bank|card_?bank|开户行|发卡行|所属银行|开户银行)/i.test(combined)) {
             const opt = matchOptionCode(target, [bankName, bankName.replace(/^中国/, "")], ctx);
+            if (!opt && hasExplicitBranchInText) {
+              const shortBank = bankName.replace(/^中国/, "");
+              const escFull = bankName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const escShort = shortBank.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+              const branchMatch = rawTxtForBin.match(
+                new RegExp(`((?:${escFull}|${escShort})[\\u4e00-\\u9fa5A-Za-z0-9]{1,18}(?:\u652F\u884C|\u5206\u884C|\u8425\u4E1A\u90E8))`)
+              );
+              if (branchMatch?.[1]) {
+                pushProposal({
+                  key: target.key,
+                  value: branchMatch[1],
+                  tier: "VERIFIED_FACT",
+                  derivationKind: "direct_input",
+                  derivedFromKeys: [item.key],
+                  sourceEvidenceIds: claim.sourceEvidenceIds,
+                  sourceSummary: "\u539F\u8BDD\u5B8C\u6574\u5F00\u6237\u652F\u884C",
+                  reason: `\u539F\u8BDD\u660E\u786E\u63D0\u53CA\u5B8C\u6574\u5F00\u6237\u652F\u884C\u300C${branchMatch[1]}\u300D\uFF08\u4E0E\u94F6\u8054 BIN \u4E00\u81F4\uFF09`,
+                  confidenceBand: "high"
+                });
+              } else {
+                pushProposal({
+                  key: target.key,
+                  value: bankName,
+                  tier: "DERIVED_HYPOTHESIS",
+                  derivationKind: "deterministic_rule",
+                  derivedFromKeys: [item.key],
+                  sourceEvidenceIds: claim.sourceEvidenceIds,
+                  sourceSummary: "\u94F6\u8054 BIN \u79BB\u7EBF\u8BC6\u522B",
+                  reason: `\u7531\u94F6\u884C\u5361 BIN \u8BC6\u522B\u603B\u884C\u4E3A\u300C${bankName}\u300D\uFF0C\u539F\u8BDD\u542B\u5177\u4F53\u652F\u884C\u8BF7\u786E\u8BA4\u5B8C\u6574\u652F\u884C\u540D`,
+                  confidenceBand: "medium"
+                });
+              }
+              continue;
+            }
             pushProposal({
               key: target.key,
               value: opt ? opt.code : bankName,
@@ -1992,7 +2048,9 @@ function createDeterministicDerivationProvider() {
           }
         }
       }
-      if (rawTxt) {
+      const DET_SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+      const detHasSelfCorrection = DET_SELF_CORRECTION_RE.test(rawTxt);
+      if (rawTxt && !detHasSelfCorrection) {
         const explicitMarriage = rawTxt.match(/(?:^|[，,。\s、；;])(未婚|已婚|离异|丧偶)(?:$|[，,。\s、；;])/);
         if (explicitMarriage) {
           const word = explicitMarriage[1];
@@ -2013,12 +2071,58 @@ function createDeterministicDerivationProvider() {
             }
           }
         }
-        const explicitOrg = rawTxt.match(
-          /(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/
-        );
-        const orgCandidate = explicitOrg?.[1]?.trim() || "";
+        const ISSUING_PREFIX_RE = /(?:发证|签发|办证|受理|主管|审批|监管|登记|核发)$/;
+        const THIRD_PARTY_SUBJECT_RE = /(?:爱人|配偶|老婆|媳妇|老公|妻子|丈夫|爸爸|妈妈|父亲|母亲|我爸|我妈|儿子|女儿|朋友|同事|联系人|(?:^|[^其])他|她)/;
+        const BAD_ORG_FRAGMENT_RE = /(?:就是|我俩|几个|自己|我们|他们|一家|平时|目前|现在|这边|那里|开的)|^(?:银行|公司|单位)?[\u4e00-\u9fa5]{1,3}部$/;
         const NON_ORG_PLACE_RE = /^(?:北京市?|上海市?|深圳市?|广州市?|杭州市?|成都市?|南京市?|武汉市?|苏州市?|西安市?|重庆市?|天津市?|国内|国外|海外|本地|外地|家里|公司|单位|企业|工厂|老家|线上|远程|外包)$/;
-        if (orgCandidate.length >= 2 && !NON_ORG_PLACE_RE.test(orgCandidate) && sanitizeEntityForEnrichment(orgCandidate)) {
+        const ADMIN_REGION_ONLY_RE = /[省市区县镇乡]$/;
+        const EXPLICIT_ORG_KEYWORD_RE = /(?:公司|集团|银行|分行|支行|医院|学校|学院|大学|中学|小学|政府|局|委|厅|院|所|厂|店|行|社|中心|事务所|科技|网络|电子|软件|传媒|实业|工程|投资|控股|地产|能源|汽车|航空|铁路|邮政|电信|移动|联通|基地|园区|大厦)/;
+        const isPureAdminRegion = (cand) => ADMIN_REGION_ONLY_RE.test(cand) && !EXPLICIT_ORG_KEYWORD_RE.test(cand);
+        const getClauseBefore = (idx) => {
+          const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+          const lastSep = Math.max(
+            rawBefore.lastIndexOf("\uFF0C"),
+            rawBefore.lastIndexOf(","),
+            rawBefore.lastIndexOf("\u3002"),
+            rawBefore.lastIndexOf("\uFF1B"),
+            rawBefore.lastIndexOf(";"),
+            rawBefore.lastIndexOf("\u3001"),
+            rawBefore.lastIndexOf("\n")
+          );
+          return lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
+        };
+        let orgCandidate = "";
+        const namedOrgMatches = [
+          ...rawTxt.matchAll(/(?:单位|公司)(?:全称|名称)?(?:是|为|叫)\s*([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,30}?)(?=[，,。\s、；;]|$)/g)
+        ];
+        for (const m of namedOrgMatches) {
+          const cand = (m[1] || "").trim();
+          const namedIdx = m.index ?? 0;
+          const immediatePrefix = rawTxt.slice(Math.max(0, namedIdx - 4), namedIdx);
+          if (ISSUING_PREFIX_RE.test(immediatePrefix)) continue;
+          const clauseBefore = getClauseBefore(namedIdx);
+          if (cand.length >= 2 && !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) && !BAD_ORG_FRAGMENT_RE.test(cand) && !isGenericOrDescriptiveOrgName(cand) && !NON_ORG_PLACE_RE.test(cand) && !isPureAdminRegion(cand)) {
+            orgCandidate = cand;
+            break;
+          }
+        }
+        if (!orgCandidate) {
+          const explicitOrgMatches = [
+            ...rawTxt.matchAll(
+              /(?:在|就职于|任职于|供职于)([\u4e00-\u9fa5A-Za-z0-9（）()·]{2,24}?)(?:写代码|上班|工作|任职|就职|干活|实习|打工|做(?:研发|开发|设计|产品|运营|测试|市场|销售|财务|法务|人力|技术|工程|算法|管理|咨询)|当(?:工程师|程序员|设计师|老师|医生|顾问))/g
+            )
+          ];
+          for (const m of explicitOrgMatches) {
+            const cand = (m[1] || "").trim();
+            const matchIdx = m.index ?? 0;
+            const clauseBefore = getClauseBefore(matchIdx);
+            if (cand.length >= 2 && !THIRD_PARTY_SUBJECT_RE.test(clauseBefore) && !BAD_ORG_FRAGMENT_RE.test(cand) && !isGenericOrDescriptiveOrgName(cand) && !NON_ORG_PLACE_RE.test(cand) && !isPureAdminRegion(cand)) {
+              orgCandidate = cand;
+              break;
+            }
+          }
+        }
+        if (orgCandidate.length >= 2 && sanitizeEntityForEnrichment(orgCandidate)) {
           for (const orgItem of findItemsBySlot(ctx, "org.name")) {
             if (hasFactOrHypothesis(ctx, orgItem.key) || proposedKeys.has(orgItem.key)) continue;
             pushProposal({
@@ -2083,7 +2187,9 @@ function createSemanticCorrelationProvider() {
           }
         }
       }
-      const eduSignal = eduFact?.display || (proposals.find((p) => inferSemanticSlot(allItems.find((i) => i.key === p.key)) === "person.education") ? "\u5927\u5B66\u672C\u79D1" : "") || text;
+      const eduSignal = eduFact?.display || (proposals.find(
+        (p) => inferSemanticSlot(allItems.find((i) => i.key === p.key), { policyResolver: ctx.policyResolver }) === "person.education"
+      ) ? "\u5927\u5B66\u672C\u79D1" : "") || text;
       for (const degItem of findItemsBySlot(ctx, "person.degree")) {
         if (hasFactOrHypothesis(ctx, degItem.key)) continue;
         let targetDeg = null;
@@ -2137,37 +2243,43 @@ function createSemanticCorrelationProvider() {
             });
           }
         }
-        for (const rItem of findItemsBySlot(ctx, "emergency.relation")) {
-          if (hasFactOrHypothesis(ctx, rItem.key)) continue;
-          const opt = matchOptionCode(rItem, ["\u592B\u59BB", "\u914D\u5076", "spouse"]);
-          if (opt) {
-            proposals.push({
-              key: rItem.key,
-              value: opt.code,
-              tier: "DERIVED_HYPOTHESIS",
-              derivationKind: "semantic_inference",
-              sourceEvidenceIds: latestEvIds,
-              sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
-              reason: "\u7531\u63D0\u53CA\u7231\u4EBA/\u914D\u5076\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u592B\u59BB",
-              confidenceBand: "high"
-            });
+        const emgRelItems = findItemsBySlot(ctx, "emergency.relation");
+        if (emgRelItems.length === 1) {
+          const rItem = emgRelItems[0];
+          if (!hasFactOrHypothesis(ctx, rItem.key)) {
+            const opt = matchOptionCode(rItem, ["\u592B\u59BB", "\u914D\u5076", "spouse"]);
+            if (opt) {
+              proposals.push({
+                key: rItem.key,
+                value: opt.code,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "semantic_inference",
+                sourceEvidenceIds: latestEvIds,
+                sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
+                reason: "\u7531\u63D0\u53CA\u7231\u4EBA/\u914D\u5076\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u592B\u59BB",
+                confidenceBand: "high"
+              });
+            }
           }
         }
       } else if (hasParentMention) {
-        for (const rItem of findItemsBySlot(ctx, "emergency.relation")) {
-          if (hasFactOrHypothesis(ctx, rItem.key)) continue;
-          const opt = matchOptionCode(rItem, ["\u7236\u6BCD", "parent"]);
-          if (opt) {
-            proposals.push({
-              key: rItem.key,
-              value: opt.code,
-              tier: "DERIVED_HYPOTHESIS",
-              derivationKind: "semantic_inference",
-              sourceEvidenceIds: latestEvIds,
-              sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
-              reason: "\u7531\u53E3\u8FF0\u300C\u6211\u7238/\u6211\u5988\u300D\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u7236\u6BCD",
-              confidenceBand: "high"
-            });
+        const emgRelItems = findItemsBySlot(ctx, "emergency.relation");
+        if (emgRelItems.length === 1) {
+          const rItem = emgRelItems[0];
+          if (!hasFactOrHypothesis(ctx, rItem.key)) {
+            const opt = matchOptionCode(rItem, ["\u7236\u6BCD", "parent"]);
+            if (opt) {
+              proposals.push({
+                key: rItem.key,
+                value: opt.code,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "semantic_inference",
+                sourceEvidenceIds: latestEvIds,
+                sourceSummary: "\u5E38\u8BC6\u5173\u8054\u63A8\u6F14",
+                reason: "\u7531\u53E3\u8FF0\u300C\u6211\u7238/\u6211\u5988\u300D\u63A8\u6D4B\u7D27\u6025\u8054\u7CFB\u4EBA\u5173\u7CFB\u4E3A\u7236\u6BCD",
+                confidenceBand: "high"
+              });
+            }
           }
         }
       }
@@ -2254,8 +2366,10 @@ function createSemanticCorrelationProvider() {
               confidenceBand: "low"
             });
           }
-          if (findItemsBySlot(ctx, "person.city").length === 0) {
-            for (const addrItem of findItemsBySlot(ctx, "person.address")) {
+          const personAddrSlots = findItemsBySlot(ctx, "person.address");
+          const hasExplicitHomeCue = /(?:住在|租在|合租|现居|家住|居住地|居住地址)/.test(text);
+          if (findItemsBySlot(ctx, "person.city").length === 0 && personAddrSlots.length === 1 && !hasExplicitHomeCue) {
+            for (const addrItem of personAddrSlots) {
               if (hasFactOrHypothesis(ctx, addrItem.key)) continue;
               proposals.push({
                 key: addrItem.key,
@@ -2331,18 +2445,21 @@ function createLocalEntityEnrichmentProvider(entries = DEFAULT_ENTITY_KNOWLEDGE)
         })
       );
       if (!hit) return proposals;
-      for (const addrItem of findItemsBySlot(ctx, "org.address")) {
-        if (hasFactOrHypothesis(ctx, addrItem.key)) continue;
-        proposals.push({
-          key: addrItem.key,
-          value: hit.address,
-          tier: "DERIVED_HYPOTHESIS",
-          derivationKind: "entity_enrichment",
-          derivedFromKeys: [org.key],
-          sourceSummary: hit.sourceTag,
-          reason: `\u6839\u636E\u5355\u4F4D\u300C${org.display}\u300D\u5339\u914D\u5230\u529E\u516C\u6240\u5728\u5730`,
-          confidenceBand: "medium"
-        });
+      const hasExplicitOfficeLandmark = /(?:科学园|产业园|软件园|写字楼|办公|大厦|广场|大街|路\d)/.test(String(ctx.rawText || ""));
+      if (!hasExplicitOfficeLandmark) {
+        for (const addrItem of findItemsBySlot(ctx, "org.address")) {
+          if (hasFactOrHypothesis(ctx, addrItem.key)) continue;
+          proposals.push({
+            key: addrItem.key,
+            value: hit.address,
+            tier: "DERIVED_HYPOTHESIS",
+            derivationKind: "entity_enrichment",
+            derivedFromKeys: [org.key],
+            sourceSummary: hit.sourceTag,
+            reason: `\u6839\u636E\u5355\u4F4D\u300C${org.display}\u300D\u5339\u914D\u5230\u529E\u516C\u6240\u5728\u5730`,
+            confidenceBand: "medium"
+          });
+        }
       }
       for (const typeItem of findItemsBySlot(ctx, "org.type")) {
         if (hasFactOrHypothesis(ctx, typeItem.key)) continue;
@@ -2372,7 +2489,7 @@ function extractVerbatimWave0Facts(ctx) {
   const seen = /* @__PURE__ */ new Set();
   const evIds = ctx.latestEvidence ? [ctx.latestEvidence.evidenceId] : [];
   const srcSummary = ctx.latestEvidence?.summary || "\u53E3\u8FF0/\u6587\u672C";
-  const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
+  const SELF_CORRECTION_RE = /(?:不对|写错了|搞错了|看错了|念错了|换(?:成|我|回)?|改(?:成|为|回)|算了|不是|等等|一开始[\s\S]{0,20}现在|actually|wait\s+no|pushed\s+back|make\s+that|instead)/i;
   const hasSelfCorrection = SELF_CORRECTION_RE.test(rawTxt);
   const push = (key, value, reason) => {
     if (seen.has(key) || hasFactOrHypothesis(ctx, key)) return;
@@ -2392,7 +2509,20 @@ function extractVerbatimWave0Facts(ctx) {
   if (!hasSelfCorrection && nameTargets.length === 1) {
     const nameMatch = rawTxt.match(/(?:我叫|本人叫|姓名(?:是|为)?|名字(?:叫|是)?)([\u4e00-\u9fa5·]{2,4})(?=[，,。\s、；;]|$)/);
     if (nameMatch?.[1]) {
-      push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+      const mIdx = nameMatch.index ?? 0;
+      const clauseStart = Math.max(
+        rawTxt.lastIndexOf("\uFF0C", mIdx),
+        rawTxt.lastIndexOf(",", mIdx),
+        rawTxt.lastIndexOf("\u3002", mIdx),
+        rawTxt.lastIndexOf("\uFF1B", mIdx),
+        rawTxt.lastIndexOf(";", mIdx),
+        rawTxt.lastIndexOf("\n", mIdx)
+      );
+      const clausePrefix = rawTxt.slice(clauseStart + 1, mIdx + nameMatch[0].length);
+      const isDelegatedSignClause = /(?:签上(?:我的)?名(?:字)?|帮我签|替我签|代签|代为签)/.test(clausePrefix);
+      if (!isDelegatedSignClause) {
+        push(nameTargets[0].key, nameMatch[1], `\u539F\u8BDD\uFF1A\u201C${nameMatch[0]}\u201D`);
+      }
     }
   }
   const emailTargets = findItemsBySlot(ctx, "contact.email");
@@ -2404,13 +2534,15 @@ function extractVerbatimWave0Facts(ctx) {
     }
   }
   if (!hasSelfCorrection) {
-    const mobileMatches = [...rawTxt.matchAll(/(?<!\d)(1[3-9]\d{9})(?!\d)/g)];
+    const mobileMatches = [...rawTxt.matchAll(/(?:^|[^+\d])(\+[1-9]\d{7,14}|1[3-9]\d{9})(?!\d)/g)];
     let selfMobile = null;
     let emgMobile = null;
     const EMG_CTX_RE = /(?:她|他|老婆|媳妇|老公|配偶|爱人|我妈|我爸|母亲|父亲|紧急|联系人)/;
     for (const m of mobileMatches) {
-      const idx = m.index ?? 0;
-      const rawBefore = rawTxt.slice(Math.max(0, idx - 18), idx);
+      const matchedPhone = m[1];
+      if (!matchedPhone) continue;
+      const matchOffset = (m.index ?? 0) + m[0].indexOf(matchedPhone);
+      const rawBefore = rawTxt.slice(Math.max(0, matchOffset - 18), matchOffset);
       const lastSep = Math.max(
         rawBefore.lastIndexOf("\uFF0C"),
         rawBefore.lastIndexOf(","),
@@ -2421,12 +2553,15 @@ function extractVerbatimWave0Facts(ctx) {
         rawBefore.lastIndexOf("\n")
       );
       const clauseBefore = lastSep >= 0 ? rawBefore.slice(lastSep + 1) : rawBefore;
-      if (EMG_CTX_RE.test(clauseBefore) && !emgMobile) {
-        emgMobile = m[1];
+      const SELF_PHONE_CUE_RE = /(?:本人|我的|我自己|我手机|我电话|my\s+(?:phone|mobile))/i;
+      const BARE_PHONE_LABEL_RE = /^\s*(?:手机号?|电话号码?|联系电话|手机号码|号码|tel|phone|mobile)?\s*[：:是为]?\s*$/i;
+      const isEmergencyPhoneCtx = !SELF_PHONE_CUE_RE.test(clauseBefore) && (EMG_CTX_RE.test(clauseBefore) || EMG_CTX_RE.test(rawBefore) && BARE_PHONE_LABEL_RE.test(clauseBefore));
+      if (isEmergencyPhoneCtx && !emgMobile) {
+        emgMobile = matchedPhone;
       } else if (!selfMobile) {
-        selfMobile = m[1];
+        selfMobile = matchedPhone;
       } else if (!emgMobile) {
-        emgMobile = m[1];
+        emgMobile = matchedPhone;
       }
     }
     const phoneTargets = findItemsBySlot(ctx, "contact.phone");
@@ -2440,15 +2575,15 @@ function extractVerbatimWave0Facts(ctx) {
     const emgNameTargets = findItemsBySlot(ctx, "emergency.name");
     if (emgNameTargets.length === 1) {
       const emgNameMatch = rawTxt.match(
-        /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:填|是|叫|为)?([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/
+        /(?:我老婆|我媳妇|我老公|我爱人|我配偶|我妈|我爸|我母亲|我父亲|紧急联系人|联系人)(?:可以)?(?:填|写|留|找|是|叫|为|：|:)?\s*([\u4e00-\u9fa5]{2,3}?)(?=(?:领证|登记|结婚|手机|电话|号码|的)|[，,。\s、；;]|$)/
       );
-      const NOT_PERSON_NAME_RE = /^(?:领证|结婚|登记|手机|电话|工作|上班|在家|住在|租房|买房|没有|不填)$/;
+      const NOT_PERSON_NAME_RE = /(?:领证|结婚|登记|毕业|手机|电话|工作|上班|出差|生病|住院|在家|住在|租房|买房|没有|不填|一起|刚刚|刚才|正在|已经|还在|马上|都是|也是)|[他她它我你您吧呢啊呀哦哪这那的]/;
       if (emgNameMatch?.[1] && !NOT_PERSON_NAME_RE.test(emgNameMatch[1])) {
         push(emgNameTargets[0].key, emgNameMatch[1], `\u539F\u8BDD\uFF1A\u201C${emgNameMatch[0]}\u201D`);
       }
     }
   }
-  const idMatch = rawTxt.match(/(?<!\d)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
+  const idMatch = rawTxt.match(/(?:^|\D)([1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx])(?![\dXx])/);
   if (idMatch?.[1]) {
     for (const it of items) {
       if (it.type === "idcard" || /(id_?card|cert_?no|身份证)/i.test(`${it.key} ${it.label || ""}`)) {
@@ -2456,7 +2591,7 @@ function extractVerbatimWave0Facts(ctx) {
       }
     }
   }
-  const cardMatch = rawTxt.match(/(?<!\d)(62\d{14,17})(?!\d)/);
+  const cardMatch = rawTxt.match(/(?:^|\D)(62\d{14,17})(?!\d)/);
   if (cardMatch?.[1]) {
     for (const it of items) {
       if (it.type === "bankCard" || /(bank_?card|银行卡)/i.test(`${it.key} ${it.label || ""}`)) {
@@ -2486,12 +2621,33 @@ function extractVerbatimWave0Facts(ctx) {
       const addrTargets = findItemsBySlot(ctx, "person.address");
       if (addrTargets.length === 1) {
         const aItem = addrTargets[0];
+        const addrPolicy = classifyFieldPolicy(aItem, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+          runtimeField: ctx.runtimeFields?.[aItem.key],
+          policyResolver: ctx.policyResolver,
+          schema: ctx.schema
+        });
         if (norm.granularity === "street_detail") {
-          push(
-            aItem.key,
-            norm.normalized,
-            norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`
-          );
+          if (addrPolicy === "mention_only" && norm.changed) {
+            if (!seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
+              seen.add(aItem.key);
+              proposals.push({
+                key: aItem.key,
+                value: norm.normalized,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "deterministic_rule",
+                sourceEvidenceIds: evIds,
+                sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
+                reason: `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u63A8\u6F14\u8865\u5168\u6807\u51C6\u7701\u5E02\u524D\u7F00\uFF0C\u8BF7\u786E\u8BA4\u5730\u5740\u9009\u62E9\u5668`,
+                confidenceBand: "medium"
+              });
+            }
+          } else {
+            push(
+              aItem.key,
+              norm.normalized,
+              norm.changed ? `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D \xB7 \u5DF2\u81EA\u52A8\u8865\u5168\u6807\u51C6\u7701\u5E02` : `\u539F\u8BDD\uFF1A\u201C${spokenAddr}\u201D`
+            );
+          }
         } else if (norm.granularity === "landmark" && !seen.has(aItem.key) && !hasFactOrHypothesis(ctx, aItem.key)) {
           seen.add(aItem.key);
           proposals.push({
@@ -2521,18 +2677,66 @@ function extractVerbatimWave0Facts(ctx) {
           const opt = matchOptionCode(it, kw);
           if (opt) push(it.key, opt.code, `\u539F\u8BDD\u63D0\u53CA\u300C${kw[0]}\u300D`);
         }
-      } else if (/(count|quantity|attendee|人数|张数|数量)/i.test(combined) && (it.type === "stepper" || it.type === "number")) {
-        const m = rawTxt.match(/(?:买|要|订|共|一共)?\s*([一二两三四五六七八九十\d]+)\s*(?:张|位|名|个人|人)/);
-        if (m?.[1]) {
-          const num = parseSimpleNumber(m[1]);
-          if (num !== null) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0].trim()}\u201D`);
-        }
       } else if (/(score|nps|rating|评分|打分)/i.test(combined) && (it.type === "stepper" || it.type === "slider" || it.type === "rate" || it.type === "number")) {
         const m = rawTxt.match(/(?:给|打|评)\s*(\d{1,2})\s*分/);
         if (m?.[1]) {
           const num = Number(m[1]);
           if (Number.isFinite(num)) push(it.key, num, `\u539F\u8BDD\uFF1A\u201C${m[0]}\u201D`);
         }
+      }
+    }
+    const hasAdditiveCue = /(?:带\s*[一二两俩三四五六七八九十\d]+\s*(?:个|位|名)|另外|还有|加上|一起)/.test(rawTxt);
+    const allCountMatches = [...rawTxt.matchAll(/(?:买|要|订)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g)];
+    if (!hasAdditiveCue && allCountMatches.length === 1 && allCountMatches[0]?.[1]) {
+      const num = parseSimpleNumber(allCountMatches[0][1]);
+      const unit = allCountMatches[0][2] || "";
+      if (num !== null) {
+        const isTicketUnit = unit === "\u5F20";
+        const singleCountTargets = items.filter((it) => {
+          if (it.type !== "stepper" && it.type !== "number") return false;
+          const itPolicy = classifyFieldPolicy(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+            runtimeField: ctx.runtimeFields?.[it.key],
+            policyResolver: ctx.policyResolver,
+            schema: ctx.schema
+          });
+          if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) return false;
+          const combined = `${it.key} ${it.label || ""}`;
+          if (isTicketUnit) {
+            return /(?:ticket|sheet|pass|张数|票)/i.test(combined);
+          }
+          return (/(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) || /(?:count|quantity|数量)/i.test(combined)) && !/(?:room|night|day|item|room_?count|房间|间数|天数)/i.test(combined);
+        });
+        if (singleCountTargets.length === 1) {
+          push(singleCountTargets[0].key, num, `\u539F\u8BDD\uFF1A\u201C${allCountMatches[0][0].trim()}\u201D`);
+        }
+      }
+    }
+  }
+  const totalCountMatches = [
+    ...rawTxt.matchAll(/(?:一共|总共|合计|共)\s*(?:算|有)?\s*([一二两俩三四五六七八九十\d]+)\s*(张|位|名|个人|人)/g)
+  ];
+  if (totalCountMatches.length > 0) {
+    const lastTotal = totalCountMatches[totalCountMatches.length - 1];
+    const totalNum = lastTotal?.[1] ? parseSimpleNumber(lastTotal[1]) : null;
+    const totalUnit = lastTotal?.[2] || "";
+    if (totalNum !== null) {
+      const isTicketUnit = totalUnit === "\u5F20";
+      const candidateTargets = items.filter((it) => {
+        if (it.type !== "stepper" && it.type !== "number") return false;
+        const itPolicy = classifyFieldPolicy(it, /* @__PURE__ */ new Set(), ctx.dictionaryBundle, {
+          runtimeField: ctx.runtimeFields?.[it.key],
+          policyResolver: ctx.policyResolver,
+          schema: ctx.schema
+        });
+        if (itPolicy === "forbidden" || seen.has(it.key) || hasFactOrHypothesis(ctx, it.key)) return false;
+        const combined = `${it.key} ${it.label || ""}`;
+        if (isTicketUnit) {
+          return /(?:ticket|sheet|pass|张数|票)/i.test(combined);
+        }
+        return /(?:attendee|traveler|traveller|guest|people|person|seat|team_?size|人数|同行|参会)/i.test(combined) && !/(?:room|night|day|房间|间数|天数)/i.test(combined);
+      });
+      if (candidateTargets.length === 1) {
+        push(candidateTargets[0].key, totalNum, `\u539F\u8BDD\uFF1A\u201C${lastTotal[0].trim()}\u201D`);
       }
     }
   }
@@ -2592,7 +2796,7 @@ function buildLandmarkAddressEnrichmentRequests(ctx) {
   return requests;
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/enrichment.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/cognitive/enrichment.ts
 function normalizeMatch2(s) {
   return String(s || "").trim().toLowerCase().replace(/[\s（）()·/_\-—，,。]/g, "");
 }
@@ -2772,7 +2976,7 @@ function createExternalEnrichmentProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/planner.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/planner.ts
 function maskSensitiveValue(item, display) {
   const key = item.key || "";
   const raw = String(display || "");
@@ -3098,7 +3302,7 @@ function buildFillPlan(schema, runtimeFields, options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/session.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/cognitive/session.ts
 var EXPLICIT_HOUSING_TENURE_RE = /(?:租房|租住|合租|整租|长租|月租|按揭|房贷|贷款买房|月供|自有|全款|买房|买的房|自己买的|房产证|宿舍|亲属住房|亲戚家|父母家|住家里|家里住)/;
 var FABRICATION_INTENT_RE = /(?:随便编|瞎编|编一个|虚报|造假|伪造|随便填个?|先随便填|假数据|占位符|placeholder|make\s+up\s+a|fabricate|fake\s+(?:value|number|data))/i;
 function isFabricatedFieldRequest(item, coercedValue, rawText) {
@@ -3109,6 +3313,12 @@ function isFabricatedFieldRequest(item, coercedValue, rawText) {
   const numToken = valLower.replace(/[^\d.]/g, "");
   const keyLower = String(item.key || "").trim().toLowerCase();
   const labelTokens = String(item.label || "").split(/[/／、()\s（）:：-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2);
+  const expandedLabelTokens = new Set(labelTokens);
+  for (const tok of labelTokens) {
+    if (tok.length >= 4 && /^[\u4e00-\u9fa5]+$/.test(tok)) {
+      expandedLabelTokens.add(tok.slice(-2));
+    }
+  }
   for (const clause of txt.split(/[，,。；;！!？?\n]+/)) {
     const c = clause.trim();
     if (!c || !FABRICATION_INTENT_RE.test(c)) continue;
@@ -3116,7 +3326,10 @@ function isFabricatedFieldRequest(item, coercedValue, rawText) {
     if (keyLower.length >= 2 && cLower.includes(keyLower)) return true;
     if (valLower.length >= 2 && cLower.includes(valLower)) return true;
     if (numToken.length >= 2 && cLower.includes(numToken)) return true;
-    if (labelTokens.some((tok) => cLower.includes(tok))) return true;
+    if (numToken.length === 1 && hasExactArabicToken(cLower, numToken, true)) return true;
+    for (const tok of expandedLabelTokens) {
+      if (cLower.includes(tok)) return true;
+    }
   }
   return false;
 }
@@ -3258,21 +3471,31 @@ function coerceValueForItem(item, rawVal, dictionaryBundle, runtimeField, allowS
     if (!/^\d{13,19}$/.test(digits)) return { ok: false };
     return { ok: true, value: digits };
   }
+  let normalizedStr = str;
   if (item.type === "phone") {
-    if (!/^1[3-9]\d{9}$/.test(str)) return { ok: false };
+    const compactPhone = str.replace(/[\s\-()（）]+/g, "");
+    if (!/^(?:1[3-9]\d{9}|\+[1-9]\d{7,14})$/.test(compactPhone)) return { ok: false };
+    normalizedStr = compactPhone;
   }
-  if (/invoice_?title|发票抬头/i.test(`${item.key} ${item.label || ""}`) && /^(公司|企业|单位|个人)$/.test(str)) {
+  const keyboardType = String(item.props?.keyboardType || "").trim().toLowerCase();
+  if (item.type === "input" && (keyboardType === "number" || keyboardType === "digit") && !/(?:id_?card|cert_?no|uscc|credit_?code|身份证|证件号|信用代码)/i.test(`${item.key} ${item.label || ""}`)) {
+    const numericCandidate = normalizedStr.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 65248)).replace(/％/g, "%").replace(/，/g, ",").replace(/．/g, ".").replace(/－/g, "-");
+    if (!/^[+-]?(?:\d[\d,.\s\-()]*\d|\d)%?$/.test(numericCandidate)) {
+      return { ok: false };
+    }
+  }
+  if (/invoice_?title|发票抬头/i.test(`${item.key} ${item.label || ""}`) && /^(公司|企业|单位|个人)$/.test(normalizedStr)) {
     return { ok: false };
   }
   for (const r of item.rules || []) {
     if (r && r.type === "regex" && r.regex) {
       try {
-        if (!new RegExp(r.regex).test(str)) return { ok: false };
+        if (!new RegExp(r.regex).test(normalizedStr)) return { ok: false };
       } catch {
       }
     }
   }
-  return { ok: true, value: str };
+  return { ok: true, value: normalizedStr };
 }
 function extractContextQuote(rawText, needle) {
   const txt = String(rawText || "").trim();
@@ -3287,16 +3510,521 @@ function extractContextQuote(rawText, needle) {
   while (end < txt.length && end - (idx + n.length) < 12 && !punct.test(txt[end])) end++;
   return txt.slice(start, end).trim();
 }
+var GENERIC_OPTION_STOP_SEGMENTS = /* @__PURE__ */ new Set([
+  "\u516C\u53F8",
+  "\u4F01\u4E1A",
+  "\u5355\u4F4D",
+  "\u4E2A\u4EBA",
+  "\u5176\u4ED6",
+  "\u5176\u5B83",
+  "\u4EBA\u5458",
+  "\u5458\u5DE5",
+  "\u804C\u5458",
+  "\u884C\u4E1A",
+  "\u670D\u52A1",
+  "\u5DE5\u4F5C",
+  "\u4E00\u822C",
+  "\u666E\u901A",
+  "\u6682\u65E0",
+  "\u672A\u77E5",
+  "other",
+  "general",
+  "none",
+  "unknown"
+]);
+var IDIOMATIC_YI_RE = /(?:一下|一般|一起|一定|一直|一样|一致|一切|一共|一半|一边|一面|一会|一概|统一|唯一|单一|第一|一些|一点|一看|一听|一说|不一)/g;
+var DATE_CUE_RE = /(?:\b(?:19|20)\d{2}\b|\d{1,2}\s*[月/-]\s*\d{1,2}|(?:今天|明天|后天|今年|明年|本周|下周|本月|下月|月底|月初|下周[一二三四五六日天]|下星期[一二三四五六日天])|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|today|tomorrow|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month))\b)/i;
+var KINSHIP_OR_CONTACT_CUE_RE = /(?:联系人|紧急联系|配偶|爱人|媳妇|老婆|老公|丈夫|妻子|父母|父亲|母亲|我爸|我妈|老爸|老妈|爸爸|妈妈|儿子|女儿|哥哥|姐姐|弟弟|妹妹|亲属|亲戚|同事|朋友|同学|本人|spouse|wife|husband|parent|father|mother|contact|emergency)/i;
+var BANK_CUE_RE = /(?:银行|农商|农信|信用社|工行|建行|农行|中行|交行|招行|邮储|中信|浦发|民生|兴业|平安|光大|广发|华夏|支行|分行|开户行|银行卡|bank|iban|swift)/i;
+var INDUSTRY_OR_WORK_CUE_RE = /(?:行业|职业|工作|上班|就职|任职|担任|从事|工厂|制造|研发|开发|测试|设计|贸易|物流|餐饮|建筑|金融|医疗|教育|互联网|科技|半导体|电商|外卖|骑手|个体|老板|开店|创业|主管|经理|总监|工程师|教师|教书|老师|学校|小学|中学|医生|护士|医院|店长|门店|餐厅|饭店|火锅|算法|模型|软件|汽修|装修|农业|批发|零售|商贸|超市|银行|证券|保险|咨询|传媒|广告|公务员|职员|员工|industry|occupation|job|work|engineer|manager|company)/i;
+var ADDRESS_FIELD_KEY_RE = /(?:addr|address|location|residence|domicile|居住|住址|地址|门牌|街道)/i;
+function stripLongIdentifiers(text) {
+  return String(text || "").replace(/\+[1-9](?:[\s\-()（）]*\d){7,14}/g, " ").replace(/(?:^|\D)1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g, " ").replace(/(?:^|\D)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?![\dXx])/g, " ").replace(/(?:^|\D)\d{4}(?:[\s-]\d{4}){2,3}(?:[\s-]\d{1,3})?(?!\d)/g, " ").replace(/(?:^|\D)\d{13,19}(?!\d)/g, " ").replace(/\b[0-9A-HJ-NPQRTUWXY]{18}\b/g, " ");
+}
+var ZH_DIGIT_VAL = {
+  \u96F6: 0,
+  "\u3007": 0,
+  \u4E00: 1,
+  \u58F9: 1,
+  \u4E8C: 2,
+  \u4E24: 2,
+  \u4FE9: 2,
+  \u8D30: 2,
+  \u4E09: 3,
+  \u53C1: 3,
+  \u56DB: 4,
+  \u8086: 4,
+  \u4E94: 5,
+  \u4F0D: 5,
+  \u516D: 6,
+  \u9646: 6,
+  \u4E03: 7,
+  \u67D2: 7,
+  \u516B: 8,
+  \u634C: 8,
+  \u4E5D: 9,
+  \u7396: 9
+};
+var EN_NUM_WORDS = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90
+};
+function parseZhSectionUnderWan(sec) {
+  if (!sec) return null;
+  if (/^\d+(?:\.\d+)?$/.test(sec)) return Number(sec);
+  const dotIdx = sec.indexOf("\u70B9");
+  if (dotIdx > 0) {
+    const intPart = parseZhSectionUnderWan(sec.slice(0, dotIdx));
+    const fracChars = sec.slice(dotIdx + 1);
+    if (intPart === null || !fracChars) return null;
+    let fracStr = "";
+    for (const ch of fracChars) {
+      if (ch >= "0" && ch <= "9") {
+        fracStr += ch;
+      } else if (ZH_DIGIT_VAL[ch] !== void 0) {
+        fracStr += String(ZH_DIGIT_VAL[ch]);
+      } else {
+        return null;
+      }
+    }
+    return Number(`${intPart}.${fracStr}`);
+  }
+  if (sec.length >= 2 && !/[十拾百佰千仟]/.test(sec)) {
+    return null;
+  }
+  let total = 0;
+  let cur = 0;
+  let lastUnit = 0;
+  let sawDigitOrTen = false;
+  for (let i = 0; i < sec.length; i++) {
+    const ch = sec[i];
+    if (ZH_DIGIT_VAL[ch] !== void 0) {
+      cur = ZH_DIGIT_VAL[ch];
+      sawDigitOrTen = true;
+      if (i === sec.length - 1) {
+        if (lastUnit >= 100 && sec[i - 1] !== "\u96F6" && sec[i - 1] !== "\u3007") {
+          total += cur * (lastUnit / 10);
+        } else {
+          total += cur;
+        }
+        cur = 0;
+      }
+    } else if (ch === "\u5341" || ch === "\u62FE") {
+      total += (cur || 1) * 10;
+      cur = 0;
+      lastUnit = 10;
+      sawDigitOrTen = true;
+    } else if (ch === "\u767E" || ch === "\u4F70") {
+      if (!sawDigitOrTen) return null;
+      total += cur * 100;
+      cur = 0;
+      lastUnit = 100;
+    } else if (ch === "\u5343" || ch === "\u4EDF") {
+      if (!sawDigitOrTen) return null;
+      total += cur * 1e3;
+      cur = 0;
+      lastUnit = 1e3;
+    } else {
+      return null;
+    }
+  }
+  return sawDigitOrTen ? total + cur : null;
+}
+function parseSpokenChineseChunk(chunk) {
+  const s = chunk.trim();
+  if (!s) return [];
+  if (/^[百佰千仟万亿]+$/.test(s)) return [];
+  const results = [];
+  const yiIdx = s.indexOf("\u4EBF");
+  const wanIdx = s.indexOf("\u4E07");
+  if (yiIdx > 0) {
+    const hi = parseZhSectionUnderWan(s.slice(0, yiIdx));
+    if (hi === null) return [];
+    const rest = s.slice(yiIdx + 1);
+    let lo = 0;
+    if (rest) {
+      const sub = parseSpokenChineseChunk(rest);
+      if (sub.length === 0) return [];
+      lo = sub[0];
+    }
+    results.push(hi * 1e8 + lo);
+    results.push(hi);
+    return results;
+  }
+  if (wanIdx > 0) {
+    const hi = parseZhSectionUnderWan(s.slice(0, wanIdx));
+    if (hi === null) return [];
+    const rest = s.slice(wanIdx + 1);
+    let lo = 0;
+    if (rest) {
+      if (rest.length === 1 && ZH_DIGIT_VAL[rest] !== void 0 && ZH_DIGIT_VAL[rest] > 0) {
+        lo = ZH_DIGIT_VAL[rest] * 1e3;
+      } else if (/^[1-9]$/.test(rest)) {
+        lo = Number(rest) * 1e3;
+      } else {
+        const parsedRest = parseZhSectionUnderWan(rest);
+        if (parsedRest === null) return [];
+        lo = parsedRest;
+      }
+    }
+    const fullVal = hi * 1e4 + lo;
+    results.push(fullVal);
+    results.push(fullVal / 1e4);
+    return results;
+  }
+  const v = parseZhSectionUnderWan(s);
+  if (v !== null) results.push(v);
+  return results;
+}
+function extractSpokenNumbers(cleaned) {
+  const nums = [];
+  const zhChunkRe = /[零〇一壹二两俩贰三叁四肆五伍六陆七柒八捌九玖十拾百佰千仟万亿点\d.]+/g;
+  for (const m of cleaned.matchAll(zhChunkRe)) {
+    const rawChunk = m[0].replace(/^\.+|\.+$/g, "");
+    if (!rawChunk) continue;
+    const idx = m.index ?? 0;
+    if (/^[\d.]+$/.test(rawChunk)) continue;
+    if (rawChunk === "\u4E00" || rawChunk === "\u58F9") {
+      const prevChar = idx > 0 ? cleaned[idx - 1] : "";
+      if (/[不统唯单第]/.test(prevChar)) continue;
+      const after = cleaned.slice(idx + rawChunk.length, idx + rawChunk.length + 4);
+      if (!/^\s*[个位名份张套人年个月天周次栋层元块万千百亿]/.test(after)) continue;
+    }
+    for (const v of parseSpokenChineseChunk(rawChunk)) {
+      if (Number.isFinite(v)) nums.push(v);
+    }
+  }
+  const enMatches = cleaned.toLowerCase().match(
+    /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)(?:[\s-]+(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million))*\b/g
+  );
+  if (enMatches) {
+    for (const phrase of enMatches) {
+      const tokens = phrase.split(/[\s-]+/).filter(Boolean);
+      let total = 0;
+      let cur = 0;
+      let ok = false;
+      for (const tok of tokens) {
+        if (EN_NUM_WORDS[tok] !== void 0) {
+          cur += EN_NUM_WORDS[tok];
+          ok = true;
+        } else if (tok === "hundred") {
+          cur = (cur || 1) * 100;
+          ok = true;
+        } else if (tok === "thousand") {
+          total += (cur || 1) * 1e3;
+          cur = 0;
+          ok = true;
+        } else if (tok === "million") {
+          total += (cur || 1) * 1e6;
+          cur = 0;
+          ok = true;
+        }
+      }
+      if (ok) nums.push(total + cur);
+    }
+  }
+  return nums;
+}
+function compactThousandsCommas(text) {
+  return String(text || "").replace(/\d{1,3}(?:,\d{3})+(?![\d,])/g, (m) => m.replace(/,/g, ""));
+}
+function hasExactArabicToken(text, token, disallowDot = true) {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const boundaryRe = disallowDot ? new RegExp(`(?:^|[^\\d.])${escaped}(?!\\d|\\.\\d)`) : new RegExp(`(?:^|\\D)${escaped}(?!\\d)`);
+  return boundaryRe.test(text);
+}
+function hasBoundedNumberGrounding(num, rawText) {
+  const cleaned = compactThousandsCommas(stripLongIdentifiers(rawText)).replace(IDIOMATIC_YI_RE, " ");
+  const str = String(num);
+  if (hasExactArabicToken(cleaned, str, true)) return true;
+  if (num >= 1e4 && num % 1e3 === 0) {
+    const wan = String(num / 1e4).replace(/\.0+$/, "");
+    const wanEsc = wan.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?:^|\\D)${wanEsc}\\s*\u4E07`).test(cleaned)) return true;
+  }
+  if (num >= 1e3 && num % 100 === 0) {
+    const qian = String(num / 1e3).replace(/\.0+$/, "");
+    const qianEsc = qian.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(?:^|\\D)${qianEsc}\\s*\u5343`).test(cleaned)) return true;
+  }
+  const spokenNums = extractSpokenNumbers(cleaned);
+  return spokenNums.some((v) => Math.abs(v - num) < 1e-6);
+}
+var CORPORATE_BOILERPLATE_BIGRAMS = /* @__PURE__ */ new Set([
+  "\u6709\u9650",
+  "\u9650\u516C",
+  "\u516C\u53F8",
+  "\u79D1\u6280",
+  "\u6280\u6709",
+  "\u4FE1\u606F",
+  "\u606F\u6280",
+  "\u96C6\u56E2",
+  "\u80A1\u4EFD",
+  "\u4EFD\u6709",
+  "\u4E2D\u5FC3",
+  "\u670D\u52A1",
+  "\u7BA1\u7406",
+  "\u6280\u672F",
+  "\u53D1\u5C55",
+  "\u6295\u8D44",
+  "\u54A8\u8BE2",
+  "\u7F51\u7EDC",
+  "\u7535\u5B50",
+  "\u5546\u8D38",
+  "\u8D38\u6613",
+  "\u5DE5\u7A0B",
+  "\u5B9E\u4E1A",
+  "\u8D23\u4EFB",
+  "\u4EFB\u516C"
+]);
+function normalizeEmergencyRelationMention(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return s;
+  if (!/(?:儿媳|弟媳|侄媳|外甥媳|孙媳)/.test(s) && /(?:媳妇|老婆|老公|爱人|太太|妻子|丈夫|配偶|伴侣)/.test(s)) {
+    return "\u914D\u5076";
+  }
+  if (/^[爸妈爹娘]$/.test(s) || /(?:父亲|母亲|爸爸|妈妈|我爸|我妈|老爸|老妈|父母)/.test(s)) {
+    return "\u7236\u6BCD";
+  }
+  if (/^[哥姐弟妹]$/.test(s) || /(?:哥哥|姐姐|弟弟|妹妹|我哥|我姐|我弟|我妹|兄长|兄弟|姐妹)/.test(s)) {
+    return "\u5144\u5F1F\u59D0\u59B9";
+  }
+  if (/(?:儿子|女儿|子女)/.test(s)) return "\u5B50\u5973";
+  return s;
+}
+function hasLexicalGroundingInText(value, rawText) {
+  const txt = String(rawText || "").trim();
+  const val = String(value || "").trim();
+  if (!txt || !val) return false;
+  const normTxt = txt.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+  const normVal = val.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+  if (!normVal) return false;
+  if (normTxt.includes(normVal)) return true;
+  const strippedAdmin = normVal.replace(/(?:特别行政区|自治区|自治州|[省市区县镇乡])$/, "");
+  if (strippedAdmin.length >= 2 && normTxt.includes(strippedAdmin)) return true;
+  const segments = val.split(/[\s,，。；;：:、/\\()（）-]+/).map((s) => s.trim().toLowerCase()).filter((s) => s.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(s) && !CORPORATE_BOILERPLATE_BIGRAMS.has(s));
+  for (const seg of segments) {
+    if (normTxt.includes(seg)) return true;
+  }
+  const cjk = normVal.replace(/[^a-z0-9\u4e00-\u9fa5]/g, "");
+  if (cjk.length >= 3) {
+    let hits = 0;
+    for (let i = 0; i <= cjk.length - 2; i++) {
+      const gram = cjk.slice(i, i + 2);
+      if (GENERIC_OPTION_STOP_SEGMENTS.has(gram) || CORPORATE_BOILERPLATE_BIGRAMS.has(gram)) continue;
+      if (normTxt.includes(gram)) hits++;
+    }
+    if (hits >= 2) return true;
+  }
+  return false;
+}
+function hasSemanticCueForField(item, rawText) {
+  const txt = String(rawText || "").trim();
+  if (!txt) return false;
+  if (item.type === "date" || item.type === "dateRange") return DATE_CUE_RE.test(txt);
+  if (item.type === "number" || item.type === "stepper" || item.type === "slider" || item.type === "rate") {
+    const cleaned = stripLongIdentifiers(txt).replace(IDIOMATIC_YI_RE, " ");
+    return /\d/.test(cleaned) || extractSpokenNumbers(cleaned).length > 0;
+  }
+  const meta = `${item.key || ""} ${item.label || ""}`;
+  if (/contact_?type|relation|关系/i.test(meta)) return KINSHIP_OR_CONTACT_CUE_RE.test(txt);
+  if (/bank|开户行|开户银行|发卡行/i.test(meta)) return BANK_CUE_RE.test(txt);
+  if (/job_?cat|industry|occupation|profession|行业|职业/i.test(meta)) return INDUSTRY_OR_WORK_CUE_RE.test(txt);
+  if (!/(?:marital|marriage|house|housing|living|work|employ|health|婚姻|居住|住房|就业|健康)/i.test(meta) && /(?:(?:biz|business|operat(?:ing|ion)?|ent|corp|company|new|reg)_?status|经营状态|存续|营业状态|登记状态)/i.test(meta)) {
+    return /(?:存续|在业|在营|正常营业|开业|运营|停业|注销|吊销|筹建)/.test(txt);
+  }
+  if (item.type === "address" || item.type === "address5" || item.type === "addressPinyin" || ADDRESS_FIELD_KEY_RE.test(meta)) {
+    return false;
+  }
+  return false;
+}
+var OVERSIZED_OPTION_THRESHOLD = 50;
+var COUNTRY_DOMAIN_CUE_RE = /(?:国籍|居住国|所在国|国家|中华人民共和国|中国大陆|中国香港|中国澳门|中国台湾|境外|海外|华侨|外籍|\bcountry\b|\bnationality\b|\bcitizen(?:ship)?\b|\bresident\s+of\b)/i;
+var EXPLICIT_EMERGENCY_CONTEXT_RE = /(?:联系人|紧急联系|紧急|应急|亲属|亲戚|家人|配偶|爱人|媳妇|老婆|老公|妻子|丈夫|父母|父亲|母亲|我爸|我妈|老爸|老妈|爸爸|妈妈|儿子|女儿|哥哥|姐姐|弟弟|妹妹|同事|朋友|合伙人|同学|\bcontact\b|\bemergency\b|next\s+of\s+kin|\bspouse\b|\bwife\b|\bhusband\b|\bparent\b|\bfather\b|\bmother\b|\bsibling\b)/i;
+var DELEGATED_SIGNATURE_CLAUSE_RE = /(?:签上(?:我的)?名(?:字)?|帮我签(?:名|字)?|替我签(?:名|字)?|代签(?:名|字)?|代为签(?:名|字|署)|sign\s+(?:my\s+name|as|for\s+me)|put\s+my\s+signature)/i;
+var FREE_TEXT_TAXONOMY_OR_STATUS_RE = /(?:job_?cat|industry|occupation|(?:^|_)scope(?:$|_)|business_?scope|(?:biz|business|new|operat(?:ing|ion)?|ent|corp|reg)_?status|行职业|行业类别|行业|职业|经营范围|经营状态|登记状态)/i;
+var EXCLUDED_STATUS_META_RE = /(?:marital|marriage|house|housing|living|work_?status|employ|health|婚姻|居住|住房|就业|健康)/i;
+var OPEN_OCCUPATION_INPUT_RE = /(?:job_?cat|industry|occupation|行职业|行业类别|职业)/i;
+var ROLE_TITLE_PHRASE_RE = /(?:领导|干部|高管|总监|经理|主管|负责人|法定代表人|法人|代表人|技术人员|技术员|工程师|一般员工|普通员工|员工|职员|主任|老板|店长)/;
+var INDUSTRY_DOMAIN_NOUN_RE = /(?:行业|业$|制造|餐饮|零售|批发|软件|信息|互联网|金融|医药|医疗|建筑|物流|教育|农业|科技|化工|能源|服务|贸易|商贸|电商|通信|传媒|地产|运输|仓储)/;
+var SIBLING_DUTY_OR_TITLE_RE = /(?:duty|position|job_?title|职务|职位|职称)/i;
+var BANK_OUTLET_FIELD_RE = /(?:branch_?info|sub_?branch|bank_?branch|outlet|营业网点|经办网点|办理网点|所属网点|开户网点)/i;
+var BANK_OUTLET_CUE_RE = /(?:网点|支行|分行|银行|柜台|柜面|营业厅|\bbranch\b|\bbank\b)/i;
+var DETAIL_ADDRESS_FIELD_RE = /(?:detail_?addr|详细地址|\bstreet\b)/i;
+function isMissingBankOutletCue(item, rawText) {
+  const meta = `${item.key || ""} ${item.label || ""}`;
+  if (!BANK_OUTLET_FIELD_RE.test(meta)) return false;
+  return !BANK_OUTLET_CUE_RE.test(String(rawText || ""));
+}
+function isRefusedSovereignSignatureName(item, candidateValue, rawText, policyResolver) {
+  if (inferSemanticSlot(item, { policyResolver }) !== "person.name") return false;
+  const txt = String(rawText || "").trim();
+  const val = String(candidateValue || "").trim();
+  if (!txt || !val || !DELEGATED_SIGNATURE_CLAUSE_RE.test(txt)) return false;
+  const valLower = val.toLowerCase();
+  const clauses = txt.split(/[，,。；;！!？?\n]+/).filter((c) => c.trim().length > 0);
+  const matchingClauses = clauses.filter((c) => c.toLowerCase().includes(valLower));
+  if (matchingClauses.length === 0) return false;
+  return matchingClauses.every((c) => DELEGATED_SIGNATURE_CLAUSE_RE.test(c));
+}
+function preserveCorporateLegalSuffix(valStr, rawText) {
+  const val = String(valStr || "").trim();
+  const txt = String(rawText || "");
+  if (!val || !txt || val.length < 2) return val;
+  const esc = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const enMatch = txt.match(
+    new RegExp(
+      `(${esc}(?:,?\\s+(?:Inc\\.|LLC|L\\.L\\.C\\.|Ltd\\.|Limited|Corp\\.|Corporation|Co\\.?,?\\s*Ltd\\.?|GmbH|Pte\\.?\\s*Ltd\\.?|PLC)))`,
+      "i"
+    )
+  );
+  if (enMatch?.[1] && enMatch[1].trim().length > val.length) {
+    return enMatch[1].trim();
+  }
+  const zhMatch = txt.match(
+    new RegExp(`(${esc}(?:\u6709\u9650\u8D23\u4EFB\u516C\u53F8|\u80A1\u4EFD\u6709\u9650\u516C\u53F8|\u6709\u9650\u516C\u53F8|\u96C6\u56E2\u80A1\u4EFD\u6709\u9650\u516C\u53F8|\u96C6\u56E2\u6709\u9650\u516C\u53F8))`)
+  );
+  if (zhMatch?.[1] && zhMatch[1].trim().length > val.length) {
+    return zhMatch[1].trim();
+  }
+  return val;
+}
+function isFreeTextTaxonomyOrStatusInput(item) {
+  if (item.type !== "input") return false;
+  const meta = `${item.key || ""} ${item.label || ""}`;
+  return FREE_TEXT_TAXONOMY_OR_STATUS_RE.test(meta) && !EXCLUDED_STATUS_META_RE.test(meta);
+}
+function hasExplicitFieldKvPrefix(item, rawText) {
+  const txt = String(rawText || "");
+  if (!txt) return false;
+  const cleanLabel = String(item.label || "").replace(/[（(][^）)]*[）)]/g, "").trim();
+  if (cleanLabel.length >= 2) {
+    const esc = cleanLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`${esc}\\s*[\uFF1A:]`, "i").test(txt)) return true;
+  }
+  const meta = `${item.key || ""} ${item.label || ""}`;
+  if (OPEN_OCCUPATION_INPUT_RE.test(meta)) {
+    if (/(?:行业类别|行职业|所属行业|工作行业|行业|职业)\s*[：:]/.test(txt)) return true;
+  }
+  if (/(?:(?:^|_)scope(?:$|_)|business_?scope|经营范围)/i.test(meta)) {
+    if (/(?:经营范围|主营范围|主营业务)\s*[：:]/.test(txt)) return true;
+  }
+  if (/(?:(?:biz|business|new|operat(?:ing|ion)?|ent|corp|reg)_?status|经营状态|登记状态)/i.test(meta)) {
+    if (/(?:经营状态|营业状态|登记状态|企业状态)\s*[：:]/.test(txt)) return true;
+  }
+  return false;
+}
+function isOpenOccupationInput(item) {
+  if (item.type !== "input") return false;
+  const meta = `${item.key || ""} ${item.label || ""}`;
+  return OPEN_OCCUPATION_INPUT_RE.test(meta);
+}
+function isRoleTitleWithoutIndustry(valStr) {
+  const val = String(valStr || "").trim();
+  if (!val) return false;
+  return ROLE_TITLE_PHRASE_RE.test(val) && !INDUSTRY_DOMAIN_NOUN_RE.test(val);
+}
+function hasStaticOptionList(item, dictionaryBundle, runtimeField) {
+  if (item.type !== "select" && item.type !== "radioGroup" && item.type !== "cascader" && item.type !== "checkboxGroup") {
+    return false;
+  }
+  const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
+  return Boolean(opts && opts.length > 0);
+}
+function isEmergencyContactSelfAppropriated(item, candidateValue, rawText, selfNameFactValue, policyResolver) {
+  if (inferSemanticSlot(item, { policyResolver }) !== "emergency.name") return false;
+  const txt = String(rawText || "").trim();
+  const val = String(candidateValue || "").trim();
+  if (!txt || !val) return false;
+  const hasContactCue = EXPLICIT_EMERGENCY_CONTEXT_RE.test(txt);
+  if (!hasContactCue) return true;
+  if (selfNameFactValue && val.toLowerCase() === selfNameFactValue.trim().toLowerCase() && !/(?:联系人|紧急).{0,6}本人/.test(txt)) {
+    return true;
+  }
+  const escVal = val.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const selfNamePattern = new RegExp(
+    `(?:\u6211\u53EB|\u672C\u4EBA(?:\u53EB|\u662F|\u59D3\u540D)?|\u6211\u7684\u540D(?:\u5B57)?(?:\u662F|\u53EB)?|\u7B7E\u4E0A(?:\u6211\u7684)?\u540D(?:\u5B57)?|\u66FF\u6211\u7B7E|\u4EE3\u7B7E|my\\s+name\\s+is|sign\\s+(?:my\\s+name|as))\\s*[\uFF1A:\u300C\u201C"']?${escVal}`,
+    "i"
+  );
+  if (selfNamePattern.test(txt)) {
+    const clauses = txt.split(/[，,。；;！!？?\n]+/);
+    const hasContactClauseWithName = clauses.some(
+      (clause) => EXPLICIT_EMERGENCY_CONTEXT_RE.test(clause) && clause.toLowerCase().includes(val.toLowerCase())
+    );
+    if (!hasContactClauseWithName) return true;
+  }
+  return false;
+}
+function classifyUngroundedOptionDemotion(item, rawText, dictionaryBundle, runtimeField) {
+  if (item.type === "switch") return "medium";
+  if (item.type === "select" || item.type === "radioGroup" || item.type === "cascader" || item.type === "checkboxGroup") {
+    const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
+    if (!opts || opts.length === 0) return "drop";
+    const txt = String(rawText || "").trim();
+    const meta = `${item.key || ""} ${item.label || ""}`;
+    if (opts.length > OVERSIZED_OPTION_THRESHOLD) {
+      const hasCountryCue = /(?:country|nationality|nation|国籍|居住国|国家)/i.test(meta) && COUNTRY_DOMAIN_CUE_RE.test(txt);
+      const labelToken = String(item.label || "").replace(/[（()）\s:：]/g, "").trim();
+      const hasExplicitLabelCue = labelToken.length >= 2 && txt.toLowerCase().includes(labelToken.toLowerCase());
+      if (hasCountryCue || hasExplicitLabelCue || hasSemanticCueForField(item, txt)) {
+        return "low";
+      }
+      return "drop";
+    }
+    if (item.type === "cascader" && /(?:occupation|职业)/i.test(meta) && !/(?:industry|行业)/i.test(meta)) {
+      const labelToken = String(item.label || "").replace(/[（()）\s:：]/g, "").trim();
+      const hasExplicitLabelCue = labelToken.length >= 2 && txt.toLowerCase().includes(labelToken.toLowerCase());
+      if (!hasExplicitLabelCue) {
+        return "drop";
+      }
+    }
+    if (opts.length > 10) {
+      return hasSemanticCueForField(item, txt) ? "medium" : "low";
+    }
+    return "medium";
+  }
+  return "drop";
+}
 function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, providedQuote, runtimeField) {
   const txt = String(rawText || "").trim();
   if (!txt) return { grounded: true, quote: providedQuote };
+  const rawProvidedQuote = typeof providedQuote === "string" ? providedQuote.trim() : "";
+  const verifiedProvidedQuote = rawProvidedQuote.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(rawProvidedQuote.toLowerCase()) && txt.toLowerCase().includes(rawProvidedQuote.toLowerCase()) ? rawProvidedQuote : void 0;
   const opts = resolveSliceFieldOptions(item, dictionaryBundle, runtimeField);
   if ((item.type === "select" || item.type === "radioGroup" || item.type === "cascader") && opts && opts.length > 0) {
     const hit = opts.find((o) => o.code === String(coercedValue));
     if (!hit) return { grounded: false };
     const candidates = [hit.name];
     for (const seg of hit.name.split(/[/／、和及与\s（）()]+/)) {
-      if (seg.length >= 2) candidates.push(seg);
+      if (seg.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(seg.toLowerCase())) {
+        candidates.push(seg);
+      }
     }
     if (hit.name.includes("\u672C\u79D1")) candidates.push("\u672C\u79D1");
     if (hit.name.includes("\u4E13\u79D1")) candidates.push("\u5927\u4E13", "\u4E13\u79D1");
@@ -3306,10 +4034,10 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
     if (/学生/.test(hit.name)) candidates.push("\u5B66\u751F\u7968", "\u5B66\u751F");
     if (/开发工程师/.test(hit.name)) candidates.push("\u5F00\u53D1\u5DE5\u7A0B\u5E08", "\u5F00\u53D1", "\u5DE5\u7A0B\u5E08");
     if (/组队/.test(hit.name)) candidates.push("\u7EC4\u961F");
-    if (/个人/.test(hit.name)) candidates.push("\u4E2A\u4EBA");
+    if (/个人参赛/.test(hit.name)) candidates.push("\u4E2A\u4EBA\u53C2\u8D5B", "\u4E00\u4E2A\u4EBA", "\u5355\u72EC");
     for (const c of candidates) {
       const q = extractContextQuote(txt, c);
-      if (q) return { grounded: true, quote: providedQuote || q };
+      if (q) return { grounded: true, quote: verifiedProvidedQuote || q };
     }
     return { grounded: false };
   }
@@ -3319,30 +4047,105 @@ function evaluateTextGrounding(item, coercedValue, rawText, dictionaryBundle, pr
       return { grounded: false };
     }
   }
+  if (item.type === "number" || item.type === "stepper" || item.type === "slider" || item.type === "rate") {
+    const num = typeof coercedValue === "number" ? coercedValue : Number(coercedValue);
+    if (Number.isFinite(num)) {
+      if (hasBoundedNumberGrounding(num, txt)) {
+        const cleanedQuote = extractContextQuote(stripLongIdentifiers(txt), String(num));
+        return { grounded: true, quote: verifiedProvidedQuote || cleanedQuote };
+      }
+      if (verifiedProvidedQuote) return { grounded: true, quote: verifiedProvidedQuote };
+      return { grounded: false };
+    }
+  }
+  if (item.type === "date" || item.type === "dateRange") {
+    const cleanedDateTxt = stripLongIdentifiers(txt);
+    const vals = Array.isArray(coercedValue) ? coercedValue.map(String) : [String(coercedValue ?? "")];
+    const anyDateGrounded = vals.some((v) => {
+      const s = v.trim();
+      if (!s) return false;
+      if (txt.includes(s)) return true;
+      const m = s.match(/^(\d{4})(?:[-/.](\d{1,2}))?(?:[-/.](\d{1,2}))?/);
+      if (m) {
+        const [, y, mo, da] = m;
+        if (hasExactArabicToken(cleanedDateTxt, y, false)) return true;
+        if (mo && da && new RegExp(`(?:^|\\D)0?${Number(mo)}\\s*[\u6708/-]\\s*0?${Number(da)}(?!\\d)`).test(cleanedDateTxt)) {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (anyDateGrounded) {
+      const q = extractContextQuote(txt, vals[0]);
+      return { grounded: true, quote: verifiedProvidedQuote || q };
+    }
+    if (verifiedProvidedQuote) return { grounded: true, quote: verifiedProvidedQuote };
+    return { grounded: false };
+  }
   const valStr = String(coercedValue ?? "").trim();
   if (valStr) {
+    const keyStr = String(item.key || "");
+    const labelStr = String(item.label || "");
+    const IDENTIFIER_INPUT_KEY_RE = /(?:^|[^a-zA-Z])(?:(?:phone|mobile|tel|acct|account|uscc|credit_?code|bank_?card|card_?no|cert_?no|bank_?acct|payee_?account)(?:No|Num|Number)?|id_?(?:no|card|num|number))(?=$|[^a-z])|(?:Phone|Mobile|Tel|CardNo|Account|Acct|IdNo|CertNo|IdCard)(?:No|Num|Number)?(?=$|[^a-z])/;
+    const IDENTIFIER_INPUT_LABEL_RE = /(?:手机|电话|卡号|账号|证件号|身份证号|统一社会信用代码|信用代码|银行卡号)|\b(?:phone|mobile|account\s*(?:no|number)|bank\s*card|id\s*(?:no|number))\b/i;
+    const NON_IDENTIFIER_KEY_OR_LABEL_RE = /(?:^|[^a-zA-Z])(?:name|holder|org|zone|addr|address|area|branch|limit|quota|amt|amount|count|size|nights|tickets|income|salary|years|rate|price)(?=$|[^a-zA-Z])|(?:Name|Holder|Org|Zone|Addr|Address|Area|Branch|Limit|Quota|Amt|Amount|Count|Size|Nights|Tickets|Income|Salary|Years|Rate|Price)(?=$|[^a-z])|(?:收款方|户名|账户名|名称|机关|区号|地区|地址|额度|数量|面积|收入|年限|利率|金额)/;
+    const ROUTING_OR_CODE_INPUT_RE = /(?:^|[^a-zA-Z])(?:branch|bank|routing|sort)_?(?:no|num|code)(?=$|[^a-z])|(?:Branch|Routing|Sort)(?:No|Num|Code)(?=$|[^a-z])|\b(?:swift|iban)\b|(?:支行号|联行号|行号)/i;
+    const isRoutingOrCodeInput = item.type === "input" && ROUTING_OR_CODE_INPUT_RE.test(`${keyStr} ${labelStr}`);
+    const isIdentifierLikeInput = item.type === "input" && (isRoutingOrCodeInput || !NON_IDENTIFIER_KEY_OR_LABEL_RE.test(`${keyStr} ${labelStr}`) && (IDENTIFIER_INPUT_KEY_RE.test(keyStr) || IDENTIFIER_INPUT_LABEL_RE.test(labelStr)));
+    if (isIdentifierLikeInput) {
+      const compactIdTxt = txt.replace(/(\d)[\s\-()（）]+(?=\d)/g, "$1").replace(/\+[\s\-()（）]+(?=\d)/g, "+").toLowerCase();
+      const normIdVal = valStr.replace(/[\s\-()（）]+/g, "").toLowerCase();
+      if (normIdVal.length < 6) {
+        return { grounded: false };
+      }
+      const isPureDigitsOrSigned = /^\+?\d+$/.test(normIdVal);
+      const escId = normIdVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const boundedIdRe = isPureDigitsOrSigned ? new RegExp(`(?:^|[^\\d+])${escId}(?![a-z0-9])`) : new RegExp(`(?:^|[^a-z0-9])${escId}(?![a-z0-9])`);
+      if (boundedIdRe.test(compactIdTxt)) {
+        const idQuote = extractContextQuote(txt, valStr) || extractContextQuote(compactIdTxt, normIdVal);
+        return { grounded: true, quote: verifiedProvidedQuote || idQuote };
+      }
+      if (verifiedProvidedQuote) return { grounded: true, quote: verifiedProvidedQuote };
+      return { grounded: false };
+    }
+    if (item.type === "input" && /^-?(?:\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/.test(valStr)) {
+      const cleanedNumTxt = compactThousandsCommas(stripLongIdentifiers(txt));
+      const plainNumericStr = valStr.replace(/,/g, "");
+      const num = Number(plainNumericStr);
+      if (!valStr.includes(",") && hasExactArabicToken(cleanedNumTxt, valStr, true) || Number.isFinite(num) && hasBoundedNumberGrounding(num, txt)) {
+        const cleanedQuote = extractContextQuote(txt, valStr) || extractContextQuote(cleanedNumTxt, plainNumericStr);
+        return { grounded: true, quote: verifiedProvidedQuote || cleanedQuote };
+      }
+      if (verifiedProvidedQuote) return { grounded: true, quote: verifiedProvidedQuote };
+      return { grounded: false };
+    }
     const q = extractContextQuote(txt, valStr);
-    if (q) return { grounded: true, quote: providedQuote || q };
+    if (q) return { grounded: true, quote: verifiedProvidedQuote || q };
     const dictOpts = dictionaryBundle?.dictionaries?.[item.key]?.options;
     if (Array.isArray(dictOpts)) {
       const dh = dictOpts.find((o) => o.code === valStr);
       if (dh) {
         for (const alias of [dh.name, ...dh.aliases || []]) {
           const dq = extractContextQuote(txt, alias);
-          if (dq) return { grounded: true, quote: providedQuote || dq };
+          if (dq) return { grounded: true, quote: verifiedProvidedQuote || dq };
         }
       }
     }
-    if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2 && !/^[\d\s.,+\-/:]+$/.test(valStr)) {
-      const normTxt = txt.replace(/\s+/g, "").toLowerCase();
-      const normVal = valStr.replace(/\s+/g, "").toLowerCase();
-      const quotePresent = Boolean(providedQuote) && txt.toLowerCase().includes(String(providedQuote).toLowerCase());
-      if (txt.length >= valStr.length && !normTxt.includes(normVal) && !quotePresent) {
+    if (item.type === "phone" || item.type === "idcard" || item.type === "bankCard") {
+      const normIdTxt = txt.replace(/[\s\-()（）+·/\\]+/g, "").toLowerCase();
+      const normIdVal = valStr.replace(/[\s\-()（）+·/\\]+/g, "").toLowerCase();
+      if (normIdVal.length >= 2 && !normIdTxt.includes(normIdVal) && !verifiedProvidedQuote) {
+        return { grounded: false };
+      }
+    } else if ((item.type === "input" || item.type === "textarea") && valStr.length >= 2) {
+      const normTxt = txt.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+      const normVal = valStr.replace(/[\s,，。；;！!？?：:()（）【】[\]·/\\-]+/g, "").toLowerCase();
+      if (normVal.length >= 2 && !normTxt.includes(normVal) && !verifiedProvidedQuote) {
         return { grounded: false };
       }
     }
   }
-  return { grounded: true, quote: providedQuote };
+  return { grounded: true, quote: verifiedProvidedQuote };
 }
 function evalSimpleRelationLogic(logic, triggerValue) {
   const s = String(logic || "").trim();
@@ -3729,7 +4532,7 @@ var CognitiveIntakeSession = class {
       if (f && !isEmptyFieldValue(f.value)) combinedValues.set(k, f.value);
     }
     for (const [k, h] of this.hypotheses.entries()) {
-      if (h.status === "active" && h.confidenceBand !== "low" && !combinedValues.has(k)) {
+      if (h.status === "active" && h.confidenceBand !== "low" && (!combinedValues.has(k) || !this.facts.has(k))) {
         combinedValues.set(k, h.value);
       }
     }
@@ -3801,14 +4604,23 @@ var CognitiveIntakeSession = class {
    * - 包含小区/地标（如“珠海华发新城”）-> 补全省市前缀作为推演假设，并触发 Wave 2 POI 反解析补齐所属区县；
    * - 包含详细街道门牌（如“珠海香洲区情侣中路88号”）-> 0ms 自动补齐缺失省市前缀后直接记为 VERIFIED_FACT。
    */
-  handleExtractedPersonAddress(item, rawAddrStr, ev, rawText) {
+  handleExtractedPersonAddress(item, rawAddrStr, ev, rawText, options) {
+    if (isDormitoryOrTenureOnlyAddress(rawAddrStr)) {
+      return "partial";
+    }
     const norm = normalizeChinaAddress(rawAddrStr);
+    if (isDormitoryOrTenureOnlyAddress(norm.raw) || isDormitoryOrTenureOnlyAddress(norm.normalized)) {
+      return "partial";
+    }
+    if (rawText && rawText.trim() && !hasLexicalGroundingInText(norm.raw || rawAddrStr, rawText)) {
+      return "partial";
+    }
     if (norm.needsStreetDetail) {
       this.partialAddressHints.set(item.key, { prefix: norm.normalized, raw: norm.raw });
       return "partial";
     }
     this.partialAddressHints.delete(item.key);
-    if (norm.granularity === "landmark") {
+    if (norm.granularity === "landmark" || options?.forceHypothesis) {
       this.applyDerivationProposal(
         {
           key: item.key,
@@ -3817,8 +4629,8 @@ var CognitiveIntakeSession = class {
           derivationKind: "deterministic_rule",
           sourceEvidenceIds: [ev.evidenceId],
           sourceSummary: "\u7701\u5E02\u533A\u5730\u5740\u89E3\u6790",
-          reason: norm.district ? `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026`,
-          confidenceBand: norm.district ? "high" : "medium"
+          reason: norm.granularity === "landmark" ? norm.district ? `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u6807\u51C6\u7701\u5E02\u533A\uFF0C\u8BF7\u786E\u8BA4\u6216\u8865\u5145\u697C\u680B\u95E8\u724C` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u8865\u5168\u7701\u5E02\u524D\u7F00\uFF0C\u6B63\u5728\u68C0\u7D22\u6240\u5C5E\u533A\u53BF\u2026` : `\u5DF2\u6309\u300C${norm.raw}\u300D\u89E3\u6790\u6807\u51C6\u5730\u5740\uFF0C\u8BF7\u786E\u8BA4\u884C\u653F\u533A\u5212`,
+          confidenceBand: options?.forceHypothesis ? "medium" : norm.district ? "high" : "medium"
         },
         ev
       );
@@ -3920,7 +4732,7 @@ var CognitiveIntakeSession = class {
     this.conflicts.delete(args.key);
     return claim;
   }
-  applyDerivationProposal(prop, latestEvidence) {
+  applyDerivationProposal(prop, latestEvidence, turnRawText) {
     const item = this.itemsByKey.get(prop.key);
     if (!item) return false;
     const runtimeField = this.getEffectiveRuntimeField(prop.key);
@@ -3937,7 +4749,14 @@ var CognitiveIntakeSession = class {
       prop.derivationKind === "entity_enrichment"
     );
     if (!coerced.ok) return false;
-    if (prop.tier === "VERIFIED_FACT") {
+    if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "org.name" && isGenericOrDescriptiveOrgName(String(coerced.value ?? ""))) {
+      return false;
+    }
+    if (prop.derivationKind === "direct_input" && turnRawText && isFabricatedFieldRequest(item, coerced.value, turnRawText)) {
+      return false;
+    }
+    const mustDowngradeToHypothesis = prop.tier === "VERIFIED_FACT" && (prop.confidenceBand !== "high" || policy === "mention_only" && !isArtifactBind && prop.derivationKind !== "deterministic_rule" && prop.derivationKind !== "direct_input" && prop.derivationKind !== "sovereign_action");
+    if (prop.tier === "VERIFIED_FACT" && !mustDowngradeToHypothesis) {
       const ev = latestEvidence || {
         evidenceId: genId("ev"),
         kind: "tool_lookup",
@@ -3945,7 +4764,7 @@ var CognitiveIntakeSession = class {
         createdAt: (/* @__PURE__ */ new Date()).toISOString(),
         summary: prop.sourceSummary || "\u786E\u5B9A\u6027\u63A8\u5BFC"
       };
-      const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
+      const groundedQuote = prop.derivationKind === "direct_input" ? evaluateTextGrounding(item, coerced.value, turnRawText ?? this.lastRawText, this.dictionaryBundle, void 0, runtimeField).quote : void 0;
       const created = this.applyVerifiedFact({
         key: prop.key,
         value: coerced.value,
@@ -4027,7 +4846,7 @@ var CognitiveIntakeSession = class {
           });
           if (expectedRevision !== void 0 && expectedRevision !== this.revision) return;
           for (const prop of proposals || []) {
-            if (this.applyDerivationProposal(prop, latestEvidence)) progressed = true;
+            if (this.applyDerivationProposal(prop, latestEvidence, rawText)) progressed = true;
           }
         } catch {
         }
@@ -4051,6 +4870,69 @@ var CognitiveIntakeSession = class {
         }
       }
     }
+  }
+  isShadowedByRequiredSameLabelSibling(item) {
+    if (item.required) return false;
+    if (isEmptyFieldValue(item.defaultValue)) return false;
+    const label = String(item.label || "").trim();
+    if (!label) return false;
+    for (const other of this.itemsByKey.values()) {
+      if (other.key === item.key) continue;
+      if (String(other.label || "").trim() !== label) continue;
+      if (!other.required) continue;
+      if (!this.shadowVisibleKeys.has(other.key)) continue;
+      if (isEmptyFieldValue(other.defaultValue)) return true;
+    }
+    return false;
+  }
+  hasMatchedSiblingDutyField(pendingPatch, pendingInferred) {
+    for (const other of this.itemsByKey.values()) {
+      if (other.type !== "select" && other.type !== "radioGroup") continue;
+      const meta = `${other.key || ""} ${other.label || ""}`;
+      if (!SIBLING_DUTY_OR_TITLE_RE.test(meta)) continue;
+      if (this.facts.has(other.key) || this.hypotheses.has(other.key)) return true;
+      const runtimeField = this.getEffectiveRuntimeField(other.key);
+      if (pendingPatch && other.key in pendingPatch) {
+        if (coerceValueForItem(other, pendingPatch[other.key], this.dictionaryBundle, runtimeField).ok) return true;
+      }
+      if (pendingInferred && other.key in pendingInferred) {
+        if (coerceValueForItem(other, pendingInferred[other.key]?.value, this.dictionaryBundle, runtimeField).ok) return true;
+      }
+    }
+    return false;
+  }
+  isDuplicateSubstringOfVerifiedFactMention(item, mentionStr, rawText) {
+    if (item.type !== "search" && item.type !== "address" && item.type !== "address5" && item.type !== "addressPinyin") {
+      return false;
+    }
+    const meta = `${item.key || ""} ${item.label || ""}`;
+    if (DETAIL_ADDRESS_FIELD_RE.test(meta)) return false;
+    const val = String(mentionStr || "").trim();
+    const txt = String(rawText || "");
+    if (!val || !txt) return false;
+    const labelClean = String(item.label || "").replace(/[（(][^）)]*[）)\s:：]/g, "").trim();
+    if (labelClean.length >= 2 && txt.toLowerCase().includes(labelClean.toLowerCase())) {
+      return false;
+    }
+    const tailStem = labelClean.replace(/^(?:身份证|公司|单位|居住|常住)/, "");
+    if (tailStem.length >= 4 && txt.toLowerCase().includes(tailStem.toLowerCase())) {
+      return false;
+    }
+    const normCity = normalizeChinaAddress(val).city;
+    const valLower = val.toLowerCase();
+    for (const fact of this.facts.values()) {
+      if (fact.key === item.key) continue;
+      const factItem = this.itemsByKey.get(fact.key);
+      if (factItem && (factItem.type === "address" || factItem.type === "address5" || factItem.type === "addressPinyin" || inferSemanticSlot(factItem, { policyResolver: this.policyResolver }) === "person.address")) {
+        continue;
+      }
+      const factStr = String(fact.value ?? "").trim();
+      if (!factStr) continue;
+      const factLower = factStr.toLowerCase();
+      if (factStr.length >= val.length && factLower.includes(valLower)) return true;
+      if (normCity && factStr.startsWith(normCity)) return true;
+    }
+    return false;
   }
   captureProfileVault() {
     if (!this.profileVault) return;
@@ -4117,7 +4999,9 @@ var CognitiveIntakeSession = class {
         policyResolver: this.policyResolver
       };
       for (const prop of extractVerbatimWave0Facts(wave0Ctx)) {
-        this.applyDerivationProposal(prop, ev);
+        const propItem = this.itemsByKey.get(prop.key);
+        if (propItem && isFabricatedFieldRequest(propItem, prop.value, input.text)) continue;
+        this.applyDerivationProposal(prop, ev, input.text);
       }
       const spokenAddrMention = extractSpokenAddressMention(input.text.trim());
       if (spokenAddrMention) {
@@ -4145,7 +5029,9 @@ var CognitiveIntakeSession = class {
         depth: 1
       };
       for (const prop of extractVerbatimWave0Facts(wave0Ctx2)) {
-        this.applyDerivationProposal(prop, ev);
+        const propItem = this.itemsByKey.get(prop.key);
+        if (propItem && isFabricatedFieldRequest(propItem, prop.value, input.text)) continue;
+        this.applyDerivationProposal(prop, ev, input.text);
       }
       await this.runDerivationWave(["deterministic", "semantic_correlation"], ev, input.text, startRevision);
       await this.refreshShadowVisibility();
@@ -4168,16 +5054,14 @@ var CognitiveIntakeSession = class {
       if (!isCorrection) {
         const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
           const it = this.itemsByKey.get(k);
-          return Boolean(it && inferSemanticSlot(it) === "org.name");
+          return Boolean(it && inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "org.name");
         });
         const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text);
         const shouldKeepForLlm = (key) => {
           if (this.facts.has(key)) return false;
-          const existingHyp = this.hypotheses.get(key);
-          if (existingHyp && existingHyp.status === "active" && existingHyp.confidenceBand !== "low") return false;
           const it = this.itemsByKey.get(key);
           if (!it) return false;
-          const slot = inferSemanticSlot(it);
+          const slot = inferSemanticSlot(it, { policyResolver: this.policyResolver });
           if (hasOrgName && (slot === "org.address" || slot === "org.type")) return false;
           if (slot === "person.workStartYear" && !hasFourDigitYear) return false;
           return true;
@@ -4217,17 +5101,47 @@ var CognitiveIntakeSession = class {
         const runtimeField = this.getEffectiveRuntimeField(k);
         const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
         if (!coerced.ok) return;
-        const valStr = String(coerced.value ?? "").trim();
-        if (isFabricatedFieldRequest(item, coerced.value, input.text)) {
+        const slotStream = inferSemanticSlot(item, { policyResolver: this.policyResolver });
+        let effectiveStreamVal = coerced.value;
+        if (slotStream === "org.name" && typeof effectiveStreamVal === "string") {
+          effectiveStreamVal = preserveCorporateLegalSuffix(effectiveStreamVal, input.text || "");
+        }
+        const valStr = String(effectiveStreamVal ?? "").trim();
+        if (isFabricatedFieldRequest(item, effectiveStreamVal, input.text)) {
+          return;
+        }
+        if (this.isShadowedByRequiredSameLabelSibling(item)) {
+          return;
+        }
+        if (isMissingBankOutletCue(item, input.text || "")) {
           return;
         }
         if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
           return;
         }
-        if (inferSemanticSlot(item) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+        if (slotStream === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
           return;
         }
-        if (inferSemanticSlot(item) === "person.address") {
+        if (slotStream === "org.name" && isGenericOrDescriptiveOrgName(valStr)) {
+          return;
+        }
+        if (isRefusedSovereignSignatureName(item, valStr, input.text || "", this.policyResolver)) {
+          return;
+        }
+        const selfNameFactForStream = [...this.facts.values()].find((c) => {
+          const it = this.itemsByKey.get(c.key);
+          return Boolean(it && inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "person.name");
+        });
+        if (isEmergencyContactSelfAppropriated(
+          item,
+          valStr,
+          input.text || "",
+          selfNameFactForStream ? String(selfNameFactForStream.value ?? "") : void 0,
+          this.policyResolver
+        )) {
+          return;
+        }
+        if (slotStream === "person.address") {
           const resKind = this.handleExtractedPersonAddress(item, valStr, ev, input.text);
           streamedKeys.add(k);
           if (resKind !== "partial") {
@@ -4242,12 +5156,29 @@ var CognitiveIntakeSession = class {
           });
           return;
         }
-        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, void 0, runtimeField);
+        if (isOpenOccupationInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "") && isRoleTitleWithoutIndustry(valStr) && this.hasMatchedSiblingDutyField()) {
+          return;
+        }
+        const grounding = evaluateTextGrounding(item, effectiveStreamVal, input.text, this.dictionaryBundle, void 0, runtimeField);
         let updated = false;
-        if (grounding.grounded) {
+        if (grounding.grounded && isFreeTextTaxonomyOrStatusInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "")) {
+          updated = this.applyDerivationProposal(
+            {
+              key: k,
+              value: effectiveStreamVal,
+              tier: "DERIVED_HYPOTHESIS",
+              derivationKind: "semantic_inference",
+              sourceEvidenceIds: [ev.evidenceId],
+              sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+              reason: grounding.quote ? `\u539F\u8BDD\u6458\u8981\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
+              confidenceBand: "medium"
+            },
+            ev
+          );
+        } else if (grounding.grounded) {
           const applied = this.applyVerifiedFact({
             key: k,
-            value: coerced.value,
+            value: effectiveStreamVal,
             derivationKind: "direct_input",
             evidence: ev,
             reason: grounding.quote ? `\u539F\u8BDD\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -4255,19 +5186,24 @@ var CognitiveIntakeSession = class {
           });
           updated = Boolean(applied);
         } else if (!this.facts.has(k) && !this.hypotheses.has(k)) {
-          updated = this.applyDerivationProposal(
-            {
-              key: k,
-              value: coerced.value,
-              tier: "DERIVED_HYPOTHESIS",
-              derivationKind: "semantic_inference",
-              sourceEvidenceIds: [ev.evidenceId],
-              sourceSummary: "\u8BED\u5883\u63A8\u6F14",
-              reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
-              confidenceBand: "medium"
-            },
-            ev
-          );
+          const optionBand = classifyUngroundedOptionDemotion(item, input.text || "", this.dictionaryBundle, runtimeField);
+          const isStaticOpt = hasStaticOptionList(item, this.dictionaryBundle, runtimeField);
+          const demoteBand = optionBand !== "drop" ? optionBand : !isStaticOpt && hasSemanticCueForField(item, input.text || "") ? "medium" : null;
+          if (demoteBand) {
+            updated = this.applyDerivationProposal(
+              {
+                key: k,
+                value: effectiveStreamVal,
+                tier: "DERIVED_HYPOTHESIS",
+                derivationKind: "semantic_inference",
+                sourceEvidenceIds: [ev.evidenceId],
+                sourceSummary: "\u8BED\u5883\u63A8\u6F14",
+                reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, effectiveStreamVal, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+                confidenceBand: demoteBand
+              },
+              ev
+            );
+          }
         }
         if (updated) {
           streamedKeys.add(k);
@@ -4326,37 +5262,86 @@ var CognitiveIntakeSession = class {
       const runtimeField = this.getEffectiveRuntimeField(k);
       const coerced = coerceValueForItem(item, v, this.dictionaryBundle, runtimeField);
       if (!coerced.ok) return;
-      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, coerced.value, input.text)) {
+      const itemSlot = inferSemanticSlot(item, { policyResolver: this.policyResolver });
+      let effectiveVal = coerced.value;
+      if (shouldCheckTextGrounding && itemSlot === "org.name" && typeof effectiveVal === "string") {
+        effectiveVal = preserveCorporateLegalSuffix(effectiveVal, input.text || "");
+      }
+      if (shouldCheckTextGrounding && isFabricatedFieldRequest(item, effectiveVal, input.text)) {
+        return;
+      }
+      if (shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(item)) {
+        return;
+      }
+      if (shouldCheckTextGrounding && isMissingBankOutletCue(item, input.text || "")) {
         return;
       }
       if (shouldCheckTextGrounding) {
-        const valStr = String(coerced.value ?? "").trim();
+        const valStr = String(effectiveVal ?? "").trim();
         if (/spouse_?(?:company|org|unit)|配偶(?:单位|公司)/i.test(`${item.key} ${item.label || ""}`) && valStr.length <= 3 && !/(公司|集团|科技|医院|学校|银行|政府|局|厂|所|店|中心)/.test(valStr)) {
           return;
         }
-        if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
+        if (itemSlot === "person.housing" && !EXPLICIT_HOUSING_TENURE_RE.test(input.text || "")) {
           return;
         }
-        if (inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
+        if (itemSlot === "org.name" && isGenericOrDescriptiveOrgName(valStr)) {
+          return;
+        }
+        if (isRefusedSovereignSignatureName(item, valStr, input.text || "", this.policyResolver)) {
+          return;
+        }
+        const selfNameFact = [...this.facts.values()].find((c) => {
+          const it = this.itemsByKey.get(c.key);
+          return Boolean(it && inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "person.name");
+        });
+        if (isEmergencyContactSelfAppropriated(
+          item,
+          valStr,
+          input.text || "",
+          selfNameFact ? String(selfNameFact.value ?? "") : void 0,
+          this.policyResolver
+        )) {
+          return;
+        }
+        if (itemSlot === "person.address") {
           this.handleExtractedPersonAddress(item, valStr, ev, input.text);
+          return;
+        }
+        if (isOpenOccupationInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "") && isRoleTitleWithoutIndustry(valStr) && this.hasMatchedSiblingDutyField(extractedPatch, extractedInferred)) {
           return;
         }
       }
       const providedQuote = extraQuotes && extraQuotes[k] || extractedQuotes[k];
       if (shouldCheckTextGrounding) {
-        const grounding = evaluateTextGrounding(item, coerced.value, input.text, this.dictionaryBundle, providedQuote, runtimeField);
+        const grounding = evaluateTextGrounding(item, effectiveVal, input.text, this.dictionaryBundle, providedQuote, runtimeField);
         if (!grounding.grounded) {
+          const rawQuote = typeof providedQuote === "string" ? providedQuote.trim() : "";
+          const verifiedQuote = rawQuote.length >= 2 && !GENERIC_OPTION_STOP_SEGMENTS.has(rawQuote.toLowerCase()) && (input.text || "").toLowerCase().includes(rawQuote.toLowerCase());
+          const optionBand = classifyUngroundedOptionDemotion(item, input.text || "", this.dictionaryBundle, runtimeField);
+          const isStaticOpt = hasStaticOptionList(item, this.dictionaryBundle, runtimeField);
+          const demoteBand = optionBand !== "drop" ? optionBand : !isStaticOpt && (verifiedQuote || hasSemanticCueForField(item, input.text || "")) ? "medium" : null;
+          if (demoteBand) {
+            demotedModelGuesses.push({
+              key: k,
+              value: effectiveVal,
+              reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, effectiveVal, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+              confidence: demoteBand
+            });
+          }
+          return;
+        }
+        if (isFreeTextTaxonomyOrStatusInput(item) && !hasExplicitFieldKvPrefix(item, input.text || "")) {
           demotedModelGuesses.push({
             key: k,
-            value: coerced.value,
-            reason: `\u6839\u636E\u53E3\u8FF0\u4E0A\u4E0B\u6587\u63A8\u6D4B\u4E3A\u300C${formatClaimDisplay(item, coerced.value, this.locale, this.dictionaryBundle, runtimeField)}\u300D`,
+            value: effectiveVal,
+            reason: grounding.quote ? `\u539F\u8BDD\u6458\u8981\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
             confidence: "medium"
           });
           return;
         }
         this.applyVerifiedFact({
           key: k,
-          value: coerced.value,
+          value: effectiveVal,
           derivationKind: dKind,
           evidence: ev,
           reason: grounding.quote ? `\u539F\u8BDD\uFF1A\u201C${grounding.quote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -4366,7 +5351,7 @@ var CognitiveIntakeSession = class {
       }
       this.applyVerifiedFact({
         key: k,
-        value: coerced.value,
+        value: effectiveVal,
         derivationKind: dKind,
         evidence: ev,
         reason: providedQuote ? `\u539F\u8BDD\uFF1A\u201C${providedQuote}\u201D` : `\u6765\u81EA${ev.summary}`,
@@ -4407,15 +5392,25 @@ var CognitiveIntakeSession = class {
         if (!mentionStr) continue;
         mentionVal = coerced.value;
       }
-      pendingEntityMentions[k] = mentionStr;
-      if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
-        this.handleExtractedPersonAddress(item, mentionStr, ev, input.text);
+      if (shouldCheckTextGrounding && !hasLexicalGroundingInText(mentionStr, input.text || "") && !hasSemanticCueForField(item, input.text || "")) {
         continue;
       }
+      if (shouldCheckTextGrounding && isMissingBankOutletCue(item, input.text || "")) {
+        continue;
+      }
+      if (shouldCheckTextGrounding && this.isDuplicateSubstringOfVerifiedFactMention(item, mentionStr, input.text || "")) {
+        continue;
+      }
+      pendingEntityMentions[k] = mentionStr;
+      if (!hasEntityResolver && inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "person.address") {
+        this.handleExtractedPersonAddress(item, mentionStr, ev, input.text, { forceHypothesis: true });
+        continue;
+      }
+      const normalizedMentionVal = inferSemanticSlot(item, { policyResolver: this.policyResolver }) === "emergency.relation" ? normalizeEmergencyRelationMention(mentionStr) : mentionVal;
       this.applyDerivationProposal(
         {
           key: k,
-          value: mentionVal,
+          value: normalizedMentionVal,
           tier: "DERIVED_HYPOTHESIS",
           derivationKind: "direct_input",
           sourceEvidenceIds: [ev.evidenceId],
@@ -4434,21 +5429,75 @@ var CognitiveIntakeSession = class {
       if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
         continue;
       }
+      if (infItem && shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(infItem)) {
+        continue;
+      }
+      let effectiveInfVal = inf.value;
+      let effectiveConfidence = inf.confidence || "medium";
+      if (infItem && shouldCheckTextGrounding) {
+        const infSlot = inferSemanticSlot(infItem, { policyResolver: this.policyResolver });
+        if (infSlot === "org.name" && typeof effectiveInfVal === "string") {
+          effectiveInfVal = preserveCorporateLegalSuffix(effectiveInfVal, input.text || "");
+        }
+        const infValStr = String(effectiveInfVal ?? "").trim();
+        if (isMissingBankOutletCue(infItem, input.text || "")) {
+          continue;
+        }
+        if (this.isDuplicateSubstringOfVerifiedFactMention(infItem, infValStr, input.text || "")) {
+          continue;
+        }
+        if (isRefusedSovereignSignatureName(infItem, infValStr, input.text || "", this.policyResolver)) {
+          continue;
+        }
+        if (isOpenOccupationInput(infItem) && !hasExplicitFieldKvPrefix(infItem, input.text || "") && isRoleTitleWithoutIndustry(infValStr) && this.hasMatchedSiblingDutyField(extractedPatch, extractedInferred)) {
+          continue;
+        }
+        const infRuntime = this.getEffectiveRuntimeField(k);
+        const selfNameFactInf = [...this.facts.values()].find((c) => {
+          const it = this.itemsByKey.get(c.key);
+          return Boolean(it && inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "person.name");
+        });
+        if (isEmergencyContactSelfAppropriated(
+          infItem,
+          infValStr,
+          input.text || "",
+          selfNameFactInf ? String(selfNameFactInf.value ?? "") : void 0,
+          this.policyResolver
+        )) {
+          continue;
+        }
+        const optionBand = classifyUngroundedOptionDemotion(infItem, input.text || "", this.dictionaryBundle, infRuntime);
+        const isStaticOptInf = hasStaticOptionList(infItem, this.dictionaryBundle, infRuntime);
+        if (optionBand === "drop") {
+          if (isStaticOptInf) {
+            const infCoerced = coerceValueForItem(infItem, effectiveInfVal, this.dictionaryBundle, infRuntime);
+            if (!infCoerced.ok || !evaluateTextGrounding(infItem, infCoerced.value, input.text || "", this.dictionaryBundle, void 0, infRuntime).grounded) {
+              continue;
+            }
+          } else if (!hasLexicalGroundingInText(infValStr, input.text || "") && !hasSemanticCueForField(infItem, input.text || "")) {
+            continue;
+          }
+        } else if (optionBand === "low" && effectiveConfidence === "high") {
+          effectiveConfidence = "low";
+        } else if (optionBand === "low" && !hasLexicalGroundingInText(infValStr, input.text || "")) {
+          effectiveConfidence = "low";
+        }
+      }
       const ok = this.applyDerivationProposal(
         {
           key: k,
-          value: inf.value,
+          value: effectiveInfVal,
           tier: "DERIVED_HYPOTHESIS",
           derivationKind: "semantic_inference",
           sourceEvidenceIds: [ev.evidenceId],
           sourceSummary: "\u8BED\u5883\u63A8\u6F14",
           reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
-          confidenceBand: inf.confidence || "medium"
+          confidenceBand: effectiveConfidence
         },
         ev
       );
       if (!ok && !this.shadowVisibleKeys.has(k)) {
-        deferredInferred.push([k, inf]);
+        deferredInferred.push([k, { ...inf, value: effectiveInfVal }]);
       }
     }
     for (const g of demotedModelGuesses) {
@@ -4498,7 +5547,7 @@ var CognitiveIntakeSession = class {
     if (!input.patch && input.text && input.text.trim() && this.revision === startRevision) {
       const hasOrgName = [...this.facts.keys(), ...this.hypotheses.keys()].some((k) => {
         const it = this.itemsByKey.get(k);
-        return Boolean(it && inferSemanticSlot(it) === "org.name");
+        return Boolean(it && inferSemanticSlot(it, { policyResolver: this.policyResolver }) === "org.name");
       });
       const hasFourDigitYear = /(?:19|20)\d{2}/.test(input.text);
       const newlyRevealed = [...this.shadowVisibleKeys].filter((k) => {
@@ -4531,26 +5580,73 @@ var CognitiveIntakeSession = class {
             const res2 = await this.adapter.extract(input.text.trim(), narrowSlice, { locale: this.locale });
             if (this.revision !== startRevision) return this.computeSurfaceDirective();
             let pass2Applied = false;
-            for (const [k, v] of [
-              ...Object.entries(res2.patch || {}),
-              ...Object.entries(res2.mentions || {})
-            ]) {
+            for (const [k, v] of Object.entries(res2.patch || {})) {
               if (!revealedSet.has(k)) continue;
               tryApply(k, v, false);
               pass2Applied = true;
             }
+            for (const [k, v] of Object.entries(res2.mentions || {})) {
+              if (!revealedSet.has(k)) continue;
+              const mItem = this.itemsByKey.get(k);
+              const normalizedV = mItem && inferSemanticSlot(mItem, { policyResolver: this.policyResolver }) === "emergency.relation" ? normalizeEmergencyRelationMention(String(v ?? "")) : v;
+              tryApply(k, normalizedV, false);
+              pass2Applied = true;
+            }
             for (const [k, inf] of Object.entries(res2.inferred || {})) {
               if (!revealedSet.has(k)) continue;
+              const infItem = this.itemsByKey.get(k);
+              if (infItem && shouldCheckTextGrounding && isFabricatedFieldRequest(infItem, inf.value, input.text)) {
+                continue;
+              }
+              if (infItem && shouldCheckTextGrounding && this.isShadowedByRequiredSameLabelSibling(infItem)) {
+                continue;
+              }
+              let pass2Val = inf.value;
+              let pass2Confidence = inf.confidence || "medium";
+              if (infItem && shouldCheckTextGrounding) {
+                const infSlot2 = inferSemanticSlot(infItem, { policyResolver: this.policyResolver });
+                if (infSlot2 === "org.name" && typeof pass2Val === "string") {
+                  pass2Val = preserveCorporateLegalSuffix(pass2Val, input.text || "");
+                }
+                const pass2ValStr = String(pass2Val ?? "").trim();
+                if (isMissingBankOutletCue(infItem, input.text || "")) {
+                  continue;
+                }
+                if (this.isDuplicateSubstringOfVerifiedFactMention(infItem, pass2ValStr, input.text || "")) {
+                  continue;
+                }
+                if (isRefusedSovereignSignatureName(infItem, pass2ValStr, input.text || "", this.policyResolver)) {
+                  continue;
+                }
+                if (isOpenOccupationInput(infItem) && !hasExplicitFieldKvPrefix(infItem, input.text || "") && isRoleTitleWithoutIndustry(pass2ValStr) && this.hasMatchedSiblingDutyField(res2.patch, res2.inferred)) {
+                  continue;
+                }
+                const infRuntime = this.getEffectiveRuntimeField(k);
+                const optionBand = classifyUngroundedOptionDemotion(infItem, input.text || "", this.dictionaryBundle, infRuntime);
+                const isStaticOpt2 = hasStaticOptionList(infItem, this.dictionaryBundle, infRuntime);
+                if (optionBand === "drop") {
+                  if (isStaticOpt2) {
+                    const c2 = coerceValueForItem(infItem, pass2Val, this.dictionaryBundle, infRuntime);
+                    if (!c2.ok || !evaluateTextGrounding(infItem, c2.value, input.text || "", this.dictionaryBundle, void 0, infRuntime).grounded) {
+                      continue;
+                    }
+                  } else if (!hasLexicalGroundingInText(pass2ValStr, input.text || "") && !hasSemanticCueForField(infItem, input.text || "")) {
+                    continue;
+                  }
+                } else if (optionBand === "low" && !hasLexicalGroundingInText(pass2ValStr, input.text || "")) {
+                  pass2Confidence = "low";
+                }
+              }
               const applied = this.applyDerivationProposal(
                 {
                   key: k,
-                  value: inf.value,
+                  value: pass2Val,
                   tier: "DERIVED_HYPOTHESIS",
                   derivationKind: "semantic_inference",
                   sourceEvidenceIds: [ev.evidenceId],
                   sourceSummary: "\u8BED\u5883\u63A8\u6F14",
                   reason: inf.reason || "\u6839\u636E\u53E3\u8FF0\u8BED\u5883\u63A8\u6D4B\uFF0C\u8BF7\u786E\u8BA4",
-                  confidenceBand: inf.confidence || "medium"
+                  confidenceBand: pass2Confidence
                 },
                 ev
               );
@@ -5301,7 +6397,7 @@ var CognitiveIntakeSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/cognitive/bridge.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/cognitive/bridge.ts
 function projectFieldOverlays(session, directive) {
   const overlays = {};
   const verifiedByKey = new Map(directive.verifiedClaims.map((c) => [c.key, c]));
@@ -5529,7 +6625,7 @@ function createFormCoreIntakeBridge(sessionOrOptions) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/providers/adapters.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/providers/adapters.ts
 var BROWSER_VAULT_STORAGE_KEY = "apf_cip_local_vault_v1";
 function getSafeStorage() {
   try {
@@ -5666,7 +6762,7 @@ function createEnrichmentProviderFromSpis(options) {
   });
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/providers/prism.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/providers/prism.ts
 var PrismGatewayError = class extends Error {
   constructor(message, opts) {
     super(message);
@@ -5978,7 +7074,7 @@ function createPrismOcrProvider(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/stateProjection.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/stateProjection.ts
 function resolveFieldOptions(item, dictBundle) {
   const staticOpts = extractStaticOptions(item);
   if (staticOpts && staticOpts.length > 0) return staticOpts;
@@ -6148,7 +7244,7 @@ function buildWorkbenchStateFromSession(opts) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/localTransport.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/localTransport.ts
 var registeredFormCoreFactory = null;
 function registerDefaultFormCoreFactory(factory) {
   registeredFormCoreFactory = factory;
@@ -6817,7 +7913,7 @@ function createLocalCognitiveTransport(options) {
   return transport;
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/dictionaries.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/dictionaries.ts
 function createEpochId() {
   const gCrypto = globalThis.crypto;
   if (gCrypto && typeof gCrypto.randomUUID === "function") {
@@ -6953,7 +8049,7 @@ var DictionaryMatcher = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/adapters.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/adapters.ts
 function normalizeBase64Image(input, fallbackMime = "image/png") {
   const raw = String(input || "").trim();
   if (!raw) {
@@ -7313,7 +8409,7 @@ function createOpenAICompatibleIntentAdapter(options) {
     const base = compileIntentPrompt(slice, { utterance });
     if (!options.confidenceTiering) return base;
     const isEn = slice.locale === "en-US";
-    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
+    const tierHint = isEn ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated verbatim facts (including explicitly named option labels such as a named tier/plan/category) in "patch"; put colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.' : '\n\u7F6E\u4FE1\u5EA6\u5206\u7EA7\u8F93\u51FA\u89C4\u8303\uFF1A\u8BF7\u8FD4\u56DE JSON \u5BF9\u8C61 {"patch": { ...\u4EC5\u9650\u539F\u6587\u76F4\u8FF0\u3001\u65E0\u9700\u63A8\u6F14\u8F6C\u6362\u7684\u5B57\u9762\u4E8B\u5B9E... }, "inferred": { "<\u5B57\u6BB5key>": { "value": ..., "reason": "\u4E00\u53E5\u4EBA\u8BDD\u63A8\u7406\u7406\u7531", "confidence": "high"|"medium"|"low" } }}\u3002\u53EA\u6709\u539F\u8BDD\u76F4\u63A5\u7ED9\u51FA\u7684\u5B57\u9762\u91CF/\u660E\u786E\u9009\u5B9A\u9879\u53EF\u5165 patch\uFF1B\u6240\u6709\u53E3\u8BED\u6362\u7B97\u3001\u533A\u95F4\u5F52\u6863\u3001\u672A\u5E26\u6807\u7B7E\u7684\u81EA\u7531\u6587\u672C\u884C\u4E1A/\u7ECF\u8425\u8303\u56F4/\u7ECF\u8425\u72B6\u6001\u6982\u62EC\uFF08\u5982\u85AA\u8D44\u6298\u7B97\u3001\u5E73\u7C73/\u4EBA\u6570\u6C47\u603B\u3001\u201C\u8FD8\u6708\u4F9B\u201D\u2192\u6309\u63ED\u3001\u201C\u5E26\u4FE9\u540C\u4E8B\u201D\u21923\u4EBA\u3001\u201C\u590D\u5174\u53F7\u201D\u2192\u9AD8\u94C1\u3001\u4EB2\u5C5E\u4FD7\u79F0\u5F52\u7C7B\u7B49\uFF09\u5747\u5FC5\u987B\u5165 inferred \u5E76\u6807\u660E medium/low \u7F6E\u4FE1\u5EA6\u3002\u4E25\u7981\u7F16\u9020\u865A\u5047\u6570\u503C\u3001\u4E25\u7981\u731C\u586B\u672A\u63D0\u53CA\u5B57\u6BB5\u3001\u4E25\u7981\u8F93\u51FA\u534F\u8BAE\u52FE\u9009\u4E0E\u7B7E\u540D\u5B57\u6BB5\u3002';
     return `${base}${tierHint}`;
   }
   async function runOpenAiChat(targetModel, messages, slice, opts) {
@@ -7582,7 +8678,7 @@ function createOnDeviceBridgeAdapter(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/session.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/session.ts
 function formatDisplayValue(item, value, locale) {
   if (isEmptyFieldValue(value)) return locale === "en-US" ? "Empty" : "\u672A\u586B\u5199";
   if (typeof value === "boolean") {
@@ -8238,7 +9334,7 @@ var IntentFillSession = class {
   }
 };
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/speedFill.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/speedFill.ts
 function isFieldFilled(item, value) {
   if (item.type === "agreement") return value === true || value === 1 || value === "1";
   return !isEmptyFieldValue(value);
@@ -8488,7 +9584,7 @@ function createSpeedFillController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/transport.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/transport.ts
 function createHttpCognitiveTransport(options = {}) {
   const base = String(options.baseUrl || "").replace(/\/+$/, "");
   const doFetch = options.fetchImpl || ((...args) => fetch(...args));
@@ -8584,7 +9680,7 @@ function createHttpCognitiveTransport(options = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/theme.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/theme.ts
 var DEFAULT_SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 var DEFAULT_SERIF = '"Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 var BUILT_IN_SKIN_PRESETS = {
@@ -8871,7 +9967,7 @@ function applyThemeVarsToElement(el, theme) {
   }
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/interaction.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/interaction.ts
 function resolveInteractionConfig(input, fallbackSubmitCta) {
   const cfg = input || {};
   const rawAllowed = Array.isArray(cfg.allowedViews) && cfg.allowedViews.length > 0 ? cfg.allowedViews : ["flow", "prose"];
@@ -8903,7 +9999,7 @@ function resolveInteractionConfig(input, fallbackSubmitCta) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/focusDeck.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/focusDeck.ts
 function classifyMicroTopic(field, groupKey, groupTitle, isEn = false) {
   const k = `${field.key} ${field.label}`.toLowerCase();
   if (/(address|addr|city|province|house|housing|living|resid|居住|住址|常住|地址|住房|房)/.test(k) && !/(company|org|work|单位|公司|办公)/.test(k)) {
@@ -9093,7 +10189,7 @@ function buildContextualEcho(state, activeChapter, touched, lastUtterance) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/proseComposer.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/proseComposer.ts
 function isSettled(f) {
   if (f.errMsg || f.tier === "conflict" || f.tier === "hypothesis") return false;
   if (f.tier === "verified") return true;
@@ -9444,7 +10540,7 @@ function buildLivingProseDocument(state, opts = {}) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/localVault.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/localVault.ts
 var CANONICAL_ALIASES = {
   full_name: ["full_name", "name", "applicant_name", "user_name", "staff_name", "employee_name", "contact_name_self", "legal_rep", "holder_name"],
   mobile: ["mobile", "phone", "cellphone", "tel", "contact_phone_self", "applicant_mobile", "staff_mobile"],
@@ -9624,7 +10720,7 @@ function saveStateToVaultProvider(state, provider) {
   return target.saveRecords(entries, entries.full_name?.displayValue);
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/surfaceCatalog.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/surfaceCatalog.ts
 var INTAKE_VIEWS = [
   {
     id: "flow",
@@ -9657,7 +10753,7 @@ function getViewMeta(id) {
   return INTAKE_VIEWS.find((v) => v.id === id) || INTAKE_VIEWS[0];
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/ui/controller.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/ui/controller.ts
 function createIntakeController(options) {
   const effectiveTransport = options.transport || (options.schema ? createLocalCognitiveTransport({
     schema: options.schema,
@@ -9980,7 +11076,7 @@ function createIntakeController(options) {
   };
 }
 
-// output/oss-release/agentprismform-2.9.1/packages/intent-fill/src/browser.ts
+// output/oss-release/agentprismform-2.10.0/packages/intent-fill/src/browser.ts
 registerDefaultFormCoreFactory((schema) => new FormCore(schema));
 export {
   BROWSER_VAULT_STORAGE_KEY,
@@ -10039,7 +11135,9 @@ export {
   getViewMeta,
   inferSceneCategory,
   inferSemanticSlot,
+  isDormitoryOrTenureOnlyAddress,
   isEmptyFieldValue,
+  isGenericOrDescriptiveOrgName,
   isJsonSchema,
   lookupChinaAdminDivision,
   lookupChinaBankByBin,

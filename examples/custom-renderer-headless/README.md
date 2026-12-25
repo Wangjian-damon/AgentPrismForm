@@ -8,7 +8,7 @@ You are **never locked into** our built-in Modern UI kit. AgentPrismForm gives y
 Resolution priority (identical in Vue 3 & React 18):
 `item.key` → `item.type` → `item.render` → `item.props.customControl` → built-in control.
 
-- **Vue 3**: Pass `:custom-controls="{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }"` to `<FormRender>` (or `provide(MODERN_CUSTOM_CONTROLS_KEY, ...)`). See [`CustomControlsVue.vue`](./CustomControlsVue.vue).
+- **Vue 3**: Pass `:custom-controls="{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }"` to `<FormRender>` (or `provide(MODERN_CUSTOM_CONTROLS_KEY, ...)`). See [`CustomControlsVue.vue`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/blob/main/examples/custom-renderer-headless/CustomControlsVue.vue).
 - **React 18**: Pass `customControls={{ company_name: MyCompanyInput, deptPicker: MyDeptPicker }}` or `renderControl={(ctx) => ...}` to `<FormRender>`.
 
 Your custom widget automatically inherits single-field blur validation, BFS conditional relations, Review Mode, progress tracking, and submit error auto-scroll.

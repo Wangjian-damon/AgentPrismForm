@@ -3,7 +3,7 @@ name: form-schema-author
 description: 在 Antigravity / Claude Code / Cursor / Hermes 等 Agent 宿主中，根据自然语言新建、编辑、自测、内置 Web/移动端实时预览（SEP-1865 MCP App）并导出受控表单（FormSchema + ThemeConfigJson），支持纯 Schema 给外部自研 FormRender 或带皮肤 Bundle 交付；零 Emoji、创作模式不保存提交数据，显式启用本地 form_intake_* 收数会话时采用 0600 本机私有存储、24h TTL 自动过期与终局 PII 脱敏。
 when_to_use: 用户要做一张表、修改存量表单配置、在 Web 与移动端之间切换皮肤/容器/布局预览、跑自测断言或导出纯 FormSchema / Bundle 配置时使用。
 metadata:
-  version: "2.9.1"
+  version: "2.10.0"
   product: agentprismform
 ---
 

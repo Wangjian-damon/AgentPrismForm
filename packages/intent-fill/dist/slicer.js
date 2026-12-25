@@ -101,6 +101,11 @@ function classifyFieldPolicy(item, dictionaryFields = new Set(), dictionaryBundl
     }
     if (FORBIDDEN_TYPES.has(item.type))
         return 'forbidden';
+    if (item.valueType === 'no' &&
+        !String(item.label || '').trim() &&
+        !String(item.placeholder || '').trim()) {
+        return 'forbidden';
+    }
     if (item.type === 'slider') {
         const labelStr = String(item.label || '').trim();
         if (!labelStr || /(auth|captcha|verify)/i.test(item.key))
@@ -398,7 +403,9 @@ function compileIntentPrompt(slice, options = {}) {
             '- For numeric/stepper/slider fields, output a JSON number (convert spoken words like "three" -> 3).',
             '- For boolean switch fields, output true or false.',
             '- Anti-fabrication: NEVER fill any field when the user asks to invent, fake, inflate, or fill a placeholder value (e.g., "make up a value", "put a fake number"); omit that key completely.',
-            '- Strict restraint: Never extrapolate residence/country/income/duty from casual travel, weather, traffic, or third-party stories.',
+            '- Strict restraint: Never extrapolate residence/country/income/duty/industry from casual travel, weather, traffic, domestic city names, unrelated company names, or third-party stories. Never guess oversized option catalogs (>50 items) unless explicitly stated, and never put prose names into numeric code/routing fields.',
+            '- Single-slot discipline: Never duplicate or reuse one fact across two distinct fields (e.g., company address vs residential address, occupation/industry vs job title/duty, sibling org vs org-area, education vs degree, or two different date fields) unless the user explicitly stated both. Never put the applicant\'s own name (or a refused signature name) into an emergency contact name or full name field when only stated inside a refused signing request. Only fill emergency contact name/relation when the user explicitly designates someone as a contact or provides their contact phone number; do not copy a family member mentioned solely in another context (e.g., spouse\'s workplace).',
+            '- Complete proper names & label semantics: Preserve full legal corporate suffixes and bank/branch names verbatim without truncating suffixes (e.g., keep "Northwind Cloud Inc.", "Acme LLC", and "First National Bank Downtown Branch" intact). Never put internal department nouns (e.g., "finance", "HR", "engineering") into a company/organization name field. Follow each field\'s human label over its raw key (e.g., industry sector vs job title), and map colloquial operating-status phrases to standard registration terms when clearly stated. Omit generic ownership/sector descriptions or unnamed placeholders (e.g., "a private studio", "a regional utility") from specific organization name fields.',
             '- Disambiguation: When multiple fields have similar labels, match by [groupTitle] and field key (e.g., *_02 for 2nd contact, company_* vs home address).',
             '- Return ONE compact JSON object with no markdown or explanation. Return {} if nothing can be extracted.',
         ].join('\n');
@@ -417,7 +424,9 @@ function compileIntentPrompt(slice, options = {}) {
         '- 数字 / 步进器 / 滑块字段输出 JSON 数字（将中文口语数字转为阿拉伯数字，如“三”→3、“八千”→8000、“二十四万”→240000）。',
         '- 开关（switch）字段输出布尔值 true 或 false。',
         '- 抗编造与拒填红线：当用户要求“随便编一个”“虚报”“写个假数据/占位符”“代签/代勾”或明确表示暂未确定时，严禁迎合编造，必须直接省略对应字段！',
-        '- 严禁无依据外推：绝不可因闲聊“去某地旅游/出差/堵车”或“朋友的收入/房贷”而推测填报本人的居住地、居住国或个人收入。',
+        '- 严禁无依据外推：绝不可因闲聊“去某地旅游/出差/堵车”、国内城市名、单纯公司名或“朋友的收入/房贷”而猜测填报本人的居住地、居住国/超大选项词典、行业类别、职务或个人收入；编号/支行号/邮编等纯数字代码栏位严禁填入中文名称。',
+        '- 单槽位纪律（同一事实不重复填多栏）：严禁把同一条信息跨栏位重复填入两个不同字段（如公司地址与居住地址、职务/职位与自由文本行职业、完整签发机关与签发机关地区、学历与学位、两个不同日期字段），除非用户分别明确提及；已匹配封闭选项“职务/职位”的岗位职称勿重复写入自由文本“行职业/职业”；已提取完整机关全称时，除非原文单列“地区”，勿拆分城市前缀填入“签发机关地区”；多级级联“职业”字段仅在原文明确说出具体职业时才填，不可凭公司或职务空猜；严禁把被拒签的签名姓名填入本人姓名或紧急联系人；仅当用户明确指定某人为联系人或给出对方联系电话时才填紧急联系人姓名，不可把仅在说明配偶工作单位等其他语境下顺带提及的亲属姓名填入联系人栏位。',
+        '- 完整专名保真与标签优先：银行支行名、企业全称（含“有限公司/Inc./LLC”等法定后缀）、详细地址须完整保留原话后缀不可截断；部门简称（如“财务/人事”）不可写入企业名称；字段含义严格以括号内的中文标签为准（如“行业类别”填所属行业而非岗位职称，“经营状态”在原文明确表述持续经营时规范为标准工商登记术语）；工作单位/公司名称仅填具体机构名，勿把泛称或业态描述（如“自己开的某工作室”“某行业国企/民企”）作为具体公司名称写入。',
         '- 重名栏位消歧：若存在多个同名字段，请结合 [分组名] 与字段 key（如第一联系人 vs *_02 第二联系人、公司地址 vs 居住地址）精准对应，避免串位。',
         '- 逐项提取句中所有有效事实（含同句触发的条件字段），不遗漏句尾信息。',
         '- 只返回一个紧凑 JSON 对象，不解释、不追问、不输出 Markdown 代码块；无可填信息返回 {}。',

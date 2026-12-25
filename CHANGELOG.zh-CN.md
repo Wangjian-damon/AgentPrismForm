@@ -2,6 +2,22 @@
 
 > **语言**：[English](./CHANGELOG.md) | **简体中文**
 
+## v2.10.0 (2026-12-25)
+
+### 5 分钟 Agent-Native 入口、公开零 PII 基准 `OSS-EVAL-v1`、轻量治理与 11 套框架样板全检
+- **5 分钟 Agent-Native 入口与默认 8 工具紧凑 MCP（`@agentprismform/agent-plugin`）**：
+  - 默认 `tools/list` 收敛为 **8 个高内聚动作路由工具**（`form_schema`、`form_verify`、`form_theme_set`、`form_preview_app`、`form_preview`、`form_deliver`、`form_hub`、`form_intake`），工具 Schema Token 开销直降 **>45%**，同时保留 `--profile full`（28 个细粒度工具）与旧工具名 100% 兼容调用。
+  - 新增品牌中立 5 分钟上手指南（[`docs/quickstart-agent-native.md`](./docs/quickstart-agent-native.md)，覆盖 Antigravity / Claude Code / Cursor 实测安装路径与主权红线确认流）以及零 API Key 可直接运行的端到端演示脚本（[`examples/agent-native-intake-demo.mjs`](./examples/agent-native-intake-demo.mjs)）。
+- **公开零 PII 基准 `OSS-EVAL-v1` 与防误填底座加固（`@agentprismform/intent-fill`）**：
+  - 公开 [`benchmarks/oss-eval-v1/`](./benchmarks/oss-eval-v1/)（6 大公开领域 × 12 例 = **72 条纯合成零 PII 用例**、0 红线违规、零安装离线运行器 + 可选 `--live` 多模型对比运行器）。
+  - 全面加固 `evaluateTextGrounding`、Wave 0 自纠与假设保留、超大枚举降级、数字键盘防文本误写、同级检索去重与 `mention_only` 隔离。在结构规范的公开基准 `OSS-EVAL-v1` 上，双模型在线实测（`DeepSeek-V4-Flash` 与 `DeepSeek-V4.1-Flash`）达成 **99.56% 字段召回率**（225/226）、**0.00% 误填率**、**100.0% 确定事实与推演精确率**、**0 / 72 主权红线违规**（`2/2` 模型全项通过 6 项冻结门禁）。对于含重名/模糊标签或未建模远程字典的存量企业复杂表单，上线前请先执行 `schema-governance` 治理体检。
+- **轻量 `schema-governance`、零 PII `diagnoseFormConversion` 与设计伙伴手册**：
+  - 新增声明式 `RuleMacro`（`safe-v1`）、`ControlRecommender` 形态推荐、`auditAiIntakeReadiness`（0–100 评分分级）、零 PII 完件率顾问 `diagnoseFormConversion` 以及 [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md)（L0 内核与 L2 领域适配层落地规范）。
+- **三端复合卡片、小程序能力齐平与 11 套克隆即跑框架样板（`examples/` & `AgentPrismForm-Renderers`）**：
+  - 三端统一支持 `GroupPresentationConfig`（`credential-ocr-card` 与 `loan-quote-card`），提交扁平键值零变化。
+  - 小程序新增 `list-control`、页内 `<canvas type="2d">` `signature-pad`、脱敏 `review-summary`、默认字段级增量 `setData` 与零 PII `telemetry.js`。
+  - 新增并全量冒烟验证 **11 套主流框架样板**（主仓 7 套含 **React Hook Form + Shadcn/UI**、**Vue 3 + Element Plus / Vant**、**Ant Design v5**、**Shadcn + Zod v4**、**Custom Headless**、**Cloudflare Worker**、**Node/Docker**；渲染器伴生仓 4 套，Vue 3 / React 18 宿主样板已内置自包含 `./sample.schema.json`）。
+
 ## v2.9.1 (2026-12-18)
 
 ### 运行时与认知填表核心稳定性修复（`@agentprismform/core` & `@agentprismform/intent-fill`）

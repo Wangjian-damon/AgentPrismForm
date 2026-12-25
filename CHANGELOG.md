@@ -2,6 +2,22 @@
 
 > **Language**: **English** | [简体中文](./CHANGELOG.zh-CN.md)
 
+## v2.10.0 (2026-12-25)
+
+### Compact 8-Tool MCP Default, Agent-Native Quickstart & Demo, Public `OSS-EVAL-v1` Benchmark, Governance & 11 Verified Starters
+- **5-Minute Agent-Native Entry & Cohesive 8-Tool Default MCP Profile (`@agentprismform/agent-plugin`)**:
+  - Consolidated the default `tools/list` surface to **8 cohesive action-routed tools** (`form_schema`, `form_verify`, `form_theme_set`, `form_preview_app`, `form_preview`, `form_deliver`, `form_hub`, `form_intake`), cutting tool-schema prompt payload by **>45%** while keeping `--profile full` (all 28 granular tools) and 100% legacy tool-name call compatibility.
+  - Added brand-neutral 5-minute Agent-Native quickstart ([`docs/quickstart-agent-native.md`](./docs/quickstart-agent-native.md)) covering Antigravity, Claude Code, and Cursor setup paths plus a self-contained zero-key stdio MCP demo ([`examples/agent-native-intake-demo.mjs`](./examples/agent-native-intake-demo.mjs)) demonstrating 1ms Fast-Path extraction, CRITICAL PII holds, `FORBIDDEN_FIELD` sovereign redlines, and fail-closed finalization.
+- **Public Zero-PII Benchmark `OSS-EVAL-v1` & Grounding Hardening (`@agentprismform/intent-fill`)**:
+  - Published [`benchmarks/oss-eval-v1/`](./benchmarks/oss-eval-v1/) (6 public domains × 12 cases = **72 synthetic zero-PII cases**, 0 redline violations, standalone offline runner + optional `--live` multi-model runner with `multiModelPass: passedModels >= 2`).
+  - Hardened `evaluateTextGrounding`, Wave 0 self-correction / unverified hypothesis preservation, oversized-option demotion, numeric-keyboard prose guards, sibling mention deduplication, and `mention_only` isolation. On clean `OSS-EVAL-v1`, live dual-model evaluation (`DeepSeek-V4-Flash` & `DeepSeek-V4.1-Flash`) achieved **99.56% field recall** (225/226), **0.00% false-fill**, **100.0% verified & inferred precision**, and **0 / 72 redline violations** (`2/2` models passing all 6 frozen gates). Legacy enterprise schemas with duplicate/ambiguous labels or unmodeled remote dictionaries should run `schema-governance` readiness checks before rollout.
+- **Lightweight `schema-governance`, Zero-PII `diagnoseFormConversion` & Design Partner Playbook**:
+  - Added declarative `RuleMacro` compiler (`safe-v1`), `ControlRecommender` morphology hints, `auditAiIntakeReadiness` (0–100 score/grade), zero-PII `TelemetryAdvisor` (`diagnoseFormConversion`) conversion patch recommendations, and [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md) documenting L0 Core vs L2 Domain Adapter rollout.
+- **Cross-Platform Compound Presentations, Miniapp Parity & 11 Verified Clone-and-Run Starters (`examples/` & `AgentPrismForm-Renderers`)**:
+  - Added `GroupPresentationConfig` (`credential-ocr-card` & `loan-quote-card` with reference calculator + optional host `calculateLoanQuote`) across Vue Modern, React Web, and WeChat Miniapp with zero changes to flat submission keys.
+  - Shipped WeChat Miniapp `list-control`, in-page `<canvas type="2d">` `signature-pad`, PII-masked `review-summary`, default field-level incremental `setData`, and zero-PII `telemetry.js`.
+  - Added & smoke-verified **11 clone-and-run framework starters** (7 in core incl. **React Hook Form + Shadcn/UI**, **Vue 3 + Element Plus / Vant**, **Ant Design v5**, **Shadcn + Zod v4**, **Custom Headless**, **Cloudflare Worker**, **Node/Docker**; 4 in `AgentPrismForm-Renderers` with self-contained `./sample.schema.json` for Vue 3 / React 18 host adapters).
+
 ## v2.9.1 (2026-12-18)
 
 ### Runtime & Cognitive Intake Hardening (`@agentprismform/core` & `@agentprismform/intent-fill`)

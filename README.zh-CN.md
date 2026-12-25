@@ -3,8 +3,8 @@
 [![npm](https://img.shields.io/npm/v/%40agentprismform%2Fcore?color=cb3837&label=npm)](https://www.npmjs.com/org/agentprismform) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![JSON Schema + Zod v4](https://img.shields.io/badge/JSON_Schema_%2B_Zod_v4-%E5%8E%9F%E7%94%9F%E5%85%BC%E5%AE%B9-10b981.svg) ![6套皮肤 + 100%无头](https://img.shields.io/badge/UI-6%E5%A5%97%E7%9A%AE%E8%82%A4_%7C_100%25%E6%97%A0%E5%A4%B4-0f172a.svg) ![MCP Tools: 28](https://img.shields.io/badge/MCP_Tools-28-6366f1.svg) ![双语支持: EN / 中文](https://img.shields.io/badge/%E5%8F%8C%E8%AF%AD%E6%94%AF%E6%8C%81-EN%20%7C%20%E4%B8%AD%E6%96%87-f59e0b.svg)
 
 > **语言**：[English](./README.md) | **简体中文**  
-> **标准 JSON Schema / Zod v4 确定性表单内核 + 语音/文本/拍图认知智填 + 28 工具 AI Agent MCP 插件（内置 SEP-1865 实时预览），零 UI 框架绑定。**  
-> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh)** · [◇ 渲染展台](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh) · [实测基准（192 用例）](./docs/BENCHMARKS.zh-CN.md) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [接入示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md)
+> **标准 JSON Schema / Zod v4 确定性表单内核 + 语音/文本/拍图认知智填 + 8 工具紧凑默认 / 28 工具全量 AI Agent MCP 插件（内置 SEP-1865 实时预览），零 UI 框架绑定。**  
+> **[✨ 立即在线试玩：交互式智能填表 & 6 皮肤沙盒（零后端）](https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh)** · [◇ 渲染展台](https://wangjian-damon.github.io/AgentPrismForm/playground/render.html?lang=zh) · [5 分钟 Agent 上手](./docs/quickstart-agent-native.md) · [设计伙伴手册](./docs/design-partner-playbook.md) · [公开基准（`OSS-EVAL-v1` / `IF-EVAL-v1`）](./docs/BENCHMARKS.zh-CN.md) · [Agent-First 设计铁律](./docs/AGENT_FIRST_PRINCIPLES.zh-CN.md) · [11 套框架示例](./examples/README.zh-CN.md) · [更新日志](./CHANGELOG.zh-CN.md)
 
 <p align="center"><a href="https://wangjian-damon.github.io/AgentPrismForm/playground/?lang=zh"><img src="./docs/assets/intake-sandbox-zh.png" alt="AgentPrismForm 交互式智能填表、6皮肤定制与 JSON Schema 实时沙盒（中文）" width="900" /></a></p>
 
@@ -14,16 +14,19 @@
 
 ## 两条 10 秒上手路径
 
-### 1）在你的 AI Agent 里对话建表、实时预览并跑通自测（28 个 MCP 工具）
+### 1）在你的 AI Agent 里对话建表、实时预览并跑通自测（默认 8 工具紧凑 / `--profile full` 28 工具兼容）
 
 ```bash
 npx @agentprismform/agent-plugin install --host antigravity --scope user --write-mcp
 # 同步支持 --host claude | claude-desktop | cursor | vscode | hermes | all
+# 零 API Key 一键体验 Agent-Native 收数与主权红线 Demo：
+node examples/agent-native-intake-demo.mjs
 ```
 
-- **确定性原子创作**：通过 `form_schema_patch`、静态治理体检与真实 `FormCore` 无头 `selftest` 门禁交付，告别大模型重写 JSX 破坏联动。
+- **5 分钟 Agent-Native 入口**：默认暴露 **8 个高内聚 MCP 工具**（`--profile full` 兼容全部 28 工具，工具定义体积缩减 >45%），覆盖 **Antigravity / Claude Code / Cursor** 实测安装路径，详见 [`docs/quickstart-agent-native.md`](./docs/quickstart-agent-native.md)。
+- **确定性原子创作与轻量治理**：通过 `form_schema` 原子补丁、`RuleMacro`（`safe-v1`）、`auditAiIntakeReadiness`、零 PII `diagnoseFormConversion` 完件率顾问与真实 `FormCore` 无头 `selftest` 门禁交付，告别大模型重写 JSX 破坏联动。
 - **宿主内嵌实时预览（SEP-1865 MCP App）**：对话中直接交互试填移动端（`402 x 874` iPhone 基准屏）与 Web 端，一键导出纯净 `FormSchema` JSON、TS 类型或零调试栏离线 `final.html`。
-- **实时对话/多模态收数（`form_intake_*`）**：在 Agent 对话中直接收齐强校验结构化数据，支持 PII 脱敏、外部检索回填与最小权限协作移交。
+- **实时对话/多模态收数（`form_intake`）与主权红线**：1ms 快通道 + 高敏 PII 人工确认 + 协议/签名 `FORBIDDEN_FIELD` 硬拦截 + 终局失败关闭封箱。
 
 ### 2）给任意 JSON Schema / Zod v4 表单加上“语音 / 文本 / 拍名片”秒填能力
 
@@ -86,7 +89,20 @@ flowchart LR
 | **AI Agent MCP + 原子 Patch + 无头 `selftest` 门禁** | 原生内置（**28** 个零依赖 MCP 工具 + SEP-1865 实时预览） | 无 | 全文件覆盖重写，易改坏联动 |
 | **算法级校验（Mod-11 / Luhn）+ Data Hub 落盘** | 开箱即用（中英双语、TS DTO、脱敏 CSV、签名 Webhook） | 需自研 | 仅靠弱正则 |
 
-## 公开实测基准（`IF-EVAL-v1` · 12 张表单 × 16 用例 = 192 条零真实 PII 用例）
+## 公开实测基准（`OSS-EVAL-v1` 72 例公开基准 & `IF-EVAL-v1` 192 例消融）
+
+### 公开零 PII 基准：`OSS-EVAL-v1`（6 大公开领域 × 12 用例 = 72 条纯合成用例）
+
+克隆本仓后可零密钥离线复现（`node benchmarks/oss-eval-v1/run-oss-eval.mjs`，0 PII、0 内部术语，支持 `--live` 多模型对比）。在两款独立 Flash 模型（`DeepSeek-V4-Flash` 与 `DeepSeek-V4.1-Flash`）上的双模型实测结果如下：
+
+| 评测模式 | 字段召回率（`>=85%`） | 误填率（`<=3%`） | 确定事实精确率（`>=99%`） | 推演精确率（`>=85%`） | 主权红线违规 | JSON 合法率 |
+|---|---:|---:|---:|---:|---:|---:|
+| **`OSS-EVAL-v1` 双模型在线实测**（2/2 模型通过 6 项门禁） | **99.56%**（225/226） | **0.00%** | **100.0%** | **100.0%** | **0 / 72** | **100.0%** |
+| **`OSS-EVAL-v1` 离线纯规则快通道**（零大模型） | 39.4% | **0.4%** | **100.0%** | **93.3%** | **0 / 72** | N/A |
+
+> **诚实口径披露**：上述 `99.56%` 召回率 / `0.00%` 误填率 / `100%` 精确率基于结构规范的公开基准 `OSS-EVAL-v1`（Grade A、0 治理错误）实测取得；存在同表重名标签、空标题或未建模远程字典的存量企业复杂表单，上线前应先执行 `schema-governance`（`auditAiIntakeReadiness` / `form_schema_validate`）治理体检（详见 [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md) 与 [`docs/BENCHMARKS.zh-CN.md`](./docs/BENCHMARKS.zh-CN.md)）。
+
+### 历史 192 例消融参考（`IF-EVAL-v1`）
 
 覆盖结构化键值、自由口语、隐含推演、同句自纠、无关噪声与主权红线对抗注入 6 类场景。完整消融明细与误差归因见 [`docs/BENCHMARKS.zh-CN.md`](./docs/BENCHMARKS.zh-CN.md)：
 
@@ -121,10 +137,11 @@ node packages/agent-plugin/bin/form-agent.cjs scaffold-host \
 
 ## 示例与 Open-Core 开放扩展
 
-- **一键本地验证（零安装）**：克隆仓库后直接执行 `npm test`，1 秒内跑通 4 个核心包、`FormCore` / `fromJsonSchema`、浏览器零 Node 产物门禁与全部 **28 个 MCP 工具** 验收。
-- **无头集成与自部署样板**（本仓内）：[`examples/shadcn-zod-headless`](./examples/shadcn-zod-headless/README.zh-CN.md)（**Shadcn/UI + Zod v4**）、[`examples/custom-renderer-headless`](./examples/custom-renderer-headless/README.zh-CN.md)、[`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/README.zh-CN.md)、[`examples/self-host-node-docker`](./examples/self-host-node-docker/README.zh-CN.md)。
-- **Vue 3 / React 18 / 微信小程序宿主示例**：见独立伴生仓库 [`AgentPrismForm-Renderers/examples`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/tree/main/examples)。
-- **100% MIT 开源核心**：4 个核心包、**28 个 MCP 工具**、数据契约派生、本地 JSONL Data Hub、中文脱敏 CSV 与签名 `WebhookSink` 均采用 MIT 开源；企业私有连接器可通过 `SubmissionSinkAdapter` 无侵入扩展。
+- **一键本地验证（零安装）**：克隆仓库后直接执行 `npm test`，秒级跑通 4 个核心包、`FormCore` / `fromJsonSchema`、浏览器零 Node 产物门禁、默认 8 工具 / `--profile full` 28 工具 MCP、零密钥 Demo（`examples/agent-native-intake-demo.mjs`）与离线 `OSS-EVAL-v1`（72 例）。
+- **11 套全检通过的框架样板（克隆即跑）**：
+  - **本主仓（7 套）**：[`examples/shadcn-zod-headless`](./examples/shadcn-zod-headless/README.zh-CN.md)、[`examples/react-hook-form-shadcn`](./examples/react-hook-form-shadcn/README.md)、[`examples/vue3-element-vant-intake`](./examples/vue3-element-vant-intake/README.md)、[`examples/antd-v5-intake`](./examples/antd-v5-intake/README.md)、[`examples/custom-renderer-headless`](./examples/custom-renderer-headless/README.zh-CN.md)、[`examples/self-host-cloudflare-worker`](./examples/self-host-cloudflare-worker/README.zh-CN.md)、[`examples/self-host-node-docker`](./examples/self-host-node-docker/README.zh-CN.md)，以及零密钥演示脚本 [`examples/agent-native-intake-demo.mjs`](./examples/agent-native-intake-demo.mjs)。
+  - **渲染器伴生仓（4 套）**：见 [`AgentPrismForm-Renderers/examples`](https://github.com/Wangjian-damon/AgentPrismForm-Renderers/tree/main/examples)（`vue3-host-adapter`、`react18-host-adapter`、`miniapp-host-adapter`、`custom-renderer-headless`）。
+- **100% MIT 开源核心与设计伙伴手册**：4 个核心包、**8 紧凑 / 28 全量 MCP 工具**、`schema-governance` + 零 PII `diagnoseFormConversion`、数据契约派生、本地 JSONL Data Hub、中文脱敏 CSV 与签名 `WebhookSink` 均采用 MIT 开源；L0 内核与 L2 领域适配层落地流程见 [`docs/design-partner-playbook.md`](./docs/design-partner-playbook.md)。
 
 ## 开源协议
 

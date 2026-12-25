@@ -18,6 +18,8 @@ export interface NormalizedChinaAddress {
  * - "南山区高新南一道88号" -> { normalized: "广东省深圳市南山区高新南一道88号", granularity: "street_detail", needsStreetDetail: false }
  */
 export declare function normalizeChinaAddress(rawInput: string): NormalizedChinaAddress;
+export declare function isDormitoryOrTenureOnlyAddress(raw: string): boolean;
+export declare function isGenericOrDescriptiveOrgName(raw: string): boolean;
 /**
  * 从自然口语中提取明确陈述的居住位置（例如“我住在珠海”“住在珠海华发新城”“目前在深圳市南山区高新南一道租房住”）。
  */

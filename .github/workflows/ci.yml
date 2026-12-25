@@ -49,11 +49,15 @@ jobs:
           grep -q 'https://hooks.example.com/forms' "$TMP/auto-standalone/out/index.html"
 
           node "$CLI" install --host cursor --scope user --dry-run > /dev/null
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_scaffold_host"
-          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_intake_start"
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_deliver"
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" | grep -q "form_intake"
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" --profile full | grep -q "form_scaffold_host"
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | node "$MCP" --profile full | grep -q "form_intake_start"
           node "$CLI" intake-start --schema packages/templates/schemas/event-registration.en.schema.json --session-id ci_intake_1 --data-dir "$TMP/intake" | grep -Eq '"sessionId":[[:space:]]*"ci_intake_1"'
           node "$CLI" intake-turn --session ci_intake_1 --patch '{"full_name":"Alice","mobile":"13800138000","attendee_count":2,"ticket_tier":"vip","need_invoice":false}' --data-dir "$TMP/intake" | grep -Eq '"route":[[:space:]]*"agent-patch"'
           node "$CLI" intake-confirm --session ci_intake_1 --keys mobile --data-dir "$TMP/intake" | grep -Eq '"status":[[:space:]]*"confirmed"'
           node "$CLI" intake-status --session ci_intake_1 --data-dir "$TMP/intake" | grep -q '138****8000'
+          node examples/agent-native-intake-demo.mjs --json > /dev/null
+          node benchmarks/oss-eval-v1/run-oss-eval.mjs
           npm test
           node --check examples/self-host-node-docker/server.mjs

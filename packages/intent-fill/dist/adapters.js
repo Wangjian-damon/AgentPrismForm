@@ -427,8 +427,8 @@ function createOpenAICompatibleIntentAdapter(options) {
             return base;
         const isEn = slice.locale === 'en-US';
         const tierHint = isEn
-            ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put ONLY directly stated verbatim facts in "patch"; put ALL colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.'
-            : '\n置信度分级输出规范：请返回 JSON 对象 {"patch": { ...仅限原文直述、无需推演转换的字面事实... }, "inferred": { "<字段key>": { "value": ..., "reason": "一句人话推理理由", "confidence": "high"|"medium"|"low" } }}。只有原话直接给出的字面量/明确选定项可入 patch；所有口语换算、区间归档（如薪资折算、平米/人数汇总、“还月供”→按揭、“带俩同事”→3人、“复兴号”→高铁、亲属俗称归类等）均必须入 inferred 并标明 medium/low 置信度。严禁编造虚假数值、严禁猜填未提及字段、严禁输出协议勾选与签名字段。';
+            ? '\nConfidence tiering output format: Return a JSON object with {"patch": { ...strictly verbatim stated facts... }, "inferred": { "<fieldKey>": { "value": ..., "reason": "short human reason", "confidence": "high"|"medium"|"low" } }}. Put directly stated verbatim facts (including explicitly named option labels such as a named tier/plan/category) in "patch"; put colloquial conversions, range mappings, implied counts/modes, and indirect deductions into "inferred" with confidence "medium" (or "low" for weak guesses). Never invent fabricated values and never output agreement/signature fields.'
+            : '\n置信度分级输出规范：请返回 JSON 对象 {"patch": { ...仅限原文直述、无需推演转换的字面事实... }, "inferred": { "<字段key>": { "value": ..., "reason": "一句人话推理理由", "confidence": "high"|"medium"|"low" } }}。只有原话直接给出的字面量/明确选定项可入 patch；所有口语换算、区间归档、未带标签的自由文本行业/经营范围/经营状态概括（如薪资折算、平米/人数汇总、“还月供”→按揭、“带俩同事”→3人、“复兴号”→高铁、亲属俗称归类等）均必须入 inferred 并标明 medium/low 置信度。严禁编造虚假数值、严禁猜填未提及字段、严禁输出协议勾选与签名字段。';
         return `${base}${tierHint}`;
     }
     async function runOpenAiChat(targetModel, messages, slice, opts) {
